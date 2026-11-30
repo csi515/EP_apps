@@ -1,11 +1,12 @@
 /**
- * 현장 Ops 11개 Capability의 persistence / opsReadiness 단일 스냅샷.
- * 프리셋 readinessLevel과 별개로, Ops OS 완비 게이트를 측정한다.
+ * 현장 Ops 11개 Capability 스냅샷 + plant 필수 8축 readiness.
+ * 프리셋 `readinessLevel`(`verified` 등)과 별개로 capability 단위 `ops_verified`를 측정한다.
  *
- * `OPS_CAPABILITY_IDS`는 현장 Ops 번들(출석·예약·락커 등) 스냅샷이며,
- * `PLANT_REQUIRED_CAPABILITY_IDS`(`personal_plant_ops.requiredCapabilities`)와
- * 목록이 다르다. plant 필수 cap 목록이 재정의되기 전까지 불일치는 의도적이다.
- * R5 `ops_verified` 승급 시 두 목록 정렬·게이트 연동은 후속 작업이다.
+ * 역할 분리:
+ * - `OPS_CAPABILITY_IDS` / `OPS_CAPABILITY_READINESS`: 출석·예약·락커 등 현장 Ops 번들 스냅샷
+ * - `PLANT_REQUIRED_CAPABILITY_IDS` / `PLANT_CAPABILITY_READINESS`: `personal_plant_ops` R5 게이트 SoT
+ *
+ * 두 목록의 교집합만으로 plant R5(`assertAllPlantVerified`)를 통과시킬 수 없다.
  */
 
 export type OpsPersistence = 'supabase' | 'local' | 'hybrid';
@@ -27,7 +28,7 @@ export const OPS_CAPABILITY_IDS = [
 
 export type OpsCapabilityId = (typeof OPS_CAPABILITY_IDS)[number];
 
-/** `personal_plant_ops.requiredCapabilities`와 동기 유지 (런처·메뉴 필수 cap). R5 게이트 예비 상수. */
+/** `personal_plant_ops.requiredCapabilities`와 동기 유지. preset `verified` 승급 게이트 SoT. */
 export const PLANT_REQUIRED_CAPABILITY_IDS = [
   'approval_workflow',
   'inventory',
@@ -131,6 +132,26 @@ export const OPS_RESOURCE_TO_CAPABILITY: Record<string, OpsCapabilityId> = Objec
   OPS_CAPABILITY_IDS.map((id) => [OPS_CAPABILITY_READINESS[id].refineResource, id]),
 ) as Record<string, OpsCapabilityId>;
 
+export interface PlantCapabilityMeta {
+  persistence: OpsPersistence;
+  opsReadiness: OpsReadiness;
+}
+
+/**
+ * plant 필수 8축 readiness SoT.
+ * OPS 스냅샷과 겹치는 booking·sop_risk_assessment는 OPS 메타와 동일 기준을 유지한다.
+ */
+export const PLANT_CAPABILITY_READINESS: Record<PlantRequiredCapabilityId, PlantCapabilityMeta> = {
+  approval_workflow: { persistence: 'supabase', opsReadiness: 'ops_verified' },
+  inventory: { persistence: 'supabase', opsReadiness: 'ops_verified' },
+  booking: { persistence: 'supabase', opsReadiness: 'ops_verified' },
+  whistleblower_grievance: { persistence: 'supabase', opsReadiness: 'ops_verified' },
+  mbo: { persistence: 'supabase', opsReadiness: 'ops_verified' },
+  research_project: { persistence: 'supabase', opsReadiness: 'ops_verified' },
+  sop_risk_assessment: { persistence: 'supabase', opsReadiness: 'ops_verified' },
+  supply_restock: { persistence: 'supabase', opsReadiness: 'ops_verified' },
+};
+
 export function isOpsVerified(id: OpsCapabilityId): boolean {
   return OPS_CAPABILITY_READINESS[id].opsReadiness === 'ops_verified'
     && OPS_CAPABILITY_READINESS[id].persistence === 'supabase';
@@ -140,6 +161,20 @@ export function assertAllOpsVerified(): void {
   for (const id of OPS_CAPABILITY_IDS) {
     if (!isOpsVerified(id)) {
       throw new Error(`Ops capability not verified: ${id}`);
+    }
+  }
+}
+
+export function isPlantVerified(id: PlantRequiredCapabilityId): boolean {
+  const meta = PLANT_CAPABILITY_READINESS[id];
+  return meta.opsReadiness === 'ops_verified' && meta.persistence === 'supabase';
+}
+
+/** plant 필수 8축 전원이 ops_verified+supabase인지 검사. OPS∩plant 교집합만으로는 호출 대상이 아니다. */
+export function assertAllPlantVerified(): void {
+  for (const id of PLANT_REQUIRED_CAPABILITY_IDS) {
+    if (!isPlantVerified(id)) {
+      throw new Error(`Plant required capability not verified: ${id}`);
     }
   }
 }

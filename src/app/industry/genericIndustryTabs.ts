@@ -104,8 +104,6 @@ export const TAB_REQUIRED_CAPABILITIES: Record<string, readonly string[]> = {
   'research-projects': ['research_project'],
   'change-management': ['change_management'],
   'leave-management': ['leave_management'],
-  'hazardous-substances': ['hazardous_substance_msds'],
-  'chemical-usage-logs': ['hazardous_substance_msds'],
   'facility-incidents': ['facility_incident_report'],
   'electronic-lab-notebooks': ['electronic_lab_notebook'],
   'lab-notebook-signatures': ['electronic_lab_notebook'],
@@ -613,13 +611,6 @@ export const TAB_METADATA: Record<string, TabMetadataItem> = {
     description: '시간(Hour) 단위 차감형 유연근무제 연동 휴가 신청 및 전자결재 승인 대장',
     tier: 'tier1_ready',
     primaryCapability: 'leave_management',
-  },
-  'hazardous-substances': {
-    tab: 'hazardous-substances',
-    label: '화학시약·MSDS 대장',
-    description: '유해화학물질 성상별 격리 보관, CAS 번호 검증, GHS 경고표지 및 위험물 관리',
-    tier: 'tier1_ready',
-    primaryCapability: 'hazardous_substance_msds',
   },
   'electronic-lab-notebooks': {
     tab: 'electronic-lab-notebooks',

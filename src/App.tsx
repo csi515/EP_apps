@@ -88,7 +88,6 @@ const WorkspaceOfficeSupplyManagePage = lazy(() => import("./pages/workspace/Wor
 const WorkspaceOfficeSupplyCatalogPage = lazy(() => import("./pages/workspace/WorkspaceOfficeSupplyPage").then((m) => ({ default: m.WorkspaceOfficeSupplyCatalogPage })));
 const WorkspaceTrainingMyPage = lazy(() => import("./pages/workspace/WorkspaceTrainingPage").then((m) => ({ default: m.WorkspaceTrainingMyPage })));
 const WorkspaceTrainingManagePage = lazy(() => import("./pages/workspace/WorkspaceTrainingPage").then((m) => ({ default: m.WorkspaceTrainingManagePage })));
-const WorkspaceHazardousSubstancesPage = lazy(() => import("./pages/workspace/WorkspaceHazardousSubstancesPage").then((m) => ({ default: m.WorkspaceHazardousSubstancesPage })));
 const EpZeroSetupWizard = lazy(() => import("./pages/onboarding/EpZeroSetupWizard").then((m) => ({ default: m.EpZeroSetupWizard })));
 const WeeklyTimetableView = lazy(() =>
   import("@/capabilities/scheduling/components/timetable/WeeklyTimetableView").then((m) => ({
@@ -134,10 +133,9 @@ const CAPABILITY_ROUTE_PATHS = [
   "research-projects",
   "research-project-gates",
   "research-project-deliverables",
+  "research-project-links",
   "whistleblower-grievances",
   "grievances",
-  "hazardous-substances",
-  "chemical-usage-logs",
   "sop-risk",
   "risk-approvals",
   "facility-incidents",
@@ -255,7 +253,6 @@ const RefineApp: React.FC = () => {
             <Route path="/workspace/office-supply/catalog" element={<CompanyAppAccessGate appId="office_supply"><WorkspaceOfficeSupplyCatalogPage /></CompanyAppAccessGate>} />
             <Route path="/workspace/training" element={<CompanyAppAccessGate appId="training"><WorkspaceTrainingMyPage /></CompanyAppAccessGate>} />
             <Route path="/workspace/training/manage" element={<CompanyAppAccessGate appId="training"><WorkspaceTrainingManagePage /></CompanyAppAccessGate>} />
-            <Route path="/workspace/hazardous-substances" element={<WorkspaceHazardousSubstancesPage />} />
             <Route path="/workspace/setup-wizard" element={<EpZeroSetupWizard />} />
             <Route path="/onboarding/ep-setup" element={<EpZeroSetupWizard />} />
             <Route path="/onboarding/quick" element={<Navigate to="/onboarding/ep-setup" replace />} />

@@ -29,14 +29,18 @@ npm run dev
 | 5 | 재고 1건 | `inventory_items` 생성·조회 |
 | 6 | 로그아웃 | 세션 종료 후 보호 경로 차단 |
 
-자동화:
+자동화 (대상 env 그린 게이트 — OPS 서명):
 
 - API SoT: `npm run test:domain-smoke`
-- UI 여정: `npm run test:e2e` (`tests/e2e/*.spec.ts`)
+- 성숙도 UI: `npm run test:e2e:maturity-smoke` (SOP; suite 스펙은 별도)
+- 파일럿 UI 여정: `npm run test:e2e` (`tests/e2e/*.spec.ts`)
+
+OPS 체크리스트 연결: [EP_OPS_CHECKLIST.md](./EP_OPS_CHECKLIST.md) 「파일럿 수용 서명 (P0)」.
 
 ## readiness
 
-수용 통과 후 `presetRegistry` `personal_plant_ops.readinessLevel`은 `basic_ui`입니다.  
+파일럿·스모크 서명 전에는 `presetRegistry` `personal_plant_ops.readinessLevel`을 **`basic_ui`**로 유지한다.  
+R5 전제(plant 8축 `ops_verified` + domain-smoke/maturity-smoke + dual-persist) 충족 후에만 **`verified`**로 승급한다.  
 `isolated`는 “셸만/도메인 미증명” 상태를 의미하며, 파일럿 전 단계로만 씁니다.
 
 ## 관련

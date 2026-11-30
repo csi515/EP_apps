@@ -100,14 +100,6 @@ export const BUSINESS_INVARIANT_TESTS = [
   { script: 'test:sop-department-filter', group: 'capability', kind: 'unit', ci: 'always', order: 651 },
   { script: 'test:facility-incident', group: 'capability', kind: 'unit', ci: 'always', order: 652 },
   {
-    script: 'test:hazardous-substance-persistence',
-    group: 'capability',
-    kind: 'contract',
-    ci: 'always',
-    order: 653,
-    note: 'hazardous MSDS UI must not ship demo reagent arrays',
-  },
-  {
     script: 'test:task-pipeline-resource',
     group: 'capability',
     kind: 'contract',
@@ -170,6 +162,14 @@ export const BUSINESS_INVARIANT_TESTS = [
   { script: 'test:mbo-two-tier-lock', group: 'capability', kind: 'unit', ci: 'always', order: 64 },
   { script: 'test:mbo-goal-hierarchy', group: 'capability', kind: 'unit', ci: 'always', order: 641 },
   { script: 'test:mbo-org-aligned', group: 'capability', kind: 'unit', ci: 'always', order: 642 },
+  { script: 'test:mbo-visibility', group: 'capability', kind: 'unit', ci: 'always', order: 670 },
+  { script: 'test:mbo-cycle', group: 'capability', kind: 'unit', ci: 'always', order: 671 },
+  { script: 'test:mbo-gantt-visible-range', group: 'capability', kind: 'unit', ci: 'always', order: 672 },
+  { script: 'test:mbo-frappe-gantt-view-modes', group: 'capability', kind: 'unit', ci: 'always', order: 673 },
+  { script: 'test:mbo-project-portfolio', group: 'capability', kind: 'unit', ci: 'always', order: 674 },
+  { script: 'test:mbo-project-category', group: 'capability', kind: 'unit', ci: 'always', order: 675 },
+  { script: 'test:mbo-objective-service', group: 'capability', kind: 'unit', ci: 'always', order: 676 },
+  { script: 'test:ops-capability-readiness', group: 'architecture', kind: 'unit', ci: 'always', order: 677 },
   {
     script: 'test:grievance-engine',
     group: 'capability',
@@ -279,6 +279,7 @@ export const INVENTORY_META_SCRIPTS = new Set([
 export const INVENTORY_OUT_OF_SCOPE = {
   'test:e2e': 'Playwright E2E',
   'test:e2e:maturity-smoke': 'Playwright SOP draft UI smoke — env/manual',
+  'test:e2e:grievance-smoke': 'Playwright grievance (제보) suite smoke — env/manual',
   'test:modal-focus': 'UI focus',
   'test:user-facing-error': 'shared UI error copy',
   'test:parent-home-copy': 'parent home industry copy',
@@ -520,7 +521,6 @@ export const INVENTORY_CANDIDATES = {
   'test:student-crud': 'students(refine student crud data provider contract). ci-cd static integration에 있음',
   'test:logout-protection': 'auth(conditional logout protection with offline pending mutation guard). ci-cd static integration에 있음',
   'test:settings-storage': 'persistence/settings(multi-vertical settings deep merge). candidate',
-  'test:hazardous-substance-engine': 'hazardous substance MSDS domain engine unit',
 };
 
 export function loadPackageScripts() {

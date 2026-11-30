@@ -44,12 +44,21 @@
 
 ```bash
 npm run test:local-auth-staging   # Auth
-npm run db:migrate:domain         # 038 포함 (소유권 이슈 시 postgres URL)
+npm run db:migrate:domain         # 도메인 마이그레이션 (소유권 이슈 시 postgres URL)
 npm run test:sop-risk-lifecycle-pg # SOP 초안→승인→개정→재서약 (PG 직접, PostgREST 불필요)
-npm run test:domain-smoke         # PostgREST + 결재/MBO/재고/SOP수명주기
-npx playwright test tests/e2e/sop-risk-smoke.spec.ts  # SOP 초안 UI (스택 healthy 시)
+npm run test:domain-smoke         # PostgREST + 결재/MBO/재고/SOP수명주기 (대상 env 그린 게이트)
+npm run test:e2e:maturity-smoke   # SOP UI (기본 CI/OPS 게이트)
+npm run test:e2e:grievance-smoke  # 제보(노경) suite — env/manual
 npm run test:e2e                  # 파일럿 UI 여정
 ```
+
+### 파일럿 수용 서명 (P0)
+
+여정 SoT: [EP_PILOT_ACCEPTANCE.md](./EP_PILOT_ACCEPTANCE.md) (로그인→결재→MBO 월간→재고→로그아웃).
+
+- [ ] `npm run test:domain-smoke` green (PostgREST·Corp SoT, 대상 env)
+- [ ] `npm run test:e2e:maturity-smoke` green (스택 healthy 시 SOP 초안까지)
+- [ ] 파일럿 수동/UI 여정 합격 (`EP_PILOT_ACCEPTANCE.md` 표 1–6)
 
 ## 숨김 Capability 정책 (`personal_plant_ops`)
 
@@ -65,11 +74,9 @@ npm run test:e2e                  # 파일럿 UI 여정
 
 `requiredCapabilities`에 있는 기능은 숨길 수 없습니다. 런처 타일 게이트는 `companyAppLauncherGate.test.ts`에서 검증합니다.
 
-## 유해화학·MSDS 영속화 (W0/W3)
+## 유해화학·MSDS (`hazardous_substance_msds`)
 
-- [ ] `038_hazardous_substance_msds.sql` 적용 후 `core.hazardous_substances`·`chemical_usage_logs` 확인 (운영 DB — 로컬/스테이징에서 선검증)
-- [x] 앱: `HAZARDOUS_SUBSTANCE_REAGENT_PERSISTENCE_ENABLED=true` · `hazardous_substances`·`chemical_usage_logs` `TENANT_SCOPED_RESOURCES` 등록
-- [ ] 쓰기 권한: org 구성원 조회·수불 등록, 시약 마스터·수정·삭제는 `safety:manage` (`core.can_manage_hazardous_substances`)
+제품에서 `hazardous_substance_msds` capability·UI를 제거했습니다. DB에 `038`로 생성된 `core.hazardous_substances`·`chemical_usage_logs`·`can_manage_hazardous_substances`는 **`039_drop_hazardous_substance_msds.sql`로 DROP**합니다. 신규 배포는 MSDS 앱 연동을 전제로 하지 않습니다.
 
 ## 통합 리팩토링 웨이브 게이트 (R0–R5)
 
@@ -78,19 +85,29 @@ maturity·architecture 로드맵 통과 기준. R0 계약은 `npm run test:busin
 | 웨이브 | 게이트 | 확인 |
 |--------|--------|------|
 | **R0** | 아키텍처·영속 계약 등록 | [x] `test:core-capability-boundary` · `test:dual-persistence-inventory` · `test:refine-resource-alignment` CI green |
-| **R1** | Corp SoT · MSDS 영속 | [ ] PostgREST 도메인 스모크 · [x] 앱 MSDS `TENANT_SCOPED_RESOURCES` 등록 · [ ] `038` 대상 env 마이그레이션·쓰기 권한 검증 |
+| **R1** | Corp SoT | [ ] PostgREST 도메인 스모크 (`test:domain-smoke`) |
 | **R2** | Core→Capability import = 0 | [x] `core-capability-boundary-allowlist.json` 비움 · `test:architecture` 위반 0 |
 | **R3** | 제품 성숙도 | [~] 숨김 정책·런처 게이트(`companyAppLauncherGate`) 유지 — 필수 capability `basic_ui` 전면 검증은 진행 중 |
 | **R4** | 횡단 품질 | [ ] RLS·권한 불변 · 이중 영속 신규 경로 0 · Refine 리소스 정렬 — [x] `test:business-invariants:catalog` (`test:approval-engine` order 정수화) |
-| **R5** | `readinessLevel` / `ops_verified` | [ ] `opsCapabilityReadiness` 필수 cap `ops_verified` · 파일럿 수용 (`EP_PILOT_ACCEPTANCE.md`) |
+| **R5** | `readinessLevel` → `verified` | [~] plant 8축 맵·`assertAllPlantVerified` 완료 · preset은 env 스모크 서명 전 **`basic_ui` 유지** (승급 보류) |
 
-### R5 컷오버 전제 (PREPARATION — `readinessLevel` 승급 보류)
+### Plant vs Ops readiness 역할
 
-`personal_plant_ops.readinessLevel`을 `ops_verified`로 올리기 전에 아래가 모두 충족되어야 한다.
+| 목록 | 용도 |
+|------|------|
+| `OPS_CAPABILITY_IDS` / `OPS_CAPABILITY_READINESS` | 출석·예약·락커 등 현장 Ops 번들 스냅샷 |
+| `PLANT_REQUIRED_CAPABILITY_IDS` / `PLANT_CAPABILITY_READINESS` | `personal_plant_ops` R5 게이트 SoT (필수 8축) |
 
-- [ ] `038_hazardous_substance_msds.sql` 대상 환경(스테이징·운영) 적용
-- [ ] `npm run test:domain-smoke` green (PostgREST·Corp SoT)
+교집합(`booking`, `sop_risk_assessment`)만으로 plant R5를 통과시키지 않는다. 단위: `npm run test:ops-capability-readiness`.
+
+### R5 컷오버 전제 (PREPARATION — preset `verified` 승급 보류)
+
+`personal_plant_ops.readinessLevel`을 **`verified`**(타입 SoT)로 올리기 전에 아래가 모두 충족되어야 한다. Capability 단위 필드는 `ops_verified`로 유지한다.
+
+- [ ] `npm run test:domain-smoke` green (PostgREST·Corp SoT) — 파일럿 서명과 동일
+- [ ] `npm run test:e2e:maturity-smoke` green (대상 env)
 - [x] Core→Capability import 위반 0 — R2 (`test:core-capability-boundary` · allowlist 비움)
-- [ ] `dual-persistence` allowlist 축소·신규 이중 영속 경로 0 (`test:dual-persistence-inventory`)
+- [x] `PLANT_CAPABILITY_READINESS` 8축 키·`assertAllPlantVerified` (`test:ops-capability-readiness`)
+- [x] `dual-persistence` UX 캐시(`uxPreferencePaths`) 분리 · data SoT 목록화 (`test:dual-persistence-inventory`)
 
-`OPS_CAPABILITY_IDS` ≠ `requiredCapabilities`(`PLANT_REQUIRED_CAPABILITY_IDS`) 불일치는 plant 필수 cap 목록 재정의 전까지 의도적이다. 상세: `src/core/capabilities/opsCapabilityReadiness.ts`.
+MSDS/038 적용은 R5 전제가 아니다(앱 제거·039 DROP).

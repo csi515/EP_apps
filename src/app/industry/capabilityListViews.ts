@@ -25,7 +25,5 @@ export const CAPABILITY_LIST_VIEWS: Record<string, CapabilityListView> = {
   'research-project-gates': view('research_project', 'ResearchProjectManagementView', () => import('@/capabilities/research_project')),
   'research-project-deliverables': view('research_project', 'ResearchProjectManagementView', () => import('@/capabilities/research_project')),
   'whistleblower-grievances': view('whistleblower_grievance', 'GrievanceListPage', () => import('@/capabilities/whistleblower_grievance')),
-  'hazardous-substances': view('hazardous_substance_msds', 'HazardousSubstanceManagementView', () => import('@/capabilities/hazardous_substance_msds')),
-  'chemical-usage-logs': view('hazardous_substance_msds', 'HazardousSubstanceManagementView', () => import('@/capabilities/hazardous_substance_msds')),
   'facility-incidents': view('facility_incident_report', 'FacilityIncidentReportView', () => import('@/capabilities/facility_incident_report')),
 };

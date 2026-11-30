@@ -262,6 +262,15 @@ if (confidentialId) {
   assertOk('mbo confidential evaluation select (owner/admin JWT)', confList, [200]);
 }
 
+const softDelete = await pgrst('/rpc/soft_delete_mbo_objective', token, {
+  method: 'POST',
+  body: JSON.stringify({
+    p_objective_id: objectiveId,
+    p_delete_reason: 'domain-smoke soft delete',
+  }),
+});
+assertOk('mbo soft_delete rpc', softDelete, [200, 201, 204]);
+
 const invName = `domain-smoke-item-${Date.now().toString().slice(-6)}`;
 const inv = await pgrst('/inventory_items', token, {
   method: 'POST',

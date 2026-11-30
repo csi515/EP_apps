@@ -62,9 +62,15 @@ npm run test:mbo-gantt-hierarchy
 npm run test:mbo-gantt-scale
 npm run test:mbo-manager-dashboard
 npm run test:mbo-two-tier-lock
+npm run test:mbo-visibility
+npm run test:mbo-cycle
+npm run test:mbo-gantt-visible-range
+npm run test:mbo-frappe-gantt-view-modes
+npm run test:mbo-project-portfolio
+npm run test:mbo-project-category
+npm run test:mbo-objective-service
+npm run test:mbo-goal-hierarchy
 npm run test:org-roster-engine
-npx tsx src/capabilities/mbo/domain/mboVisibilityEngine.test.ts
-npx tsx src/capabilities/mbo/domain/mboGoalHierarchy.test.ts
 npm run test:ep-role-seed
 npm run test:published-company-apps
 npm run test:company-app-features-edge

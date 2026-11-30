@@ -27,7 +27,6 @@ import { approval_workflowCapability } from './approval_workflow/manifest';
 import { patent_ip_assetCapability } from './patent_ip_asset/manifest';
 import { research_projectCapability } from './research_project/manifest';
 import { whistleblower_grievanceCapability } from './whistleblower_grievance/manifest';
-import { hazardous_substance_msdsCapability } from './hazardous_substance_msds/manifest';
 
 export {
   CAPABILITY_IDS,
@@ -64,7 +63,6 @@ export const CAPABILITY_MANIFESTS: readonly CapabilityManifest[] = [
   patent_ip_assetCapability,
   research_projectCapability,
   whistleblower_grievanceCapability,
-  hazardous_substance_msdsCapability,
 ];
 
 const CAPABILITY_DISPLAY_NAME_MAP: Record<string, string> = Object.fromEntries(

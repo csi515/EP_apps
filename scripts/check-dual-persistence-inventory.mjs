@@ -1,6 +1,11 @@
 /**
  * capabilities 이중 영속(localStorage·데모/오프라인 env) 인벤토리 계약.
  * 실행: npm run test:dual-persistence-inventory
+ *
+ * allowlist:
+ * - dataSoTPaths: 업무 데이터 이중 영속 (축소·금지 대상)
+ * - uxPreferencePaths: UX 선호 캐시 (SoT 아님, 스캔 예외로 허용)
+ * - paths: 하위 호환 합집합 (없으면 data+ux에서 유도)
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -54,19 +59,28 @@ function scanCapabilities() {
 
 function loadAllowlist() {
   const raw = JSON.parse(fs.readFileSync(allowlistPath, 'utf8'));
-  return [...new Set((raw.paths ?? []).map(toPosix))].sort();
+  const dataSoT = [...new Set((raw.dataSoTPaths ?? []).map(toPosix))];
+  const uxPref = [...new Set((raw.uxPreferencePaths ?? []).map(toPosix))];
+  const legacy = [...new Set((raw.paths ?? []).map(toPosix))];
+  const allowed = [...new Set([...dataSoT, ...uxPref, ...legacy])].sort();
+  return { dataSoT, uxPref, allowed };
 }
 
 function main() {
   const found = scanCapabilities();
-  const allowed = loadAllowlist();
+  const { dataSoT, uxPref, allowed } = loadAllowlist();
   const allowedSet = new Set(allowed);
+  const uxSet = new Set(uxPref);
+  const dataSet = new Set(dataSoT.length > 0 ? dataSoT : allowed.filter((p) => !uxSet.has(p)));
   const novel = found.filter((p) => !allowedSet.has(p));
   const stale = allowed.filter((p) => !found.includes(p));
 
   console.log(`dual-persistence inventory: ${found.length} path(s)`);
+  console.log(`  dataSoT allowlisted: ${dataSet.size} · uxPreference: ${uxSet.size}`);
   for (const p of found) {
-    const tag = allowedSet.has(p) ? 'allowlisted' : 'NEW';
+    let tag = 'NEW';
+    if (uxSet.has(p)) tag = 'ux-preference';
+    else if (dataSet.has(p) || allowedSet.has(p)) tag = 'data-sot';
     console.log(`  [${tag}] ${p}`);
   }
 
@@ -78,6 +92,15 @@ function main() {
   if (novel.length > 0) {
     console.error(`\ncheck-dual-persistence-inventory: FAIL — ${novel.length} new path(s)`);
     process.exit(1);
+  }
+
+  // data SoT 경로에 inventory/task_pipeline 서버 쓰기 우회가 새로 들어오면 별도 계약이 막는다.
+  // 여기서는 UX 캐시가 dataSoT에 섞이지 않았는지만 검사.
+  for (const p of uxSet) {
+    if (dataSet.has(p)) {
+      console.error(`uxPreferencePaths must not also be listed in dataSoTPaths: ${p}`);
+      process.exit(1);
+    }
   }
 
   console.log('check-dual-persistence-inventory: ok');

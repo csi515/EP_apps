@@ -55,9 +55,6 @@ import { researchProjectSetupSchema } from '@/capabilities/research_project/setu
 import { researchProjectResources } from '@/capabilities/research_project/resources';
 import { whistleblowerGrievanceSetupSchema } from '@/capabilities/whistleblower_grievance/setupSchema';
 import { whistleblowerGrievanceResources } from '@/capabilities/whistleblower_grievance/resources';
-import { hazardousSubstanceMsdsSetupSchema } from '@/capabilities/hazardous_substance_msds/setupSchema';
-import { hazardousSubstanceMsdsResources } from '@/capabilities/hazardous_substance_msds/resources';
-
 export const CAPABILITY_BUNDLES = {
   booking: {
     capabilityId: 'booking',
@@ -169,11 +166,6 @@ export const CAPABILITY_BUNDLES = {
     setupSchema: whistleblowerGrievanceSetupSchema,
     resources: whistleblowerGrievanceResources,
   },
-  hazardous_substance_msds: {
-    capabilityId: 'hazardous_substance_msds',
-    setupSchema: hazardousSubstanceMsdsSetupSchema,
-    resources: hazardousSubstanceMsdsResources,
-  },
 } as Partial<Record<BundledPresetCapabilityId, CapabilityModuleBundle>> as Record<
   BundledPresetCapabilityId,
   CapabilityModuleBundle
@@ -249,7 +241,6 @@ export const INDUSTRY_PRESETS: Record<string, IndustryPresetDefinition> = {
       'office_supply_request',
       'training_ack',
       'shuttle_dispatch',
-      'hazardous_substance_msds',
     ] as const,
     requiredCapabilities: [
       'approval_workflow',
@@ -276,7 +267,6 @@ export const INDUSTRY_PRESETS: Record<string, IndustryPresetDefinition> = {
       'office_supply_request',
       'training_ack',
       'shuttle_dispatch',
-      'hazardous_substance_msds',
     ] as const,
     // 직급 추천안(편집 가능). 팀장·공장장 등 직책은 직급과 별도 — 고정값이 아님.
     roles: [
