@@ -1,14 +1,21 @@
 import assert from 'node:assert/strict';
 import {
+  attendanceConfirmMethodLabel,
+  attendanceConfirmProgress,
   canAcknowledgeCourse,
+  canAddSessionNominees,
+  canConfirmSessionAttendance,
   canDecideTrainingSession,
+  canReplaceSessionNominees,
   filterTrainingSessions,
   formatAckedAt,
   isAckCurrent,
+  isAttendanceConfirmed,
   isMemberAssignedToCourse,
   needsReAck,
   nextStatusAfterSubmit,
   validateAssignees,
+  validateTrainingAttachment,
   validateTrainingCourseDraft,
   validateTrainingSessionDraft,
 } from './trainingAckEngine';
@@ -148,6 +155,91 @@ assert.equal(
       canManage: false,
     }),
     false,
+  );
+}
+
+{
+  assert.equal(
+    canConfirmSessionAttendance({
+      actorMemberId: 'm1',
+      nominatedMemberId: 'm1',
+      confirmedAt: null,
+      sessionStatus: 'APPROVED',
+    }),
+    true,
+  );
+  assert.equal(
+    canConfirmSessionAttendance({
+      actorMemberId: 'm1',
+      nominatedMemberId: 'm2',
+      confirmedAt: null,
+      sessionStatus: 'APPROVED',
+    }),
+    false,
+  );
+  assert.equal(
+    canConfirmSessionAttendance({
+      actorMemberId: 'm1',
+      nominatedMemberId: 'm1',
+      confirmedAt: '2026-12-01T00:00:00.000Z',
+      sessionStatus: 'APPROVED',
+    }),
+    false,
+  );
+  assert.equal(isAttendanceConfirmed({ confirmed_at: null }), false);
+  assert.equal(isAttendanceConfirmed({ confirmed_at: '2026-12-01T00:00:00.000Z' }), true);
+  assert.deepEqual(
+    attendanceConfirmProgress([
+      { confirmed_at: null },
+      { confirmed_at: 'x' },
+      { confirmed_at: null },
+    ]),
+    { confirmed: 1, total: 3 },
+  );
+
+  assert.equal(canReplaceSessionNominees('DRAFT'), true);
+  assert.equal(canReplaceSessionNominees('APPROVED'), false);
+  assert.equal(canAddSessionNominees({ canManage: true, status: 'APPROVED' }), true);
+  assert.equal(canAddSessionNominees({ canManage: true, status: 'DRAFT' }), false);
+  assert.equal(canAddSessionNominees({ canManage: false, status: 'APPROVED' }), false);
+
+  assert.equal(
+    validateTrainingAttachment({
+      kind: 'PHOTO',
+      mimeType: 'image/jpeg',
+      byteSize: 1000,
+      existingPhotoCount: 0,
+      existingMaterialCount: 0,
+    }).ok,
+    true,
+  );
+  assert.equal(
+    validateTrainingAttachment({
+      kind: 'PHOTO',
+      mimeType: 'image/jpeg',
+      byteSize: 1000,
+      existingPhotoCount: 2,
+      existingMaterialCount: 0,
+    }).ok,
+    false,
+  );
+  assert.equal(
+    attendanceConfirmMethodLabel({
+      member_id: 'm1',
+      confirmed_at: 't',
+      confirmed_by_member_id: 'm1',
+      status: 'PRESENT',
+    }),
+    '본인 전자확인',
+  );
+  assert.equal(
+    attendanceConfirmMethodLabel({
+      member_id: 'm1',
+      confirmed_at: 't',
+      confirmed_by_member_id: 'admin',
+      status: 'ABSENT',
+    }),
+    '관리자 처리',
   );
 }
 

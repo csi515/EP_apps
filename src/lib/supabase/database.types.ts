@@ -5053,6 +5053,9 @@ export interface Database {
           recorded_by: string | null;
           recorded_at: string;
           created_at: string;
+          confirmed_at: string | null;
+          confirmed_by_member_id: string | null;
+          confirm_user_agent: string | null;
         };
         Insert: {
           id?: string;
@@ -5063,6 +5066,9 @@ export interface Database {
           recorded_by?: string | null;
           recorded_at?: string;
           created_at?: string;
+          confirmed_at?: string | null;
+          confirmed_by_member_id?: string | null;
+          confirm_user_agent?: string | null;
         };
         Update: Partial<Database['core']['Tables']['training_attendance']['Insert']>;
         Relationships: [
@@ -5074,6 +5080,45 @@ export interface Database {
           },
           {
             foreignKeyName: 'training_attendance_session_id_fkey';
+            columns: ['session_id'];
+            referencedRelation: 'training_sessions';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      training_session_attachments: {
+        Row: {
+          id: string;
+          organization_id: string;
+          session_id: string;
+          kind: 'PHOTO' | 'MATERIAL';
+          file_name: string;
+          mime_type: string;
+          byte_size: number;
+          storage_path: string;
+          content: string;
+          uploaded_by: string | null;
+          uploaded_at: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          organization_id: string;
+          session_id: string;
+          kind: 'PHOTO' | 'MATERIAL';
+          file_name: string;
+          mime_type: string;
+          byte_size: number;
+          storage_path: string;
+          content: string;
+          uploaded_by?: string | null;
+          uploaded_at?: string;
+          created_at?: string;
+        };
+        Update: Partial<Database['core']['Tables']['training_session_attachments']['Insert']>;
+        Relationships: [
+          {
+            foreignKeyName: 'training_session_attachments_session_id_fkey';
             columns: ['session_id'];
             referencedRelation: 'training_sessions';
             referencedColumns: ['id'];
@@ -7400,6 +7445,35 @@ export interface Database {
           p_rows: Json;
         };
         Returns: undefined;
+      };
+      replace_training_session_nominees: {
+        Args: {
+          p_session_id: string;
+          p_member_ids: Json;
+        };
+        Returns: undefined;
+      };
+      add_training_session_nominees: {
+        Args: {
+          p_session_id: string;
+          p_member_ids: Json;
+        };
+        Returns: number;
+      };
+      confirm_training_session_attendance: {
+        Args: {
+          p_session_id: string;
+          p_user_agent?: string | null;
+        };
+        Returns: Database['core']['Tables']['training_attendance']['Row'];
+      };
+      set_training_attendance_outcome: {
+        Args: {
+          p_session_id: string;
+          p_member_id: string;
+          p_status: string;
+        };
+        Returns: Database['core']['Tables']['training_attendance']['Row'];
       };
       submit_training_session: {
         Args: { p_session_id: string };

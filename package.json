@@ -81,6 +81,7 @@
     "test:mbo-monthly-checkin": "tsx src/capabilities/mbo/domain/mboMonthlyCheckin.test.ts",
     "test:mbo-plan-actual-matrix": "tsx src/capabilities/mbo/domain/mboPlanActualMatrixEngine.test.ts",
     "test:training-ack": "tsx src/capabilities/training_ack/domain/trainingAckEngine.test.ts",
+    "test:org-tree-member-picker": "tsx src/shared/components/org/orgTreeMemberPickerEngine.test.ts",
     "test:mbo-team-board": "tsx src/capabilities/mbo/domain/mboTeamBoardEngine.test.ts",
     "test:mbo-goal-hierarchy": "tsx src/capabilities/mbo/domain/mboGoalHierarchy.test.ts",
     "test:mbo-org-aligned": "tsx src/capabilities/mbo/domain/mboOrgAlignedTreeEngine.test.ts",

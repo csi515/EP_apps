@@ -5,32 +5,45 @@ import { EmptyState } from '@/shared/components/ui/EmptyState';
 import { FORM_CONTROL_CLASS, FormField } from '@/shared/components/ui/FormField';
 import { InlineBusy } from '@/shared/components/ui/Skeleton';
 import {
-  attendanceStatusLabel,
+  filterNewMemberIds,
+  OrgTreeMemberPickerModal,
+} from '@/shared/components/org/OrgTreeMemberPickerModal';
+import {
+  attendanceConfirmLabel,
+  attendanceConfirmProgress,
+  canAddSessionNominees,
   canDecideTrainingSession,
   formatAckedAt,
-  nextStatusAfterSubmit,
+  isAttendanceConfirmed,
   trainingSessionStatusLabel,
-  type TrainingAttendanceStatus,
 } from '../domain/trainingAckEngine';
-import type { TrainingCourseRow } from '../trainingAckTypes';
+import type {
+  TrainingAttendanceRow,
+  TrainingCourseRow,
+  TrainingSessionAttachmentRow,
+} from '../trainingAckTypes';
 import {
+  addSessionNominees,
   createTrainingSession,
   decideTrainingSession,
   deleteTrainingSession,
   listAttendanceForSession,
+  listSessionAttachments,
   listTrainingSessions,
-  replaceTrainingAttendance,
+  replaceSessionNominees,
+  setAttendanceOutcome,
   submitTrainingSession,
   updateTrainingSession,
   type TrainingSessionRow,
 } from '../trainingSessionService';
 import type { TrainingOption } from './trainingManageLoaders';
+import { TrainingSessionAttachmentsPanel } from './TrainingSessionAttachmentsPanel';
+import {
+  TrainingSessionFormModal,
+  type TrainingSessionFormValues,
+} from './TrainingSessionFormModal';
+import { TrainingSessionPrintView } from './TrainingSessionPrintView';
 import { TRAINING_COPY } from './trainingUiCopy';
-
-type AttendanceDraft = {
-  memberId: string;
-  status: TrainingAttendanceStatus;
-};
 
 type Props = {
   organizationId: string;
@@ -39,13 +52,6 @@ type Props = {
   members: TrainingOption[];
   courses: TrainingCourseRow[];
 };
-
-function toLocalInputValue(iso: string): string {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return '';
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-}
 
 export const TrainingSessionsPanel: React.FC<Props> = ({
   organizationId,
@@ -56,20 +62,15 @@ export const TrainingSessionsPanel: React.FC<Props> = ({
 }) => {
   const [sessions, setSessions] = useState<TrainingSessionRow[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [creating, setCreating] = useState(false);
+  const [attendance, setAttendance] = useState<TrainingAttendanceRow[]>([]);
   const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState(false);
-
-  const [title, setTitle] = useState('');
-  const [heldAt, setHeldAt] = useState(() => toLocalInputValue(new Date().toISOString()));
-  const [instructorMemberId, setInstructorMemberId] = useState('');
-  const [instructorName, setInstructorName] = useState('');
-  const [location, setLocation] = useState('');
-  const [courseId, setCourseId] = useState('');
-  const [reviewerId, setReviewerId] = useState('');
-  const [approverId, setApproverId] = useState('');
-  const [attendance, setAttendance] = useState<AttendanceDraft[]>([]);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [modalMode, setModalMode] = useState<'create' | 'edit'>('create');
   const [decisionComment, setDecisionComment] = useState('');
+  const [addMissingOpen, setAddMissingOpen] = useState(false);
+  const [printOpen, setPrintOpen] = useState(false);
+  const [printAttachments, setPrintAttachments] = useState<TrainingSessionAttachmentRow[]>([]);
 
   const [filterFrom, setFilterFrom] = useState('');
   const [filterTo, setFilterTo] = useState('');
@@ -81,11 +82,25 @@ export const TrainingSessionsPanel: React.FC<Props> = ({
     [sessions, selectedId],
   );
 
-  const editable = Boolean(
-    creating ||
-      (selected &&
-        selected.status === 'DRAFT' &&
-        (canManage || (memberId && selected.created_by === memberId))),
+  const canEditSelected = Boolean(
+    selected &&
+      selected.status === 'DRAFT' &&
+      (canManage || (memberId && selected.created_by === memberId)),
+  );
+
+  const canAddMissing = Boolean(
+    selected &&
+      canAddSessionNominees({ canManage, status: selected.status }),
+  );
+
+  const canAttach = Boolean(
+    selected &&
+      (canManage || (memberId && selected.created_by === memberId)),
+  );
+
+  const lockedNomineeIds = useMemo(
+    () => attendance.map((a) => a.member_id),
+    [attendance],
   );
 
   const pendingMine = useMemo(() => {
@@ -113,16 +128,12 @@ export const TrainingSessionsPanel: React.FC<Props> = ({
       }),
   );
 
-  const submitLabel = useMemo(() => {
-    const next = nextStatusAfterSubmit({
-      reviewerMemberId: reviewerId || null,
-      approverMemberId: approverId || null,
-    });
-    if (!next.ok) return TRAINING_COPY.sessionSubmit;
-    return next.status === 'APPROVED'
-      ? TRAINING_COPY.sessionSubmitInstant
-      : TRAINING_COPY.sessionSubmit;
-  }, [reviewerId, approverId]);
+  const progress = useMemo(() => attendanceConfirmProgress(attendance), [attendance]);
+
+  const editNomineeIds = useMemo(
+    () => (modalMode === 'edit' ? attendance.map((a) => a.member_id) : []),
+    [modalMode, attendance],
+  );
 
   const reload = useCallback(async () => {
     if (!organizationId) return;
@@ -146,113 +157,90 @@ export const TrainingSessionsPanel: React.FC<Props> = ({
     void reload();
   }, [reload]);
 
-  const resetForm = (next?: TrainingSessionRow | null) => {
-    if (!next) {
-      setTitle('');
-      setHeldAt(toLocalInputValue(new Date().toISOString()));
-      setInstructorMemberId('');
-      setInstructorName('');
-      setLocation('');
-      setCourseId('');
-      setReviewerId('');
-      setApproverId('');
+  const loadAttendance = useCallback(
+    async (sessionId: string) => {
+      if (!organizationId || !sessionId) {
+        setAttendance([]);
+        return;
+      }
+      try {
+        const rows = await listAttendanceForSession(organizationId, sessionId);
+        setAttendance(rows);
+      } catch (err) {
+        setAttendance([]);
+        showErrorToast(
+          err instanceof Error ? err.message : TRAINING_COPY.loadFailed,
+        );
+      }
+    },
+    [organizationId],
+  );
+
+  useEffect(() => {
+    if (!selected) {
       setAttendance([]);
       setDecisionComment('');
       return;
     }
-    setTitle(next.title);
-    setHeldAt(toLocalInputValue(next.held_at));
-    setInstructorMemberId(next.instructor_member_id ?? '');
-    setInstructorName(next.instructor_name ?? '');
-    setLocation(next.location ?? '');
-    setCourseId(next.course_id ?? '');
-    setReviewerId(next.intended_reviewer_member_id ?? '');
-    setApproverId(next.intended_approver_member_id ?? '');
-    setDecisionComment(next.decision_comment ?? '');
-  };
-
-  useEffect(() => {
-    if (creating) {
-      resetForm(null);
-      return;
-    }
-    if (!selected) {
-      resetForm(null);
-      return;
-    }
-    resetForm(selected);
-    void listAttendanceForSession(organizationId, selected.id)
-      .then((rows) =>
-        setAttendance(rows.map((r) => ({ memberId: r.member_id, status: r.status }))),
-      )
-      .catch(() => setAttendance([]));
-  }, [selected, creating, organizationId]);
-
-  const openCreate = () => {
-    setCreating(true);
-    setSelectedId(null);
-  };
+    setDecisionComment(selected.decision_comment ?? '');
+    void loadAttendance(selected.id);
+  }, [selected, loadAttendance]);
 
   const memberName = (id: string) => members.find((m) => m.id === id)?.name ?? id.slice(0, 8);
 
-  const toggleMember = (id: string) => {
-    setAttendance((prev) => {
-      if (prev.some((p) => p.memberId === id)) {
-        return prev.filter((p) => p.memberId !== id);
-      }
-      return [...prev, { memberId: id, status: 'PRESENT' }];
-    });
-  };
-
-  const setStatus = (id: string, status: TrainingAttendanceStatus) => {
-    setAttendance((prev) =>
-      prev.map((row) => (row.memberId === id ? { ...row, status } : row)),
-    );
-  };
-
-  const resolveInstructorName = () => {
-    if (instructorName.trim()) return instructorName.trim();
-    if (instructorMemberId) return memberName(instructorMemberId);
+  const resolveInstructorName = (values: TrainingSessionFormValues) => {
+    if (values.instructorName.trim()) return values.instructorName.trim();
+    if (values.instructorMemberId) return memberName(values.instructorMemberId);
     return null;
   };
 
-  const buildWriteInput = () => ({
-    title,
-    heldAt,
-    courseId: courseId || null,
-    instructorMemberId: instructorMemberId || null,
-    instructorName: resolveInstructorName(),
-    location: location || null,
-    intendedReviewerMemberId: reviewerId || null,
-    intendedApproverMemberId: approverId || null,
+  const toWriteInput = (values: TrainingSessionFormValues) => ({
+    title: values.title,
+    heldAt: values.heldAt,
+    courseId: values.courseId || null,
+    instructorMemberId: values.instructorMemberId || null,
+    instructorName: resolveInstructorName(values),
+    location: values.location || null,
+    intendedReviewerMemberId: values.reviewerId || null,
+    intendedApproverMemberId: values.approverId || null,
     createdBy: memberId,
   });
 
-  const persistDraft = async () => {
+  const persistFromModal = async (values: TrainingSessionFormValues) => {
     if (!organizationId || !memberId) throw new Error(TRAINING_COPY.noMember);
-    if (attendance.length === 0) throw new Error(TRAINING_COPY.sessionNeedAttendee);
-    const payload = buildWriteInput();
-    let session = selected;
-    if (creating || !session) {
+    if (values.nomineeIds.length === 0) throw new Error(TRAINING_COPY.sessionNeedAttendee);
+    const payload = toWriteInput(values);
+    let session: TrainingSessionRow;
+    if (modalMode === 'create') {
       session = await createTrainingSession(organizationId, payload);
     } else {
-      session = await updateTrainingSession(organizationId, session.id, payload);
+      if (!selected) throw new Error(TRAINING_COPY.loadFailed);
+      session = await updateTrainingSession(organizationId, selected.id, payload);
     }
-    await replaceTrainingAttendance(
-      session.id,
-      attendance.map((row) => ({ memberId: row.memberId, status: row.status })),
-    );
+    await replaceSessionNominees(session.id, values.nomineeIds);
     return session;
   };
 
-  const handleSaveDraft = async () => {
+  const openCreate = () => {
+    setModalMode('create');
+    setModalOpen(true);
+  };
+
+  const openEditDraft = () => {
+    if (!selected || !canEditSelected) return;
+    setModalMode('edit');
+    setModalOpen(true);
+  };
+
+  const handleSaveDraft = async (values: TrainingSessionFormValues) => {
     setBusy(true);
     try {
-      const session = await persistDraft();
-      setCreating(false);
+      const session = await persistFromModal(values);
+      setModalOpen(false);
       setSelectedId(session.id);
       showToast(TRAINING_COPY.saveSuccess, 'success');
       await reload();
+      await loadAttendance(session.id);
     } catch (err) {
       showErrorToast(err instanceof Error ? err.message : TRAINING_COPY.saveFailed);
     } finally {
@@ -260,15 +248,16 @@ export const TrainingSessionsPanel: React.FC<Props> = ({
     }
   };
 
-  const handleSubmit = async () => {
+  const handleSubmit = async (values: TrainingSessionFormValues) => {
     setBusy(true);
     try {
-      const session = await persistDraft();
+      const session = await persistFromModal(values);
       await submitTrainingSession(session.id);
-      setCreating(false);
+      setModalOpen(false);
       setSelectedId(session.id);
       showToast(TRAINING_COPY.sessionSubmitSuccess, 'success');
       await reload();
+      await loadAttendance(session.id);
     } catch (err) {
       showErrorToast(err instanceof Error ? err.message : TRAINING_COPY.saveFailed);
     } finally {
@@ -296,8 +285,8 @@ export const TrainingSessionsPanel: React.FC<Props> = ({
     setBusy(true);
     try {
       await deleteTrainingSession(organizationId, selected.id);
+      setModalOpen(false);
       setSelectedId(null);
-      setCreating(false);
       showToast(TRAINING_COPY.sessionDeleteSuccess, 'success');
       await reload();
     } catch (err) {
@@ -307,7 +296,22 @@ export const TrainingSessionsPanel: React.FC<Props> = ({
     }
   };
 
-  const editing = creating || Boolean(selected);
+  const handleMarkOutcome = async (
+    memberIdToMark: string,
+    status: 'ABSENT' | 'EXCUSED',
+  ) => {
+    if (!selected) return;
+    setBusy(true);
+    try {
+      await setAttendanceOutcome(selected.id, memberIdToMark, status);
+      showToast(TRAINING_COPY.saveSuccess, 'success');
+      await loadAttendance(selected.id);
+    } catch (err) {
+      showErrorToast(err instanceof Error ? err.message : TRAINING_COPY.saveFailed);
+    } finally {
+      setBusy(false);
+    }
+  };
 
   return (
     <div className="space-y-3">
@@ -322,10 +326,7 @@ export const TrainingSessionsPanel: React.FC<Props> = ({
                   variant="ghost"
                   size="sm"
                   className="h-auto p-0 text-sm text-amber-900 underline"
-                  onClick={() => {
-                    setCreating(false);
-                    setSelectedId(s.id);
-                  }}
+                  onClick={() => setSelectedId(s.id)}
                 >
                   {s.title} · {trainingSessionStatusLabel(s.status)}
                 </Button>
@@ -391,7 +392,7 @@ export const TrainingSessionsPanel: React.FC<Props> = ({
         </Button>
         <div className="ml-auto flex items-center gap-2">
           {loading ? <InlineBusy label={TRAINING_COPY.loading} /> : null}
-          <Button variant="primary" size="sm" onClick={openCreate}>
+          <Button variant="primary" size="sm" onClick={openCreate} disabled={!memberId}>
             {TRAINING_COPY.sessionCreate}
           </Button>
         </div>
@@ -411,12 +412,9 @@ export const TrainingSessionsPanel: React.FC<Props> = ({
                     type="button"
                     variant="ghost"
                     className={`h-auto w-full justify-start px-3 py-2.5 text-left text-sm font-normal ${
-                      selectedId === s.id && !creating ? 'bg-slate-100 font-semibold' : ''
+                      selectedId === s.id ? 'bg-slate-100 font-semibold' : ''
                     }`}
-                    onClick={() => {
-                      setCreating(false);
-                      setSelectedId(s.id);
-                    }}
+                    onClick={() => setSelectedId(s.id)}
                   >
                     <span className="block truncate text-slate-900">{s.title}</span>
                     <span className="text-[11px] text-slate-500">
@@ -430,163 +428,158 @@ export const TrainingSessionsPanel: React.FC<Props> = ({
         </div>
 
         <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
-          {!editing ? (
-            <p className="text-sm text-slate-500">{TRAINING_COPY.pickCourseHint}</p>
+          {!selected ? (
+            <p className="text-sm text-slate-500">{TRAINING_COPY.sessionPickHint}</p>
           ) : (
             <>
-              {!editable && selected ? (
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <h3 className="text-base font-semibold text-slate-900">{selected.title}</h3>
+                  <p className="mt-1 text-xs text-slate-500">
+                    {trainingSessionStatusLabel(selected.status)} · {formatAckedAt(selected.held_at)}
+                    {selected.location ? ` · ${selected.location}` : ''}
+                  </p>
+                  <p className="mt-1 text-xs text-slate-500">
+                    {TRAINING_COPY.sessionConfirmProgress}: {progress.confirmed}/{progress.total}
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {canEditSelected ? (
+                    <Button variant="secondary" size="sm" onClick={openEditDraft}>
+                      {TRAINING_COPY.edit}
+                    </Button>
+                  ) : null}
+                  {canAddMissing ? (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setAddMissingOpen(true)}
+                    >
+                      {TRAINING_COPY.sessionAddMissingNominees}
+                    </Button>
+                  ) : null}
+                  {selected.status === 'APPROVED' ? (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        void (async () => {
+                          try {
+                            const rows = await listSessionAttachments(
+                              organizationId,
+                              selected.id,
+                              { includeContent: true },
+                            );
+                            setPrintAttachments(rows);
+                            setPrintOpen(true);
+                          } catch (err) {
+                            showErrorToast(
+                              err instanceof Error ? err.message : TRAINING_COPY.loadFailed,
+                            );
+                          }
+                        })();
+                      }}
+                    >
+                      {TRAINING_COPY.sessionPrint}
+                    </Button>
+                  ) : null}
+                </div>
+              </div>
+              {!canEditSelected ? (
                 <p className="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">
-                  {TRAINING_COPY.sessionReadonlyHint} · {trainingSessionStatusLabel(selected.status)}
+                  {TRAINING_COPY.sessionReadonlyHint}
                 </p>
               ) : null}
-              <FormField label={TRAINING_COPY.sessionTitleLabel}>
-                <input
-                  className={FORM_CONTROL_CLASS}
-                  value={title}
-                  disabled={!editable}
-                  onChange={(e) => setTitle(e.target.value)}
-                  placeholder={TRAINING_COPY.sessionTitlePlaceholder}
-                />
-              </FormField>
-              <FormField label={TRAINING_COPY.sessionHeldAtLabel}>
-                <input
-                  type="datetime-local"
-                  className={FORM_CONTROL_CLASS}
-                  value={heldAt}
-                  disabled={!editable}
-                  onChange={(e) => setHeldAt(e.target.value)}
-                />
-              </FormField>
-              <div className="grid gap-3 sm:grid-cols-2">
-                <FormField label={TRAINING_COPY.sessionInstructorLabel}>
-                  <select
-                    className={FORM_CONTROL_CLASS}
-                    value={instructorMemberId}
-                    disabled={!editable}
-                    onChange={(e) => setInstructorMemberId(e.target.value)}
-                  >
-                    <option value="">{TRAINING_COPY.sessionInstructorPick}</option>
-                    {members.map((m) => (
-                      <option key={m.id} value={m.id}>
-                        {m.name}
-                      </option>
-                    ))}
-                  </select>
-                </FormField>
-                <FormField label={TRAINING_COPY.sessionInstructorNameLabel}>
-                  <input
-                    className={FORM_CONTROL_CLASS}
-                    value={instructorName}
-                    disabled={!editable}
-                    onChange={(e) => setInstructorName(e.target.value)}
-                  />
-                </FormField>
-              </div>
-              <FormField label={TRAINING_COPY.sessionLocationLabel}>
-                <input
-                  className={FORM_CONTROL_CLASS}
-                  value={location}
-                  disabled={!editable}
-                  onChange={(e) => setLocation(e.target.value)}
-                  placeholder={TRAINING_COPY.sessionLocationPlaceholder}
-                />
-              </FormField>
-              <FormField label={TRAINING_COPY.sessionCourseLinkLabel}>
-                <select
-                  className={FORM_CONTROL_CLASS}
-                  value={courseId}
-                  disabled={!editable}
-                  onChange={(e) => setCourseId(e.target.value)}
-                >
-                  <option value="">{TRAINING_COPY.sessionCourseNone}</option>
-                  {courses.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.title}
-                    </option>
-                  ))}
-                </select>
-              </FormField>
-              <div className="grid gap-3 sm:grid-cols-2">
-                <FormField label={TRAINING_COPY.sessionReviewerLabel}>
-                  <select
-                    className={FORM_CONTROL_CLASS}
-                    value={reviewerId}
-                    disabled={!editable}
-                    onChange={(e) => setReviewerId(e.target.value)}
-                  >
-                    <option value="">{TRAINING_COPY.sessionPickerNone}</option>
-                    {members.map((m) => (
-                      <option key={m.id} value={m.id}>
-                        {m.name}
-                      </option>
-                    ))}
-                  </select>
-                </FormField>
-                <FormField label={TRAINING_COPY.sessionApproverLabel}>
-                  <select
-                    className={FORM_CONTROL_CLASS}
-                    value={approverId}
-                    disabled={!editable}
-                    onChange={(e) => setApproverId(e.target.value)}
-                  >
-                    <option value="">{TRAINING_COPY.sessionPickerNone}</option>
-                    {members.map((m) => (
-                      <option key={m.id} value={m.id}>
-                        {m.name}
-                      </option>
-                    ))}
-                  </select>
-                </FormField>
-              </div>
+
+              <dl className="grid gap-2 text-sm sm:grid-cols-2">
+                <div>
+                  <dt className="text-xs text-slate-500">{TRAINING_COPY.sessionInstructorLabel}</dt>
+                  <dd className="text-slate-800">
+                    {selected.instructor_name?.trim() ||
+                      (selected.instructor_member_id
+                        ? memberName(selected.instructor_member_id)
+                        : '—')}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-slate-500">{TRAINING_COPY.sessionReviewerLabel}</dt>
+                  <dd className="text-slate-800">
+                    {selected.intended_reviewer_member_id
+                      ? memberName(selected.intended_reviewer_member_id)
+                      : TRAINING_COPY.sessionPickerNone}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-slate-500">{TRAINING_COPY.sessionApproverLabel}</dt>
+                  <dd className="text-slate-800">
+                    {selected.intended_approver_member_id
+                      ? memberName(selected.intended_approver_member_id)
+                      : TRAINING_COPY.sessionPickerNone}
+                  </dd>
+                </div>
+              </dl>
 
               <div className="space-y-2 border-t border-slate-100 pt-3">
-                <h3 className="text-sm font-semibold text-slate-800">
+                <h4 className="text-sm font-semibold text-slate-800">
                   {TRAINING_COPY.sessionAttendanceLabel}
-                </h3>
-                <p className="text-xs text-slate-500">{TRAINING_COPY.sessionAttendanceHint}</p>
-                <ul className="max-h-64 space-y-1 overflow-y-auto rounded-lg border border-slate-100 p-2">
-                  {members.map((m) => {
-                    const row = attendance.find((a) => a.memberId === m.id);
-                    return (
-                      <li
-                        key={m.id}
-                        className="flex flex-wrap items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-slate-50"
-                      >
-                        <label className="inline-flex min-h-11 flex-1 items-center gap-2">
-                          <input
-                            type="checkbox"
-                            checked={Boolean(row)}
-                            disabled={!editable}
-                            onChange={() => toggleMember(m.id)}
-                          />
-                          <span>{m.name}</span>
-                        </label>
-                        {row ? (
-                          <select
-                            className="h-11 rounded-lg border border-slate-200 px-2 text-xs"
-                            value={row.status}
-                            disabled={!editable}
-                            onChange={(e) =>
-                              setStatus(m.id, e.target.value as TrainingAttendanceStatus)
-                            }
+                </h4>
+                {attendance.length === 0 ? (
+                  <p className="text-xs text-slate-500">{TRAINING_COPY.sessionNeedAttendee}</p>
+                ) : (
+                  <ul className="max-h-64 space-y-1 overflow-y-auto rounded-lg border border-slate-100 p-2">
+                    {attendance.map((row) => {
+                      const confirmed = isAttendanceConfirmed(row);
+                      return (
+                        <li
+                          key={row.id}
+                          className="flex flex-wrap items-center gap-2 rounded-md px-2 py-1.5 text-sm"
+                        >
+                          <span className="flex-1 font-medium text-slate-800">
+                            {memberName(row.member_id)}
+                          </span>
+                          <span
+                            className={`text-xs ${
+                              confirmed ? 'text-emerald-700' : 'text-amber-700'
+                            }`}
                           >
-                            <option value="PRESENT">{TRAINING_COPY.attendancePresent}</option>
-                            <option value="ABSENT">{TRAINING_COPY.attendanceAbsent}</option>
-                            <option value="EXCUSED">{TRAINING_COPY.attendanceExcused}</option>
-                          </select>
-                        ) : null}
-                      </li>
-                    );
-                  })}
-                </ul>
-                {attendance.length > 0 ? (
-                  <p className="text-xs text-slate-500">
-                    {attendance
-                      .map((a) => `${memberName(a.memberId)}(${attendanceStatusLabel(a.status)})`)
-                      .join(', ')}
-                  </p>
-                ) : null}
+                            {attendanceConfirmLabel(row)}
+                            {row.confirmed_at ? ` · ${formatAckedAt(row.confirmed_at)}` : ''}
+                          </span>
+                          {canManage && !confirmed ? (
+                            <div className="flex gap-1">
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                disabled={busy}
+                                onClick={() => void handleMarkOutcome(row.member_id, 'ABSENT')}
+                              >
+                                {TRAINING_COPY.attendanceAbsent}
+                              </Button>
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                disabled={busy}
+                                onClick={() => void handleMarkOutcome(row.member_id, 'EXCUSED')}
+                              >
+                                {TRAINING_COPY.attendanceExcused}
+                              </Button>
+                            </div>
+                          ) : null}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
               </div>
+
+              <TrainingSessionAttachmentsPanel
+                organizationId={organizationId}
+                sessionId={selected.id}
+                canEdit={canAttach}
+                uploadedBy={memberId}
+              />
 
               {canDecideSelected ? (
                 <div className="space-y-2 border-t border-slate-100 pt-3">
@@ -615,26 +608,67 @@ export const TrainingSessionsPanel: React.FC<Props> = ({
                   </div>
                 </div>
               ) : null}
-
-              {editable ? (
-                <div className="flex flex-wrap gap-2">
-                  <Button variant="secondary" disabled={busy} onClick={() => void handleSaveDraft()}>
-                    {TRAINING_COPY.sessionSaveDraft}
-                  </Button>
-                  <Button variant="primary" disabled={busy} onClick={() => void handleSubmit()}>
-                    {submitLabel}
-                  </Button>
-                  {selected && !creating ? (
-                    <Button variant="ghost" disabled={busy} onClick={() => void handleDelete()}>
-                      {TRAINING_COPY.sessionDelete}
-                    </Button>
-                  ) : null}
-                </div>
-              ) : null}
             </>
           )}
         </div>
       </div>
+
+      <TrainingSessionFormModal
+        isOpen={modalOpen}
+        mode={modalMode}
+        busy={busy}
+        organizationId={organizationId}
+        members={members}
+        courses={courses}
+        initial={modalMode === 'edit' ? selected : null}
+        initialNomineeIds={editNomineeIds}
+        onClose={() => setModalOpen(false)}
+        onSaveDraft={handleSaveDraft}
+        onSubmit={handleSubmit}
+        onDelete={modalMode === 'edit' ? handleDelete : undefined}
+      />
+
+      <OrgTreeMemberPickerModal
+        isOpen={addMissingOpen}
+        organizationId={organizationId}
+        value={lockedNomineeIds}
+        lockedIds={lockedNomineeIds}
+        title={TRAINING_COPY.sessionAddMissingNominees}
+        onClose={() => setAddMissingOpen(false)}
+        onConfirm={(ids) => {
+          void (async () => {
+            if (!selected) return;
+            const toAdd = filterNewMemberIds(ids, lockedNomineeIds);
+            if (toAdd.length === 0) {
+              setAddMissingOpen(false);
+              return;
+            }
+            setBusy(true);
+            try {
+              await addSessionNominees(selected.id, toAdd);
+              const rows = await listAttendanceForSession(organizationId, selected.id);
+              setAttendance(rows);
+              setAddMissingOpen(false);
+              showToast(TRAINING_COPY.sessionAddMissingSuccess, 'success');
+            } catch (err) {
+              showErrorToast(err instanceof Error ? err.message : TRAINING_COPY.saveFailed);
+            } finally {
+              setBusy(false);
+            }
+          })();
+        }}
+      />
+
+      {selected ? (
+        <TrainingSessionPrintView
+          isOpen={printOpen}
+          onClose={() => setPrintOpen(false)}
+          session={selected}
+          attendance={attendance}
+          attachments={printAttachments}
+          members={members}
+        />
+      ) : null}
     </div>
   );
 };

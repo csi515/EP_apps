@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { showErrorToast, showToast } from '@/shared/feedback/uiFeedback';
 import { Button } from '@/shared/components/ui/Button';
@@ -6,9 +6,12 @@ import { EmptyState } from '@/shared/components/ui/EmptyState';
 import { InlineBusy } from '@/shared/components/ui/Skeleton';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 import {
+  attendanceConfirmLabel,
   attendanceStatusLabel,
+  canConfirmSessionAttendance,
   formatAckedAt,
   isAckCurrent,
+  isAttendanceConfirmed,
   needsReAck,
   trainingStatusLabel,
 } from '../domain/trainingAckEngine';
@@ -18,6 +21,7 @@ import {
   type MyTrainingCourse,
 } from '../trainingAckService';
 import {
+  confirmMySessionAttendance,
   listMyTrainingAttendance,
   type MyTrainingAttendance,
 } from '../trainingSessionService';
@@ -61,6 +65,23 @@ export const TrainingMyView: React.FC = () => {
 
   const selected = courses.find((c) => c.id === selectedId) ?? null;
 
+  const pendingConfirm = useMemo(() => {
+    if (!memberId) return [];
+    return attendance.filter((row) =>
+      canConfirmSessionAttendance({
+        actorMemberId: memberId,
+        nominatedMemberId: row.member_id,
+        confirmedAt: row.confirmed_at,
+        sessionStatus: row.session_status,
+      }),
+    );
+  }, [attendance, memberId]);
+
+  const historyRows = useMemo(
+    () => attendance.filter((row) => isAttendanceConfirmed(row) || row.status !== 'PRESENT'),
+    [attendance],
+  );
+
   const handleAck = async (isReAck: boolean) => {
     if (!orgId || !memberId || !selected) return;
     setBusy(true);
@@ -74,6 +95,24 @@ export const TrainingMyView: React.FC = () => {
       showToast(isReAck ? TRAINING_COPY.reAckSuccess : TRAINING_COPY.ackSuccess, 'success');
     } catch (err) {
       showErrorToast(err instanceof Error ? err.message : TRAINING_COPY.ackFailed);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleConfirmAttendance = async (sessionId: string) => {
+    setBusy(true);
+    try {
+      await confirmMySessionAttendance(
+        sessionId,
+        typeof navigator !== 'undefined' ? navigator.userAgent : null,
+      );
+      showToast(TRAINING_COPY.sessionConfirmSuccess, 'success');
+      await reload();
+    } catch (err) {
+      showErrorToast(
+        err instanceof Error ? err.message : TRAINING_COPY.sessionConfirmFailed,
+      );
     } finally {
       setBusy(false);
     }
@@ -151,6 +190,41 @@ export const TrainingMyView: React.FC = () => {
       ) : (
         <div className="space-y-6">
           <section className="space-y-2">
+            <h2 className="text-sm font-semibold text-slate-800">
+              {TRAINING_COPY.myConfirmPendingTitle}
+            </h2>
+            <p className="text-xs text-slate-500">{TRAINING_COPY.sessionConfirmClickHint}</p>
+            {pendingConfirm.length === 0 ? (
+              <EmptyState title={TRAINING_COPY.myConfirmPendingEmpty} />
+            ) : (
+              <ul className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-amber-200 bg-amber-50/40">
+                {pendingConfirm.map((row) => (
+                  <li
+                    key={row.id}
+                    className="flex flex-wrap items-center gap-3 px-4 py-3"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-semibold text-slate-900">{row.session_title}</p>
+                      <p className="mt-1 text-xs text-slate-500">
+                        {TRAINING_COPY.heldAtCol}: {formatAckedAt(row.held_at)} ·{' '}
+                        {TRAINING_COPY.instructorCol}: {row.instructor_label}
+                      </p>
+                    </div>
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      disabled={busy}
+                      onClick={() => void handleConfirmAttendance(row.session_id)}
+                    >
+                      {TRAINING_COPY.sessionConfirmButton}
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
+          <section className="space-y-2">
             <h2 className="text-sm font-semibold text-slate-800">{TRAINING_COPY.tabMine}</h2>
             {courses.length === 0 ? (
               <EmptyState title={TRAINING_COPY.emptyMine} />
@@ -194,17 +268,22 @@ export const TrainingMyView: React.FC = () => {
 
           <section className="space-y-2">
             <h2 className="text-sm font-semibold text-slate-800">{TRAINING_COPY.myAttendanceTitle}</h2>
-            {attendance.length === 0 ? (
+            {historyRows.length === 0 ? (
               <EmptyState title={TRAINING_COPY.myAttendanceEmpty} />
             ) : (
               <ul className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white">
-                {attendance.map((row) => (
+                {historyRows.map((row) => (
                   <li key={row.id} className="px-4 py-3">
                     <p className="text-sm font-semibold text-slate-900">{row.session_title}</p>
                     <p className="mt-1 text-xs text-slate-500">
                       {TRAINING_COPY.heldAtCol}: {formatAckedAt(row.held_at)} ·{' '}
                       {TRAINING_COPY.instructorCol}: {row.instructor_label} ·{' '}
-                      {TRAINING_COPY.attendanceStatusCol}: {attendanceStatusLabel(row.status)}
+                      {TRAINING_COPY.attendanceStatusCol}:{' '}
+                      {isAttendanceConfirmed(row)
+                        ? `${attendanceConfirmLabel(row)}${
+                            row.confirmed_at ? ` · ${formatAckedAt(row.confirmed_at)}` : ''
+                          }`
+                        : attendanceStatusLabel(row.status)}
                     </p>
                   </li>
                 ))}

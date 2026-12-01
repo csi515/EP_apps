@@ -155,6 +155,53 @@ export function attendanceStatusLabel(status: TrainingAttendanceStatus): string 
   return '출석';
 }
 
+export function isAttendanceConfirmed(row: {
+  confirmed_at?: string | null;
+}): boolean {
+  return Boolean(row.confirmed_at);
+}
+
+export function attendanceConfirmLabel(row: {
+  confirmed_at?: string | null;
+  status: TrainingAttendanceStatus;
+}): string {
+  if (isAttendanceConfirmed(row)) {
+    if (row.status === 'ABSENT' || row.status === 'EXCUSED') {
+      return attendanceStatusLabel(row.status);
+    }
+    return '확인됨';
+  }
+  if (row.status === 'ABSENT') return '결석';
+  if (row.status === 'EXCUSED') return '공결';
+  return '확인 대기';
+}
+
+/** 지명된 본인이 클릭 참석 확인 가능 여부 */
+export function canConfirmSessionAttendance(input: {
+  actorMemberId: string;
+  nominatedMemberId: string;
+  confirmedAt: string | null | undefined;
+  sessionStatus: TrainingSessionStatus;
+}): boolean {
+  if (input.actorMemberId !== input.nominatedMemberId) return false;
+  if (input.confirmedAt) return false;
+  return (
+    input.sessionStatus === 'DRAFT' ||
+    input.sessionStatus === 'REVIEW_PENDING' ||
+    input.sessionStatus === 'APPROVAL_PENDING' ||
+    input.sessionStatus === 'APPROVED'
+  );
+}
+
+export function attendanceConfirmProgress(rows: Array<{ confirmed_at?: string | null }>): {
+  confirmed: number;
+  total: number;
+} {
+  const total = rows.length;
+  const confirmed = rows.filter((r) => isAttendanceConfirmed(r)).length;
+  return { confirmed, total };
+}
+
 export type TrainingSessionStatus =
   | 'DRAFT'
   | 'REVIEW_PENDING'
@@ -200,4 +247,82 @@ export function canDecideTrainingSession(input: {
     return input.approverMemberId === input.actorMemberId;
   }
   return false;
+}
+
+/** 비-DRAFT 세션에 manage만 누락 인원 INSERT-only 가능 */
+export function canAddSessionNominees(input: {
+  canManage: boolean;
+  status: TrainingSessionStatus;
+}): boolean {
+  if (!input.canManage) return false;
+  return (
+    input.status === 'REVIEW_PENDING' ||
+    input.status === 'APPROVAL_PENDING' ||
+    input.status === 'APPROVED'
+  );
+}
+
+/** DRAFT에서만 전체 지명 교체(replace) 허용 */
+export function canReplaceSessionNominees(status: TrainingSessionStatus): boolean {
+  return status === 'DRAFT';
+}
+
+export type TrainingAttachmentKind = 'PHOTO' | 'MATERIAL';
+
+const PHOTO_MIME = new Set(['image/jpeg', 'image/png', 'image/webp']);
+const MATERIAL_MIME = new Set([
+  'application/pdf',
+  'application/vnd.ms-powerpoint',
+  'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  'application/msword',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+]);
+
+export function validateTrainingAttachment(input: {
+  kind: TrainingAttachmentKind;
+  mimeType: string;
+  byteSize: number;
+  existingPhotoCount: number;
+  existingMaterialCount: number;
+}): { ok: true } | { ok: false; reason: string } {
+  if (input.kind === 'PHOTO') {
+    if (input.existingPhotoCount >= 2) {
+      return { ok: false, reason: '현장 사진은 최대 2장까지 첨부할 수 있습니다.' };
+    }
+    if (!PHOTO_MIME.has(input.mimeType)) {
+      return { ok: false, reason: '사진은 JPEG/PNG/WebP만 허용됩니다.' };
+    }
+    if (input.byteSize > 3 * 1024 * 1024) {
+      return { ok: false, reason: '사진 용량은 3MB 이하여야 합니다.' };
+    }
+  } else {
+    if (input.existingMaterialCount >= 10) {
+      return { ok: false, reason: '교안은 최대 10개까지 첨부할 수 있습니다.' };
+    }
+    if (!MATERIAL_MIME.has(input.mimeType)) {
+      return { ok: false, reason: '교안은 PDF/PPTX/DOCX만 허용됩니다.' };
+    }
+    if (input.byteSize > 15 * 1024 * 1024) {
+      return { ok: false, reason: '교안 용량은 15MB 이하여야 합니다.' };
+    }
+  }
+  if (input.byteSize <= 0) {
+    return { ok: false, reason: '빈 파일은 첨부할 수 없습니다.' };
+  }
+  return { ok: true };
+}
+
+/** 확인 방식 표시: 본인 전자확인 vs 관리자 처리 */
+export function attendanceConfirmMethodLabel(row: {
+  confirmed_at?: string | null;
+  confirmed_by_member_id?: string | null;
+  member_id: string;
+  status: TrainingAttendanceStatus;
+}): string {
+  if (!row.confirmed_at) return '—';
+  if (row.status === 'ABSENT' || row.status === 'EXCUSED') return '관리자 처리';
+  if (row.confirmed_by_member_id && row.confirmed_by_member_id === row.member_id) {
+    return '본인 전자확인';
+  }
+  return '관리자 처리';
 }

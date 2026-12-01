@@ -1,4 +1,9 @@
-import type { TrainingCourseStatus } from './domain/trainingAckEngine';
+import type {
+  TrainingCourseStatus,
+  TrainingSessionStatus,
+} from './domain/trainingAckEngine';
+
+export type { TrainingSessionStatus };
 
 export type TrainingCourseRow = {
   id: string;
@@ -38,12 +43,6 @@ export type MyTrainingCourse = TrainingCourseRow & {
 
 export type TrainingAttendanceStatus = 'PRESENT' | 'ABSENT' | 'EXCUSED';
 
-export type TrainingSessionStatus =
-  | 'DRAFT'
-  | 'REVIEW_PENDING'
-  | 'APPROVAL_PENDING'
-  | 'APPROVED';
-
 export type TrainingSessionRow = {
   id: string;
   organization_id: string;
@@ -72,10 +71,32 @@ export type TrainingAttendanceRow = {
   status: TrainingAttendanceStatus;
   recorded_by: string | null;
   recorded_at: string;
+  confirmed_at: string | null;
+  confirmed_by_member_id: string | null;
+  confirm_user_agent: string | null;
 };
 
 export type MyTrainingAttendance = TrainingAttendanceRow & {
   session_title: string;
   held_at: string;
   instructor_label: string;
+  session_status: TrainingSessionStatus;
+};
+
+export type TrainingAttachmentKind = 'PHOTO' | 'MATERIAL';
+
+export type TrainingSessionAttachmentRow = {
+  id: string;
+  organization_id: string;
+  session_id: string;
+  kind: TrainingAttachmentKind;
+  file_name: string;
+  mime_type: string;
+  byte_size: number;
+  storage_path: string;
+  /** list 시 생략 가능 — 미리보기용 base64 */
+  content_base64?: string | null;
+  uploaded_by: string | null;
+  uploaded_at: string;
+  created_at: string;
 };
