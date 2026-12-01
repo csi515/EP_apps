@@ -1,20 +1,15 @@
-type Replay = {
-  run: () => Promise<Response>;
-  resolve: (response: Response) => void;
-  reject: (error: unknown) => void;
-};
-
-const queue: Replay[] = [];
 const listeners = new Set<(open: boolean) => void>();
 let installed = false;
+let refreshing: Promise<boolean> | null = null;
 
 export function subscribeReAuth(listener: (open: boolean) => void): () => void {
   listeners.add(listener);
   return () => listeners.delete(listener);
 }
 
+/** @deprecated 세션 연장 모달 비활성 — 호환용 no-op */
 export function openReAuthModal(): void {
-  listeners.forEach((listener) => listener(true));
+  // 사내 상시 사용: 비밀번호 재입력 모달을 띄우지 않는다.
 }
 
 export function closeReAuthModal(): void {
@@ -28,31 +23,43 @@ export function isSessionExpiry(status: number | undefined, message?: string): b
 }
 
 export async function replayPendingRequests(): Promise<number> {
-  const pending = queue.splice(0, queue.length);
-  for (const item of pending) {
-    try {
-      item.resolve(await item.run());
-    } catch (error) {
-      item.reject(error);
-    }
-  }
-  return pending.length;
+  return 0;
 }
 
 export function discardPendingRequests(): void {
-  const pending = queue.splice(0, queue.length);
-  pending.forEach((item) => item.reject(new Error('세션 연장을 취소했습니다.')));
+  // no-op — 모달 기반 대기 큐 제거
 }
 
 function shouldIgnore(url: string): boolean {
-  return url.includes('/auth/v1/token') || url.includes('/auth/v1/logout');
+  return (
+    url.includes('/auth/v1/token') ||
+    url.includes('/auth/v1/logout') ||
+    url.includes('/api/local-auth/')
+  );
+}
+
+async function trySilentLocalRefresh(): Promise<boolean> {
+  const { isLocalAuthEnabled } = await import('@/core/auth/localAuth/isLocalAuth');
+  if (!isLocalAuthEnabled()) return false;
+  if (!refreshing) {
+    refreshing = (async () => {
+      try {
+        const { localGetSession } = await import('@/core/auth/localAuth/localAuthApi');
+        const session = await localGetSession();
+        return Boolean(session?.access_token);
+      } catch {
+        return false;
+      } finally {
+        refreshing = null;
+      }
+    })();
+  }
+  return refreshing;
 }
 
 export function installAuthInterceptor(): void {
   if (installed || typeof window === 'undefined') return;
   installed = true;
-  // E2E에서는 모든 401을 세션 모달로 가리면 원인 진단이 어려워 모달을 건너뛴다.
-  const skipReAuthModal = import.meta.env.VITE_E2E === '1';
   const original = window.fetch.bind(window);
   window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
     const request = new Request(input, init);
@@ -61,18 +68,15 @@ export function installAuthInterceptor(): void {
     }
     const response = await original(request.clone());
     if (response.status !== 401) return response;
-    if (skipReAuthModal) return response;
-    openReAuthModal();
-    return new Promise<Response>((resolve, reject) => {
-      queue.push({
-        resolve,
-        reject,
-        run: () => {
-          const replay = request.clone();
-          replay.headers.set('x-moa-replay', '1');
-          return original(replay);
-        },
-      });
-    });
+
+    // 세션 연장 모달 없이 로컬 토큰만 조용히 갱신 후 1회 재시도
+    const refreshed = await trySilentLocalRefresh();
+    if (!refreshed) return response;
+    const headers = new Headers(request.headers);
+    headers.set('x-moa-replay', '1');
+    const { getLocalAuthToken } = await import('@/core/auth/localAuth/localSessionStore');
+    const token = getLocalAuthToken();
+    if (token) headers.set('Authorization', `Bearer ${token}`);
+    return original(new Request(request, { headers }));
   };
 }

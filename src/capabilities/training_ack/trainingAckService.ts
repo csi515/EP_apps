@@ -1,3 +1,6 @@
+import { isLocalAuthEnabled } from '@/core/auth/localAuth/isLocalAuth';
+import { memberDisplayLabel } from '@/core/organizations/orgChartPrimitives';
+import { listRoleMembers } from '@/core/organizations/services/dynamicRoleService';
 import { getCoreClient } from '@/lib/supabase';
 import {
   canAcknowledgeCourse,
@@ -338,10 +341,21 @@ export async function listCourseAcknowledgments(
   return (data as TrainingAcknowledgmentRow[]) || [];
 }
 
-/** 조직 멤버 id → 표시명 (profiles.full_name) */
+/** 조직 멤버 id → 표시명 (조직도/로컬 멤버와 동일 소스) */
 export async function listTrainingMemberNameMap(
   organizationId: string,
 ): Promise<Map<string, string>> {
+  // 로컬 인증: profiles 조인 대신 app.users 기반 멤버 목록 사용
+  // (시드 membershipId가 bbbbbbbb-… 이라 full_name 없으면 칩이 전부 "bbbbbbbb"로 보임)
+  if (isLocalAuthEnabled()) {
+    const members = await listRoleMembers(organizationId);
+    return new Map(
+      members
+        .filter((m) => m.is_active !== false)
+        .map((m) => [m.id, memberDisplayLabel(m)] as const),
+    );
+  }
+
   const client = getCoreClient();
   const { data, error } = await client
     .from('organization_members')
@@ -353,13 +367,14 @@ export async function listTrainingMemberNameMap(
   if (!error && data) {
     for (const row of data as unknown as Array<Record<string, unknown>>) {
       const id = String(row.id);
+      const userId = String(row.user_id ?? '');
       const profiles = row.profiles as
         | { full_name: string | null }
         | { full_name: string | null }[]
         | null;
       const profile = Array.isArray(profiles) ? profiles[0] : profiles;
       const name = profile?.full_name?.trim();
-      map.set(id, name || id.slice(0, 8));
+      map.set(id, name || memberDisplayLabel({ user_id: userId || id }));
     }
     return map;
   }
@@ -381,12 +396,15 @@ export async function listTrainingMemberNameMap(
     nameByUser = new Map(
       ((profiles ?? []) as Array<{ id: string; full_name: string | null }>).map((p) => [
         p.id,
-        p.full_name?.trim() || p.id.slice(0, 8),
+        p.full_name?.trim() || memberDisplayLabel({ user_id: p.id }),
       ]),
     );
   }
   for (const m of rows) {
-    map.set(m.id, nameByUser.get(m.user_id) || m.id.slice(0, 8));
+    map.set(
+      m.id,
+      nameByUser.get(m.user_id) || memberDisplayLabel({ user_id: m.user_id }),
+    );
   }
   return map;
 }

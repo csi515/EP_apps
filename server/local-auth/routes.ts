@@ -397,10 +397,37 @@ export async function handleLocalAuthRequest(
         `SELECT id, email, login_id, full_name, password_hash, is_active, must_change_password FROM app.users WHERE id = $1::uuid`,
         [user.id]
       );
+      const row = full.rows[0] ?? user;
+      // 슬라이딩 갱신: 접속 시 JWT·세션 TTL을 다시 발급해 PostgREST 만료를 막는다
+      const jwt = signAccessJwt({
+        userId: row.id,
+        email: row.email ?? row.login_id ?? '',
+        fullName: row.full_name ?? undefined,
+        expiresInSeconds: getJwtTtlSeconds(),
+      });
+      if (token) {
+        await pool.query(
+          `UPDATE app.sessions SET revoked_at = NOW() WHERE token_hash = $1 AND revoked_at IS NULL`,
+          [hashSessionToken(token)],
+        );
+      }
+      await pool.query(
+        `
+        INSERT INTO app.sessions (user_id, token_hash, expires_at)
+        VALUES ($1::uuid, $2, NOW() + ($3::text)::interval)
+        ON CONFLICT (token_hash) DO UPDATE
+          SET user_id = EXCLUDED.user_id,
+              expires_at = EXCLUDED.expires_at,
+              revoked_at = NULL
+      `,
+        [row.id, hashSessionToken(jwt), getSessionTtlSqlInterval()],
+      );
+      setSessionCookie(res, jwt);
       sendJson(res, 200, {
         session: {
-          access_token: token,
-          user: toPublicUser(full.rows[0] ?? user),
+          access_token: jwt,
+          user: toPublicUser(row),
+          expires_in: getSessionTtlSeconds(),
         },
       });
       return;

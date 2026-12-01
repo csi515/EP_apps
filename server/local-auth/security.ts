@@ -5,10 +5,11 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 
 export const SESSION_COOKIE_NAME = 'ep_local_session';
 
+/** 기본 10년 — 사내 상시 로그인 유지 (명시 env가 있으면 그대로 사용) */
 const SESSION_TTL_SECONDS = (() => {
   const raw = Number(process.env.SESSION_TTL ?? process.env.EP_LOCAL_AUTH_SESSION_TTL ?? '');
   if (Number.isFinite(raw) && raw > 60) return Math.floor(raw);
-  return 14 * 24 * 60 * 60;
+  return 10 * 365 * 24 * 60 * 60;
 })();
 
 export function getSessionTtlSeconds(): number {

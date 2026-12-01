@@ -9,7 +9,6 @@ import routerBindings, {
 import { BrowserRouter, Route, Routes, Outlet, Navigate } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
-import { InPlaceReAuthModal } from "@/components/auth/InPlaceReAuthModal";
 import { installAuthInterceptor } from "@/providers/authInterceptor";
 import { AuthProvider } from "@/core/auth/AuthProvider";
 import { OrganizationProvider, useOrganization } from "@/core/organizations/OrganizationProvider";
@@ -325,7 +324,6 @@ export const App: React.FC = () => {
           <OrganizationProvider>
             <AppProvider>
               <SupabaseRoleSync />
-              <InPlaceReAuthModal />
               <AppBootstrapGate>
                 <RefineApp />
               </AppBootstrapGate>

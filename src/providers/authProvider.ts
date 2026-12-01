@@ -206,13 +206,7 @@ export const authProvider: AuthProvider = {
   },
 
   onError: async (error) => {
-    const message = String(error?.message ?? '');
-    const sessionExpired = error?.status === 401 || (/jwt/i.test(message) && /expired/i.test(message));
-    if (sessionExpired) {
-      const { openReAuthModal } = await import('./authInterceptor');
-      openReAuthModal();
-      return { error };
-    }
+    // 세션 연장(재인증) 모달은 사용하지 않는다 — 401은 호출부/인터셉터 재시도에 맡긴다.
     if (error?.status === 403) {
       return {
         logout: true,

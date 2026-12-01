@@ -27,7 +27,7 @@ export function getJwtSecret(): string {
 export function getJwtTtlSeconds(): number {
   const raw = Number(process.env.EP_JWT_TTL ?? process.env.SESSION_TTL ?? '');
   if (Number.isFinite(raw) && raw > 60) return Math.floor(raw);
-  return 14 * 24 * 60 * 60;
+  return 10 * 365 * 24 * 60 * 60;
 }
 
 /** PostgREST role claim = app_user */
