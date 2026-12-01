@@ -31,7 +31,8 @@ const navClass = ({ isActive }: { isActive: boolean }) =>
   );
 
 /**
- * 사내 업무 앱 내부 셸 — 앱별 사이드바 + 본문.
+ * 사내 업무 앱 내부 셸 — 앱별 사이드바 + 본문 (데스크탑 우선).
+ * 사이드바는 상시 표시(하단 독·모바일 전용 네비 금지). 좁은 폭은 본문 `min-w-0` + 스크롤로 유지.
  * 런처·글로벌 셸에는 쓰지 않고, 하위 경로가 있는 앱에서만 사용한다.
  */
 export function WorkAppShell({
@@ -76,8 +77,8 @@ export function WorkAppShell({
           </Link>
         </div>
       </aside>
-      {/* 페이지 거터는 WorkPageFrame이 담당 */}
-      <div className="min-w-0 flex-1">{children}</div>
+      {/* 페이지 거터는 WorkPageFrame이 담당. 좁은 폭은 가로 스크롤로 유지 */}
+      <div className="min-w-0 flex-1 overflow-x-auto">{children}</div>
     </div>
   );
 }

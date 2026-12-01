@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslate } from '@refinedev/core';
+import { Button } from '@/shared/components/ui/Button';
 import {
   describeAppPermissionEffectiveState,
   type CompanyAppAccessInput,
@@ -41,17 +42,13 @@ export function StaffAccessMyLauncherView({
     <div className="space-y-4" data-testid="staff-access-my-view">
       {canManage && onSwitchToAdmin ? (
         <div className="flex justify-end">
-          <button
-            type="button"
-            onClick={onSwitchToAdmin}
-            className="min-h-11 rounded-xl border border-indigo-200 bg-indigo-50 px-4 text-xs font-bold text-indigo-800 hover:bg-indigo-100"
-          >
+          <Button type="button" variant="outline" size="sm" onClick={onSwitchToAdmin}>
             {translate('ep.staffAccess.switchToAdmin')}
-          </button>
+          </Button>
         </div>
       ) : null}
 
-      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-2 grid-cols-2 lg:grid-cols-3">
         {apps.map((app) => {
           const state = describeAppPermissionEffectiveState(app.id, accessInput);
           const available = state === 'granted' || state === 'role';
@@ -76,7 +73,7 @@ export function StaffAccessMyLauncherView({
                 {available ? (
                   <Link
                     to={app.path}
-                    className="shrink-0 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-bold text-slate-700 hover:bg-slate-50 min-h-9 inline-flex items-center"
+                    className="inline-flex shrink-0 items-center justify-center min-h-[36px] h-9 px-3 text-xs font-semibold gap-1.5 rounded-xl border border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50"
                   >
                     {translate('ep.staffAccess.my.openApp')}
                   </Link>

@@ -42,8 +42,8 @@ assert.equal(
 
 assert.equal(
   canAccessCompanyApp('sop_risk', staffMbo),
-  false,
-  'SOP app needs safety assignment or owner'
+  true,
+  'SOP app is open to org members for view and dept collab edit'
 );
 
 assert.equal(

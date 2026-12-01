@@ -32,6 +32,10 @@ import {
 } from '@/capabilities/approval_workflow/services/approvalWorkflowService';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 import { ContentFadeIn } from '@/shared/components/ui/ContentFadeIn';
+import { Modal } from '@/shared/components/ui/Modal';
+import { Button } from '@/shared/components/ui/Button';
+import { Input } from '@/shared/components/ui/Input';
+import { FORM_CONTROL_CLASS, FormField } from '@/shared/components/ui/FormField';
 
 type Identity = { id?: string; name?: string };
 
@@ -113,7 +117,7 @@ export const SupplyRestockView: React.FC = () => {
       optimalOrderQuantity: Number(orderQty),
       unitCost: Number(unitCost),
     });
-    if (!qtyCheck.valid) {
+    if (qtyCheck.valid === false) {
       showToast(qtyCheck.error, 'error');
       return;
     }
@@ -593,156 +597,162 @@ export const SupplyRestockView: React.FC = () => {
       )}
       </ContentFadeIn>
 
-      {/* 발주서 미리보기 모달 */}
-      {activePo && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl border border-slate-100">
-            <h3 className="text-base font-extrabold text-slate-900">간이 발주서 (PO) 조립 완료</h3>
-            <textarea
-              readOnly
-              value={activePo.orderSummaryText}
-              className="w-full h-56 p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono resize-none leading-relaxed"
-            />
-            <div className="flex justify-end gap-2 pt-2">
-              <button
+      <Modal
+        isOpen={Boolean(activePo)}
+        onClose={() => setActivePo(null)}
+        title="간이 발주서 (PO) 조립 완료"
+        maxWidth="md"
+        footer={
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="outline" onClick={() => setActivePo(null)}>
+              닫기
+            </Button>
+            {activePo ? (
+              <Button
                 type="button"
-                onClick={() => setActivePo(null)}
-                className="px-4 py-2 text-xs font-semibold text-slate-500"
-              >
-                닫기
-              </button>
-              <button
-                type="button"
+                variant="primary"
                 onClick={() => handleShareOrCopy(activePo.orderSummaryText)}
-                className="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl text-xs flex items-center gap-1 shadow-xs"
+                leftIcon={<Share2 className="w-3.5 h-3.5" />}
               >
-                <Share2 className="w-3.5 h-3.5" />
-                <span>문자/카카오톡 복사 전송</span>
-              </button>
-            </div>
+                문자/카카오톡 복사 전송
+              </Button>
+            ) : null}
           </div>
-        </div>
-      )}
+        }
+      >
+        {activePo ? (
+          <textarea
+            readOnly
+            value={activePo.orderSummaryText}
+            className={`${FORM_CONTROL_CLASS} h-56 font-mono resize-none leading-relaxed`}
+          />
+        ) : null}
+      </Modal>
 
-      {/* 신규 PR 모달 */}
-      {isPrModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl border border-slate-100">
-            <h3 className="text-base font-extrabold text-slate-900">신규 구매 요청서 (PR) 기안</h3>
-            <form onSubmit={handleCreatePr} className="space-y-3.5">
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">구매 요청 제목 *</label>
-                <input
-                  type="text"
-                  value={prTitle}
-                  onChange={(e) => setPrTitle(e.target.value)}
-                  placeholder="예: 2분기 사무용품 및 세정제 정기 구매 건"
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs"
-                  required
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">예상 구매 총액 (원)</label>
-                <input
-                  type="number"
-                  value={prAmount}
-                  onChange={(e) => setPrAmount(Number(e.target.value))}
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold"
-                  required
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">구매 사유 및 필요성</label>
-                <textarea
-                  value={prJustification}
-                  onChange={(e) => setPrJustification(e.target.value)}
-                  placeholder="재고 소진에 따른 필수 구매 및 업무 중단 방지"
-                  className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs resize-none h-20"
-                />
-              </div>
-
-              <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setIsPrModalOpen(false)}
-                  className="px-4 py-2 text-xs font-semibold text-slate-500"
-                >
-                  취소
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-xs shadow-xs"
-                >
-                  요청서 등록
-                </button>
-              </div>
-            </form>
+      <Modal
+        isOpen={isPrModalOpen}
+        onClose={() => setIsPrModalOpen(false)}
+        title="신규 구매 요청서 (PR) 기안"
+        maxWidth="md"
+        intent="form"
+        dirty={prTitle.trim().length > 0 || prJustification.trim().length > 0}
+        footer={
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="outline" onClick={() => setIsPrModalOpen(false)}>
+              취소
+            </Button>
+            <Button type="submit" form="supply-restock-pr-form" variant="primary">
+              요청서 등록
+            </Button>
           </div>
-        </div>
-      )}
+        }
+      >
+        <form id="supply-restock-pr-form" onSubmit={handleCreatePr} className="space-y-3.5">
+          <FormField label="구매 요청 제목" htmlFor="supply-pr-title" required>
+            <Input
+              id="supply-pr-title"
+              type="text"
+              value={prTitle}
+              onChange={(e) => setPrTitle(e.target.value)}
+              placeholder="예: 2분기 사무용품 및 세정제 정기 구매 건"
+              inputSize="sm"
+              required
+            />
+          </FormField>
 
-      {approvalPr ? (
-        <div className="fixed inset-0 z-50 flex items-end bg-black/40 sm:items-center sm:justify-center">
-          <div className="w-full rounded-t-2xl bg-white p-5 sm:max-w-md sm:rounded-2xl">
-            <h3 className="text-base font-bold text-slate-900">구매 결재 상신</h3>
-            <p className="mt-1 text-xs text-slate-500">{approvalPr.pr_number} · {approvalPr.title}</p>
-            <div className="mt-4 space-y-3">
-              <label className="block text-xs font-bold text-slate-700">
-                검토자
-                <select
-                  aria-label="검토자"
-                  value={approvalReviewerId}
-                  onChange={(e) => setApprovalReviewerId(e.target.value)}
-                  className="mt-1 h-12 w-full rounded-xl border border-slate-200 px-3 text-sm"
-                >
-                  <option value="">검토자 선택</option>
-                  {approvalMembers.map((member) => (
-                    <option key={member.userId} value={member.userId}>
-                      {member.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="block text-xs font-bold text-slate-700">
-                최종 승인자
-                <select
-                  aria-label="최종 승인자"
-                  value={approvalApproverId}
-                  onChange={(e) => setApprovalApproverId(e.target.value)}
-                  className="mt-1 h-12 w-full rounded-xl border border-slate-200 px-3 text-sm"
-                >
-                  <option value="">최종 승인자 선택</option>
-                  {approvalMembers.map((member) => (
-                    <option key={`approver-${member.userId}`} value={member.userId}>
-                      {member.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </div>
-            <div className="mt-4 flex gap-2">
-              <button
-                type="button"
-                className="h-12 flex-1 rounded-xl border border-slate-200 text-sm font-semibold"
-                onClick={() => setApprovalPr(null)}
-                disabled={approvalBusy}
-              >
-                취소
-              </button>
-              <button
-                type="button"
-                className="h-12 flex-1 rounded-xl bg-indigo-600 text-sm font-bold text-white disabled:opacity-50"
-                onClick={() => void confirmPurchaseApproval()}
-                disabled={approvalBusy}
-              >
-                상신
-              </button>
-            </div>
+          <FormField label="예상 구매 총액 (원)" htmlFor="supply-pr-amount" required>
+            <Input
+              id="supply-pr-amount"
+              type="number"
+              value={prAmount}
+              onChange={(e) => setPrAmount(Number(e.target.value))}
+              inputSize="sm"
+              required
+            />
+          </FormField>
+
+          <FormField
+            label="구매 사유 및 필요성"
+            htmlFor="supply-pr-justification"
+            hint="재고 소진에 따른 필수 구매 및 업무 중단 방지"
+          >
+            <textarea
+              id="supply-pr-justification"
+              value={prJustification}
+              onChange={(e) => setPrJustification(e.target.value)}
+              className={`${FORM_CONTROL_CLASS} resize-none h-20`}
+            />
+          </FormField>
+        </form>
+      </Modal>
+
+      <Modal
+        isOpen={Boolean(approvalPr)}
+        onClose={() => setApprovalPr(null)}
+        title="구매 결재 상신"
+        description={
+          approvalPr ? `${approvalPr.pr_number} · ${approvalPr.title}` : undefined
+        }
+        maxWidth="md"
+        intent="form"
+        dirty={Boolean(approvalReviewerId || approvalApproverId)}
+        footer={
+          <div className="flex gap-2 w-full">
+            <Button
+              type="button"
+              variant="outline"
+              className="flex-1"
+              onClick={() => setApprovalPr(null)}
+              disabled={approvalBusy}
+            >
+              취소
+            </Button>
+            <Button
+              type="button"
+              variant="primary"
+              className="flex-1"
+              isLoading={approvalBusy}
+              onClick={() => void confirmPurchaseApproval()}
+              disabled={approvalBusy}
+            >
+              상신
+            </Button>
           </div>
+        }
+      >
+        <div className="space-y-3">
+          <FormField label="검토자" htmlFor="supply-approval-reviewer">
+            <select
+              id="supply-approval-reviewer"
+              value={approvalReviewerId}
+              onChange={(e) => setApprovalReviewerId(e.target.value)}
+              className={FORM_CONTROL_CLASS}
+            >
+              <option value="">검토자 선택</option>
+              {approvalMembers.map((member) => (
+                <option key={member.userId} value={member.userId}>
+                  {member.name}
+                </option>
+              ))}
+            </select>
+          </FormField>
+          <FormField label="최종 승인자" htmlFor="supply-approval-approver">
+            <select
+              id="supply-approval-approver"
+              value={approvalApproverId}
+              onChange={(e) => setApprovalApproverId(e.target.value)}
+              className={FORM_CONTROL_CLASS}
+            >
+              <option value="">최종 승인자 선택</option>
+              {approvalMembers.map((member) => (
+                <option key={`approver-${member.userId}`} value={member.userId}>
+                  {member.name}
+                </option>
+              ))}
+            </select>
+          </FormField>
         </div>
-      ) : null}
+      </Modal>
     </WorkPageFrame>
   );
 };

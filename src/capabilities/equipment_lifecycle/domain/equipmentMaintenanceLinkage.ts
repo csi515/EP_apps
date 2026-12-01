@@ -34,9 +34,7 @@ export type EquipmentMaintenancePersistAssessment =
         | 'organizationRequired'
         | 'supabaseNotConfigured'
         | 'invalidDraft';
-      draftReason?: EquipmentBreakdownDraftAssessment extends { ok: false; reason: infer R }
-        ? R
-        : never;
+      draftReason?: Extract<EquipmentBreakdownDraftAssessment, { ok: false }>['reason'];
     };
 
 export type MaintenanceChecklistEmergencyCreateValues = {
@@ -219,7 +217,7 @@ export function assessEquipmentMaintenancePersist(
     return { ok: false, reason: 'organizationRequired' };
   }
   const draftCheck = assessEquipmentBreakdownDraft(draft);
-  if (!draftCheck.ok) {
+  if (draftCheck.ok === false) {
     return { ok: false, reason: 'invalidDraft', draftReason: draftCheck.reason };
   }
   return { ok: true };

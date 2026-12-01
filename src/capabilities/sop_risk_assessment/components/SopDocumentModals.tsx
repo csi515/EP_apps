@@ -5,9 +5,20 @@ import {
   getNextSequenceNumber,
   PRESET_DEPARTMENTS,
 } from '../domain/sopNumberingAndAuditEngine';
-import { deriveDepartmentCode, type SopDepartmentOption } from '../domain/sopDepartmentFilter';
+import {
+  allocateUniqueDepartmentCodes,
+  deriveDepartmentCode,
+  type SopDepartmentOption,
+} from '../domain/sopDepartmentFilter';
 import { readDocumentBody } from '../domain/sopStepDocument';
 import type { RevisionRow } from '../services/riskAssessmentApprovalService';
+import { Button, Modal } from '@/shared/components/ui';
+import { FORM_CONTROL_CLASS, FormField } from '@/shared/components/ui/FormField';
+import { Input } from '@/shared/components/ui/Input';
+import { userFacingErrorMessage } from '@/shared/errors/userFacingError';
+import { SOP_RISK_UI_COPY } from '../ui/sopRiskUiCopy';
+
+const PROCESS_NAME_MAX = 64;
 
 type NewDocProps = {
   open: boolean;
@@ -40,8 +51,12 @@ export const SopNewDocumentModal: React.FC<NewDocProps> = ({
     }));
   }, [departments]);
 
+  const codeById = useMemo(() => allocateUniqueDepartmentCodes(options), [options]);
+
   const [departmentId, setDepartmentId] = useState('');
   const [processName, setProcessName] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     if (!open) return;
@@ -50,92 +65,114 @@ export const SopNewDocumentModal: React.FC<NewDocProps> = ({
       options[0]?.id ||
       '';
     setDepartmentId(preferred);
+    setError(null);
+    setBusy(false);
   }, [open, options, preferredDepartmentId]);
 
-  if (!open) return null;
-
   const selected = options.find((item) => item.id === departmentId) ?? options[0];
-  const deptCode = selected ? deriveDepartmentCode(selected) : 'GEN';
+  const deptCode = selected
+    ? codeById.get(selected.id) ?? deriveDepartmentCode(selected)
+    : 'GEN';
   const deptName = selected?.name ?? deptCode;
   const realDepartmentId =
     selected && !selected.id.startsWith('preset:') ? selected.id : null;
   const docNoPreview = generateSopDocNo(deptCode, getNextSequenceNumber(existingDocNos, deptCode));
 
+  const dirty = Boolean(processName.trim() || departmentId);
+
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      data-testid="sop-risk-create-dialog"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+    <Modal
+      isOpen={open}
+      onClose={onClose}
+      title="신규 공정 표준(SOP) 등록 & 채번"
+      maxWidth="lg"
+      intent="form"
+      dirty={dirty}
+      footer={
+        <div className="flex w-full justify-end gap-2">
+          <Button type="button" variant="outline" onClick={onClose} disabled={busy}>
+            취소
+          </Button>
+          <Button type="submit" form="sop-risk-create-form" data-testid="sop-risk-create-submit" isLoading={busy}>
+            초안 만들기
+          </Button>
+        </div>
+      }
     >
       <form
-        data-testid="sop-risk-create-form"
-        className="w-full max-w-lg rounded-3xl bg-white p-6 shadow-2xl"
+        id="sop-risk-create-form"
+        data-testid="sop-risk-create-dialog"
+        className="space-y-3"
         onSubmit={(event) => {
           event.preventDefault();
-          if (!processName.trim() || !selected) return;
+          if (!selected) return;
+          const name = processName.trim();
+          if (!name) {
+            setError('공정 / 작업 명칭을 입력해 주세요.');
+            return;
+          }
+          if (name.length > PROCESS_NAME_MAX) {
+            setError(SOP_RISK_UI_COPY.processNameTooLong);
+            return;
+          }
+          setBusy(true);
+          setError(null);
           void onCreate({
             departmentId: realDepartmentId,
             deptCode,
             deptName,
-            processName: processName.trim(),
+            processName: name,
           })
             .then(() => {
               setProcessName('');
+              setError(null);
               onClose();
             })
-            .catch(() => undefined);
+            .catch((cause) => setError(userFacingErrorMessage(cause)))
+            .finally(() => setBusy(false));
         }}
       >
-        <h3 className="text-lg font-black text-slate-900">신규 공정 표준(SOP) 등록 & 채번</h3>
-        <label className="mt-4 block text-xs font-bold text-slate-600">
-          소속 부서
+        <FormField label="소속 부서" htmlFor="sop-create-dept">
           <select
-            className="mt-1 h-11 w-full rounded-xl border border-slate-300 px-3 text-sm"
+            id="sop-create-dept"
+            className={FORM_CONTROL_CLASS}
             value={departmentId}
             onChange={(event) => setDepartmentId(event.target.value)}
             required
           >
             {options.map((item) => (
               <option key={item.id} value={item.id}>
-                [{deriveDepartmentCode(item)}] {item.name}
+                [{codeById.get(item.id) ?? deriveDepartmentCode(item)}] {item.name}
               </option>
             ))}
           </select>
-        </label>
+        </FormField>
         {departments.length === 0 ? (
-          <p className="mt-2 text-xs text-amber-700">
+          <p className="text-xs text-amber-700">
             조직도에 부서가 없어 예시 부서 코드를 사용합니다. 조직 설정에서 부서를 등록하면 실제 부서로
             채번됩니다.
           </p>
         ) : null}
-        <p className="mt-3 rounded-xl bg-indigo-50 px-3 py-2 text-sm font-black text-indigo-700">
+        <p className="rounded-xl bg-indigo-50 px-3 py-2 text-sm font-black text-indigo-700">
           {docNoPreview} (최초 제정 Rev.00)
         </p>
-        <label className="mt-3 block text-xs font-bold text-slate-600">
-          공정 / 작업 명칭
-          <input
+        <FormField label="공정 / 작업 명칭" htmlFor="sop-create-process" required>
+          <Input
+            id="sop-create-process"
             required
+            maxLength={PROCESS_NAME_MAX}
             data-testid="sop-risk-create-process-name"
-            className="mt-1 h-11 w-full rounded-xl border border-slate-300 px-3 text-sm"
             value={processName}
             onChange={(event) => setProcessName(event.target.value)}
           />
-        </label>
-        <div className="mt-4 flex justify-end gap-2">
-          <button type="button" className="h-11 rounded-xl border border-slate-200 px-4 text-sm font-bold" onClick={onClose}>
-            취소
-          </button>
-          <button
-            type="submit"
-            data-testid="sop-risk-create-submit"
-            className="h-11 rounded-xl bg-indigo-600 px-4 text-sm font-bold text-white"
-          >
-            초안 만들기
-          </button>
-        </div>
+        </FormField>
+        {error ? (
+          <p className="rounded-xl bg-rose-50 px-3 py-2 text-sm font-semibold text-rose-800" role="alert">
+            {error}
+          </p>
+        ) : null}
       </form>
-    </div>
+    </Modal>
   );
 };
 
@@ -145,7 +182,7 @@ type ReviseProps = {
   processName: string;
   nextVersion: number;
   onClose: () => void;
-  onRevise: (reason: string) => Promise<void>;
+  onRevise: (reason: string, occasional: boolean) => Promise<void>;
 };
 
 export const SopReviseModal: React.FC<ReviseProps> = ({
@@ -157,46 +194,89 @@ export const SopReviseModal: React.FC<ReviseProps> = ({
   onRevise,
 }) => {
   const [reason, setReason] = useState('');
-  if (!open) return null;
+  const [occasional, setOccasional] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
   return (
-    <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+    <Modal
+      isOpen={open}
+      onClose={onClose}
+      title="작업표준 개정 기안 (Audit Trail 승인)"
+      description={`${docNo} ${processName} · 다음 차수 ${formatRevisionNo(nextVersion - 1)}`}
+      maxWidth="lg"
+      intent="form"
+      dirty={Boolean(reason.trim())}
+      footer={
+        <div className="flex w-full justify-end gap-2">
+          <Button type="button" variant="outline" onClick={onClose} disabled={busy}>
+            취소
+          </Button>
+          <Button type="submit" form="sop-revise-form" isLoading={busy}>
+            개정 초안 만들기
+          </Button>
+        </div>
+      }
+    >
       <form
-        className="w-full max-w-lg rounded-3xl bg-white p-6 shadow-2xl"
+        id="sop-revise-form"
+        className="space-y-3"
         onSubmit={(event) => {
           event.preventDefault();
           if (reason.trim().length < 4) return;
-          void onRevise(reason.trim())
+          setBusy(true);
+          setError(null);
+          void onRevise(reason.trim(), occasional)
             .then(() => {
               setReason('');
+              setOccasional(false);
               onClose();
             })
-            .catch(() => undefined);
+            .catch((cause) => setError(userFacingErrorMessage(cause)))
+            .finally(() => setBusy(false));
         }}
       >
-        <h3 className="text-lg font-black text-slate-900">작업표준 개정 기안 (Audit Trail 승인)</h3>
-        <p className="mt-3 text-sm text-slate-600">
-          {docNo} {processName} · 다음 차수 {formatRevisionNo(nextVersion - 1)}
-        </p>
-        <p className="mt-1 text-xs text-slate-500">개정은 초안으로 열리고, 검토·승인 후에만 확정됩니다.</p>
-        <textarea
-          required
-          minLength={4}
-          rows={4}
-          className="mt-3 w-full rounded-xl border border-slate-300 p-3 text-sm"
-          placeholder="개정 사유"
-          value={reason}
-          onChange={(event) => setReason(event.target.value)}
-        />
-        <div className="mt-4 flex justify-end gap-2">
-          <button type="button" className="h-11 rounded-xl border border-slate-200 px-4 text-sm font-bold" onClick={onClose}>
-            취소
-          </button>
-          <button type="submit" className="h-11 rounded-xl bg-indigo-600 px-4 text-sm font-bold text-white">
-            개정 초안 만들기
-          </button>
-        </div>
+        <p className="text-xs text-slate-500">개정은 초안으로 열리고, 검토·승인 후에만 확정됩니다.</p>
+        <fieldset className="space-y-2">
+          <legend className="text-xs font-bold text-slate-600">개정 유형</legend>
+          <label className="flex min-h-[44px] items-center gap-2 text-sm font-semibold text-slate-800">
+            <input
+              type="radio"
+              name="revision-type"
+              checked={!occasional}
+              onChange={() => setOccasional(false)}
+            />
+            {SOP_RISK_UI_COPY.revisionPeriodic}
+          </label>
+          <label className="flex min-h-[44px] items-center gap-2 text-sm font-semibold text-slate-800">
+            <input
+              type="radio"
+              name="revision-type"
+              checked={occasional}
+              onChange={() => setOccasional(true)}
+            />
+            {SOP_RISK_UI_COPY.revisionOccasional}
+          </label>
+        </fieldset>
+        <FormField label="개정 사유" htmlFor="sop-revise-reason" required>
+          <textarea
+            id="sop-revise-reason"
+            required
+            minLength={4}
+            rows={4}
+            className={`${FORM_CONTROL_CLASS} min-h-[6rem] resize-none`}
+            placeholder="개정 사유"
+            value={reason}
+            onChange={(event) => setReason(event.target.value)}
+          />
+        </FormField>
+        {error ? (
+          <p className="rounded-xl bg-rose-50 px-3 py-2 text-sm font-semibold text-rose-800" role="alert">
+            {error}
+          </p>
+        ) : null}
       </form>
-    </div>
+    </Modal>
   );
 };
 
@@ -217,46 +297,49 @@ export const SopHistoryModal: React.FC<HistoryProps> = ({
   onClose,
   onOpen,
 }) => {
-  if (!open) return null;
   return (
-    <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-      <div className="max-h-[80vh] w-full max-w-2xl overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl">
-        <h3 className="text-lg font-black text-slate-900">제·개정 이력 추적 (Audit Trail History)</h3>
-        <p className="text-xs text-slate-500">
-          {docNo} · {processName}
-        </p>
-        <div className="mt-4 space-y-3">
-          {revisions.length === 0 ? <p className="text-sm text-slate-500">승인된 개정 스냅샷이 없습니다.</p> : null}
-          {revisions.map((revision) => {
-            const snapshot = readDocumentBody(revision.snapshot_payload);
+    <Modal
+      isOpen={open}
+      onClose={onClose}
+      title="제·개정 이력"
+      description={`${docNo} ${processName}`}
+      maxWidth="lg"
+      footer={
+        <div className="flex w-full justify-end">
+          <Button type="button" variant="outline" onClick={onClose}>
+            닫기
+          </Button>
+        </div>
+      }
+    >
+      <ul className="max-h-80 space-y-2 overflow-y-auto">
+        {revisions.length === 0 ? (
+          <li className="rounded-xl border border-dashed border-slate-200 px-3 py-4 text-sm text-slate-500">
+            승인된 개정이 없습니다.
+          </li>
+        ) : (
+          revisions.map((revision) => {
+            const body = readDocumentBody(revision.snapshot_payload);
             return (
-              <article key={revision.id} className="rounded-2xl border border-slate-200 p-4">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-black text-indigo-700">
-                    v{revision.version} · {formatRevisionNo(revision.version - 1)}
-                  </span>
-                  <span className="text-xs text-slate-400">{revision.revision_type}</span>
-                </div>
-                <p className="mt-2 text-sm font-bold text-slate-800">{revision.revision_reason}</p>
-                <p className="mt-1 text-xs text-slate-500">작업 단계 {snapshot.steps.length}개</p>
+              <li key={revision.id}>
                 <button
                   type="button"
-                  className="mt-3 h-11 rounded-lg bg-indigo-600 px-3 text-xs font-bold text-white"
+                  className="flex w-full items-center justify-between rounded-xl border border-slate-200 px-3 py-3 text-left hover:bg-slate-50"
                   onClick={() => {
                     onOpen(revision.version);
                     onClose();
                   }}
                 >
-                  해당 시점 열람
+                  <span className="text-sm font-bold text-slate-900">
+                    v{revision.version} {formatRevisionNo(revision.version - 1)} · {revision.revision_type}
+                  </span>
+                  <span className="text-xs text-slate-500">{body.steps.length}단계</span>
                 </button>
-              </article>
+              </li>
             );
-          })}
-        </div>
-        <button type="button" className="mt-4 h-11 w-full rounded-2xl border border-slate-200 text-sm font-bold" onClick={onClose}>
-          닫기
-        </button>
-      </div>
-    </div>
+          })
+        )}
+      </ul>
+    </Modal>
   );
 };

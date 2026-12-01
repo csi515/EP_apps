@@ -193,30 +193,6 @@ export function shouldShowOccasionalReviewBadge(input: {
   return input.occasionalReviewRequired || input.hasLinkedIncident;
 }
 
-/**
- * 작업자 재서약 필요 여부 (개정 버전 미확인)
- */
-export function requiresWorkerRepledge(input: {
-  approvedVersion: number;
-  lastPledgedVersion: number | null;
-  departmentMatches: boolean;
-}): boolean {
-  if (!input.departmentMatches) return false;
-  if (input.approvedVersion < 1) return false;
-  return (input.lastPledgedVersion ?? 0) < input.approvedVersion;
-}
-
-/**
- * 당일 작업 출결/티켓 활성화 가능 여부 (재서약 Fail-Closed)
- */
-export function canActivateDailyWorkTicket(input: {
-  hasPendingRepledge: boolean;
-  repledgeCompletedToday: boolean;
-}): boolean {
-  if (!input.hasPendingRepledge) return true;
-  return input.repledgeCompletedToday;
-}
-
 export function formatApprovalStepLabel(step: ApprovalStepState): string {
   const names: Record<StepType, string> = {
     DRAFT: '작성',

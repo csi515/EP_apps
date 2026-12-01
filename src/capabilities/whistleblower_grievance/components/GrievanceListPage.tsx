@@ -23,6 +23,8 @@ import { EmptyState } from '@/shared/components/ui/EmptyState';
 import { InlineBusy } from '@/shared/components/ui/Skeleton';
 import { Modal } from '@/shared/components/ui/Modal';
 import { Button } from '@/shared/components/ui/Button';
+import { Input } from '@/shared/components/ui/Input';
+import { FORM_CONTROL_CLASS, FormField } from '@/shared/components/ui/FormField';
 import { AccessDeniedBanner } from '@/pages/settings/DynamicRoleSettingsPage';
 import { getCoreClient } from '@/lib/supabase';
 
@@ -518,17 +520,19 @@ export const GrievanceListPage: React.FC<GrievanceListPageProps> = ({ mode = 'mi
                           </>
                         ) : null}
                         {isHandler ? (
-                          <button
+                          <Button
                             type="button"
+                            variant="outline"
+                            size="sm"
                             onClick={() => {
                               setSelectedTicket(r);
                               setFeedbackText(r.investigation_feedback || '');
                               setReplyModalOpen(true);
                             }}
-                            className="inline-flex min-h-11 items-center gap-1 rounded border px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                            leftIcon={<MessageSquare className="h-3.5 w-3.5" aria-hidden />}
                           >
-                            <MessageSquare className="h-3.5 w-3.5" aria-hidden /> 회신
-                          </button>
+                            회신
+                          </Button>
                         ) : null}
                       </div>
                     </td>
@@ -554,49 +558,75 @@ export const GrievanceListPage: React.FC<GrievanceListPageProps> = ({ mode = 'mi
         ) : null}
       </ContentFadeIn>
 
-      {replyModalOpen && selectedTicket && isHandler ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-lg space-y-4 rounded-xl bg-white p-6">
-            <h2 className="flex items-center gap-2 text-lg font-bold text-rose-700">
-              <MessageSquare className="h-5 w-5" aria-hidden />
-              [{selectedTicket.ticket_code}] 조치 회신
-            </h2>
-            <div className="space-y-1 rounded-lg bg-slate-50 p-3 text-xs">
+      <Modal
+        isOpen={replyModalOpen && Boolean(selectedTicket) && isHandler}
+        onClose={() => setReplyModalOpen(false)}
+        title={selectedTicket ? `[${selectedTicket.ticket_code}] 조치 회신` : '조치 회신'}
+        maxWidth="lg"
+        intent="form"
+        dirty={feedbackText.trim().length > 0}
+        footer={
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="outline" onClick={() => setReplyModalOpen(false)}>
+              취소
+            </Button>
+            <Button type="submit" form="grievance-reply-form" variant="success">
+              조치 완료 회신
+            </Button>
+          </div>
+        }
+      >
+        {selectedTicket ? (
+          <>
+            <div className="mb-3 space-y-1 rounded-lg bg-slate-50 p-3 text-xs">
               <p className="font-semibold text-slate-800">제목: {selectedTicket.subject_title}</p>
               <p className="whitespace-pre-wrap text-slate-600">{selectedTicket.incident_content}</p>
             </div>
-            <form onSubmit={handleReply} className="space-y-3">
-              <label className="block text-xs font-semibold text-slate-600">
-                조치 회신문 *
+            <form id="grievance-reply-form" onSubmit={handleReply} className="space-y-3">
+              <FormField label="조치 회신문" htmlFor="grievance-reply-text" required>
                 <textarea
+                  id="grievance-reply-text"
                   value={feedbackText}
                   onChange={(e) => setFeedbackText(e.target.value)}
-                  className="mt-1 w-full rounded-lg border px-3 py-2 text-sm"
+                  className={`${FORM_CONTROL_CLASS} resize-none`}
                   rows={4}
                   required
                 />
-              </label>
-              <div className="flex justify-end gap-2 pt-2">
-                <button type="button" onClick={() => setReplyModalOpen(false)} className="min-h-11 rounded-lg border px-4 text-sm">
-                  취소
-                </button>
-                <button type="submit" className="min-h-11 rounded-lg bg-emerald-600 px-4 text-sm font-medium text-white">
-                  조치 완료 회신
-                </button>
-              </div>
+              </FormField>
             </form>
-          </div>
-        </div>
-      ) : null}
+          </>
+        ) : null}
+      </Modal>
 
-      {isModalOpen ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-md space-y-4 rounded-xl bg-white p-6">
-            <h2 className="flex items-center gap-2 text-xl font-bold text-rose-600">
-              <ShieldCheck className="h-5 w-5" aria-hidden />
-              {editingRecord ? `건의 수정 (${editingRecord.ticket_code})` : '새 건의 작성'}
-            </h2>
-            <form onSubmit={(e) => void handleComposeSubmit(e)} className="space-y-4">
+      <Modal
+        isOpen={isModalOpen}
+        onClose={() => {
+          setIsModalOpen(false);
+          resetComposeForm();
+        }}
+        title={editingRecord ? `건의 수정 (${editingRecord.ticket_code})` : '새 건의 작성'}
+        maxWidth="md"
+        intent="form"
+        dirty={title.trim().length > 0 || content.trim().length > 0 || pin.trim().length > 0}
+        footer={
+          <div className="flex justify-end gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                setIsModalOpen(false);
+                resetComposeForm();
+              }}
+            >
+              취소
+            </Button>
+            <Button type="submit" form="grievance-compose-form" variant="primary">
+              {editingRecord ? '저장' : '접수'}
+            </Button>
+          </div>
+        }
+      >
+        <form id="grievance-compose-form" onSubmit={(e) => void handleComposeSubmit(e)} className="space-y-4">
               {!editingRecord ? (
                 <fieldset>
                   <legend className="mb-1 text-xs font-semibold text-slate-600">접수 방식 *</legend>
@@ -626,71 +656,53 @@ export const GrievanceListPage: React.FC<GrievanceListPageProps> = ({ mode = 'mi
                   기명 건의 · 접수 대기 상태에서만 수정할 수 있습니다.
                 </p>
               )}
-              <label className="block text-xs font-semibold text-slate-600">
-                분류 *
-                <select
-                  value={category}
-                  onChange={(e) => setCategory(e.target.value as GrievanceCategory)}
-                  className="mt-1 w-full rounded-lg border px-3 py-2 text-sm"
-                >
-                  <option value="WORKPLACE_HARASSMENT">직장 내 괴롭힘</option>
-                  <option value="SEXUAL_HARASSMENT">성희롱/성추행</option>
-                  <option value="FRAUD_EMBEZZLEMENT">횡령 및 부정회계</option>
-                  <option value="SAFETY_VIOLATION">안전 보건 위반</option>
-                  <option value="GENERAL_GRIEVANCE">일반 근무조건 고충</option>
-                </select>
-              </label>
-              <label className="block text-xs font-semibold text-slate-600">
-                제목 *
-                <input
-                  type="text"
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  className="mt-1 w-full rounded-lg border px-3 py-2 text-sm"
-                  required
-                />
-              </label>
-              <label className="block text-xs font-semibold text-slate-600">
-                내용 (10자 이상) *
-                <textarea
-                  value={content}
-                  onChange={(e) => setContent(e.target.value)}
-                  className="mt-1 w-full rounded-lg border px-3 py-2 text-sm"
-                  rows={4}
-                  required
-                />
-              </label>
-              {!editingRecord && visibility === 'anonymous' ? (
-                <label className="block text-xs font-semibold text-slate-600">
-                  사후 조회용 PIN (4자리 이상) *
-                  <input
-                    type="password"
-                    value={pin}
-                    onChange={(e) => setPin(e.target.value)}
-                    className="mt-1 w-full rounded-lg border px-3 py-2 font-mono text-sm tracking-widest"
-                    required
-                  />
-                </label>
-              ) : null}
-              <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsModalOpen(false);
-                    resetComposeForm();
-                  }}
-                  className="min-h-11 rounded-lg border px-4 text-sm"
-                >
-                  취소
-                </button>
-                <button type="submit" className="min-h-11 rounded-lg bg-rose-600 px-4 text-sm font-medium text-white">
-                  {editingRecord ? '저장' : '접수'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      ) : null}
+          <FormField label="분류" htmlFor="grievance-category" required>
+            <select
+              id="grievance-category"
+              value={category}
+              onChange={(e) => setCategory(e.target.value as GrievanceCategory)}
+              className={FORM_CONTROL_CLASS}
+            >
+              <option value="WORKPLACE_HARASSMENT">직장 내 괴롭힘</option>
+              <option value="SEXUAL_HARASSMENT">성희롱/성추행</option>
+              <option value="FRAUD_EMBEZZLEMENT">횡령 및 부정회계</option>
+              <option value="SAFETY_VIOLATION">안전 보건 위반</option>
+              <option value="GENERAL_GRIEVANCE">일반 근무조건 고충</option>
+            </select>
+          </FormField>
+          <FormField label="제목" htmlFor="grievance-title" required>
+            <Input
+              id="grievance-title"
+              type="text"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              required
+            />
+          </FormField>
+          <FormField label="내용 (10자 이상)" htmlFor="grievance-content" required>
+            <textarea
+              id="grievance-content"
+              value={content}
+              onChange={(e) => setContent(e.target.value)}
+              className={`${FORM_CONTROL_CLASS} resize-none`}
+              rows={4}
+              required
+            />
+          </FormField>
+          {!editingRecord && visibility === 'anonymous' ? (
+            <FormField label="사후 조회용 PIN (4자리 이상)" htmlFor="grievance-pin" required>
+              <Input
+                id="grievance-pin"
+                type="password"
+                value={pin}
+                onChange={(e) => setPin(e.target.value)}
+                className="font-mono tracking-widest"
+                required
+              />
+            </FormField>
+          ) : null}
+        </form>
+      </Modal>
 
       <Modal
         isOpen={Boolean(issuedReceipt)}
@@ -728,25 +740,25 @@ export const GrievanceListPage: React.FC<GrievanceListPageProps> = ({ mode = 'mi
         }
       >
         <form onSubmit={(e) => void handleInquirySubmit(e)} className="space-y-3">
-          <label className="block text-xs font-semibold text-slate-600">
-            접수코드 *
-            <input
+          <FormField label="접수코드" htmlFor="grievance-inquiry-code" required>
+            <Input
+              id="grievance-inquiry-code"
               value={inquiryTicketCode}
               onChange={(e) => setInquiryTicketCode(e.target.value)}
-              className="mt-1 min-h-[44px] w-full rounded-lg border px-3 text-sm font-mono"
+              className="font-mono"
               placeholder="G-0001"
               required
             />
-          </label>
-          <label className="block text-xs font-semibold text-slate-600">
-            익명 PIN (익명 제보 시)
-            <input
+          </FormField>
+          <FormField label="익명 PIN (익명 제보 시)" htmlFor="grievance-inquiry-pin">
+            <Input
+              id="grievance-inquiry-pin"
               type="password"
               value={inquiryPin}
               onChange={(e) => setInquiryPin(e.target.value)}
-              className="mt-1 min-h-[44px] w-full rounded-lg border px-3 font-mono text-sm tracking-widest"
+              className="font-mono tracking-widest"
             />
-          </label>
+          </FormField>
           {inquiryError ? <p className="text-sm text-rose-600">{inquiryError}</p> : null}
           {inquiryResult ? (
             <div className="space-y-1 rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm">

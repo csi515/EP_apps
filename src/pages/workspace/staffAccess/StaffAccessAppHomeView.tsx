@@ -216,26 +216,25 @@ export function StaffAccessAppHomeView({
               (m) => getMemberFeatureTriState(opt.key, m.feature_permissions) === 'granted'
             ).length;
             return (
-              <button
+              <Button
                 key={opt.key}
                 type="button"
                 role="option"
                 aria-selected={active}
+                variant={active ? 'secondary' : 'outline'}
                 disabled={busy}
-                onClick={() => setFeatureKey(opt.key)}
-                className={`min-h-11 shrink-0 snap-start rounded-xl border px-3 py-2 text-left transition-all active:scale-[0.98] ${
-                  active
-                    ? 'border-indigo-500 bg-indigo-50 ring-2 ring-indigo-200'
-                    : 'border-slate-200 bg-white hover:border-slate-300'
+                className={`min-h-11 h-auto shrink-0 snap-start flex-col items-start px-3 py-2 text-left ${
+                  active ? 'border-indigo-500 bg-indigo-50 ring-2 ring-indigo-200' : ''
                 }`}
+                onClick={() => setFeatureKey(opt.key)}
               >
                 <span className="block text-xs font-bold text-slate-900">
                   {translate(opt.labelKey, opt.label)}
                 </span>
-                <span className="mt-0.5 block text-[10px] text-slate-500">
+                <span className="mt-0.5 block text-[10px] font-normal text-slate-500">
                   {translate('ep.members.bulk.grantedCount', { granted: count })}
                 </span>
-              </button>
+              </Button>
             );
           })}
         </div>
@@ -318,12 +317,13 @@ export function StaffAccessAppHomeView({
                 : 'unset';
               return (
                 <li key={member.id} className="flex items-center gap-1">
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
                     disabled={busy}
                     onClick={() => toggleMember(member.id)}
-                    className={`flex min-w-0 flex-1 min-h-11 items-center gap-3 rounded-lg px-2 py-2 text-left transition-colors ${
-                      checked ? 'bg-indigo-50 ring-1 ring-indigo-200' : 'hover:bg-slate-50'
+                    className={`flex h-auto min-h-11 min-w-0 flex-1 items-center justify-start gap-3 rounded-lg px-2 py-2 text-left font-normal ${
+                      checked ? 'bg-indigo-50 ring-1 ring-indigo-200' : ''
                     }`}
                   >
                     {checked ? (
@@ -357,16 +357,18 @@ export function StaffAccessAppHomeView({
                         {translate('ep.members.bulk.badgeNone')}
                       </span>
                     )}
-                  </button>
+                  </Button>
                   {selectedFeature?.appId ? (
-                    <button
+                    <Button
                       type="button"
+                      variant="ghost"
+                      size="sm"
                       disabled={busy}
+                      className="shrink-0 text-[11px] text-indigo-700"
                       onClick={() => onOpenMember(member.id, selectedFeature.appId!)}
-                      className="shrink-0 min-h-11 rounded-lg px-2 text-[11px] font-bold text-indigo-700 hover:bg-indigo-50"
                     >
                       {translate('ep.staffAccess.home.openMember')}
-                    </button>
+                    </Button>
                   ) : null}
                 </li>
               );

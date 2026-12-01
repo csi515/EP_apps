@@ -41,7 +41,7 @@ async function run() {
 
   const list = [
     pass({ id: 'p1', customerId: 'c1', usedSessions: 9, totalSessions: 10 }),
-    pass({ id: 'p2', customerId: 'c1', usedSessions: 0, totalSessions: 5, expiresAt: '2026-12-01' }),
+    pass({ id: 'p2', customerId: 'c1', usedSessions: 0, totalSessions: 5, expiresAt: '2026-12-31' }),
   ];
   assert.equal(hasNonCancelledPassEntitlement(list, 'c1'), true);
 

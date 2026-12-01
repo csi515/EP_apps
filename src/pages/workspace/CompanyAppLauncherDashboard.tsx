@@ -7,7 +7,6 @@ import {
   Bus,
   ShieldAlert,
   HeartHandshake,
-  UtensilsCrossed,
   Package,
   ClipboardList,
   GraduationCap,
@@ -238,7 +237,7 @@ export const CompanyAppLauncherDashboard: React.FC<{
         title: `안전·SOP 결재 대기 ${sopPendingCount}건`,
         requester: '위험성평가',
         timeAgo: '',
-        to: '/workspace/sop-risk',
+        to: '/workspace/sop-risk?tab=inbox',
         domainLabel: 'sop_risk',
       },
       ...workflowItems,
@@ -306,14 +305,6 @@ export const CompanyAppLauncherDashboard: React.FC<{
         icon: <HeartHandshake className={iconCls} />,
         gradient: 'from-pink-500 to-rose-600',
         requiredAnyCapability: ['volunteer_activity'],
-      },
-      {
-        id: 'meal_survey',
-        to: '/workspace/meal-survey',
-        label: '식수인원 조사',
-        icon: <UtensilsCrossed className={iconCls} />,
-        gradient: 'from-lime-500 to-green-600',
-        requiredAnyCapability: ['meal_survey'],
       },
       {
         id: 'supply_restock',
@@ -478,7 +469,7 @@ export const CompanyAppLauncherDashboard: React.FC<{
             ) : null}
           </div>
         ) : (
-          <div className="grid grid-cols-5 gap-2.5">
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
             {appTiles.map((app) => (
               <Link
                 key={app.id}

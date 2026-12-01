@@ -175,7 +175,7 @@ export const MaintenanceChecklistManagementView: React.FC = () => {
       showToast(MAINTENANCE_CAPA_UI_COPY.missingDraft, 'error');
       return;
     }
-    if (!capaPersistAssessment.ok) {
+    if (capaPersistAssessment.ok === false) {
       showToast(MAINTENANCE_CAPA_UI_COPY[capaPersistAssessment.reason], 'error');
       return;
     }

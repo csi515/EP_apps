@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { formatSlotBadge, weekDates } from '../domain/weekStrip';
-import { ResponsiveTable } from '@/components/common/ResponsiveTable';
+import { ResponsiveTable } from '@/shared/components/ui';
 import { ActionableEmptyState } from '@/components/common/ActionableEmptyState';
 import {
   getBusinessStartOfDay,
@@ -59,12 +59,8 @@ export function ScheduleCalendarPage() {
         />
       ) : (
       <ResponsiveTable
-        rows={rows}
-        rowKey={(slot) => slot.time}
-        renderCard={(slot) => {
-          const badge = formatSlotBadge(slot.time, slot.remaining, slot.capacity);
-          return <p className={`min-h-12 text-sm font-bold ${badge.closed ? 'text-rose-600' : 'text-emerald-600'}`}>{badge.label}</p>;
-        }}
+        data={rows}
+        keyExtractor={(slot) => slot.time}
         columns={[
           { key: 'time', header: '시간', render: (slot) => slot.time },
           {

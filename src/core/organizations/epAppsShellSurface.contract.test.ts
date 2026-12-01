@@ -76,6 +76,11 @@ assert.doesNotMatch(industryShell, /title: '관리'/);
 const workAppShell = read('src/shared/components/layout/WorkAppShell.tsx');
 assert.match(workAppShell, /data-testid="work-app-shell"/);
 assert.match(workAppShell, /사내 업무 앱/);
+assert.match(workAppShell, /데스크탑 우선|상시 표시/);
+assert.doesNotMatch(workAppShell, /MobileBottomDock|ModuleBottomNav/);
+assert.doesNotMatch(workAppShell, /\bmd:hidden\b|\blg:hidden\b/);
+const moduleSidebar = read('src/shared/components/layout/ModuleSidebar.tsx');
+assert.match(moduleSidebar, /미사용|신규 마운트 금지/);
 for (const rel of [
   'src/pages/workspace/WorkspaceShuttlePage.tsx',
   'src/pages/workspace/WorkspaceMealSurveyPage.tsx',
@@ -85,6 +90,11 @@ for (const rel of [
 ] as const) {
   assert.match(read(rel), /WorkAppShell/, `${rel} must use WorkAppShell`);
 }
+
+const workPageSpacing = read('src/shared/components/ui/workPageSpacing.ts');
+assert.match(workPageSpacing, /WORK_PAGE_GUTTER_CLASS/);
+assert.match(workPageSpacing, /px-4/);
+assert.doesNotMatch(workPageSpacing, /px-2/);
 
 const orgAdmin = read('src/pages/workspace/OrgAdminHubPage.tsx');
 assert.match(orgAdmin, /\/workspace\/organization/);
@@ -123,7 +133,8 @@ assertNoMobileOnlyBreakpoints(login, 'LoginPage');
 
 const launcher = read('src/pages/workspace/CompanyAppLauncherDashboard.tsx');
 assertNoMobileOnlyBreakpoints(launcher, 'CompanyAppLauncherDashboard');
-assert.match(launcher, /grid-cols-5/);
+assert.match(launcher, /lg:grid-cols-5/);
+assert.match(launcher, /WorkPageFrame/);
 assert.doesNotMatch(launcher, /직급·권한|사업장 설정|id: 'settings'|id: 'roles'|id: 'org_settings'/);
 assert.doesNotMatch(launcher, /id: 'maintenance'|\/workspace\/maintenance/);
 assert.match(launcher, /헤더 계정 메뉴|\/org-admin/);

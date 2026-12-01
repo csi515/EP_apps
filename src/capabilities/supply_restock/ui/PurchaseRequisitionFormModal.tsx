@@ -1,16 +1,15 @@
 import React, { useState } from 'react';
 import {
-  X,
-  FileText,
   Plus,
   Trash2,
-  Search,
-  Building2,
-  Calendar,
   AlertCircle,
   Sparkles,
   ShoppingBag,
 } from 'lucide-react';
+import { Modal } from '@/shared/components/ui/Modal';
+import { Button } from '@/shared/components/ui/Button';
+import { Input } from '@/shared/components/ui/Input';
+import { FORM_CONTROL_CLASS, FormField } from '@/shared/components/ui/FormField';
 import {
   createPurchaseRequisition,
   lookupItemProcurementHistory,
@@ -115,8 +114,6 @@ export const PurchaseRequisitionFormModal: React.FC<PurchaseRequisitionFormModal
     },
   ]);
 
-  if (!isOpen) return null;
-
   const handleAddItem = () => {
     setItems((prev) => [
       ...prev,
@@ -192,32 +189,32 @@ export const PurchaseRequisitionFormModal: React.FC<PurchaseRequisitionFormModal
     0
   );
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4 overflow-y-auto">
-      <div className="bg-white rounded-2xl shadow-2xl max-w-3xl w-full overflow-hidden border border-slate-200 animate-in fade-in zoom-in-95 duration-150 my-8">
-        {/* 헤더 */}
-        <div className="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="p-2 bg-amber-500/20 text-amber-400 rounded-xl">
-              <FileText className="w-5 h-5" />
-            </div>
-            <div>
-              <h2 className="text-base font-bold text-white">신규 구매 요청서 (PR) 작성</h2>
-              <p className="text-xs text-slate-400">
-                1단계: 부서별 구매 요청 & 구매 사유(Justification) 필수 기안
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
+  const formDirty =
+    justification.trim().length > 0 ||
+    requesterName !== '현장 담당자' ||
+    items.some((item) => item.itemName.trim().length > 0 || item.sku.trim().length > 0);
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-5 max-h-[80vh] overflow-y-auto">
+  return (
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="신규 구매 요청서 (PR) 작성"
+      description="1단계: 부서별 구매 요청 & 구매 사유(Justification) 필수 기안"
+      maxWidth="2xl"
+      intent="form"
+      dirty={formDirty}
+      footer={
+        <div className="flex items-center justify-end gap-2">
+          <Button type="button" variant="outline" onClick={onClose}>
+            취소
+          </Button>
+          <Button type="submit" form="purchase-requisition-form" variant="primary">
+            구매 요청서(PR) 상신
+          </Button>
+        </div>
+      }
+    >
+      <form id="purchase-requisition-form" onSubmit={handleSubmit} className="space-y-5">
           {errorMessage && (
             <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl text-xs flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0 text-rose-500" />
@@ -227,53 +224,41 @@ export const PurchaseRequisitionFormModal: React.FC<PurchaseRequisitionFormModal
 
           {/* 1. 기본 요청 정보 */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">
-                신청 부서 <span className="text-rose-500">*</span>
-              </label>
-              <div className="relative">
-                <Building2 className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
-                <select
-                  value={department}
-                  onChange={(e) => setDepartment(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2 text-xs border border-slate-200 rounded-xl bg-white focus:outline-hidden focus:ring-2 focus:ring-amber-500"
-                >
-                  {DEFAULT_DEPARTMENTS.map((dept) => (
-                    <option key={dept} value={dept}>
-                      {dept}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
+            <FormField label="신청 부서" htmlFor="pr-department" required>
+              <select
+                id="pr-department"
+                value={department}
+                onChange={(e) => setDepartment(e.target.value)}
+                className={FORM_CONTROL_CLASS}
+              >
+                {DEFAULT_DEPARTMENTS.map((dept) => (
+                  <option key={dept} value={dept}>
+                    {dept}
+                  </option>
+                ))}
+              </select>
+            </FormField>
 
-            <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">
-                신청자 성명 <span className="text-rose-500">*</span>
-              </label>
-              <input
+            <FormField label="신청자 성명" htmlFor="pr-requester" required>
+              <Input
+                id="pr-requester"
                 type="text"
                 value={requesterName}
                 onChange={(e) => setRequesterName(e.target.value)}
                 placeholder="예: 홍길동 책임"
-                className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-amber-500"
+                inputSize="sm"
               />
-            </div>
+            </FormField>
 
-            <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">
-                희망 납기일 <span className="text-rose-500">*</span>
-              </label>
-              <div className="relative">
-                <Calendar className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
-                <input
-                  type="date"
-                  value={targetDeliveryDate}
-                  onChange={(e) => setTargetDeliveryDate(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2 text-xs border border-slate-200 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-amber-500"
-                />
-              </div>
-            </div>
+            <FormField label="희망 납기일" htmlFor="pr-delivery-date" required>
+              <Input
+                id="pr-delivery-date"
+                type="date"
+                value={targetDeliveryDate}
+                onChange={(e) => setTargetDeliveryDate(e.target.value)}
+                inputSize="sm"
+              />
+            </FormField>
           </div>
 
           {/* 2. ★ 필수 구매 사유 (Justification) */}
@@ -304,14 +289,9 @@ export const PurchaseRequisitionFormModal: React.FC<PurchaseRequisitionFormModal
                   품목번호(SKU)나 품목명을 입력하면 과거 구매처 및 직전 단가가 자동 연동됩니다.
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={handleAddItem}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition"
-              >
-                <Plus className="w-3.5 h-3.5" />
+              <Button type="button" variant="secondary" size="sm" onClick={handleAddItem} leftIcon={<Plus className="w-3.5 h-3.5" />}>
                 품목 추가
-              </button>
+              </Button>
             </div>
 
             <div className="space-y-2.5">
@@ -323,13 +303,16 @@ export const PurchaseRequisitionFormModal: React.FC<PurchaseRequisitionFormModal
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-slate-600">품목 #{idx + 1}</span>
                     {items.length > 1 && (
-                      <button
+                      <Button
                         type="button"
+                        variant="ghost"
+                        size="icon-sm"
+                        aria-label="품목 삭제"
                         onClick={() => handleRemoveItem(idx)}
-                        className="text-slate-400 hover:text-rose-500 transition p-1"
+                        className="text-slate-400 hover:text-rose-500"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
-                      </button>
+                      </Button>
                     )}
                   </div>
 
@@ -346,14 +329,16 @@ export const PurchaseRequisitionFormModal: React.FC<PurchaseRequisitionFormModal
                           placeholder="예: BOLT-M8-SUS"
                           className="w-full px-2 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-hidden focus:ring-1 focus:ring-amber-500"
                         />
-                        <button
+                        <Button
                           type="button"
+                          variant="secondary"
+                          size="icon-sm"
                           title="과거 구매 이력 매칭"
                           onClick={() => handleAutoFillHistory(idx, item.sku || item.itemName)}
-                          className="px-2 py-1 bg-amber-100 hover:bg-amber-200 text-amber-800 rounded-lg text-xs font-bold transition flex items-center justify-center shrink-0"
+                          className="shrink-0 bg-amber-100 hover:bg-amber-200 text-amber-800"
                         >
                           <Sparkles className="w-3.5 h-3.5" />
-                        </button>
+                        </Button>
                       </div>
                     </div>
 
@@ -434,24 +419,7 @@ export const PurchaseRequisitionFormModal: React.FC<PurchaseRequisitionFormModal
             </span>
           </div>
 
-          {/* 버튼 액션 */}
-          <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2 text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-xl transition"
-            >
-              취소
-            </button>
-            <button
-              type="submit"
-              className="px-5 py-2 text-xs font-bold text-white bg-slate-900 hover:bg-black rounded-xl shadow-xs transition"
-            >
-              구매 요청서(PR) 상신
-            </button>
-          </div>
         </form>
-      </div>
-    </div>
+    </Modal>
   );
 };

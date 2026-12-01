@@ -3,6 +3,8 @@ export * from './domain/trainingAckEngine';
 export * from './resources';
 export * from './setupSchema';
 export * from './trainingAckService';
+export * from './trainingSessionService';
 export * from './ui/TrainingAccessGate';
 export * from './ui/TrainingMyView';
 export * from './ui/TrainingManagePage';
+export * from './ui/TrainingSessionsPanel';

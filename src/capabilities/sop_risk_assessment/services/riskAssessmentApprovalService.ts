@@ -1,3 +1,4 @@
+import { getSession } from '@/core/auth/services/authService';
 import { getCoreClient } from '@/lib/supabase/client';
 import type { Json } from '@/lib/supabase/database.types';
 import { generateSopDocNo, getNextSequenceNumber } from '../domain/sopNumberingAndAuditEngine';
@@ -5,12 +6,27 @@ import {
   addStep,
   buildSnapshotPayload,
   emptyDocumentBody,
+  mergeSnapshotWithAuditMeta,
   readDocumentBody,
   type RejectionNote,
   type SopDocumentBody,
 } from '../domain/sopStepDocument';
+import { mapSopRiskRpcError } from '../ui/sopRiskUiCopy';
 
 export { listOrgMembers } from './listOrgMembers';
+
+const PROCESS_NAME_MAX = 64;
+
+function throwMappedRpc(error: { message?: string } | null): never {
+  throw new Error(mapSopRiskRpcError(error?.message ?? '요청에 실패했습니다.'));
+}
+
+async function requireSessionUserId(): Promise<string> {
+  const session = await getSession();
+  const userId = session?.user?.id?.trim();
+  if (!userId) throw new Error('로그인이 필요합니다.');
+  return userId;
+}
 
 export type RiskAssessmentRow = {
   id: string;
@@ -61,7 +77,7 @@ export async function listMyPendingApprovalLines(userId: string): Promise<Approv
     .eq('assignee_id', userId)
     .eq('action_status', 'WAIT')
     .order('created_at', { ascending: false });
-  if (error) throw new Error(error.message);
+  if (error) throwMappedRpc(error);
   return (data ?? []) as ApprovalLineRow[];
 }
 
@@ -72,7 +88,7 @@ export async function listRiskAssessments(organizationId: string): Promise<RiskA
     .select('*')
     .eq('organization_id', organizationId)
     .order('updated_at', { ascending: false });
-  if (error) throw new Error(error.message);
+  if (error) throwMappedRpc(error);
   return (data ?? []) as RiskAssessmentRow[];
 }
 
@@ -83,7 +99,7 @@ export async function listApprovalLines(assessmentId: string): Promise<ApprovalL
     .select('*')
     .eq('assessment_id', assessmentId)
     .order('step_order', { ascending: true });
-  if (error) throw new Error(error.message);
+  if (error) throwMappedRpc(error);
   return (data ?? []) as ApprovalLineRow[];
 }
 
@@ -94,7 +110,7 @@ export async function listRevisions(assessmentId: string): Promise<RevisionRow[]
     .select('*')
     .eq('assessment_id', assessmentId)
     .order('version', { ascending: true });
-  if (error) throw new Error(error.message);
+  if (error) throwMappedRpc(error);
   return (data ?? []) as RevisionRow[];
 }
 
@@ -104,7 +120,7 @@ export async function submitForReview(assessmentId: string, reviewerId: string):
     p_assessment_id: assessmentId,
     p_reviewer_id: reviewerId,
   });
-  if (error) throw new Error(error.message);
+  if (error) throwMappedRpc(error);
 }
 
 export async function approveStep(input: {
@@ -122,7 +138,7 @@ export async function approveStep(input: {
     p_signature: input.signature,
     p_next_assignee_id: input.nextAssigneeId ?? null,
   });
-  if (error) throw new Error(error.message);
+  if (error) throwMappedRpc(error);
 }
 
 export async function rejectStep(input: {
@@ -136,7 +152,7 @@ export async function rejectStep(input: {
     p_step_order: input.stepOrder,
     p_reject_reason: input.rejectReason,
   });
-  if (error) throw new Error(error.message);
+  if (error) throwMappedRpc(error);
 }
 
 export async function reviseAssessment(input: {
@@ -150,18 +166,7 @@ export async function reviseAssessment(input: {
     p_revision_type: input.revisionType,
     p_revision_reason: input.revisionReason,
   });
-  if (error) throw new Error(error.message);
-}
-
-export async function listPendingRepledges(userId: string) {
-  const client = getCoreClient();
-  const { data, error } = await client
-    .from('risk_assessment_worker_repledges' as never)
-    .select('*')
-    .eq('worker_user_id', userId)
-    .is('pledged_at', null);
-  if (error) throw new Error(error.message);
-  return data ?? [];
+  if (error) throwMappedRpc(error);
 }
 
 function asJson(value: Record<string, unknown>): Json {
@@ -177,8 +182,12 @@ export async function createDraftRiskAssessment(input: {
   existingDocNos: readonly string[];
 }): Promise<RiskAssessmentRow> {
   const client = getCoreClient();
-  const { data: userData, error: userError } = await client.auth.getUser();
-  if (userError || !userData.user) throw new Error(userError?.message || '로그인이 필요합니다.');
+  const userId = await requireSessionUserId();
+  const processName = input.processName.trim();
+  if (!processName) throw new Error('공정 / 작업 명칭을 입력해 주세요.');
+  if (processName.length > PROCESS_NAME_MAX) {
+    throw new Error(`공정 / 작업 명칭은 ${PROCESS_NAME_MAX}자 이내로 입력해 주세요.`);
+  }
 
   const deptCode = (input.deptCode || 'GEN').trim().toUpperCase();
   const docNo = generateSopDocNo(
@@ -200,16 +209,16 @@ export async function createDraftRiskAssessment(input: {
       organization_id: input.organizationId,
       department_id: input.departmentId,
       document_no: docNo,
-      title: input.processName.trim(),
-      process_name: input.processName.trim(),
+      title: processName.slice(0, 128),
+      process_name: processName,
       current_version: 1,
       status: 'DRAFT',
-      created_by: userData.user.id,
+      created_by: userId,
       snapshot_payload: asJson(snapshot),
     })
     .select('*')
     .single();
-  if (error) throw new Error(error.message);
+  if (error) throwMappedRpc(error);
   return data as RiskAssessmentRow;
 }
 
@@ -227,7 +236,7 @@ export async function deleteDraftRiskAssessment(assessmentId: string): Promise<v
     .delete()
     .eq('id', assessmentId)
     .eq('status', 'DRAFT');
-  if (error) throw new Error(error.message);
+  if (error) throwMappedRpc(error);
 }
 
 export async function saveDraftRiskAssessment(input: {
@@ -241,19 +250,26 @@ export async function saveDraftRiskAssessment(input: {
     .select('snapshot_payload')
     .eq('id', input.assessmentId)
     .maybeSingle();
-  if (current.error) throw new Error(current.error.message);
-  const previous = readDocumentBody(current.data?.snapshot_payload);
+  if (current.error) throwMappedRpc(current.error);
+  const previousSnapshot = current.data?.snapshot_payload;
+  const previous = readDocumentBody(previousSnapshot);
   const title = input.processName.trim();
+  if (title.length > PROCESS_NAME_MAX) {
+    throw new Error(`공정 / 작업 명칭은 ${PROCESS_NAME_MAX}자 이내로 입력해 주세요.`);
+  }
   const { data, error } = await client
     .from('risk_assessments')
     .update({
-      title,
+      title: title.slice(0, 128),
       process_name: title,
       snapshot_payload: asJson(
-        buildSnapshotPayload({
-          ...input.body,
-          rejectionHistory: mergeRejectionHistory(input.body.rejectionHistory, previous.rejectionHistory),
-        })
+        mergeSnapshotWithAuditMeta(
+          buildSnapshotPayload({
+            ...input.body,
+            rejectionHistory: mergeRejectionHistory(input.body.rejectionHistory, previous.rejectionHistory),
+          }),
+          previousSnapshot,
+        )
       ),
       updated_at: new Date().toISOString(),
     })
@@ -261,15 +277,6 @@ export async function saveDraftRiskAssessment(input: {
     .eq('status', 'DRAFT')
     .select('*')
     .single();
-  if (error) throw new Error(error.message);
+  if (error) throwMappedRpc(error);
   return data as RiskAssessmentRow;
-}
-
-export async function completeRepledge(repledgeId: string, signature: string): Promise<void> {
-  const client = getCoreClient();
-  const { error } = await client.rpc('complete_risk_assessment_repledge', {
-    p_repledge_id: repledgeId,
-    p_signature: signature,
-  });
-  if (error) throw new Error(error.message);
 }

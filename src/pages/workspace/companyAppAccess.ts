@@ -1,7 +1,6 @@
 import { isOrgAdmin } from '@/core/auth/permissionsRole';
 import {
   canAccessRndPortal,
-  canManageMealSurvey,
   canManageOfficeSupplyRequest,
   canManageResourceCatalog,
   canManageRiskAssessments,
@@ -33,7 +32,6 @@ export const COMPANY_APP_LEGACY_MANAGER_FEATURE_KEYS: Partial<
   shuttle: 'shuttle:manage',
   office_supply: 'office_supply_request:manage',
   supply_restock: 'supply_restock:manage',
-  meal_survey: 'meal_survey:manage',
   training: 'training_ack:manage',
   sop_risk: 'safety:manage',
 };
@@ -47,7 +45,6 @@ export const COMPANY_APP_ACCESS_LABELS: Record<string, string> = {
   'company_app:sop_risk': '작업표준·위험성평가 앱',
   'company_app:grievances': '노경 건의함 앱',
   'company_app:volunteer': '봉사활동 앱',
-  'company_app:meal_survey': '식수인원 조사 앱',
   'company_app:office_supply': '사무용품 취합 앱',
   'company_app:supply_restock': '소모품 안전재고 앱',
   'company_app:training': '교육관리 앱',
@@ -57,7 +54,6 @@ export const COMPANY_APP_ACCESS_LABELS: Record<string, string> = {
   'shuttle:manage': '통근셔틀 담당',
   'office_supply_request:manage': '사무용품 담당',
   'supply_restock:manage': '소모품 안전재고 담당',
-  'meal_survey:manage': '식수조사 담당',
   'training_ack:manage': '교육관리 담당',
   'safety:manage': '현장 안전/SOP 담당',
 };
@@ -142,12 +138,6 @@ export const COMPANY_APP_FEATURE_ASSIGNMENT_OPTIONS: readonly CompanyAppFeatureA
       'volunteer'
     ),
     buildOption(
-      companyAppAccessFeatureKey('meal_survey'),
-      '식수인원 조사 앱 이용',
-      '식수 조사 앱 진입',
-      'meal_survey'
-    ),
-    buildOption(
       companyAppAccessFeatureKey('office_supply'),
       '사무용품 취합 앱 이용',
       '소모품 신청 앱 진입',
@@ -179,7 +169,6 @@ export const COMPANY_APP_FEATURE_ASSIGNMENT_OPTIONS: readonly CompanyAppFeatureA
       '소모품 안전재고 담당',
       '안전재고 품목·간이 발주·구매요청 관리'
     ),
-    buildOption('meal_survey:manage', '식수인원 조사 담당', '식사 슬롯·식수 현황 관리'),
     buildOption('training_ack:manage', '교육관리 담당', '교육 작성·배정·이수 로그 관리'),
     buildOption('safety:manage', '현장 안전/SOP 담당', '위험성평가 및 작업표준 관리'),
   ] as const;
@@ -238,13 +227,12 @@ function roleGrantsCompanyApp(appId: PublishedCompanyAppId, member: AccessMember
     case 'shuttle':
       return canManageShuttleRoutes(member) || true;
     case 'sop_risk':
-      return canManageRiskAssessments(member);
+      // 조직 멤버는 조회·부서 공동편집, 관리 권한은 문서 ACL에서 추가 적용
+      return canManageRiskAssessments(member) || true;
     case 'grievances':
       return Boolean(effective.grievances_manage || effective['feedbacks:read_all']);
     case 'volunteer':
       return canManageVolunteer(member) || true;
-    case 'meal_survey':
-      return canManageMealSurvey(member) || true;
     case 'office_supply':
       return canManageOfficeSupplyRequest(member) || true;
     case 'supply_restock':

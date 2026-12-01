@@ -12,6 +12,10 @@ import { showToast } from '@/shared/feedback/uiFeedback';
 import { filterRowsByMemberDepartmentScope } from '@/core/organizations/departmentScope';
 import { Pagination } from '@/shared/components/ui/Pagination';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
+import { Button } from '@/shared/components/ui/Button';
+import { Input } from '@/shared/components/ui/Input';
+import { FilterTabs } from '@/shared/components/ui/FilterTabs';
+import { FORM_CONTROL_CLASS, FormField } from '@/shared/components/ui/FormField';
 import { useWorkspaceMemberScope } from './useWorkspaceMemberScope';
 
 type ResourceTypeRow = {
@@ -255,29 +259,17 @@ export const WorkspaceResourcesPage: React.FC = () => {
         </p>
       </div>
 
-      <div className="flex flex-wrap gap-2">
-        {(
-          (canManage
-            ? (['bookings', 'catalog', 'instances'] as TabId[])
-            : (['bookings'] as TabId[]))
-        ).map((id) => (
-          <button
-            key={id}
-            type="button"
-            className={`min-h-12 rounded-xl border px-5 text-sm font-medium ${
-              tab === id
-                ? 'border-indigo-600 bg-indigo-50 text-indigo-800'
-                : 'border-slate-200 bg-white'
-            }`}
-            onClick={() => {
-              setTab(id);
-              if (id !== 'bookings') clearBookingEntry();
-            }}
-          >
-            {tabLabel[id]}
-          </button>
-        ))}
-      </div>
+      <FilterTabs
+        tabs={(canManage
+          ? (['bookings', 'catalog', 'instances'] as TabId[])
+          : (['bookings'] as TabId[])
+        ).map((id) => ({ id, label: tabLabel[id] }))}
+        active={tab}
+        onChange={(id) => {
+          setTab(id);
+          if (id !== 'bookings') clearBookingEntry();
+        }}
+      />
 
       {tab === 'bookings' ? (
         <section className="space-y-4">
@@ -301,14 +293,10 @@ export const WorkspaceResourcesPage: React.FC = () => {
           ) : (
             <>
               <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={clearBookingEntry}
-                  className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700"
-                >
+                <Button type="button" variant="outline" size="sm" onClick={clearBookingEntry}>
                   <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
                   예약 선택으로
-                </button>
+                </Button>
                 <h2 className="text-sm font-bold text-slate-900">{BOOKING_ENTRY_TITLE[bookingEntry]}</h2>
               </div>
               {orgId ? (
@@ -333,22 +321,27 @@ export const WorkspaceResourcesPage: React.FC = () => {
         <section className="mx-auto w-full max-w-3xl space-y-4">
           {canManage ? (
             <form onSubmit={handleAddType} className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4">
-              <label className="block text-sm font-medium">자원 종류 추가</label>
-              <input
-                className="min-h-12 w-full rounded-xl border border-slate-200 px-3"
-                placeholder="예: 법인차량, 건강관리실 A"
-                value={typeName}
-                onChange={(e) => setTypeName(e.target.value)}
-              />
-              <select
-                className="min-h-12 w-full rounded-xl border border-slate-200 px-3"
-                value={bookingCategory}
-                onChange={(e) => setBookingCategory(e.target.value as ResourceCategory)}
-              >
-                <option value="vehicle">차량</option>
-                <option value="health_room">건강관리실</option>
-                <option value="meeting_room">회의실</option>
-              </select>
+              <p className="text-sm font-medium text-slate-900">자원 종류 추가</p>
+              <FormField label="명칭" htmlFor="resource-type-name">
+                <Input
+                  id="resource-type-name"
+                  placeholder="예: 법인차량, 건강관리실 A"
+                  value={typeName}
+                  onChange={(e) => setTypeName(e.target.value)}
+                />
+              </FormField>
+              <FormField label="예약 카테고리" htmlFor="resource-booking-category">
+                <select
+                  id="resource-booking-category"
+                  className={FORM_CONTROL_CLASS}
+                  value={bookingCategory}
+                  onChange={(e) => setBookingCategory(e.target.value as ResourceCategory)}
+                >
+                  <option value="vehicle">차량</option>
+                  <option value="health_room">건강관리실</option>
+                  <option value="meeting_room">회의실</option>
+                </select>
+              </FormField>
               <label className="flex min-h-12 items-center gap-2 text-sm text-slate-500">
                 <input
                   type="checkbox"
@@ -358,9 +351,9 @@ export const WorkspaceResourcesPage: React.FC = () => {
                 />
                 예약 시 결재 필요 (v1에서는 저장만, 예약은 즉시 확정)
               </label>
-              <button type="submit" className="min-h-12 w-full rounded-xl bg-indigo-600 text-white font-medium">
+              <Button type="submit" className="w-full">
                 등록
-              </button>
+              </Button>
             </form>
           ) : (
             <p className="text-sm text-slate-500">
@@ -379,9 +372,10 @@ export const WorkspaceResourcesPage: React.FC = () => {
                   </p>
                 </div>
                 {canManage ? (
-                  <button
+                  <Button
                     type="button"
-                    className="min-h-12 rounded-xl border border-rose-200 px-4 text-sm text-rose-700"
+                    variant="destructive"
+                    size="sm"
                     onClick={() =>
                       deleteType(
                         { resource: 'resource_types', id: row.id, meta: { schema: 'core' } },
@@ -390,7 +384,7 @@ export const WorkspaceResourcesPage: React.FC = () => {
                     }
                   >
                     삭제
-                  </button>
+                  </Button>
                 ) : null}
               </li>
             ))}
@@ -416,9 +410,10 @@ export const WorkspaceResourcesPage: React.FC = () => {
       {tab === 'instances' ? (
         <section className="mx-auto w-full max-w-3xl space-y-4">
           <select
-            className="min-h-12 w-full rounded-xl border border-slate-200 px-3"
+            className={FORM_CONTROL_CLASS}
             value={selectedKind ?? ''}
             onChange={(e) => setSelectedKind(e.target.value || null)}
+            aria-label="자원 종류 선택"
           >
             <option value="">자원 종류 선택</option>
             {filteredTypes.map((t) => (
@@ -430,15 +425,13 @@ export const WorkspaceResourcesPage: React.FC = () => {
 
           {selectedKind && canManage ? (
             <form onSubmit={(e) => void handleAddInstance(e)} className="flex gap-2">
-              <input
-                className="min-h-12 flex-1 rounded-xl border border-slate-200 px-3"
+              <Input
+                className="flex-1"
                 placeholder="인스턴스 이름 (예: 1호 법인차)"
                 value={instanceName}
                 onChange={(e) => setInstanceName(e.target.value)}
               />
-              <button type="submit" className="min-h-12 rounded-xl bg-slate-900 px-4 text-white text-sm">
-                추가
-              </button>
+              <Button type="submit">추가</Button>
             </form>
           ) : null}
           {selectedKind ? (

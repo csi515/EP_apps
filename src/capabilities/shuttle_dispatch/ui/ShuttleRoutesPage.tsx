@@ -11,6 +11,8 @@ import {
   type ShuttleStopDraft,
 } from '../domain/shuttleRosterEngine';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
+import { Modal } from '@/shared/components/ui/Modal';
+import { Button } from '@/shared/components/ui/Button';
 import {
   ShuttleRouteScheduleModal,
   type ScheduleRouteDraft,
@@ -506,29 +508,29 @@ export const ShuttleRoutesPage: React.FC = () => {
           onSave={(draft) => void saveSchedule(draft)}
         />
 
-        {deleteConfirm ? (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-            <div className="w-full max-w-md rounded-2xl bg-white p-4">
-              <h2 className="text-lg font-bold text-rose-700">노선 삭제</h2>
-              <p className="mt-2 text-sm text-slate-600">
-                「{deleteConfirm.name}」을 삭제하면 연결된 정류장이 함께 삭제되고, 탑승 등록의 노선·정류장 참조는
-                해제됩니다.
-              </p>
-              <div className="mt-4 flex justify-end gap-2">
-                <button type="button" className="min-h-11 px-4" onClick={() => setDeleteConfirm(null)}>
-                  취소
-                </button>
-                <button
-                  type="button"
-                  className="min-h-11 rounded-lg bg-rose-600 px-4 text-white"
-                  onClick={confirmDeleteRoute}
-                >
-                  삭제
-                </button>
-              </div>
+        <Modal
+          isOpen={Boolean(deleteConfirm)}
+          onClose={() => setDeleteConfirm(null)}
+          title="노선 삭제"
+          maxWidth="md"
+          footer={
+            <div className="flex justify-end gap-2">
+              <Button type="button" variant="outline" onClick={() => setDeleteConfirm(null)}>
+                취소
+              </Button>
+              <Button type="button" variant="destructive" onClick={confirmDeleteRoute}>
+                삭제
+              </Button>
             </div>
-          </div>
-        ) : null}
+          }
+        >
+          {deleteConfirm ? (
+            <p className="text-sm text-slate-600">
+              「{deleteConfirm.name}」을 삭제하면 연결된 정류장이 함께 삭제되고, 탑승 등록의 노선·정류장 참조는
+              해제됩니다.
+            </p>
+          ) : null}
+        </Modal>
       </WorkPageFrame>
     </ShuttleManageGate>
   );

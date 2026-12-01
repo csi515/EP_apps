@@ -29,8 +29,6 @@ import { shuttleDispatchSetupSchema } from '@/capabilities/shuttle_dispatch/setu
 import { shuttleDispatchResources } from '@/capabilities/shuttle_dispatch/resources';
 import { volunteerActivitySetupSchema } from '@/capabilities/volunteer_activity/setupSchema';
 import { volunteerActivityResources } from '@/capabilities/volunteer_activity/resources';
-import { mealSurveySetupSchema } from '@/capabilities/meal_survey/setupSchema';
-import { mealSurveyResources } from '@/capabilities/meal_survey/resources';
 import { officeSupplyRequestSetupSchema } from '@/capabilities/office_supply_request/setupSchema';
 import { officeSupplyRequestResources } from '@/capabilities/office_supply_request/resources';
 import { trainingAckSetupSchema } from '@/capabilities/training_ack/setupSchema';
@@ -100,11 +98,6 @@ export const CAPABILITY_BUNDLES = {
     capabilityId: 'volunteer_activity',
     setupSchema: volunteerActivitySetupSchema,
     resources: volunteerActivityResources,
-  },
-  meal_survey: {
-    capabilityId: 'meal_survey',
-    setupSchema: mealSurveySetupSchema,
-    resources: mealSurveyResources,
   },
   office_supply_request: {
     capabilityId: 'office_supply_request',
@@ -237,7 +230,6 @@ export const INDUSTRY_PRESETS: Record<string, IndustryPresetDefinition> = {
       'patent_ip_asset',
       'equipment_lifecycle',
       'volunteer_activity',
-      'meal_survey',
       'office_supply_request',
       'training_ack',
       'shuttle_dispatch',
@@ -263,7 +255,6 @@ export const INDUSTRY_PRESETS: Record<string, IndustryPresetDefinition> = {
       'patent_ip_asset',
       'equipment_lifecycle',
       'volunteer_activity',
-      'meal_survey',
       'office_supply_request',
       'training_ack',
       'shuttle_dispatch',

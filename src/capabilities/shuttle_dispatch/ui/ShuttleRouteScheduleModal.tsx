@@ -1,6 +1,10 @@
 import React, { useMemo, useState } from 'react';
-import { Plus, Trash2, X } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
 import type { ShuttleDirection } from '../domain/shuttleRosterEngine';
+import { Modal } from '@/shared/components/ui/Modal';
+import { Button } from '@/shared/components/ui/Button';
+import { Input } from '@/shared/components/ui/Input';
+import { FORM_CONTROL_CLASS, FormField } from '@/shared/components/ui/FormField';
 
 export type ScheduleStopDraft = {
   id?: string;
@@ -64,8 +68,6 @@ export const ShuttleRouteScheduleModal: React.FC<ShuttleRouteScheduleModalProps>
     return `${draft.name.trim() || '노선명'} 현재차량 : ${vehicle} ${driver}${phone ? ` ${phone}` : ''}`;
   }, [draft]);
 
-  if (!open) return null;
-
   function updateStop(index: number, patch: Partial<ScheduleStopDraft>) {
     setDraft((prev) => {
       const stops = [...prev.stops];
@@ -74,73 +76,73 @@ export const ShuttleRouteScheduleModal: React.FC<ShuttleRouteScheduleModalProps>
     });
   }
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-3 sm:p-4">
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
-        className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"
-      >
-        <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
-          <h2 className="text-lg font-bold text-slate-900">{title}</h2>
-          <button
-            type="button"
-            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl text-slate-400 hover:bg-slate-100"
-            onClick={onClose}
-            aria-label="닫기"
-          >
-            <X className="h-5 w-5" />
-          </button>
-        </div>
+  const formDirty =
+    draft.name.trim().length > 0 ||
+    draft.vehicleNumber.trim().length > 0 ||
+    draft.stops.some((s) => s.stop_name.trim().length > 0);
 
-        <div className="space-y-4 overflow-y-auto px-4 py-4">
+  return (
+    <Modal
+      isOpen={open}
+      onClose={onClose}
+      title={title}
+      maxWidth="2xl"
+      intent="form"
+      dirty={formDirty}
+      footer={
+        <div className="flex justify-end gap-2">
+          <Button type="button" variant="outline" onClick={onClose}>
+            취소
+          </Button>
+          <Button type="button" variant="primary" isLoading={saving} onClick={() => onSave(draft)}>
+            {saving ? '저장 중…' : '저장'}
+          </Button>
+        </div>
+      }
+    >
+      <div className="space-y-4">
           <p className="rounded-xl bg-slate-50 px-3 py-2 text-center text-sm font-bold text-slate-800">
             {previewHeader}
           </p>
 
           <div className="grid gap-3 sm:grid-cols-2">
-            <label className="block text-xs font-bold text-slate-700">
-              노선·회사명 *
-              <input
-                className="mt-1 min-h-11 w-full rounded-xl border border-slate-200 px-3 text-sm"
+            <FormField label="노선·회사명" htmlFor="shuttle-route-name" required>
+              <Input
+                id="shuttle-route-name"
                 value={draft.name}
                 onChange={(e) => setDraft({ ...draft, name: e.target.value })}
                 placeholder="예: 포스코MC머티리얼즈"
               />
-            </label>
-            <label className="block text-xs font-bold text-slate-700">
-              현재 차량 번호
-              <input
-                className="mt-1 min-h-11 w-full rounded-xl border border-slate-200 px-3 text-sm"
+            </FormField>
+            <FormField label="현재 차량 번호" htmlFor="shuttle-vehicle">
+              <Input
+                id="shuttle-vehicle"
                 value={draft.vehicleNumber}
                 onChange={(e) => setDraft({ ...draft, vehicleNumber: e.target.value })}
                 placeholder="예: 6105"
               />
-            </label>
-            <label className="block text-xs font-bold text-slate-700">
-              담당 기사
-              <input
-                className="mt-1 min-h-11 w-full rounded-xl border border-slate-200 px-3 text-sm"
+            </FormField>
+            <FormField label="담당 기사" htmlFor="shuttle-driver">
+              <Input
+                id="shuttle-driver"
                 value={draft.driverName}
                 onChange={(e) => setDraft({ ...draft, driverName: e.target.value })}
                 placeholder="예: 강호근"
               />
-            </label>
-            <label className="block text-xs font-bold text-slate-700">
-              기사 연락처
-              <input
+            </FormField>
+            <FormField label="기사 연락처" htmlFor="shuttle-driver-phone">
+              <Input
+                id="shuttle-driver-phone"
                 type="tel"
-                className="mt-1 min-h-11 w-full rounded-xl border border-slate-200 px-3 text-sm"
                 value={draft.driverPhone}
                 onChange={(e) => setDraft({ ...draft, driverPhone: e.target.value })}
                 placeholder="예: 010-9443-5720"
               />
-            </label>
-            <label className="block text-xs font-bold text-slate-700">
-              방향
+            </FormField>
+            <FormField label="방향" htmlFor="shuttle-direction">
               <select
-                className="mt-1 min-h-11 w-full rounded-xl border border-slate-200 px-3 text-sm font-semibold"
+                id="shuttle-direction"
+                className={FORM_CONTROL_CLASS}
                 value={draft.direction}
                 onChange={(e) =>
                   setDraft({ ...draft, direction: e.target.value as ShuttleDirection })
@@ -149,17 +151,16 @@ export const ShuttleRouteScheduleModal: React.FC<ShuttleRouteScheduleModalProps>
                 <option value="TO_WORK">출근</option>
                 <option value="FROM_WORK">퇴근</option>
               </select>
-            </label>
-            <label className="block text-xs font-bold text-slate-700">
-              탑승 정원
-              <input
+            </FormField>
+            <FormField label="탑승 정원" htmlFor="shuttle-capacity">
+              <Input
+                id="shuttle-capacity"
                 type="number"
                 min={1}
-                className="mt-1 min-h-11 w-full rounded-xl border border-slate-200 px-3 text-sm"
                 value={draft.capacity}
                 onChange={(e) => setDraft({ ...draft, capacity: Number(e.target.value) || 1 })}
               />
-            </label>
+            </FormField>
           </div>
 
           <div className="overflow-x-auto rounded-xl border border-slate-200">
@@ -178,7 +179,7 @@ export const ShuttleRouteScheduleModal: React.FC<ShuttleRouteScheduleModalProps>
                     <td className="p-2">
                       <input
                         type="time"
-                        className="min-h-11 w-full rounded-lg border border-slate-200 px-2"
+                        className={FORM_CONTROL_CLASS}
                         value={stop.time}
                         onChange={(e) => updateStop(index, { time: e.target.value })}
                         required
@@ -186,7 +187,7 @@ export const ShuttleRouteScheduleModal: React.FC<ShuttleRouteScheduleModalProps>
                     </td>
                     <td className="p-2">
                       <input
-                        className="min-h-11 w-full rounded-lg border border-slate-200 px-2"
+                        className={FORM_CONTROL_CLASS}
                         value={stop.stop_name}
                         onChange={(e) => updateStop(index, { stop_name: e.target.value })}
                         placeholder="정류장명 (방면·승하차 안내 포함)"
@@ -195,16 +196,18 @@ export const ShuttleRouteScheduleModal: React.FC<ShuttleRouteScheduleModalProps>
                     </td>
                     <td className="p-2">
                       <input
-                        className="min-h-11 w-full rounded-lg border border-slate-200 px-2"
+                        className={FORM_CONTROL_CLASS}
                         value={stop.remark}
                         onChange={(e) => updateStop(index, { remark: e.target.value })}
                         placeholder="예: 사람 안탐"
                       />
                     </td>
                     <td className="p-2">
-                      <button
+                      <Button
                         type="button"
-                        className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-rose-600 hover:bg-rose-50"
+                        variant="ghost"
+                        size="icon-md"
+                        className="text-rose-600 hover:bg-rose-50"
                         onClick={() =>
                           setDraft((prev) => ({
                             ...prev,
@@ -215,7 +218,7 @@ export const ShuttleRouteScheduleModal: React.FC<ShuttleRouteScheduleModalProps>
                         disabled={draft.stops.length <= 2}
                       >
                         <Trash2 className="h-4 w-4" />
-                      </button>
+                      </Button>
                     </td>
                   </tr>
                 ))}
@@ -223,14 +226,15 @@ export const ShuttleRouteScheduleModal: React.FC<ShuttleRouteScheduleModalProps>
             </table>
           </div>
 
-          <button
+          <Button
             type="button"
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-slate-200 px-3 text-sm font-bold text-slate-700 hover:bg-slate-50"
+            variant="outline"
+            size="sm"
+            leftIcon={<Plus className="h-4 w-4" />}
             onClick={() => setDraft((prev) => ({ ...prev, stops: [...prev.stops, emptyStop()] }))}
           >
-            <Plus className="h-4 w-4" />
             정류장 행 추가
-          </button>
+          </Button>
 
           <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/80 p-3">
             <p className="text-xs font-bold text-slate-600">퇴근 안내</p>
@@ -287,22 +291,7 @@ export const ShuttleRouteScheduleModal: React.FC<ShuttleRouteScheduleModalProps>
             />
             활성 노선
           </label>
-        </div>
-
-        <div className="flex justify-end gap-2 border-t border-slate-100 px-4 py-3">
-          <button type="button" className="min-h-11 px-4 text-sm font-semibold text-slate-600" onClick={onClose}>
-            취소
-          </button>
-          <button
-            type="button"
-            disabled={saving}
-            className="min-h-11 rounded-xl bg-slate-900 px-4 text-sm font-bold text-white disabled:bg-slate-300"
-            onClick={() => onSave(draft)}
-          >
-            {saving ? '저장 중…' : '저장'}
-          </button>
-        </div>
       </div>
-    </div>
+    </Modal>
   );
 };

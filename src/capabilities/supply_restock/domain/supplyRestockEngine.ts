@@ -83,7 +83,7 @@ export function evaluateRestockRecommendation(item: RestockItem): RestockRecomme
   };
 
   const qty = validateRestockQuantities(item);
-  if (!qty.valid) {
+  if (qty.valid === false) {
     return { ...base, reason: qty.error };
   }
 
@@ -163,7 +163,7 @@ export function assemblePurchaseOrder(
   }
   for (const item of items) {
     const qty = validateRestockQuantities(item);
-    if (!qty.valid) {
+    if (qty.valid !== true) {
       throw new Error(`${item.itemName}: ${qty.error}`);
     }
     if (item.currentQuantity > item.safetyThreshold) {

@@ -20,6 +20,9 @@ import {
 } from '../reservationService';
 import { listResources, canUserApproveReservation } from '../resourceService';
 import { EmptyState } from '@/shared/components/ui/EmptyState';
+import { Modal } from '@/shared/components/ui/Modal';
+import { Button } from '@/shared/components/ui/Button';
+import { FORM_CONTROL_CLASS, FormField } from '@/shared/components/ui/FormField';
 
 interface ResourceApprovalInboxViewProps {
   organizationId: string;
@@ -154,14 +157,10 @@ export const ResourceApprovalInboxView: React.FC<ResourceApprovalInboxViewProps>
           </div>
         </div>
 
-        <button
-          onClick={() => void loadData()}
-          disabled={loading}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition-colors"
-        >
+        <Button type="button" variant="outline" size="sm" onClick={() => void loadData()} disabled={loading} isLoading={loading}>
           <RotateCcw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
           새로고침
-        </button>
+        </Button>
       </div>
 
       {/* 목록 컨텐츠 */}
@@ -235,29 +234,29 @@ export const ResourceApprovalInboxView: React.FC<ResourceApprovalInboxViewProps>
 
                 {/* 하단 결재 버튼 */}
                 <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
-                  <button
+                  <Button
+                    type="button"
+                    variant="destructive"
+                    size="sm"
                     onClick={() => {
                       setRejectingItem(item);
                       setRejectReason('');
                     }}
                     disabled={isProcessing}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-bold transition-colors"
                   >
                     <XCircle className="w-3.5 h-3.5" />
                     반려
-                  </button>
-                  <button
-                    onClick={() => handleApprove(item)}
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={() => void handleApprove(item)}
                     disabled={isProcessing}
-                    className="inline-flex items-center gap-1 px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition-all shadow-xs"
+                    isLoading={isProcessing}
                   >
-                    {isProcessing ? (
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    ) : (
-                      <CheckCircle2 className="w-3.5 h-3.5" />
-                    )}
+                    <CheckCircle2 className="w-3.5 h-3.5" />
                     승인 확정
-                  </button>
+                  </Button>
                 </div>
               </div>
             );
@@ -265,40 +264,47 @@ export const ResourceApprovalInboxView: React.FC<ResourceApprovalInboxViewProps>
         </div>
       )}
 
-      {/* 반려 사유 입력 모달 */}
-      {rejectingItem && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in">
-          <div className="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-md w-full p-6 space-y-4">
-            <h3 className="text-base font-bold text-slate-900">예약 신청 반려</h3>
-            <p className="text-xs text-slate-500">
-              '{rejectingItem.resourceName}' 신청을 반려하시겠습니까? 신청자에게 전달될 반려 사유를 입력하세요.
-            </p>
-            <textarea
-              rows={3}
-              value={rejectReason}
-              onChange={(e) => setRejectReason(e.target.value)}
-              placeholder="예: 긴급 외근 배차로 인한 일정 조정 필요, 회의실 정기 점검 시간"
-              className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-rose-500"
-              required
-            />
-            <div className="flex justify-end gap-2 pt-2">
-              <button
-                onClick={() => setRejectingItem(null)}
-                className="px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100"
-              >
-                취소
-              </button>
-              <button
-                onClick={handleConfirmReject}
-                disabled={!rejectReason.trim()}
-                className="px-4 py-1.5 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-xs"
-              >
-                반려 확정
-              </button>
-            </div>
+      <Modal
+        isOpen={Boolean(rejectingItem)}
+        onClose={() => setRejectingItem(null)}
+        title="예약 신청 반려"
+        description={
+          rejectingItem
+            ? `'${rejectingItem.resourceName}' 신청을 반려합니다. 신청자에게 전달될 반려 사유를 입력하세요.`
+            : undefined
+        }
+        maxWidth="md"
+        intent="form"
+        dirty={Boolean(rejectReason.trim())}
+        footer={
+          <div className="flex w-full justify-end gap-2">
+            <Button type="button" variant="ghost" onClick={() => setRejectingItem(null)}>
+              취소
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              onClick={() => void handleConfirmReject()}
+              disabled={!rejectReason.trim() || Boolean(processingId)}
+              isLoading={Boolean(processingId)}
+            >
+              반려 확정
+            </Button>
           </div>
-        </div>
-      )}
+        }
+      >
+        <FormField label="반려 사유" htmlFor="resource-reject-reason">
+          <textarea
+            id="resource-reject-reason"
+            rows={3}
+            value={rejectReason}
+            onChange={(e) => setRejectReason(e.target.value)}
+            placeholder="예: 긴급 외근 배차로 인한 일정 조정 필요, 회의실 정기 점검 시간"
+            className={`${FORM_CONTROL_CLASS} min-h-[5.5rem] resize-none`}
+            required
+          />
+        </FormField>
+      </Modal>
     </div>
   );
 };

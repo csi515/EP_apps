@@ -71,11 +71,6 @@ const DesktopSopRiskMatrixView = lazy(() =>
 const RiskApprovalInboxView = lazy(() =>
   import('@/capabilities/sop_risk_assessment').then((m) => ({ default: m.RiskApprovalInboxView }))
 );
-const WorkerRepledgeHost = lazy(() =>
-  import('@/capabilities/sop_risk_assessment/components/WorkerRepledgeHost').then((m) => ({
-    default: m.WorkerRepledgeHost,
-  }))
-);
 const SupplyRestockView = lazy(() =>
   import('@/capabilities/supply_restock').then((m) => ({ default: m.SupplyRestockView }))
 );
@@ -433,7 +428,7 @@ export const GenericIndustryShell: FC<{ viewMap?: Record<string, () => ReactNode
   const CORPORATE_DEDICATED_TAB_ROUTES: Record<string, string> = {
     'approval-workflow': '/workspace/approvals',
     'sop-risk': '/workspace/sop-risk',
-    'risk-approvals': '/workspace/sop-risk',
+    'risk-approvals': '/workspace/sop-risk?tab=inbox',
     fleet: '/workspace/resources',
     bookings: '/workspace/resources',
     inventory: '/workspace/inventory',
@@ -691,11 +686,6 @@ export const GenericIndustryShell: FC<{ viewMap?: Record<string, () => ReactNode
   const body = (
     <>
       {Overlays && <Overlays />}
-      {(enabledCaps.includes('sop_risk_assessment') || enabledCaps.includes('safety_consent')) && (
-        <Suspense fallback={null}>
-          <WorkerRepledgeHost />
-        </Suspense>
-      )}
       <PluginErrorBoundary pluginName={activeTab}>
         {renderViewContent()}
       </PluginErrorBoundary>

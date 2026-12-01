@@ -10,7 +10,6 @@ export type PublishedCompanyAppId =
   | 'sop_risk'
   | 'grievances'
   | 'volunteer'
-  | 'meal_survey'
   | 'office_supply'
   | 'supply_restock'
   | 'training'
@@ -104,18 +103,6 @@ export const PUBLISHED_COMPANY_APPS: readonly PublishedCompanyApp[] = [
     errorSurfaceRels: [
       'src/capabilities/volunteer_activity/ui/VolunteerListView.tsx',
       'src/capabilities/volunteer_activity/ui/VolunteerManagePage.tsx',
-    ],
-  },
-  {
-    id: 'meal_survey',
-    label: '식수인원 조사',
-    path: '/workspace/meal-survey',
-    capabilities: ['meal_survey'],
-    pageRel: 'src/pages/workspace/WorkspaceMealSurveyPage.tsx',
-    errorSurfaceRels: [
-      'src/capabilities/meal_survey/ui/MealSurveyMyView.tsx',
-      'src/capabilities/meal_survey/ui/MealSurveyManagePage.tsx',
-      'src/capabilities/meal_survey/ui/MealSurveySettingsPage.tsx',
     ],
   },
   {

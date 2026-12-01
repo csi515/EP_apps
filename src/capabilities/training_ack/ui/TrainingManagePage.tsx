@@ -22,7 +22,8 @@ import {
 } from '../trainingAckService';
 import { TrainingAckLogTable } from './TrainingAckLogTable';
 import { TrainingAssigneeEditor } from './TrainingAssigneeEditor';
-import { TrainingManageGate } from './TrainingAccessGate';
+import { useTrainingManageAccess } from './TrainingAccessGate';
+import { TrainingSessionsPanel } from './TrainingSessionsPanel';
 import {
   loadTrainingCoursesBundle,
   loadTrainingDepartments,
@@ -31,11 +32,15 @@ import {
 } from './trainingManageLoaders';
 import { TRAINING_COPY } from './trainingUiCopy';
 
-function TrainingManageInner() {
+type ManageMode = 'courses' | 'sessions';
+
+export const TrainingManagePage: React.FC = () => {
   const { currentOrganization, selectedMembership } = useOrganization();
   const orgId = currentOrganization?.id ?? '';
   const memberId = selectedMembership?.id ?? null;
+  const canManage = useTrainingManageAccess();
 
+  const [mode, setMode] = useState<ManageMode>('sessions');
   const [courses, setCourses] = useState<TrainingCourseRow[]>([]);
   const [assigneesByCourse, setAssigneesByCourse] = useState<
     Record<string, TrainingAssigneeTarget[]>
@@ -197,12 +202,45 @@ function TrainingManageInner() {
 
   return (
     <WorkPageFrame title={TRAINING_COPY.tabManage} width="hub">
-      <div className="mb-3 flex items-center justify-end gap-2">
-        {loading ? <InlineBusy label={TRAINING_COPY.loading} /> : null}
-        <Button variant="primary" size="sm" onClick={openCreate}>
-          {TRAINING_COPY.create}
-        </Button>
+      <div className="mb-3 flex flex-wrap items-center gap-2">
+        <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1">
+          <Button
+            type="button"
+            size="sm"
+            variant={mode === 'sessions' ? 'primary' : 'ghost'}
+            onClick={() => setMode('sessions')}
+          >
+            {TRAINING_COPY.manageTabSessions}
+          </Button>
+          {canManage ? (
+            <Button
+              type="button"
+              size="sm"
+              variant={mode === 'courses' ? 'primary' : 'ghost'}
+              onClick={() => setMode('courses')}
+            >
+              {TRAINING_COPY.manageTabCourses}
+            </Button>
+          ) : null}
+        </div>
+        <div className="ml-auto flex items-center gap-2">
+          {loading ? <InlineBusy label={TRAINING_COPY.loading} /> : null}
+          {mode === 'courses' && canManage ? (
+            <Button variant="primary" size="sm" onClick={openCreate}>
+              {TRAINING_COPY.create}
+            </Button>
+          ) : null}
+        </div>
       </div>
+      {mode === 'sessions' || !canManage ? (
+        <TrainingSessionsPanel
+          organizationId={orgId}
+          memberId={memberId}
+          canManage={canManage}
+          members={members}
+          courses={courses}
+        />
+      ) : (
       <div className="grid gap-4 lg:grid-cols-[16rem_1fr]">
         <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
           {courses.length === 0 ? (
@@ -213,9 +251,10 @@ function TrainingManageInner() {
             <ul className="divide-y divide-slate-100">
               {courses.map((c) => (
                 <li key={c.id}>
-                  <button
+                  <Button
                     type="button"
-                    className={`w-full px-3 py-2.5 text-left text-sm hover:bg-slate-50 ${
+                    variant="ghost"
+                    className={`h-auto w-full justify-start px-3 py-2.5 text-left text-sm font-normal ${
                       selectedId === c.id ? 'bg-slate-100 font-semibold' : ''
                     }`}
                     onClick={() => {
@@ -228,7 +267,7 @@ function TrainingManageInner() {
                       {trainingStatusLabel(c.status)}
                       {c.revision > 1 ? ` · r${c.revision}` : ''}
                     </span>
-                  </button>
+                  </Button>
                 </li>
               ))}
             </ul>
@@ -290,12 +329,7 @@ function TrainingManageInner() {
           )}
         </div>
       </div>
+      )}
     </WorkPageFrame>
   );
-}
-
-export const TrainingManagePage: React.FC = () => (
-  <TrainingManageGate>
-    <TrainingManageInner />
-  </TrainingManageGate>
-);
+};

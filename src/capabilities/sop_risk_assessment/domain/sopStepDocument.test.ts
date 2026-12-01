@@ -5,8 +5,12 @@ import {
   buildSnapshotPayload,
   canEditRiskDraft,
   countHazardsInSnapshot,
+  defaultSopViewVersion,
+  emptyDocumentBody,
+  mergeSnapshotWithAuditMeta,
   moveStep,
   readDocumentBody,
+  readPendingRevisionAudit,
   removeStep,
   updateStep,
   validateDraftForSubmit,
@@ -157,5 +161,66 @@ function body(steps: StepHazardBlock[]): SopDocumentBody {
     }),
     false
   );
-  console.log('sopStepDocument: author can revise a rejected draft');
+  assert.equal(
+    canEditRiskDraft({
+      status: 'DRAFT',
+      createdBy: 'author',
+      userId: 'peer',
+      role: 'staff',
+      departmentId: 'd503',
+      viewerDepartmentIds: ['d503'],
+    }),
+    true
+  );
+  assert.equal(
+    canEditRiskDraft({
+      status: 'DRAFT',
+      createdBy: 'author',
+      userId: 'outsider',
+      role: 'staff',
+      departmentId: 'd503',
+      viewerDepartmentIds: ['d501'],
+    }),
+    false
+  );
+  assert.equal(
+    canEditRiskDraft({
+      status: 'DRAFT',
+      createdBy: 'author',
+      userId: 'outsider',
+      role: 'staff',
+      canManage: true,
+      departmentId: null,
+    }),
+    true
+  );
+  console.log('sopStepDocument: draft edit ACL (author / dept peer / manage)');
+}
+
+{
+  const previous = {
+    steps: [],
+    _pendingRevisionType: 'OCCASIONAL',
+    _pendingRevisionReason: '공정 변경',
+    _pendingRevisedBy: 'u-peer',
+    _pendingRevisedByName: '최연구',
+    _pendingRevisedAt: '2026-12-01T00:00:00Z',
+  };
+  const merged = mergeSnapshotWithAuditMeta(buildSnapshotPayload(emptyDocumentBody()), previous);
+  assert.equal(merged._pendingRevisionType, 'OCCASIONAL');
+  assert.equal(merged._pendingRevisedByName, '최연구');
+  const pending = readPendingRevisionAudit(merged);
+  assert.equal(pending?.revisionType, 'OCCASIONAL');
+  assert.equal(pending?.revisedByName, '최연구');
+  console.log('sopStepDocument: revision audit meta preserved on draft save');
+}
+
+{
+  assert.equal(defaultSopViewVersion({ status: 'APPROVED', revisions: [{ version: 1 }] }), 'live');
+  assert.equal(defaultSopViewVersion({ status: 'DRAFT', revisions: [] }), 'live');
+  assert.equal(
+    defaultSopViewVersion({ status: 'DRAFT', revisions: [{ version: 1 }, { version: 2 }] }),
+    2
+  );
+  console.log('sopStepDocument: default view prefers latest approved during revision draft');
 }

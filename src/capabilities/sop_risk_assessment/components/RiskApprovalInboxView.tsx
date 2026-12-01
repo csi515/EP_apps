@@ -15,6 +15,7 @@ import {
 import { readDocumentBody, type OrgMemberOption } from '../domain/sopStepDocument';
 import type { ApprovalStepState } from '../domain/approvalEngine';
 import { formatRevisionNo } from '../domain/sopNumberingAndAuditEngine';
+import { Button } from '@/shared/components/ui';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 
 type Identity = { id?: string };
@@ -116,26 +117,26 @@ export const RiskApprovalInboxView: React.FC = () => {
                     </p>
                   </div>
                   <div className="flex gap-2">
-                    <button
+                    <Button
                       type="button"
-                      className="h-12 rounded-xl bg-emerald-700 px-4 font-bold text-white"
+                      variant="success"
                       onClick={() => {
                         setSelected(line);
                         setModalMode('approve');
                       }}
                     >
                       {line.step_order === 2 ? '검토 승인 / 상신' : '최종 승인'}
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                       type="button"
-                      className="h-12 rounded-xl bg-rose-700 px-4 font-bold text-white"
+                      variant="destructive"
                       onClick={() => {
                         setSelected(line);
                         setModalMode('reject');
                       }}
                     >
                       반려
-                    </button>
+                    </Button>
                   </div>
                 </div>
                 <div className="mt-3">

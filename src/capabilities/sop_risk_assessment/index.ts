@@ -8,5 +8,4 @@ export { RiskApprovalInboxView } from './components/RiskApprovalInboxView';
 export { DocumentApprovalStepper } from './components/DocumentApprovalStepper';
 export { ApprovalActionModal } from './components/ApprovalActionModal';
 export { RevisionHistoryModal } from './components/RevisionHistoryModal';
-export { WorkerRepledgeModal } from './components/WorkerRepledgeModal';
 export * from './domain/approvalEngine';

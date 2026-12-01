@@ -147,8 +147,10 @@ function run() {
   assert.match(capability, /claimVacancy/);
   assert.doesNotMatch(capability, /bath|sauna|piano|pilates|skin|retail|beauty/i);
 
+  // capacity SoT는 core.schedules — capability는 재export만. waitlist는 waitlistService가 담당.
   const bookingCap = readFileSync(join(here, '../../scheduling/capacity/bookingCapacity.ts'), 'utf8');
-  assert.match(bookingCap, /booking\.waitlist/);
+  assert.match(bookingCap, /@\/core\/schedules\/bookingCapacity/);
+  assert.doesNotMatch(bookingCap, /bath|sauna|piano|pilates/i);
 
   console.log('waitlistCapability.test.ts: ok');
 }

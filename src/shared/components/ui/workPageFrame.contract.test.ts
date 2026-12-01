@@ -19,8 +19,9 @@ console.log('[test:work-page-frame] start');
 
 const spacing = read('src/shared/components/ui/workPageSpacing.ts');
 assert.match(spacing, /WORK_PAGE_GUTTER_CLASS/);
-assert.match(spacing, /px-2/);
-assert.match(spacing, /sm:px-3/);
+assert.match(spacing, /px-4/);
+assert.match(spacing, /sm:px-5/);
+assert.match(spacing, /lg:px-6/);
 assert.match(spacing, /space-y-6|WORK_PAGE_STACK_CLASS/);
 
 const frame = read('src/shared/components/ui/WorkPageFrame.tsx');

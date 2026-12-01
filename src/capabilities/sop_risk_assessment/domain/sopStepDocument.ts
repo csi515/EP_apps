@@ -164,10 +164,31 @@ export function canEditRiskDraft(input: {
   status: string;
   createdBy: string;
   userId: string;
-  role: string | null;
+  role?: string | null;
+  canManage?: boolean;
+  departmentId?: string | null;
+  viewerDepartmentIds?: readonly string[];
 }): boolean {
   if (!isDraftStatus(input.status) || !input.userId) return false;
   if (input.createdBy === input.userId) return true;
+  if (input.canManage) return true;
+  if (input.role === 'owner' || input.role === 'admin') return true;
+  const deptId = input.departmentId?.trim();
+  if (!deptId) return false;
+  return (input.viewerDepartmentIds ?? []).includes(deptId);
+}
+
+/** 초안 삭제: 작성자 또는 관리자만 */
+export function canDeleteRiskDraft(input: {
+  status: string;
+  createdBy: string;
+  userId: string;
+  role?: string | null;
+  canManage?: boolean;
+}): boolean {
+  if (!isDraftStatus(input.status) || !input.userId) return false;
+  if (input.createdBy === input.userId) return true;
+  if (input.canManage) return true;
   return input.role === 'owner' || input.role === 'admin';
 }
 
@@ -294,11 +315,85 @@ export function buildSnapshotPayload(body: SopDocumentBody): Record<string, unkn
   };
 }
 
+/** 개정 RPC가 넣는 감사 메타 — 초안 저장 시 유지해야 한다. */
+export const REVISION_AUDIT_META_KEYS = [
+  '_pendingRevisionType',
+  '_pendingRevisionReason',
+  '_pendingRevisedBy',
+  '_pendingRevisedByName',
+  '_pendingRevisedAt',
+] as const;
+
+export type PendingRevisionAudit = {
+  revisionType: string;
+  revisionReason: string;
+  revisedBy: string | null;
+  revisedByName: string | null;
+  revisedAt: string | null;
+};
+
+export function mergeSnapshotWithAuditMeta(
+  bodyPayload: Record<string, unknown>,
+  previousSnapshot: unknown,
+): Record<string, unknown> {
+  const raw = asRecord(previousSnapshot);
+  if (!raw) return bodyPayload;
+  const next = { ...bodyPayload };
+  for (const key of REVISION_AUDIT_META_KEYS) {
+    const value = raw[key];
+    if (value != null && value !== '') next[key] = value;
+  }
+  return next;
+}
+
+export function readPendingRevisionAudit(snapshot: unknown): PendingRevisionAudit | null {
+  const raw = asRecord(snapshot);
+  if (!raw) return null;
+  const nested = unwrapPayload(raw);
+  const revisionType =
+    (typeof raw._pendingRevisionType === 'string' && raw._pendingRevisionType.trim()) ||
+    (typeof nested._pendingRevisionType === 'string' && nested._pendingRevisionType.trim()) ||
+    '';
+  const revisionReason =
+    (typeof raw._pendingRevisionReason === 'string' && raw._pendingRevisionReason.trim()) ||
+    (typeof nested._pendingRevisionReason === 'string' && nested._pendingRevisionReason.trim()) ||
+    '';
+  if (!revisionType && !revisionReason) return null;
+  const revisedByName =
+    (typeof raw._pendingRevisedByName === 'string' && raw._pendingRevisedByName.trim()) ||
+    (typeof nested._pendingRevisedByName === 'string' && nested._pendingRevisedByName.trim()) ||
+    null;
+  const revisedBy =
+    (typeof raw._pendingRevisedBy === 'string' && raw._pendingRevisedBy.trim()) ||
+    (typeof nested._pendingRevisedBy === 'string' && nested._pendingRevisedBy.trim()) ||
+    null;
+  const revisedAt =
+    (typeof raw._pendingRevisedAt === 'string' && raw._pendingRevisedAt.trim()) ||
+    (typeof nested._pendingRevisedAt === 'string' && nested._pendingRevisedAt.trim()) ||
+    null;
+  return {
+    revisionType: revisionType || 'PERIODIC',
+    revisionReason,
+    revisedBy,
+    revisedByName,
+    revisedAt,
+  };
+}
+
 export function countHazardsInSnapshot(snapshot: Record<string, unknown>): number {
   const body = readDocumentBody(snapshot);
   if (body.steps.length > 0) return body.steps.length;
   const raw = unwrapPayload(snapshot);
   return Array.isArray(raw.hazards) ? raw.hazards.length : 0;
+}
+
+/** 개정 초안이 열려 있으면 기본 조회는 최신 승인본(WORM), 아니면 live. */
+export function defaultSopViewVersion(input: {
+  status: string;
+  revisions: Array<{ version: number }>;
+}): number | 'live' {
+  if (input.status !== 'DRAFT' || input.revisions.length === 0) return 'live';
+  return Math.max(...input.revisions.map((row) => row.version));
 }
 
 export function validateDraftForSubmit(

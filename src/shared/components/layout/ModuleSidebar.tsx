@@ -22,7 +22,11 @@ interface ModuleSidebarProps {
   isItemActive?: (itemTab: NavTab, activeTab: NavTab) => boolean;
 }
 
-/** 모듈 공통 데스크톱 사이드바 (섹션 + 역할 푸터) */
+/**
+ * 레거시 모듈 사이드바 (섹션 + 역할 푸터).
+ * EP_apps 런타임에서는 미사용 — 앱 내부 네비는 `WorkAppShell` 상시 사이드바만 쓴다.
+ * GenericIndustryShell은 sidebar=null. 신규 마운트 금지.
+ */
 export function ModuleSidebar({
   sections,
   activeTab,

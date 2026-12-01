@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useGetIdentity } from '@refinedev/core';
-import { FolderKanban, Pencil, Plus, X } from 'lucide-react';
+import { FolderKanban, Pencil, Plus } from 'lucide-react';
 import {
   RESEARCH_KANBAN_COLUMNS,
   RESEARCH_STATUS_LABELS,
@@ -19,6 +19,7 @@ import { RESEARCH_COPY } from './researchUiCopy';
 import { showToast } from '@/shared/feedback/uiFeedback';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 import { Button } from '@/shared/components/ui/Button';
+import { Modal } from '@/shared/components/ui/Modal';
 import { SegmentedControl } from '@/shared/components/ui/SegmentedControl';
 import { ContentFadeIn } from '@/shared/components/ui/ContentFadeIn';
 import { uiMotion } from '@/shared/components/ui/uiMotion';
@@ -112,6 +113,47 @@ export const ResearchProjectManagementView: React.FC = () => {
 
   const hasAnyProjects = (ws.projects ?? []).length > 0;
   const filterEmpty = hasAnyProjects && ws.filteredProjects.length === 0;
+
+  const selectedDetailPanel = ws.selected ? (
+    <ResearchProjectDetailPanel
+      project={ws.selected}
+      hasApprovalWorkflow={ws.hasApprovalWorkflow}
+      readOnly={!canMutate}
+      canDecideGate={canDecideGate}
+      onSpend={(amount) => ws.recordSpendPersisted(ws.selected!, amount)}
+      onActivateDraft={() => ws.activateDraftPersisted(ws.selected!)}
+      onDirectGateDecision={(gateOrder, status, note) =>
+        ws.directGateDecision(
+          ws.selected!,
+          gateOrder,
+          status,
+          note,
+          identity?.name?.trim() || getLeadName(ws.selected!)
+        )
+      }
+      onReopenRejectedGate={(gateOrder) => ws.reopenRejectedGatePersisted(ws.selected!, gateOrder)}
+      onSubmitGateApproval={(gateId, note, reviewer, approver) =>
+        ws.submitGateToApproval(
+          ws.selected!,
+          gateId,
+          note,
+          identity?.name?.trim() || getLeadName(ws.selected!),
+          identity?.id ?? '',
+          reviewer,
+          approver
+        )
+      }
+      onDeliverableStatus={ws.updateDeliverableStatusPersisted}
+      onAddDeliverable={(title, dueDate, evidenceUrl) =>
+        ws.addDeliverablePersisted(ws.selected!.id, title, dueDate, evidenceUrl)
+      }
+      onUpdateDeliverableEvidence={(id, evidenceUrl) =>
+        ws.updateDeliverableEvidencePersisted(id, evidenceUrl)
+      }
+      onAddRelatedLink={(title, url) => ws.addRelatedLinkPersisted(ws.selected!.id, title, url)}
+      onDeleteRelatedLink={(linkId) => ws.deleteRelatedLinkPersisted(linkId)}
+    />
+  ) : null;
 
   return (
     <WorkPageFrame width="hub">
@@ -287,39 +329,10 @@ export const ResearchProjectManagementView: React.FC = () => {
           </div>
         </ContentFadeIn>
 
-        <div
-          className={`${
-            mobileDetailOpen && ws.selected
-              ? 'fixed inset-0 z-40 flex flex-col bg-white p-4 lg:static lg:z-auto lg:bg-transparent lg:p-0'
-              : 'hidden lg:block'
-          }`}
-        >
+        <div className="hidden lg:block">
           {ws.selected ? (
             <>
-              <div className="mb-3 flex items-center justify-between gap-2 lg:hidden">
-                <p className="truncate text-sm font-semibold text-slate-800">{ws.selected.title}</p>
-                <div className="flex items-center gap-1">
-                  {canMutate ? (
-                    <Button
-                      variant="ghost"
-                      size="icon-sm"
-                      aria-label={RESEARCH_COPY.editTitle}
-                      onClick={() => setEditOpen(true)}
-                    >
-                      <Pencil className="h-4 w-4" />
-                    </Button>
-                  ) : null}
-                  <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    aria-label={RESEARCH_COPY.closeDetail}
-                    onClick={closeMobileDetail}
-                  >
-                    <X className="h-4 w-4" />
-                  </Button>
-                </div>
-              </div>
-              <div className="mb-3 hidden items-center justify-end gap-2 lg:flex">
+              <div className="mb-3 flex items-center justify-end gap-2">
                 {canMutate ? (
                   <Button
                     variant="outline"
@@ -331,50 +344,7 @@ export const ResearchProjectManagementView: React.FC = () => {
                   </Button>
                 ) : null}
               </div>
-              <div className="min-h-0 flex-1 overflow-y-auto">
-                <ResearchProjectDetailPanel
-                  project={ws.selected}
-                  hasApprovalWorkflow={ws.hasApprovalWorkflow}
-                  readOnly={!canMutate}
-                  canDecideGate={canDecideGate}
-                  onSpend={(amount) => ws.recordSpendPersisted(ws.selected!, amount)}
-                  onActivateDraft={() => ws.activateDraftPersisted(ws.selected!)}
-                  onDirectGateDecision={(gateOrder, status, note) =>
-                    ws.directGateDecision(
-                      ws.selected!,
-                      gateOrder,
-                      status,
-                      note,
-                      identity?.name?.trim() || getLeadName(ws.selected!)
-                    )
-                  }
-                  onReopenRejectedGate={(gateOrder) =>
-                    ws.reopenRejectedGatePersisted(ws.selected!, gateOrder)
-                  }
-                  onSubmitGateApproval={(gateId, note, reviewer, approver) =>
-                    ws.submitGateToApproval(
-                      ws.selected!,
-                      gateId,
-                      note,
-                      identity?.name?.trim() || getLeadName(ws.selected!),
-                      identity?.id ?? '',
-                      reviewer,
-                      approver
-                    )
-                  }
-                  onDeliverableStatus={ws.updateDeliverableStatusPersisted}
-                  onAddDeliverable={(title, dueDate, evidenceUrl) =>
-                    ws.addDeliverablePersisted(ws.selected!.id, title, dueDate, evidenceUrl)
-                  }
-                  onUpdateDeliverableEvidence={(id, evidenceUrl) =>
-                    ws.updateDeliverableEvidencePersisted(id, evidenceUrl)
-                  }
-                  onAddRelatedLink={(title, url) =>
-                    ws.addRelatedLinkPersisted(ws.selected!.id, title, url)
-                  }
-                  onDeleteRelatedLink={(linkId) => ws.deleteRelatedLinkPersisted(linkId)}
-                />
-              </div>
+              <div className="min-h-0">{selectedDetailPanel}</div>
             </>
           ) : (
             <div className="rounded-xl border border-dashed border-slate-200 p-8 text-center text-sm text-slate-400">
@@ -383,6 +353,28 @@ export const ResearchProjectManagementView: React.FC = () => {
           )}
         </div>
       </div>
+
+      <Modal
+        isOpen={mobileDetailOpen && Boolean(ws.selected)}
+        onClose={closeMobileDetail}
+        title={ws.selected?.title ?? RESEARCH_COPY.appTitle}
+        maxWidth="4xl"
+        intent="view"
+        headerActions={
+          canMutate && ws.selected ? (
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label={RESEARCH_COPY.editTitle}
+              onClick={() => setEditOpen(true)}
+            >
+              <Pencil className="h-4 w-4" />
+            </Button>
+          ) : null
+        }
+      >
+        {selectedDetailPanel}
+      </Modal>
 
       <ResearchProjectCreateModal
         isOpen={createOpen}

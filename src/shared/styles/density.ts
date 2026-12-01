@@ -4,8 +4,11 @@
  */
 
 export const DENSITY = {
-  /** ModuleAppShell main */
-  pagePad: 'p-3 sm:p-4 lg:p-5',
+  /**
+   * @deprecated 업무 화면 거터는 `WORK_PAGE_GUTTER_CLASS`(`workPageSpacing.ts`)만 사용.
+   * 레거시 비업무 화면 호환용 — 신규 사용 금지.
+   */
+  pagePad: 'px-4 pt-5 pb-8 sm:px-5 lg:px-6 lg:pt-6 lg:pb-10',
   /** 페이지 루트 스택 */
   pageStack: 'space-y-4 pb-4',
   /** 허브 embedded 자식 */

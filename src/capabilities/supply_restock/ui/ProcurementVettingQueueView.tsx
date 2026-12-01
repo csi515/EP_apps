@@ -19,6 +19,9 @@ import {
   type StockInventoryItem,
 } from '../domain/procurementPipelineEngine';
 import { showToast } from '@/shared/feedback/uiFeedback';
+import { Button } from '@/shared/components/ui/Button';
+import { FORM_CONTROL_CLASS, FormField } from '@/shared/components/ui/FormField';
+import { Modal } from '@/shared/components/ui/Modal';
 
 interface ProcurementVettingQueueViewProps {
   requisitions: PurchaseRequisition[];
@@ -335,22 +338,25 @@ export const ProcurementVettingQueueView: React.FC<ProcurementVettingQueueViewPr
                 {/* 하단 검수 액션 버튼 */}
                 {isSubmitted && (
                   <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
-                    <button
+                    <Button
                       type="button"
+                      variant="outline"
+                      size="sm"
+                      leftIcon={<XCircle className="w-3.5 h-3.5" />}
+                      className="text-rose-700 bg-rose-50 border-rose-200 hover:bg-rose-100"
                       onClick={() => handleOpenRejectModal(pr)}
-                      className="inline-flex items-center gap-1 px-3.5 py-1.5 text-xs font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-xl transition"
                     >
-                      <XCircle className="w-3.5 h-3.5" />
                       반려 (부적합)
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                       type="button"
+                      variant="success"
+                      size="sm"
+                      leftIcon={<CheckCircle2 className="w-3.5 h-3.5" />}
                       onClick={() => handleApprove(pr)}
-                      className="inline-flex items-center gap-1 px-4 py-1.5 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-xs transition"
                     >
-                      <CheckCircle2 className="w-3.5 h-3.5" />
                       구매 승인 (적합)
-                    </button>
+                    </Button>
                   </div>
                 )}
               </div>
@@ -359,45 +365,41 @@ export const ProcurementVettingQueueView: React.FC<ProcurementVettingQueueViewPr
         )}
       </div>
 
-      {/* 반려 사유 입력 모달 */}
-      {rejectingPr && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="bg-white rounded-2xl shadow-xl max-w-md w-full p-5 space-y-4">
-            <div className="flex items-center gap-2 text-rose-600">
-              <XCircle className="w-5 h-5" />
-              <h3 className="font-bold text-sm text-slate-900">
-                구매 요청 반려 사유 입력 ({rejectingPr.prNumber})
-              </h3>
-            </div>
-            <p className="text-xs text-slate-500">
-              신청 부서에 전달될 반려 사유를 구체적으로 서술하세요.
-            </p>
-            <textarea
-              rows={3}
-              value={rejectionReason}
-              onChange={(e) => setRejectionReason(e.target.value)}
-              placeholder="예: 사내 창고에 가용 재고가 충분하여 신규 구매 반려함 / 예산 초과"
-              className="w-full p-2.5 text-xs border border-slate-200 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-rose-500"
-            />
-            <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setRejectingPr(null)}
-                className="px-3.5 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl"
-              >
-                취소
-              </button>
-              <button
-                type="button"
-                onClick={handleConfirmReject}
-                className="px-4 py-1.5 text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-xl"
-              >
-                반려 처리
-              </button>
-            </div>
+      <Modal
+        isOpen={Boolean(rejectingPr)}
+        onClose={() => setRejectingPr(null)}
+        title={
+          rejectingPr
+            ? `구매 요청 반려 사유 입력 (${rejectingPr.prNumber})`
+            : '구매 요청 반려 사유 입력'
+        }
+        maxWidth="md"
+        intent="form"
+        dirty={Boolean(rejectionReason.trim())}
+        footer={
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="outline" size="sm" onClick={() => setRejectingPr(null)}>
+              취소
+            </Button>
+            <Button type="button" variant="destructive" size="sm" onClick={handleConfirmReject}>
+              반려 처리
+            </Button>
           </div>
-        </div>
-      )}
+        }
+      >
+        <p className="text-xs text-slate-500">
+          신청 부서에 전달될 반려 사유를 구체적으로 서술하세요.
+        </p>
+        <FormField label="반려 사유" className="mt-3">
+          <textarea
+            rows={3}
+            value={rejectionReason}
+            onChange={(e) => setRejectionReason(e.target.value)}
+            placeholder="예: 사내 창고에 가용 재고가 충분하여 신규 구매 반려함 / 예산 초과"
+            className={FORM_CONTROL_CLASS}
+          />
+        </FormField>
+      </Modal>
     </div>
   );
 };

@@ -18,8 +18,29 @@ function firstRow<T>(value: T | T[] | null | undefined): T | null {
   return value ?? null;
 }
 
+type RpcMember = {
+  user_id: string;
+  role: string;
+  full_name: string;
+};
+
+/** 조직 구성원 목록 — 실명은 app.users 기준 RPC 우선 */
 export async function listOrgMembers(organizationId: string): Promise<OrgMemberOption[]> {
   const client = getCoreClient();
+
+  const rpc = await client.rpc('list_risk_org_members' as never, {
+    p_organization_id: organizationId,
+  } as never);
+  if (!rpc.error && Array.isArray(rpc.data)) {
+    const permissionByUser = await loadPermissionByUser(organizationId);
+    return (rpc.data as RpcMember[]).map((row) => ({
+      userId: String(row.user_id),
+      role: String(row.role ?? 'staff'),
+      name: String(row.full_name || row.role || '구성원').trim(),
+      permissions: permissionByUser.get(String(row.user_id)) ?? [],
+    }));
+  }
+
   const joined = await client
     .from('organization_members')
     .select(
@@ -57,4 +78,22 @@ export async function listOrgMembers(organizationId: string): Promise<OrgMemberO
     name: row.role,
     permissions: [],
   }));
+}
+
+async function loadPermissionByUser(organizationId: string): Promise<Map<string, string[]>> {
+  const client = getCoreClient();
+  const { data, error } = await client
+    .from('organization_members')
+    .select('user_id, tenant_roles!organization_members_custom_role_id_fkey(permissions)')
+    .eq('organization_id', organizationId)
+    .eq('is_active', true);
+  const map = new Map<string, string[]>();
+  if (error || !data) return map;
+  for (const row of data as unknown as Array<Record<string, unknown>>) {
+    const roleRow = firstRow(
+      row.tenant_roles as { permissions: unknown } | { permissions: unknown }[] | null
+    );
+    map.set(String(row.user_id), permissionList(roleRow?.permissions));
+  }
+  return map;
 }

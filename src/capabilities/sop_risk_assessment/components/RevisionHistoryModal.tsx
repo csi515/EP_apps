@@ -1,102 +1,227 @@
 import React, { useMemo } from 'react';
 import type { RevisionRow } from '../services/riskAssessmentApprovalService';
+import {
+  countHazardsInSnapshot,
+  readDocumentBody,
+  readPendingRevisionAudit,
+  type PendingRevisionAudit,
+} from '../domain/sopStepDocument';
+import { Button } from '@/shared/components/ui';
+import { Modal } from '@/shared/components/ui/Modal';
+import { formatRevisionNo } from '../domain/sopNumberingAndAuditEngine';
 
 type Props = {
   open: boolean;
   currentVersion: number;
   revisions: RevisionRow[];
+  /** 승인 전 개정 초안 스냅샷(live) — 기안 메타를 이력에서 바로 본다 */
+  pendingSnapshot?: Record<string, unknown> | null;
+  memberNameById?: Record<string, string>;
   onClose: () => void;
+  onOpenVersion?: (version: number) => void;
 };
 
-import { countHazardsInSnapshot } from '../domain/sopStepDocument';
+function revisedMeta(snapshot: Record<string, unknown>): {
+  revisedByName: string | null;
+  revisedAt: string | null;
+} {
+  const raw = snapshot as Record<string, unknown>;
+  const nested = (raw.payload && typeof raw.payload === 'object'
+    ? (raw.payload as Record<string, unknown>)
+    : raw) as Record<string, unknown>;
+  const revisedByName =
+    (typeof raw.revised_by_name === 'string' && raw.revised_by_name) ||
+    (typeof nested._pendingRevisedByName === 'string' && nested._pendingRevisedByName) ||
+    null;
+  const revisedAt =
+    (typeof raw.revised_at === 'string' && raw.revised_at) ||
+    (typeof nested._pendingRevisedAt === 'string' && nested._pendingRevisedAt) ||
+    null;
+  void readDocumentBody(snapshot);
+  return { revisedByName, revisedAt };
+}
 
-function hazardCount(snapshot: Record<string, unknown>): number {
-  return countHazardsInSnapshot(snapshot);
+function revisionTypeLabel(type: string): string {
+  if (type === 'OCCASIONAL') return '수시 개정';
+  if (type === 'PERIODIC') return '정기 개정';
+  if (type === 'INITIAL') return '최초 승인';
+  return type;
+}
+
+type FrozenApprovalLine = {
+  stepOrder: number;
+  stepType: string;
+  assigneeName: string;
+  actionStatus: string;
+  actionAt: string | null;
+};
+
+function stepTypeLabel(stepType: string): string {
+  if (stepType === 'DRAFT') return '작성';
+  if (stepType === 'REVIEW') return '검토';
+  if (stepType === 'APPROVE') return '승인';
+  return stepType;
+}
+
+function readApprovalLines(snapshot: Record<string, unknown>): FrozenApprovalLine[] {
+  const raw = snapshot.approval_lines;
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .map((item) => {
+      if (!item || typeof item !== 'object') return null;
+      const row = item as Record<string, unknown>;
+      const stepOrder = typeof row.step_order === 'number' ? row.step_order : Number(row.step_order);
+      if (!Number.isFinite(stepOrder)) return null;
+      return {
+        stepOrder,
+        stepType: typeof row.step_type === 'string' ? row.step_type : '',
+        assigneeName:
+          (typeof row.assignee_name === 'string' && row.assignee_name) ||
+          (typeof row.assignee_id === 'string' ? row.assignee_id.slice(0, 8) : '—'),
+        actionStatus: typeof row.action_status === 'string' ? row.action_status : '',
+        actionAt: typeof row.action_at === 'string' ? row.action_at : null,
+      };
+    })
+    .filter((row): row is FrozenApprovalLine => row !== null)
+    .sort((a, b) => a.stepOrder - b.stepOrder);
+}
+
+function PendingDraftCard({ pending }: { pending: PendingRevisionAudit }) {
+  return (
+    <li className="rounded-xl border border-amber-200 bg-amber-50 p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm font-black text-amber-950">
+          개정 초안 · {revisionTypeLabel(pending.revisionType)}
+        </p>
+        <p className="text-xs text-amber-800">
+          {pending.revisedAt ? new Date(pending.revisedAt).toLocaleString('ko-KR') : '대기 중'}
+        </p>
+      </div>
+      <p className="mt-2 text-sm text-amber-950 whitespace-pre-wrap">
+        {pending.revisionReason || '사유 없음'}
+      </p>
+      <dl className="mt-3 grid gap-1 text-xs text-amber-900 sm:grid-cols-2">
+        <div>
+          <dt className="font-semibold">개정 기안</dt>
+          <dd>{pending.revisedByName || '—'}</dd>
+        </div>
+        <div>
+          <dt className="font-semibold">최종 승인</dt>
+          <dd>미승인 (초안)</dd>
+        </div>
+      </dl>
+    </li>
+  );
 }
 
 export const RevisionHistoryModal: React.FC<Props> = ({
   open,
   currentVersion,
   revisions,
+  pendingSnapshot = null,
+  memberNameById = {},
   onClose,
+  onOpenVersion,
 }) => {
-  const pair = useMemo(() => {
-    if (revisions.length < 2) {
-      return { left: revisions[0] ?? null, right: revisions[revisions.length - 1] ?? null };
-    }
-    return {
-      left: revisions[revisions.length - 2],
-      right: revisions[revisions.length - 1],
-    };
-  }, [revisions]);
+  const sorted = useMemo(
+    () => [...revisions].sort((a, b) => b.version - a.version),
+    [revisions]
+  );
+  const pending = useMemo(
+    () => (pendingSnapshot ? readPendingRevisionAudit(pendingSnapshot) : null),
+    [pendingSnapshot]
+  );
 
-  if (!open) return null;
+  const subtitle = `현재 ${formatRevisionNo(Math.max(0, currentVersion - 1))} · 승인본 ${revisions.length}건${pending ? ' · 개정 초안 진행 중' : ''}`;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end bg-black/40 sm:items-center sm:justify-center" role="dialog" aria-modal>
-      <div className="max-h-[90vh] w-full overflow-y-auto rounded-t-2xl bg-white p-4 sm:max-w-3xl sm:rounded-2xl">
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <h2 className="text-lg font-bold text-slate-900">개정 이력 대조</h2>
-            <p className="mt-1 text-sm text-slate-500">
-              현재 v{currentVersion.toFixed(1)} · 총 {Math.max(0, currentVersion - 1)}회 개정
-            </p>
-          </div>
-          <button type="button" className="h-12 px-4 font-semibold text-slate-600" onClick={onClose}>
+    <Modal
+      isOpen={open}
+      onClose={onClose}
+      title="제·개정 이력"
+      description={subtitle}
+      maxWidth="4xl"
+      footer={
+        <div className="flex w-full justify-end">
+          <Button type="button" variant="outline" onClick={onClose}>
             닫기
-          </button>
+          </Button>
         </div>
-
-        {revisions.length === 0 ? (
-          <p className="mt-6 text-sm text-slate-500">승인된 개정 스냅샷이 없습니다.</p>
+      }
+    >
+        {sorted.length === 0 && !pending ? (
+          <p className="text-sm text-slate-500">승인된 개정 스냅샷이 없습니다.</p>
         ) : (
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            {[pair.left, pair.right].filter(Boolean).map((rev, idx) => (
-              <article key={rev!.id} className="rounded-xl border border-slate-200 p-4">
-                <div className="text-xs font-bold uppercase tracking-wide text-rose-700">
-                  {idx === 0 ? '이전 버전' : '최신 승인 버전'} · v{rev!.version}.0
-                </div>
-                <h3 className="mt-2 text-base font-bold text-slate-900">
-                  {(rev!.snapshot_payload.title as string) || '제목 없음'}
-                </h3>
-                <dl className="mt-3 space-y-2 text-sm text-slate-700">
-                  <div>
-                    <dt className="font-semibold">개정 유형</dt>
-                    <dd>{rev!.revision_type}</dd>
-                  </div>
-                  <div>
-                    <dt className="font-semibold">개정 사유</dt>
-                    <dd>{rev!.revision_reason}</dd>
-                  </div>
-                  <div>
-                    <dt className="font-semibold">공정명</dt>
-                    <dd>{(rev!.snapshot_payload.process_name as string) || '-'}</dd>
-                  </div>
-                  <div>
-                    <dt className="font-semibold">위험요인 수</dt>
-                    <dd>{hazardCount(rev!.snapshot_payload)}건</dd>
-                  </div>
-                  <div>
-                    <dt className="font-semibold">승인자</dt>
-                    <dd>{rev!.approved_by}</dd>
-                  </div>
-                  <div>
-                    <dt className="font-semibold">승인 시각</dt>
-                    <dd>{new Date(rev!.approved_at).toLocaleString('ko-KR')}</dd>
-                  </div>
-                </dl>
-              </article>
-            ))}
-          </div>
+          <ul className="space-y-3">
+            {pending ? <PendingDraftCard pending={pending} /> : null}
+            {sorted.map((rev) => {
+              const meta = revisedMeta(rev.snapshot_payload);
+              const approvalLines = readApprovalLines(rev.snapshot_payload);
+              const approverName =
+                memberNameById[rev.approved_by] || rev.approved_by.slice(0, 8);
+              return (
+                <li key={rev.id}>
+                  <button
+                    type="button"
+                    className="w-full rounded-xl border border-slate-200 p-4 text-left hover:bg-slate-50"
+                    onClick={() => {
+                      onOpenVersion?.(rev.version);
+                      onClose();
+                    }}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="text-sm font-black text-slate-900">
+                        v{rev.version} · {formatRevisionNo(rev.version - 1)} · {rev.revision_type}
+                      </p>
+                      <p className="text-xs text-slate-500">
+                        {new Date(rev.approved_at).toLocaleString('ko-KR')}
+                      </p>
+                    </div>
+                    <p className="mt-2 text-sm text-slate-700 whitespace-pre-wrap">{rev.revision_reason}</p>
+                    <dl className="mt-3 grid gap-1 text-xs text-slate-600 sm:grid-cols-2">
+                      <div>
+                        <dt className="font-semibold">개정 기안</dt>
+                        <dd>
+                          {meta.revisedByName || '—'}
+                          {meta.revisedAt
+                            ? ` · ${new Date(meta.revisedAt).toLocaleString('ko-KR')}`
+                            : ''}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt className="font-semibold">최종 승인</dt>
+                        <dd>{approverName}</dd>
+                      </div>
+                      <div>
+                        <dt className="font-semibold">공정명</dt>
+                        <dd>{(rev.snapshot_payload.process_name as string) || '-'}</dd>
+                      </div>
+                      <div>
+                        <dt className="font-semibold">위험요인</dt>
+                        <dd>{countHazardsInSnapshot(rev.snapshot_payload)}건</dd>
+                      </div>
+                    </dl>
+                    {approvalLines.length > 0 ? (
+                      <ul className="mt-3 space-y-1 border-t border-slate-100 pt-3 text-xs text-slate-600">
+                        {approvalLines.map((line) => (
+                          <li key={`${rev.id}-${line.stepOrder}`}>
+                            <span className="font-semibold">{stepTypeLabel(line.stepType)}</span>
+                            {' · '}
+                            {line.assigneeName}
+                            {line.actionAt
+                              ? ` · ${new Date(line.actionAt).toLocaleString('ko-KR')}`
+                              : ''}
+                            {line.actionStatus ? ` · ${line.actionStatus}` : ''}
+                          </li>
+                        ))}
+                      </ul>
+                    ) : null}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
         )}
-
-        {pair.left && pair.right && pair.left.id !== pair.right.id ? (
-          <div className="mt-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
-            변경점 요약: 위험요인 {hazardCount(pair.left.snapshot_payload)}건 →{' '}
-            {hazardCount(pair.right.snapshot_payload)}건 · 개정 사유 「{pair.right.revision_reason}」
-          </div>
-        ) : null}
-      </div>
-    </div>
+    </Modal>
   );
 };

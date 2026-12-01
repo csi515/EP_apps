@@ -98,7 +98,7 @@ export const OrgAdminHubPage: React.FC = () => {
           title="조직 설정"
           description="조직도, 직급·권한, 사업장 운영 설정에 접근합니다."
         />
-        <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-6 grid gap-3 grid-cols-2 lg:grid-cols-3">
           {cards.map((card) => (
             <Link
               key={card.id}

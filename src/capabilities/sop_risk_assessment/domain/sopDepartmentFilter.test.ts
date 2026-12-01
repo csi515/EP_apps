@@ -3,6 +3,7 @@
  */
 import assert from 'node:assert/strict';
 import {
+  allocateUniqueDepartmentCodes,
   countAssessmentsByDepartment,
   deriveDepartmentCode,
   filterAssessmentsByDepartment,
@@ -11,6 +12,21 @@ import {
 
 assert.equal(deriveDepartmentCode({ code: 'mnt', name: '정비' }), 'MNT');
 assert.equal(deriveDepartmentCode({ code: null, name: 'QA', id: 'x' }), 'QA');
+
+const seedDepts = [
+  { id: 'dddddddd-dddd-4ddd-8ddd-ddddddddd501', name: '본사', code: null },
+  { id: 'dddddddd-dddd-4ddd-8ddd-ddddddddd502', name: '연구개발그룹', code: null },
+  { id: 'dddddddd-dddd-4ddd-8ddd-ddddddddd503', name: '연구개발1팀', code: null },
+];
+const seedCodes = seedDepts.map((d) => deriveDepartmentCode(d));
+assert.deepEqual(seedCodes, ['D501', 'D502', 'D503']);
+assert.equal(new Set(seedCodes).size, 3, '코드 없는 한글 부서 채번이 서로 달라야 함');
+
+const unique = allocateUniqueDepartmentCodes([
+  { id: 'a', name: '팀A', code: null },
+  { id: 'b', name: '팀B', code: null },
+]);
+assert.notEqual(unique.get('a'), unique.get('b'));
 
 const departments = [
   { id: 'd1', name: '정비보전팀', code: 'MNT' },

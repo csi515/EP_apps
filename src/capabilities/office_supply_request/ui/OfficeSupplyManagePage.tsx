@@ -19,6 +19,9 @@ import {
   type CampaignRow,
 } from '../officeSupplyRequestService';
 import { OfficeSupplyManageGate } from './OfficeSupplyAccessGate';
+import { Button } from '@/shared/components/ui/Button';
+import { FormField } from '@/shared/components/ui/FormField';
+import { Input } from '@/shared/components/ui/Input';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 
 function toLocalDatetimeValue(iso: string): string {
@@ -197,10 +200,8 @@ const ManageInner: React.FC = () => {
       >
         <p className="text-sm font-semibold text-slate-800">캠페인 열기 / 마감일 변경</p>
         <div className="grid gap-3 sm:grid-cols-3">
-          <label className="block text-sm">
-            <span className="text-slate-600">대상 월 (YYYY-MM)</span>
-            <input
-              className="mt-1 h-11 w-full rounded-lg border border-slate-200 px-3"
+          <FormField label="대상 월 (YYYY-MM)" className="sm:col-span-1">
+            <Input
               value={yearMonth}
               onChange={(e) => {
                 setYearMonth(e.target.value);
@@ -215,32 +216,22 @@ const ManageInner: React.FC = () => {
               placeholder="2026-10"
               required
             />
-          </label>
-          <label className="block text-sm sm:col-span-2">
-            <span className="text-slate-600">신청 마감일시</span>
-            <input
+          </FormField>
+          <FormField label="신청 마감일시" className="sm:col-span-2">
+            <Input
               type="datetime-local"
-              className="mt-1 h-11 w-full rounded-lg border border-slate-200 px-3"
               value={deadlineLocal}
               onChange={(e) => setDeadlineLocal(e.target.value)}
               required
             />
-          </label>
+          </FormField>
         </div>
-        <label className="block text-sm">
-          <span className="text-slate-600">안내 메모 (선택)</span>
-          <input
-            className="mt-1 h-11 w-full rounded-lg border border-slate-200 px-3"
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-          />
-        </label>
-        <button
-          type="submit"
-          className="min-h-11 rounded-xl bg-slate-900 px-4 text-sm font-semibold text-white"
-        >
+        <FormField label="안내 메모 (선택)">
+          <Input value={note} onChange={(e) => setNote(e.target.value)} />
+        </FormField>
+        <Button type="submit" variant="primary">
           저장
-        </button>
+        </Button>
       </form>
 
       <section className="space-y-3">
@@ -256,9 +247,10 @@ const ManageInner: React.FC = () => {
               const open = isCampaignWritable(domain);
               return (
                 <li key={c.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
-                  <button
+                  <Button
                     type="button"
-                    className={`min-h-11 flex-1 rounded-lg px-2 text-left text-sm ${
+                    variant="ghost"
+                    className={`h-auto min-h-11 flex-1 justify-start px-2 py-2 text-left text-sm font-normal ${
                       selectedId === c.id ? 'bg-slate-100 font-semibold' : ''
                     }`}
                     onClick={() => {
@@ -276,25 +268,28 @@ const ManageInner: React.FC = () => {
                         timeStyle: 'short',
                       })}
                     </span>
-                  </button>
+                  </Button>
                   {domainSelected?.id === c.id ? (
                     <div className="flex gap-2">
                       {open ? (
-                        <button
+                        <Button
                           type="button"
-                          className="min-h-11 rounded-lg border border-rose-200 px-3 text-sm text-rose-700"
+                          variant="outline"
+                          size="sm"
+                          className="border-rose-200 text-rose-700"
                           onClick={() => void handleClose()}
                         >
                           지금 마감
-                        </button>
+                        </Button>
                       ) : (
-                        <button
+                        <Button
                           type="button"
-                          className="min-h-11 rounded-lg border border-emerald-200 px-3 text-sm text-emerald-800"
+                          variant="success"
+                          size="sm"
                           onClick={() => void handleReopen()}
                         >
                           재오픈
-                        </button>
+                        </Button>
                       )}
                     </div>
                   ) : null}
@@ -308,14 +303,15 @@ const ManageInner: React.FC = () => {
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-sm font-semibold text-slate-800">부서별 취합</h2>
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="sm"
             disabled={!aggregate}
             onClick={() => void handleCopyCsv()}
-            className="min-h-11 rounded-lg border border-slate-200 px-3 text-sm text-slate-700 disabled:opacity-40"
           >
             CSV 복사
-          </button>
+          </Button>
         </div>
         {aggLoading ? (
           <p className="text-sm text-slate-500">취합 불러오는 중…</p>

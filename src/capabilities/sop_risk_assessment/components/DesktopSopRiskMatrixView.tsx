@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
-import { Eye, History, Plus, Printer, Send } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Eye, History, Plus, Printer, Send, Trash2 } from 'lucide-react';
 import { DocumentApprovalStepper } from './DocumentApprovalStepper';
-import { SopHistoryModal, SopNewDocumentModal, SopReviseModal } from './SopDocumentModals';
-import { SopPendingApprovalStrip } from './SopPendingApprovalStrip';
+import { SopNewDocumentModal, SopReviseModal } from './SopDocumentModals';
+import { RevisionHistoryModal } from './RevisionHistoryModal';
 import { SopProhibitedList } from './SopProhibitedList';
 import { SopStepMatrixTable } from './SopStepMatrixTable';
 import { useSopRiskWorkspace } from './useSopRiskWorkspace';
@@ -10,6 +11,7 @@ import { formatRevisionNo } from '../domain/sopNumberingAndAuditEngine';
 import type { ApprovalStepState } from '../domain/approvalEngine';
 import type { ApprovalLineRow } from '../services/riskAssessmentApprovalService';
 import type { RejectionNote } from '../domain/sopStepDocument';
+import { Button } from '@/shared/components/ui';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 import { ContentFadeIn } from '@/shared/components/ui/ContentFadeIn';
 import { EmptyState } from '@/shared/components/ui/EmptyState';
@@ -84,6 +86,10 @@ export const DesktopSopRiskMatrixView: React.FC = () => {
   const canCreate = Boolean(workspace.userId);
   const doc = workspace.selected;
   const live = workspace.viewVersion === 'live';
+  const memberNameById = useMemo(
+    () => Object.fromEntries(workspace.members.map((m) => [m.userId, m.name])),
+    [workspace.members]
+  );
 
   return (
     <WorkPageFrame width="hub" data-testid="desktop-sop-risk-matrix">
@@ -91,7 +97,14 @@ export const DesktopSopRiskMatrixView: React.FC = () => {
         {SOP_RISK_UI_COPY.independentApprovalNote}{' '}
         {SOP_RISK_UI_COPY.auditCycleHint(SOP_RISK_SETUP_DEFAULTS.regularAuditCycleMonths)}
       </p>
-      <SopPendingApprovalStrip />
+      <p className="mb-3 print:hidden">
+        <Link
+          to="/workspace/sop-risk?tab=inbox"
+          className="inline-flex min-h-[44px] items-center text-sm font-bold text-indigo-700 underline-offset-2 hover:underline"
+        >
+          {SOP_RISK_UI_COPY.inboxLink}
+        </Link>
+      </p>
       <header className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 print:hidden">
         <div className="flex flex-wrap items-center gap-2">
           <label className="inline-flex h-11 items-center gap-2 rounded-xl border border-slate-300 bg-slate-50 px-3 text-xs font-bold text-slate-700">
@@ -138,15 +151,16 @@ export const DesktopSopRiskMatrixView: React.FC = () => {
             ))}
           </select>
           {canCreate ? (
-          <button
-            type="button"
-            data-testid="sop-risk-create-open"
-            className="inline-flex h-11 items-center gap-1 rounded-xl border border-dashed border-indigo-300 bg-indigo-50 px-3 text-xs font-bold text-indigo-700"
-            onClick={() => setShowNew(true)}
-          >
-            <Plus className="h-3.5 w-3.5" />
-            신규 공정 표준 등록
-          </button>
+            <Button
+              type="button"
+              variant="secondary"
+              size="md"
+              data-testid="sop-risk-create-open"
+              leftIcon={<Plus className="h-3.5 w-3.5" />}
+              onClick={() => setShowNew(true)}
+            >
+              신규 공정 표준 등록
+            </Button>
           ) : null}
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -170,31 +184,61 @@ export const DesktopSopRiskMatrixView: React.FC = () => {
               ))}
             </select>
           </label>
-          <button type="button" className="inline-flex h-11 items-center gap-1 rounded-xl border border-slate-200 px-3 text-xs font-bold" onClick={() => setShowHistory(true)}>
-            <Eye className="h-3.5 w-3.5" />
+          <Button type="button" variant="outline" leftIcon={<Eye className="h-3.5 w-3.5" />} onClick={() => setShowHistory(true)}>
             제·개정 이력 카드
-          </button>
-          <button type="button" className="inline-flex h-11 items-center gap-1 rounded-xl border border-slate-200 px-3 text-xs font-bold" onClick={() => window.print()}>
-            <Printer className="h-3.5 w-3.5" />
+          </Button>
+          <Button type="button" variant="outline" leftIcon={<Printer className="h-3.5 w-3.5" />} onClick={() => window.print()}>
             현장 인쇄/PDF
-          </button>
+          </Button>
           {doc && (doc.status === 'APPROVED' || doc.status === 'LOCKED') && live ? (
-            <button type="button" className="inline-flex h-11 items-center gap-1 rounded-xl bg-indigo-600 px-4 text-xs font-bold text-white" onClick={() => setShowRevise(true)}>
-              <Send className="h-3.5 w-3.5" />
+            <Button type="button" leftIcon={<Send className="h-3.5 w-3.5" />} onClick={() => setShowRevise(true)}>
               개정 기안
-            </button>
+            </Button>
           ) : null}
         </div>
       </header>
 
       {workspace.error ? <p className="rounded-xl bg-rose-50 px-3 py-2 text-sm text-rose-700">{workspace.error}</p> : null}
       {workspace.message ? <p className="rounded-xl bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{workspace.message}</p> : null}
-      {!live ? (
+      {workspace.revisionDraftOpen && !live ? (
         <div className="rounded-2xl border border-amber-200 bg-amber-50 p-3 text-sm font-bold text-amber-900 print:hidden">
-          과거 승인본을 읽기 전용으로 보고 있습니다.
-          <button type="button" className="ml-3 h-11 rounded-lg bg-amber-600 px-3 text-white" onClick={() => workspace.setViewVersion('live')}>
+          {SOP_RISK_UI_COPY.revisionDraftViewingApproved(Number(workspace.viewVersion))}
+          <Button
+            type="button"
+            className="ml-3"
+            variant="secondary"
+            onClick={() => workspace.setViewVersion('live')}
+          >
+            {SOP_RISK_UI_COPY.editRevisionDraft}
+          </Button>
+        </div>
+      ) : null}
+      {workspace.revisionDraftOpen && live ? (
+        <div className="rounded-2xl border border-sky-200 bg-sky-50 p-3 text-sm font-bold text-sky-950 print:hidden">
+          {SOP_RISK_UI_COPY.revisionDraftEditing}
+          {workspace.latestApprovedVersion != null ? (
+            <Button
+              type="button"
+              className="ml-3"
+              variant="secondary"
+              onClick={() => workspace.setViewVersion(workspace.latestApprovedVersion!)}
+            >
+              {SOP_RISK_UI_COPY.viewApprovedVersion}
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
+      {!workspace.revisionDraftOpen && !live ? (
+        <div className="rounded-2xl border border-amber-200 bg-amber-50 p-3 text-sm font-bold text-amber-900 print:hidden">
+          {SOP_RISK_UI_COPY.viewingApprovedVersion(Number(workspace.viewVersion))}
+          <Button
+            type="button"
+            className="ml-3"
+            variant="secondary"
+            onClick={() => workspace.setViewVersion('live')}
+          >
             현재 문서로
-          </button>
+          </Button>
         </div>
       ) : null}
 
@@ -223,9 +267,22 @@ export const DesktopSopRiskMatrixView: React.FC = () => {
             <p className="text-xs font-bold text-indigo-700">
               {workspace.body.deptCode} {workspace.body.deptName} · {doc.document_no}_{formatRevisionNo(doc.current_version - 1)}
             </p>
-            <h1 className="mt-2 text-2xl font-black text-slate-900 sm:text-3xl">{doc.process_name}</h1>
+            {workspace.editable ? (
+              <label className="mt-2 block text-xs font-bold text-slate-600">
+                공정 / 작업 명칭
+                <input
+                  maxLength={64}
+                  className="mt-1 h-12 w-full rounded-xl border border-slate-300 px-3 text-lg font-black text-slate-900"
+                  value={workspace.processName}
+                  onChange={(event) => workspace.setProcessName(event.target.value)}
+                />
+              </label>
+            ) : (
+              <h1 className="mt-2 text-2xl font-black text-slate-900 sm:text-3xl">{doc.process_name}</h1>
+            )}
             <p className="mt-1 text-sm text-slate-500">
               상태 {STATUS_LABEL[doc.status] ?? doc.status} · 작업 단계 {workspace.body.steps.length}개
+              {!live ? ` · ${SOP_RISK_UI_COPY.viewingApprovedVersion(Number(workspace.viewVersion))}` : ''}
             </p>
             <div className="mt-4">
               <DocumentApprovalStepper steps={workspace.lines.map(toStep)} />
@@ -235,7 +292,7 @@ export const DesktopSopRiskMatrixView: React.FC = () => {
               />
             </div>
             {workspace.editable ? (
-              <div className="mt-4 grid gap-2 lg:grid-cols-[1fr_1fr_auto_auto]">
+              <div className="mt-4 grid gap-2 lg:grid-cols-[1fr_1fr_auto_auto_auto]">
                 <select
                   className="h-12 rounded-xl border border-slate-300 px-3 text-sm"
                   aria-label="검토자"
@@ -245,7 +302,7 @@ export const DesktopSopRiskMatrixView: React.FC = () => {
                   <option value="">검토자 선택</option>
                   {workspace.members.map((member) => (
                     <option key={member.userId} value={member.userId}>
-                      {member.name}
+                      {member.name} · {member.role}
                     </option>
                   ))}
                 </select>
@@ -258,18 +315,38 @@ export const DesktopSopRiskMatrixView: React.FC = () => {
                   <option value="">최종 승인자 선택</option>
                   {workspace.members.map((member) => (
                     <option key={`approver-${member.userId}`} value={member.userId}>
-                      {member.name}
+                      {member.name} · {member.role}
                     </option>
                   ))}
                 </select>
-                <button type="button" className="h-12 rounded-xl border border-slate-300 px-4 text-sm font-bold" onClick={() => void workspace.save()} disabled={workspace.busy}>
+                <Button type="button" variant="outline" onClick={() => void workspace.save()} isLoading={workspace.busy}>
                   초안 저장
-                </button>
-                <button type="button" className="h-12 rounded-xl bg-rose-700 px-4 text-sm font-bold text-white" onClick={() => void workspace.submit()} disabled={workspace.busy}>
+                </Button>
+                <Button
+                  type="button"
+                  variant="destructive"
+                  onClick={() => void workspace.submit()}
+                  isLoading={workspace.busy}
+                >
                   {workspace.body.rejectionHistory.length > 0
                     ? SOP_RISK_UI_COPY.resubmitReview
                     : SOP_RISK_UI_COPY.submitReview}
-                </button>
+                </Button>
+                {workspace.canDelete ? (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    leftIcon={<Trash2 className="h-4 w-4" />}
+                    disabled={workspace.busy}
+                    onClick={() => {
+                      if (window.confirm(SOP_RISK_UI_COPY.deleteDraftConfirm)) {
+                        void workspace.deleteDraft();
+                      }
+                    }}
+                  >
+                    {SOP_RISK_UI_COPY.deleteDraft}
+                  </Button>
+                ) : null}
               </div>
             ) : null}
           </section>
@@ -278,9 +355,9 @@ export const DesktopSopRiskMatrixView: React.FC = () => {
             <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3 print:hidden">
               <h2 className="text-sm font-black text-slate-800">작업 단계 · 위험성평가</h2>
               {workspace.editable ? (
-                <button type="button" className="h-11 rounded-xl bg-slate-900 px-4 text-sm font-bold text-white" onClick={workspace.addStep}>
+                <Button type="button" variant="secondary" onClick={workspace.addStep}>
                   단계 추가
-                </button>
+                </Button>
               ) : null}
             </div>
             <SopStepMatrixTable
@@ -319,16 +396,19 @@ export const DesktopSopRiskMatrixView: React.FC = () => {
           processName={doc.process_name}
           nextVersion={doc.current_version + 1}
           onClose={() => setShowRevise(false)}
-          onRevise={(reason) => workspace.revise(reason, false)}
+          onRevise={(reason, occasional) => workspace.revise(reason, occasional)}
         />
       ) : null}
-      <SopHistoryModal
+      <RevisionHistoryModal
         open={showHistory}
-        docNo={doc?.document_no ?? ''}
-        processName={doc?.process_name ?? ''}
+        currentVersion={doc?.current_version ?? 1}
         revisions={workspace.revisions}
+        pendingSnapshot={
+          doc && doc.status === 'DRAFT' ? (doc.snapshot_payload as Record<string, unknown>) : null
+        }
+        memberNameById={memberNameById}
         onClose={() => setShowHistory(false)}
-        onOpen={(version) => workspace.setViewVersion(version)}
+        onOpenVersion={(version) => workspace.setViewVersion(version)}
       />
     </WorkPageFrame>
   );

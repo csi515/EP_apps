@@ -1,13 +1,9 @@
 import React, { useState } from 'react';
-import {
-  X,
-  Calendar,
-  ShieldCheck,
-  Sparkles,
-  AlertCircle,
-  CheckCircle2,
-  User,
-} from 'lucide-react';
+import { ShieldCheck, Sparkles, AlertCircle, User } from 'lucide-react';
+import { Modal } from '@/shared/components/ui/Modal';
+import { Button } from '@/shared/components/ui/Button';
+import { Input } from '@/shared/components/ui/Input';
+import { FORM_CONTROL_CLASS, FormField } from '@/shared/components/ui/FormField';
 import type { Resource, ResourceReservation } from '../types';
 import { resourceRangesOverlap, isBlockingReservationStatus } from '../overlap';
 import {
@@ -81,7 +77,7 @@ export const ResourceReservationRequestModal: React.FC<ResourceReservationReques
     '로그인 사용자';
   const departmentLabel = requesterDepartmentName?.trim() || '세션 부서 자동 적용';
 
-  if (!isOpen || !resource) return null;
+  if (!resource) return null;
 
   const metadata = (resource.metadata || {}) as Record<string, any>;
   const isRequireApproval = determineInitialReservationStatus(resource) === 'pending';
@@ -191,28 +187,25 @@ export const ResourceReservationRequestModal: React.FC<ResourceReservationReques
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200">
-      <div className="relative w-full max-w-lg bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
-        {/* 모달 헤더 */}
-        <div className="flex items-center justify-between px-6 py-4 bg-slate-50 border-b border-slate-200">
-          <div className="flex items-center gap-2.5">
-            <div className="p-2 bg-indigo-100 text-indigo-700 rounded-xl">
-              <Calendar className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="text-base font-bold text-slate-900">공용 자원 예약 신청</h3>
-              <p className="text-xs text-slate-500">{resource.name}</p>
-            </div>
-          </div>
-          <button
-            onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-200/60 transition-colors"
-          >
-            <X className="w-5 h-5" />
-          </button>
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="공용 자원 예약 신청"
+      description={resource.name}
+      maxWidth="lg"
+      intent="form"
+      footer={
+        <div className="flex w-full justify-end gap-2">
+          <Button type="button" variant="ghost" onClick={onClose} disabled={isSubmitting}>
+            취소
+          </Button>
+          <Button type="submit" form="resource-reservation-form" isLoading={isSubmitting}>
+            {isRequireApproval ? '승인 결재 신청' : '예약 즉시 확정'}
+          </Button>
         </div>
-
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+      }
+    >
+        <form id="resource-reservation-form" onSubmit={handleSubmit} className="space-y-4">
           {errorMessage && (
             <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-700 text-xs flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
@@ -274,12 +267,12 @@ export const ResourceReservationRequestModal: React.FC<ResourceReservationReques
 
           {needsApprovalLine ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <label className="block text-xs font-bold text-slate-700">
-                검토자
+              <FormField label="검토자" htmlFor="resource-reviewer">
                 <select
+                  id="resource-reviewer"
                   value={reviewerId}
                   onChange={(e) => setReviewerId(e.target.value)}
-                  className="mt-1 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm"
+                  className={FORM_CONTROL_CLASS}
                   required
                 >
                   <option value="">선택</option>
@@ -289,13 +282,13 @@ export const ResourceReservationRequestModal: React.FC<ResourceReservationReques
                     </option>
                   ))}
                 </select>
-              </label>
-              <label className="block text-xs font-bold text-slate-700">
-                최종 승인자
+              </FormField>
+              <FormField label="최종 승인자" htmlFor="resource-approver">
                 <select
+                  id="resource-approver"
                   value={approverId}
                   onChange={(e) => setApproverId(e.target.value)}
-                  className="mt-1 h-11 w-full rounded-xl border border-slate-200 px-3 text-sm"
+                  className={FORM_CONTROL_CLASS}
                   required
                 >
                   <option value="">선택</option>
@@ -305,7 +298,7 @@ export const ResourceReservationRequestModal: React.FC<ResourceReservationReques
                     </option>
                   ))}
                 </select>
-              </label>
+              </FormField>
               <p className="sm:col-span-2 text-[11px] text-slate-500">
                 결재함에서 승인되면 예약이 확정됩니다. 기본 승인권자 안내: {approverLabel}
               </p>
@@ -314,113 +307,69 @@ export const ResourceReservationRequestModal: React.FC<ResourceReservationReques
 
           {/* 일자 및 시간 선택 */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">
-                예약 날짜
-              </label>
+            <FormField label="예약 날짜" htmlFor="resource-res-date">
               <input
+                id="resource-res-date"
                 type="date"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className={FORM_CONTROL_CLASS}
                 required
               />
-            </div>
-            <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">
-                시작 시간
-              </label>
+            </FormField>
+            <FormField label="시작 시간" htmlFor="resource-res-start">
               <input
+                id="resource-res-start"
                 type="time"
                 value={startTime}
                 onChange={(e) => setStartTime(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className={FORM_CONTROL_CLASS}
                 required
               />
-            </div>
-            <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">
-                종료 시간
-              </label>
+            </FormField>
+            <FormField label="종료 시간" htmlFor="resource-res-end">
               <input
+                id="resource-res-end"
                 type="time"
                 value={endTime}
                 onChange={(e) => setEndTime(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className={FORM_CONTROL_CLASS}
                 required
               />
-            </div>
+            </FormField>
           </div>
 
-          {/* 사용 목적 */}
-          <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">
-              사용 목적 <span className="text-rose-500">*</span>
-            </label>
-            <input
-              type="text"
+          <FormField label="사용 목적" htmlFor="resource-purpose" required>
+            <Input
+              id="resource-purpose"
               value={purpose}
               onChange={(e) => setPurpose(e.target.value)}
               placeholder="예: 고객사 외근 미팅, 4분기 부서 주간회의, 임직원 건강상담"
-              className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
               required
             />
-          </div>
+          </FormField>
 
-          {/* 참석자 / 동승자 */}
-          <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">
-              참석자 / 동승자 (선택)
-            </label>
-            <input
-              type="text"
+          <FormField label="참석자 / 동승자 (선택)" htmlFor="resource-attendees">
+            <Input
+              id="resource-attendees"
               value={attendees}
               onChange={(e) => setAttendees(e.target.value)}
               placeholder="예: 김철수 팀장, 박영희 주임 (외 2명)"
-              className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
-          </div>
+          </FormField>
 
-          {/* 비고 / 추가 요청 */}
-          <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">
-              추가 요청사항 (선택)
-            </label>
+          <FormField label="추가 요청사항 (선택)" htmlFor="resource-memo">
             <textarea
+              id="resource-memo"
               rows={2}
               value={memo}
               onChange={(e) => setMemo(e.target.value)}
               placeholder="예: 다과 준비 필요, 유류카드 수령 요청"
-              className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className={`${FORM_CONTROL_CLASS} min-h-[4.5rem] resize-none`}
             />
-          </div>
-
-          {/* 하단 버튼 */}
-          <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-200">
-            <button
-              type="button"
-              onClick={onClose}
-              disabled={isSubmitting}
-              className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition-colors"
-            >
-              취소
-            </button>
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="px-5 py-2 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 transition-all shadow-sm flex items-center gap-1.5"
-            >
-              {isSubmitting ? '신청 처리 중...' : (
-                <>
-                  <CheckCircle2 className="w-4 h-4" />
-                  {isRequireApproval ? '승인 결재 신청' : '예약 즉시 확정'}
-                </>
-              )}
-            </button>
-          </div>
+          </FormField>
         </form>
-      </div>
-    </div>
+    </Modal>
   );
 };
 

@@ -7,6 +7,22 @@
 
 ---
 
+## 0. 데스크탑 우선
+
+기본 레이아웃·밀도·네비는 **≥1024px 업무 PC**에 맞춘다. 좁은 폭은 깨지지 않게만 유지하고, 모바일 전용 크롬은 신규·재도입하지 않는다.
+
+| 규칙 | 내용 |
+|------|------|
+| 기본 작업면 | `WorkAppShell` 사이드 내비 + 테이블/멀티컬럼 (`WorkPageFrame` + `PageHeader`) |
+| 목록 | `@/shared/components/ui`의 `ResponsiveTable` (가로 스크롤 테이블). 모바일 카드 목록을 주 UI로 쓰지 않는다 |
+| 거터 | `workPageSpacing.ts`의 `WORK_PAGE_*`만 사용. `DENSITY.pagePad`로 업무 화면 패딩을 두지 않는다 |
+| 금지 | BottomNav / MobileBottomDock, 신규 `md:hidden`/`lg:hidden` 카드 주 UI, 커스텀 `fixed inset-0`, raw `<button>` / 스타일드 `<input>` |
+| 셸 | 글로벌 사이드바·`ModuleSidebar` 미사용. 앱 내부만 `WorkAppShell` 상시 사이드바 |
+
+도메인 예외(서명·캘린더·간트)는 §4. 주변 크롬만 이 절을 따른다.
+
+---
+
 ## 1. 컨트롤 매핑
 
 | 역할 | 컴포넌트 |

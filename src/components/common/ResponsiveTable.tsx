@@ -1,53 +1,9 @@
-import React from 'react';
-
-export type ResponsiveColumn<T> = {
-  key: string;
-  header: string;
-  render: (row: T) => React.ReactNode;
-};
-
-type Props<T> = {
-  columns: ResponsiveColumn<T>[];
-  rows: T[];
-  rowKey: (row: T) => string;
-  renderCard?: (row: T) => React.ReactNode;
-};
-
-export function ResponsiveTable<T>({ columns, rows, rowKey, renderCard }: Props<T>) {
-  return (
-    <>
-      <div className="hidden lg:block overflow-x-auto">
-        <table className="w-full text-left text-sm">
-          <thead>
-            <tr>
-              {columns.map((column) => (
-                <th key={column.key} className="min-h-12 border-b py-3 font-semibold">{column.header}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row) => (
-              <tr key={rowKey(row)}>
-                {columns.map((column) => (
-                  <td key={column.key} className="py-3">{column.render(row)}</td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <ul className="space-y-2 lg:hidden">
-        {rows.map((row) => (
-          <li key={rowKey(row)} className="rounded-2xl border bg-white p-3">
-            {renderCard ? renderCard(row) : columns.map((column) => (
-              <button key={column.key} type="button" className="flex min-h-12 w-full items-center justify-between text-left text-sm">
-                <span className="text-slate-500">{column.header}</span>
-                <span>{column.render(row)}</span>
-              </button>
-            ))}
-          </li>
-        ))}
-      </ul>
-    </>
-  );
-}
+/**
+ * @deprecated 게시·업무 화면은 `@/shared/components/ui`의 `ResponsiveTable`만 사용한다.
+ * 이 모듈은 레거시 import 호환용 thin re-export이며, 모바일 카드 API는 제공하지 않는다.
+ */
+export {
+  ResponsiveTable,
+  type ResponsiveColumn,
+  type ResponsiveTableProps,
+} from '@/shared/components/ui/ResponsiveTable';

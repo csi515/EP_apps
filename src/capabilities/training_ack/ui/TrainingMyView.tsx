@@ -6,6 +6,7 @@ import { EmptyState } from '@/shared/components/ui/EmptyState';
 import { InlineBusy } from '@/shared/components/ui/Skeleton';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 import {
+  attendanceStatusLabel,
   formatAckedAt,
   isAckCurrent,
   needsReAck,
@@ -16,6 +17,10 @@ import {
   listMyTrainingCourses,
   type MyTrainingCourse,
 } from '../trainingAckService';
+import {
+  listMyTrainingAttendance,
+  type MyTrainingAttendance,
+} from '../trainingSessionService';
 import { TRAINING_COPY } from './trainingUiCopy';
 
 export const TrainingMyView: React.FC = () => {
@@ -24,6 +29,7 @@ export const TrainingMyView: React.FC = () => {
   const memberId = selectedMembership?.id ?? null;
 
   const [courses, setCourses] = useState<MyTrainingCourse[]>([]);
+  const [attendance, setAttendance] = useState<MyTrainingAttendance[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -31,12 +37,17 @@ export const TrainingMyView: React.FC = () => {
   const reload = useCallback(async () => {
     if (!orgId || !memberId) {
       setCourses([]);
+      setAttendance([]);
       return;
     }
     setLoading(true);
     try {
-      const rows = await listMyTrainingCourses(orgId, memberId);
+      const [rows, mine] = await Promise.all([
+        listMyTrainingCourses(orgId, memberId),
+        listMyTrainingAttendance(orgId, memberId),
+      ]);
       setCourses(rows);
+      setAttendance(mine);
     } catch {
       showErrorToast(TRAINING_COPY.loadFailed);
     } finally {
@@ -137,42 +148,70 @@ export const TrainingMyView: React.FC = () => {
     <WorkPageFrame title={TRAINING_COPY.tabMine} width="form">
       {loading ? (
         <InlineBusy label={TRAINING_COPY.loading} />
-      ) : courses.length === 0 ? (
-        <EmptyState title={TRAINING_COPY.emptyMine} />
       ) : (
-        <ul className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white">
-          {courses.map((c) => {
-            const ack = c.acknowledgment;
-            const current = isAckCurrent(
-              ack ? { courseRevision: ack.course_revision } : null,
-              c.revision,
-            );
-            const stale = needsReAck(
-              ack ? { courseRevision: ack.course_revision } : null,
-              c.revision,
-            );
-            let subtitle = trainingStatusLabel(c.status);
-            if (current && ack) {
-              subtitle = `${TRAINING_COPY.ackDone} · ${formatAckedAt(ack.acked_at)}`;
-            } else if (stale) {
-              subtitle = TRAINING_COPY.reAckNeeded;
-            }
-            return (
-              <li key={c.id}>
-                <button
-                  type="button"
-                  className="flex w-full flex-col gap-1 px-4 py-3 text-left hover:bg-slate-50"
-                  onClick={() => setSelectedId(c.id)}
-                >
-                  <span className="text-sm font-semibold text-slate-900">{c.title}</span>
-                  <span className={`text-xs ${stale ? 'text-amber-700' : 'text-slate-500'}`}>
-                    {subtitle}
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+        <div className="space-y-6">
+          <section className="space-y-2">
+            <h2 className="text-sm font-semibold text-slate-800">{TRAINING_COPY.tabMine}</h2>
+            {courses.length === 0 ? (
+              <EmptyState title={TRAINING_COPY.emptyMine} />
+            ) : (
+              <ul className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white">
+                {courses.map((c) => {
+                  const ack = c.acknowledgment;
+                  const current = isAckCurrent(
+                    ack ? { courseRevision: ack.course_revision } : null,
+                    c.revision,
+                  );
+                  const stale = needsReAck(
+                    ack ? { courseRevision: ack.course_revision } : null,
+                    c.revision,
+                  );
+                  let subtitle = trainingStatusLabel(c.status);
+                  if (current && ack) {
+                    subtitle = `${TRAINING_COPY.ackDone} · ${formatAckedAt(ack.acked_at)}`;
+                  } else if (stale) {
+                    subtitle = TRAINING_COPY.reAckNeeded;
+                  }
+                  return (
+                    <li key={c.id}>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        className="h-auto w-full flex-col items-start gap-1 px-4 py-3 text-left font-normal"
+                        onClick={() => setSelectedId(c.id)}
+                      >
+                        <span className="text-sm font-semibold text-slate-900">{c.title}</span>
+                        <span className={`text-xs ${stale ? 'text-amber-700' : 'text-slate-500'}`}>
+                          {subtitle}
+                        </span>
+                      </Button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
+
+          <section className="space-y-2">
+            <h2 className="text-sm font-semibold text-slate-800">{TRAINING_COPY.myAttendanceTitle}</h2>
+            {attendance.length === 0 ? (
+              <EmptyState title={TRAINING_COPY.myAttendanceEmpty} />
+            ) : (
+              <ul className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white">
+                {attendance.map((row) => (
+                  <li key={row.id} className="px-4 py-3">
+                    <p className="text-sm font-semibold text-slate-900">{row.session_title}</p>
+                    <p className="mt-1 text-xs text-slate-500">
+                      {TRAINING_COPY.heldAtCol}: {formatAckedAt(row.held_at)} ·{' '}
+                      {TRAINING_COPY.instructorCol}: {row.instructor_label} ·{' '}
+                      {TRAINING_COPY.attendanceStatusCol}: {attendanceStatusLabel(row.status)}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
       )}
     </WorkPageFrame>
   );

@@ -6,6 +6,7 @@ import {
   listDepartments,
   type OrgTreeNode,
 } from '@/core/organizations/services/organizationTreeService';
+import { canManageRiskAssessments } from '@/domain/permissions';
 import { userFacingErrorMessage } from '@/shared/errors/userFacingError';
 import {
   countAssessmentsByDepartment,
@@ -20,6 +21,7 @@ import {
   listRevisions,
   listRiskAssessments,
   createDraftRiskAssessment,
+  deleteDraftRiskAssessment,
   reviseAssessment,
   saveDraftRiskAssessment,
   submitForReview,
@@ -29,7 +31,9 @@ import {
 } from '../services/riskAssessmentApprovalService';
 import {
   addStep,
+  canDeleteRiskDraft,
   canEditRiskDraft,
+  defaultSopViewVersion,
   emptyDocumentBody,
   moveStep,
   moveStepByOffset,
@@ -62,10 +66,12 @@ export function useSopRiskWorkspace() {
   const [docs, setDocs] = useState<RiskAssessmentRow[]>([]);
   const [departments, setDepartments] = useState<SopDepartmentOption[]>([]);
   const [departmentFilter, setDepartmentFilter] = useState<SopDepartmentFilter>('all');
+  const [viewerDepartmentIds, setViewerDepartmentIds] = useState<string[]>([]);
   const [members, setMembers] = useState<OrgMemberOption[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [viewVersion, setViewVersion] = useState<number | 'live'>('live');
   const [body, setBody] = useState<SopDocumentBody>(emptyDocumentBody());
+  const [processName, setProcessName] = useState('');
   const [dirty, setDirty] = useState(false);
   const [revisions, setRevisions] = useState<RevisionRow[]>([]);
   const [lines, setLines] = useState<ApprovalLineRow[]>([]);
@@ -76,8 +82,18 @@ export function useSopRiskWorkspace() {
   const [readyId, setReadyId] = useState<string | null>(null);
   const dirtyRef = useRef(false);
   const loadedIdRef = useRef<string | null>(null);
-  const filterReadyRef = useRef(false);
   dirtyRef.current = dirty;
+
+  const canManage = Boolean(
+    selectedMembership &&
+      canManageRiskAssessments({
+        role: selectedMembership.role,
+        permissions: selectedMembership.permissions ?? null,
+        customRole: selectedMembership.permissions
+          ? { permissions: selectedMembership.permissions }
+          : null,
+      })
+  );
 
   const filteredDocs = useMemo(
     () => filterAssessmentsByDepartment(docs, departments, departmentFilter),
@@ -98,6 +114,19 @@ export function useSopRiskWorkspace() {
         createdBy: selected.created_by,
         userId,
         role: currentRole,
+        canManage,
+        departmentId: selected.department_id,
+        viewerDepartmentIds,
+      })
+  );
+  const canDelete = Boolean(
+    selected &&
+      canDeleteRiskDraft({
+        status: selected.status,
+        createdBy: selected.created_by,
+        userId,
+        role: currentRole,
+        canManage,
       })
   );
   const editable = canEdit && viewVersion === 'live';
@@ -120,19 +149,21 @@ export function useSopRiskWorkspace() {
         listDepartmentMembers(orgId).catch(() => []),
       ]);
       const deptOptions = nextDepts.map(toDeptOption);
+      const myDeptIds = memberId
+        ? [
+            ...new Set(
+              deptMembers
+                .filter((row) => row.member_id === memberId)
+                .map((row) => row.department_id)
+                .filter(Boolean)
+            ),
+          ]
+        : [];
       setDocs(nextDocs);
       setMembers(nextMembers);
       setDepartments(deptOptions);
-
-      if (!filterReadyRef.current) {
-        filterReadyRef.current = true;
-        const myDept = memberId
-          ? deptMembers.find((row) => row.member_id === memberId)?.department_id
-          : null;
-        if (myDept && deptOptions.some((d) => d.id === myDept)) {
-          setDepartmentFilter(myDept);
-        }
-      }
+      setViewerDepartmentIds(myDeptIds);
+      // 기본 필터는 전체 — 조직 전원 승인본 조회를 우선
 
       setSelectedId((current) => {
         if (current && nextDocs.some((doc) => doc.id === current)) return current;
@@ -169,9 +200,17 @@ export function useSopRiskWorkspace() {
         setRevisions(nextRevisions);
         if (loadedIdRef.current !== selectedId) {
           loadedIdRef.current = selectedId;
-          setViewVersion('live');
+          setViewVersion(
+            defaultSopViewVersion({
+              status: selected.status,
+              revisions: nextRevisions,
+            })
+          );
         }
-        if (!dirtyRef.current) setBody(readDocumentBody(selected.snapshot_payload));
+        if (!dirtyRef.current) {
+          setBody(readDocumentBody(selected.snapshot_payload));
+          setProcessName(selected.process_name);
+        }
         setReadyId(selectedId);
       } catch (cause) {
         if (!cancelled) setError(userFacingErrorMessage(cause));
@@ -191,14 +230,15 @@ export function useSopRiskWorkspace() {
     if (!selected || !canEdit) return selected;
     const saved = await saveDraftRiskAssessment({
       assessmentId: selected.id,
-      processName: selected.process_name,
+      processName: processName.trim() || selected.process_name,
       body,
     });
     setDocs((current) => current.map((doc) => (doc.id === saved.id ? saved : doc)));
     setBody(readDocumentBody(saved.snapshot_payload));
+    setProcessName(saved.process_name);
     setDirty(false);
     return saved;
-  }, [body, canEdit, selected]);
+  }, [body, canEdit, processName, selected]);
 
   const selectDoc = async (id: string) => {
     if (id === selectedId) return;
@@ -291,12 +331,35 @@ export function useSopRiskWorkspace() {
         revisionType: occasional ? 'OCCASIONAL' : 'PERIODIC',
         revisionReason: reason,
       });
-      setMessage('개정 초안이 열렸습니다. 단계를 수정한 뒤 다시 검토를 요청하세요.');
+      setMessage('개정 초안이 열렸습니다. 직전 승인본을 확인한 뒤 「초안 편집」에서 수정하세요.');
       await reloadLists();
       setSelectedId(selected.id);
+      loadedIdRef.current = null;
     } catch (cause) {
       setError(userFacingErrorMessage(cause));
       throw cause;
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const deleteDraft = async () => {
+    if (!selected || selected.status !== 'DRAFT') return;
+    if (!canDelete) {
+      setError('본인이 작성한 초안만 삭제할 수 있습니다.');
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    try {
+      await deleteDraftRiskAssessment(selected.id);
+      setMessage('초안을 삭제했습니다.');
+      setDirty(false);
+      loadedIdRef.current = null;
+      setSelectedId(null);
+      await reloadLists();
+    } catch (cause) {
+      setError(userFacingErrorMessage(cause));
     } finally {
       setBusy(false);
     }
@@ -317,6 +380,9 @@ export function useSopRiskWorkspace() {
     revisions,
     viewVersion,
     setViewVersion,
+    revisionDraftOpen: Boolean(selected?.status === 'DRAFT' && revisions.length > 0),
+    latestApprovedVersion:
+      revisions.length > 0 ? Math.max(...revisions.map((row) => row.version)) : null,
     editable: editable && readyId === selectedId,
     loading,
     busy,
@@ -324,6 +390,11 @@ export function useSopRiskWorkspace() {
     message,
     dirty,
     userId,
+    processName,
+    setProcessName: (next: string) => {
+      setProcessName(next);
+      setDirty(true);
+    },
     setSteps: (steps: StepHazardBlock[]) => patchBody({ ...body, steps }),
     addStep: () => patchBody({ ...body, steps: addStep(body.steps) }),
     removeStep: (id: string) => patchBody({ ...body, steps: removeStep(body.steps, id) }),
@@ -340,5 +411,7 @@ export function useSopRiskWorkspace() {
     save,
     submit,
     revise,
+    deleteDraft,
+    canDelete,
   };
 }

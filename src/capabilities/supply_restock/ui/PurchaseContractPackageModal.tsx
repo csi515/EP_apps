@@ -1,17 +1,17 @@
 import React, { useState } from 'react';
 import {
-  X,
-  FileSpreadsheet,
-  Building2,
   Scale,
   Award,
   AlertCircle,
-  FileCheck2,
   Plus,
   Trash2,
   Paperclip,
   CheckCircle2,
 } from 'lucide-react';
+import { Modal } from '@/shared/components/ui/Modal';
+import { Button } from '@/shared/components/ui/Button';
+import { Input } from '@/shared/components/ui/Input';
+import { FORM_CONTROL_CLASS, FormField } from '@/shared/components/ui/FormField';
 import {
   createPurchaseContractPackage,
   SOLE_SOURCE_REASON_LABELS,
@@ -70,8 +70,6 @@ export const PurchaseContractPackageModal: React.FC<PurchaseContractPackageModal
   const [supportingDocumentName, setSupportingDocumentName] = useState(
     '제조사정품보증확인서_2026.pdf'
   );
-
-  if (!isOpen) return null;
 
   // 총 추정 예산 합계 계산
   const totalBudget = selectedRequisitions.reduce(
@@ -145,32 +143,30 @@ export const PurchaseContractPackageModal: React.FC<PurchaseContractPackageModal
     onClose();
   };
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4 overflow-y-auto">
-      <div className="bg-white rounded-2xl shadow-2xl max-w-3xl w-full overflow-hidden border border-slate-200 animate-in fade-in zoom-in-95 duration-150 my-8">
-        {/* 헤더 */}
-        <div className="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="p-2 bg-indigo-500/20 text-indigo-400 rounded-xl">
-              <FileSpreadsheet className="w-5 h-5" />
-            </div>
-            <div>
-              <h2 className="text-base font-bold text-white">다품목 묶음 계약 및 방식 결정</h2>
-              <p className="text-xs text-slate-400">
-                3단계: 검수 통과 품목 일괄 묶음 및 경쟁 입찰 vs 수의계약 사유서 결정
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
+  const formDirty =
+    packageTitle.trim().length > 0 || soleSourceReasonDetail.trim().length > 0 || quotes.some((q) => q.vendorName.trim());
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-5 max-h-[80vh] overflow-y-auto">
+  return (
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="다품목 묶음 계약 및 방식 결정"
+      description="3단계: 검수 통과 품목 일괄 묶음 및 경쟁 입찰 vs 수의계약 사유서 결정"
+      maxWidth="2xl"
+      intent="form"
+      dirty={formDirty}
+      footer={
+        <div className="flex items-center justify-end gap-2">
+          <Button type="button" variant="outline" onClick={onClose}>
+            취소
+          </Button>
+          <Button type="submit" form="purchase-contract-package-form" variant="primary">
+            계약 패키지 기안 확정
+          </Button>
+        </div>
+      }
+    >
+      <form id="purchase-contract-package-form" onSubmit={handleSubmit} className="space-y-5">
           {errorMessage && (
             <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl text-xs flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0 text-rose-500" />
@@ -180,17 +176,15 @@ export const PurchaseContractPackageModal: React.FC<PurchaseContractPackageModal
 
           {/* 1. 계약 패키지 명칭 및 대상 건 요약 */}
           <div className="space-y-3">
-            <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">
-                계약 패키지 명칭 <span className="text-rose-500">*</span>
-              </label>
-              <input
+            <FormField label="계약 패키지 명칭" htmlFor="pkg-title" required>
+              <Input
+                id="pkg-title"
                 type="text"
                 value={packageTitle}
                 onChange={(e) => setPackageTitle(e.target.value)}
-                className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-indigo-500 font-medium"
+                inputSize="sm"
               />
-            </div>
+            </FormField>
 
             <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between">
               <div>
@@ -282,14 +276,15 @@ export const PurchaseContractPackageModal: React.FC<PurchaseContractPackageModal
                     단가 및 납기일을 대조하여 최종 낙찰 업체를 지정합니다.
                   </p>
                 </div>
-                <button
+                <Button
                   type="button"
+                  variant="outline"
+                  size="sm"
                   onClick={handleAddQuote}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 bg-white hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-lg text-xs font-bold transition"
+                  leftIcon={<Plus className="w-3.5 h-3.5" />}
                 >
-                  <Plus className="w-3.5 h-3.5" />
                   업체 추가
-                </button>
+                </Button>
               </div>
 
               <div className="space-y-2">
@@ -402,27 +397,23 @@ export const PurchaseContractPackageModal: React.FC<PurchaseContractPackageModal
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
-                    수의계약 대상 업체 <span className="text-rose-500">*</span>
-                  </label>
-                  <input
+                <FormField label="수의계약 대상 업체" htmlFor="sole-vendor" required>
+                  <Input
+                    id="sole-vendor"
                     type="text"
                     value={soleSourceVendor}
                     onChange={(e) => setSoleSourceVendor(e.target.value)}
                     placeholder="단독 체결 공급업체명"
-                    className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl bg-white font-medium focus:outline-hidden focus:ring-1 focus:ring-amber-500"
+                    inputSize="sm"
                   />
-                </div>
+                </FormField>
 
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
-                    수의계약 사유 유형 <span className="text-rose-500">*</span>
-                  </label>
+                <FormField label="수의계약 사유 유형" htmlFor="sole-reason-type" required>
                   <select
+                    id="sole-reason-type"
                     value={soleSourceReasonType}
                     onChange={(e) => setSoleSourceReasonType(e.target.value as SoleSourceReasonType)}
-                    className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl bg-white focus:outline-hidden focus:ring-1 focus:ring-amber-500"
+                    className={FORM_CONTROL_CLASS}
                   >
                     {Object.entries(SOLE_SOURCE_REASON_LABELS).map(([k, label]) => (
                       <option key={k} value={k}>
@@ -430,7 +421,7 @@ export const PurchaseContractPackageModal: React.FC<PurchaseContractPackageModal
                       </option>
                     ))}
                   </select>
-                </div>
+                </FormField>
               </div>
 
               <div>
@@ -464,24 +455,7 @@ export const PurchaseContractPackageModal: React.FC<PurchaseContractPackageModal
             </div>
           )}
 
-          {/* 하단 액션 */}
-          <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition"
-            >
-              취소
-            </button>
-            <button
-              type="submit"
-              className="px-5 py-2 text-xs font-bold text-white bg-slate-900 hover:bg-black rounded-xl shadow-xs transition"
-            >
-              계약 패키지 기안 확정
-            </button>
-          </div>
         </form>
-      </div>
-    </div>
+    </Modal>
   );
 };

@@ -1,7 +1,9 @@
 import React, { useMemo, useState } from 'react';
 import { UserRound } from 'lucide-react';
 import { useTranslate } from '@refinedev/core';
+import { Button } from '@/shared/components/ui/Button';
 import { Modal } from '@/shared/components/ui/Modal';
+import { SegmentedControl } from '@/shared/components/ui/SegmentedControl';
 import { showToast } from '@/shared/feedback/uiFeedback';
 import { grantMemberFeaturePermission } from '@/core/organizations/services/dynamicRoleService';
 import type { DynamicMemberRow } from '@/core/organizations/services/dynamicRoleService';
@@ -151,13 +153,9 @@ export function StaffAccessMemberSheet({
                 ? translate('ep.permissions.saveError')
                 : '—'}
           </p>
-          <button
-            type="button"
-            onClick={onClose}
-            className="min-h-11 rounded-xl bg-slate-900 px-5 text-sm font-bold text-white hover:bg-slate-800"
-          >
+          <Button type="button" variant="primary" onClick={onClose}>
             {translate('ep.permissions.done')}
-          </button>
+          </Button>
         </div>
       }
     >
@@ -193,26 +191,18 @@ export function StaffAccessMemberSheet({
             </div>
           </div>
 
-          <div className="inline-flex w-full rounded-xl bg-slate-100 p-1">
-            {(
-              [
-                ['apps', 'ep.staffAccess.sheet.tabApps'],
-                ['duties', 'ep.staffAccess.sheet.tabDuties'],
-                ['final', 'ep.staffAccess.sheet.tabFinal'],
-              ] as const
-            ).map(([id, labelKey]) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() => setTab(id)}
-                className={`min-h-11 flex-1 rounded-lg px-2 text-xs font-bold ${
-                  tab === id ? 'bg-white text-indigo-700 shadow-xs' : 'text-slate-600'
-                }`}
-              >
-                {translate(labelKey)}
-              </button>
-            ))}
-          </div>
+          <SegmentedControl
+            fullWidth
+            value={tab}
+            onChange={setTab}
+            activeClassName="bg-white text-indigo-700 shadow-xs"
+            aria-label={translate('ep.permissions.title')}
+            options={[
+              { value: 'apps', label: translate('ep.staffAccess.sheet.tabApps') },
+              { value: 'duties', label: translate('ep.staffAccess.sheet.tabDuties') },
+              { value: 'final', label: translate('ep.staffAccess.sheet.tabFinal') },
+            ]}
+          />
 
           {tab === 'apps' ? (
             <FeaturePermissionSection
@@ -224,24 +214,26 @@ export function StaffAccessMemberSheet({
               })}
             >
               <div className="flex flex-wrap gap-2 pb-1">
-                <button
+                <Button
                   type="button"
+                  variant="outline"
+                  size="sm"
                   disabled={busy}
+                  isLoading={bulkBusy}
+                  className="border-indigo-200 bg-indigo-50 text-indigo-800"
                   onClick={() => void applyAllAppUsage(true)}
-                  className="min-h-9 rounded-lg border border-indigo-200 bg-indigo-50 px-3 text-xs font-bold text-indigo-800 hover:bg-indigo-100 disabled:opacity-50"
                 >
-                  {bulkBusy
-                    ? translate('ep.permissions.appUsage.saving')
-                    : translate('ep.permissions.appUsage.enableAll')}
-                </button>
-                <button
+                  {translate('ep.permissions.appUsage.enableAll')}
+                </Button>
+                <Button
                   type="button"
+                  variant="outline"
+                  size="sm"
                   disabled={busy}
                   onClick={() => void applyAllAppUsage(false)}
-                  className="min-h-9 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-50"
                 >
                   {translate('ep.permissions.appUsage.disableAll')}
-                </button>
+                </Button>
               </div>
               <div className="grid gap-2 sm:grid-cols-2">
                 {COMPANY_APP_USAGE_ASSIGNMENT_OPTIONS.map((opt) => (

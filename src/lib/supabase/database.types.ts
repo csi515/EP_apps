@@ -4988,6 +4988,98 @@ export interface Database {
           },
         ];
       };
+      training_sessions: {
+        Row: {
+          id: string;
+          organization_id: string;
+          course_id: string | null;
+          title: string;
+          held_at: string;
+          instructor_member_id: string | null;
+          instructor_name: string | null;
+          location: string | null;
+          created_by: string | null;
+          status: 'DRAFT' | 'REVIEW_PENDING' | 'APPROVAL_PENDING' | 'APPROVED';
+          intended_reviewer_member_id: string | null;
+          intended_approver_member_id: string | null;
+          submitted_at: string | null;
+          approved_at: string | null;
+          decision_comment: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          organization_id: string;
+          course_id?: string | null;
+          title: string;
+          held_at: string;
+          instructor_member_id?: string | null;
+          instructor_name?: string | null;
+          location?: string | null;
+          created_by?: string | null;
+          status?: 'DRAFT' | 'REVIEW_PENDING' | 'APPROVAL_PENDING' | 'APPROVED';
+          intended_reviewer_member_id?: string | null;
+          intended_approver_member_id?: string | null;
+          submitted_at?: string | null;
+          approved_at?: string | null;
+          decision_comment?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: Partial<Database['core']['Tables']['training_sessions']['Insert']>;
+        Relationships: [
+          {
+            foreignKeyName: 'training_sessions_organization_id_fkey';
+            columns: ['organization_id'];
+            referencedRelation: 'organizations';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'training_sessions_course_id_fkey';
+            columns: ['course_id'];
+            referencedRelation: 'training_courses';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      training_attendance: {
+        Row: {
+          id: string;
+          organization_id: string;
+          session_id: string;
+          member_id: string;
+          status: 'PRESENT' | 'ABSENT' | 'EXCUSED';
+          recorded_by: string | null;
+          recorded_at: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          organization_id: string;
+          session_id: string;
+          member_id: string;
+          status?: 'PRESENT' | 'ABSENT' | 'EXCUSED';
+          recorded_by?: string | null;
+          recorded_at?: string;
+          created_at?: string;
+        };
+        Update: Partial<Database['core']['Tables']['training_attendance']['Insert']>;
+        Relationships: [
+          {
+            foreignKeyName: 'training_attendance_organization_id_fkey';
+            columns: ['organization_id'];
+            referencedRelation: 'organizations';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'training_attendance_session_id_fkey';
+            columns: ['session_id'];
+            referencedRelation: 'training_sessions';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       office_supply_catalog_items: {
         Row: {
           id: string;
@@ -7299,6 +7391,25 @@ export interface Database {
           p_organization_id: string;
           p_course_id: string;
           p_assignees: Json;
+        };
+        Returns: undefined;
+      };
+      replace_training_attendance: {
+        Args: {
+          p_session_id: string;
+          p_rows: Json;
+        };
+        Returns: undefined;
+      };
+      submit_training_session: {
+        Args: { p_session_id: string };
+        Returns: undefined;
+      };
+      decide_training_session: {
+        Args: {
+          p_session_id: string;
+          p_action: string;
+          p_comment?: string | null;
         };
         Returns: undefined;
       };

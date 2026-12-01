@@ -43,7 +43,10 @@ export function useNavigationPermissions(input: {
   const settings = StorageService.getSettings();
   const staffGrants = useMemo(() => {
     if (!isStaffRole(input.role) || !input.staffId) return null;
-    const teacher = StorageService.getTeachers().find((item) => item.id === input.staffId);
+    const getTeachers = (StorageService as { getTeachers?: () => Array<{ id?: string; grants?: unknown }> })
+      .getTeachers;
+    if (typeof getTeachers !== 'function') return null;
+    const teacher = getTeachers.call(StorageService).find((item) => item.id === input.staffId);
     return normalizeStaffGrants(teacher?.grants);
   }, [input.role, input.staffId, refreshKey]);
   const isStaff = isStaffRole(input.role);

@@ -9,6 +9,9 @@ import {
   type CatalogItemRow,
 } from '../officeSupplyRequestService';
 import { OfficeSupplyManageGate } from './OfficeSupplyAccessGate';
+import { Button } from '@/shared/components/ui/Button';
+import { FormField } from '@/shared/components/ui/FormField';
+import { Input } from '@/shared/components/ui/Input';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 
 const CatalogInner: React.FC = () => {
@@ -87,41 +90,24 @@ const CatalogInner: React.FC = () => {
       >
         <p className="text-sm font-semibold text-slate-800">품목 추가</p>
         <div className="grid gap-3 sm:grid-cols-3">
-          <label className="block text-sm sm:col-span-1">
-            <span className="text-slate-600">품명</span>
-            <input
-              className="mt-1 h-11 w-full rounded-lg border border-slate-200 px-3"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              required
-            />
-          </label>
-          <label className="block text-sm">
-            <span className="text-slate-600">단위</span>
-            <input
-              className="mt-1 h-11 w-full rounded-lg border border-slate-200 px-3"
-              value={unit}
-              onChange={(e) => setUnit(e.target.value)}
-            />
-          </label>
-          <label className="block text-sm">
-            <span className="text-slate-600">추정 단가(원)</span>
-            <input
+          <FormField label="품명" className="sm:col-span-1">
+            <Input value={name} onChange={(e) => setName(e.target.value)} required />
+          </FormField>
+          <FormField label="단위">
+            <Input value={unit} onChange={(e) => setUnit(e.target.value)} />
+          </FormField>
+          <FormField label="추정 단가(원)">
+            <Input
               type="number"
               min={0}
-              className="mt-1 h-11 w-full rounded-lg border border-slate-200 px-3"
               value={price}
               onChange={(e) => setPrice(e.target.value)}
             />
-          </label>
+          </FormField>
         </div>
-        <button
-          type="submit"
-          disabled={saving}
-          className="min-h-11 rounded-xl bg-slate-900 px-4 text-sm font-semibold text-white disabled:bg-slate-300"
-        >
-          {saving ? '추가 중…' : '추가'}
-        </button>
+        <Button type="submit" variant="primary" isLoading={saving}>
+          추가
+        </Button>
       </form>
 
       {loading ? (
@@ -140,13 +126,14 @@ const CatalogInner: React.FC = () => {
                     {item.unit} · {item.estimatedUnitPrice.toLocaleString('ko-KR')}원
                   </p>
                 </div>
-                <button
+                <Button
                   type="button"
-                  className="min-h-11 rounded-lg border border-slate-200 px-3 text-sm text-slate-700"
+                  variant="outline"
+                  size="sm"
                   onClick={() => void toggleActive(row)}
                 >
                   {item.isActive ? '비활성' : '활성'}
-                </button>
+                </Button>
               </li>
             );
           })}

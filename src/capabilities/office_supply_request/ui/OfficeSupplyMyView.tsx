@@ -22,6 +22,7 @@ import {
 import { useOfficeSupplyManageAccess } from './OfficeSupplyAccessGate';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 import { Button } from '@/shared/components/ui/Button';
+import { Input } from '@/shared/components/ui/Input';
 import { PageListSkeleton } from '@/shared/components/ui/Skeleton';
 import { ContentFadeIn } from '@/shared/components/ui/ContentFadeIn';
 
@@ -211,12 +212,13 @@ export const OfficeSupplyMyView: React.FC = () => {
                   </div>
                   <label className="flex items-center gap-2 text-sm text-slate-700">
                     <span className="sr-only">{item.name} 수량</span>
-                    <input
+                    <Input
                       type="number"
                       min={0}
                       step="1"
                       disabled={!writable}
-                      className="h-11 w-24 rounded-lg border border-slate-200 px-2 text-right disabled:bg-slate-50"
+                      inputSize="sm"
+                      className="w-24 text-right"
                       value={qtyByItem[item.id] ?? 0}
                       onChange={(e) => {
                         const v = Number(e.target.value);

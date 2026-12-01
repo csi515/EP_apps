@@ -80,9 +80,6 @@ const WorkspaceShuttleRosterPage = lazy(() => import("./pages/workspace/Workspac
 const WorkspaceShuttleRoutesPage = lazy(() => import("./pages/workspace/WorkspaceShuttlePage").then((m) => ({ default: m.WorkspaceShuttleRoutesPage })));
 const WorkspaceVolunteerListPage = lazy(() => import("./pages/workspace/WorkspaceVolunteerPage").then((m) => ({ default: m.WorkspaceVolunteerListPage })));
 const WorkspaceVolunteerManagePage = lazy(() => import("./pages/workspace/WorkspaceVolunteerPage").then((m) => ({ default: m.WorkspaceVolunteerManagePage })));
-const WorkspaceMealSurveyMyPage = lazy(() => import("./pages/workspace/WorkspaceMealSurveyPage").then((m) => ({ default: m.WorkspaceMealSurveyMyPage })));
-const WorkspaceMealSurveyManagePage = lazy(() => import("./pages/workspace/WorkspaceMealSurveyPage").then((m) => ({ default: m.WorkspaceMealSurveyManagePage })));
-const WorkspaceMealSurveySettingsPage = lazy(() => import("./pages/workspace/WorkspaceMealSurveyPage").then((m) => ({ default: m.WorkspaceMealSurveySettingsPage })));
 const WorkspaceOfficeSupplyMyPage = lazy(() => import("./pages/workspace/WorkspaceOfficeSupplyPage").then((m) => ({ default: m.WorkspaceOfficeSupplyMyPage })));
 const WorkspaceOfficeSupplyManagePage = lazy(() => import("./pages/workspace/WorkspaceOfficeSupplyPage").then((m) => ({ default: m.WorkspaceOfficeSupplyManagePage })));
 const WorkspaceOfficeSupplyCatalogPage = lazy(() => import("./pages/workspace/WorkspaceOfficeSupplyPage").then((m) => ({ default: m.WorkspaceOfficeSupplyCatalogPage })));
@@ -245,9 +242,6 @@ const RefineApp: React.FC = () => {
             {/* facility_incident_report는 plant 기본 앱이 아님 — SOP 게이트로 열지 않음 */}
             <Route path="/workspace/volunteer" element={<CompanyAppAccessGate appId="volunteer"><WorkspaceVolunteerListPage /></CompanyAppAccessGate>} />
             <Route path="/workspace/volunteer/manage" element={<CompanyAppAccessGate appId="volunteer"><WorkspaceVolunteerManagePage /></CompanyAppAccessGate>} />
-            <Route path="/workspace/meal-survey" element={<CompanyAppAccessGate appId="meal_survey"><WorkspaceMealSurveyMyPage /></CompanyAppAccessGate>} />
-            <Route path="/workspace/meal-survey/manage" element={<CompanyAppAccessGate appId="meal_survey"><WorkspaceMealSurveyManagePage /></CompanyAppAccessGate>} />
-            <Route path="/workspace/meal-survey/settings" element={<CompanyAppAccessGate appId="meal_survey"><WorkspaceMealSurveySettingsPage /></CompanyAppAccessGate>} />
             <Route path="/workspace/office-supply" element={<CompanyAppAccessGate appId="office_supply"><WorkspaceOfficeSupplyMyPage /></CompanyAppAccessGate>} />
             <Route path="/workspace/office-supply/manage" element={<CompanyAppAccessGate appId="office_supply"><WorkspaceOfficeSupplyManagePage /></CompanyAppAccessGate>} />
             <Route path="/workspace/office-supply/catalog" element={<CompanyAppAccessGate appId="office_supply"><WorkspaceOfficeSupplyCatalogPage /></CompanyAppAccessGate>} />

@@ -268,7 +268,7 @@ export function createPurchaseRequisition(params: {
 
   for (let i = 0; i < params.items.length; i++) {
     const line = validateRequisitionItemInput(params.items[i]);
-    if (!line.valid) {
+    if (line.valid === false) {
       return { pr: null, error: `품목 ${i + 1}: ${line.error}` };
     }
   }

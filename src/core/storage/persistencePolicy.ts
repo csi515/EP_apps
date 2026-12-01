@@ -86,6 +86,7 @@ export const LEGACY_STORAGE_KEY_POLICIES = {
   ep_app_textbooks: 'server-with-local-cache',
   ep_app_textbook_inventory_transactions: 'server-with-local-cache',
   ep_app_songs: 'server-with-local-cache',
+  ep_app_consultations: 'server-with-local-cache',
   ep_app_events: 'server-with-local-cache',
   ep_app_performance_videos: 'server-with-local-cache',
   ep_curriculum_levels: 'server-with-local-cache',
