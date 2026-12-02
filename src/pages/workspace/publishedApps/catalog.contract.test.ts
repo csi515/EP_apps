@@ -17,8 +17,33 @@ const launcher = readFileSync(
 assert.equal(PUBLISHED_COMPANY_APPS.length, 11, 'published app count');
 
 for (const app of PUBLISHED_COMPANY_APPS) {
+  if (app.hiddenFromLauncher) {
+    assert.doesNotMatch(
+      launcher,
+      new RegExp(`id:\\s*'${app.id}'`),
+      `hidden app ${app.id} must not appear in launcher`,
+    );
+    continue;
+  }
   assert.match(launcher, new RegExp(`id:\\s*'${app.id}'`), `launcher has ${app.id}`);
 }
+
+assert.ok(
+  PUBLISHED_COMPANY_APPS.some((a) => a.id === 'research' && a.hiddenFromLauncher),
+  'research stays in catalog but hiddenFromLauncher',
+);
+assert.ok(
+  PUBLISHED_COMPANY_APPS.some((a) => a.id === 'office_supply' && a.hiddenFromLauncher),
+  'office_supply stays in catalog but hiddenFromLauncher',
+);
+assert.ok(
+  PUBLISHED_COMPANY_APPS.some((a) => a.id === 'supply_restock' && a.hiddenFromLauncher),
+  'supply_restock stays in catalog but hiddenFromLauncher',
+);
+assert.ok(
+  PUBLISHED_COMPANY_APPS.some((a) => a.id === 'resources' && a.hiddenFromLauncher),
+  'resources stays in catalog but hiddenFromLauncher',
+);
 
 assert.doesNotMatch(launcher, /id:\s*'facility[_-]incident'|id:\s*'facility'/);
 assert.match(launcher, /errorNotification:\s*false/, 'home approvals must suppress Failed to fetch toast');

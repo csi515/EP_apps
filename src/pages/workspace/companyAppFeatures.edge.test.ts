@@ -40,7 +40,8 @@ const launcher = readFileSync(
   'utf8'
 );
 assert.match(launcher, /requiredAnyCapability/);
-assert.match(launcher, /mbo|research_project|shuttle/);
+assert.match(launcher, /mbo|shuttle/);
+assert.doesNotMatch(launcher, /id:\s*'research'/);
 assert.doesNotMatch(launcher, /출결 패드|수강료|학부모/);
 assert.doesNotMatch(
   launcher,

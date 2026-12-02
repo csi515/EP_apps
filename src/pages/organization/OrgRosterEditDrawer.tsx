@@ -2,8 +2,8 @@ import React, { useEffect, useMemo, useState } from 'react';
 import type { DynamicMemberRow, DynamicRoleRow } from '@/core/organizations/services/dynamicRoleService';
 import { grantMemberFeaturePermission } from '@/core/organizations/services/dynamicRoleService';
 import {
-  COMPANY_APP_FEATURE_ASSIGNMENT_OPTIONS,
   COMPANY_APP_USAGE_ASSIGNMENT_OPTIONS,
+  listVisibleCompanyAppFeatureAssignmentOptions,
   type CompanyAppFeatureAssignmentOption,
 } from '@/pages/workspace/companyAppAccess';
 import { Modal } from '@/shared/components/ui/Modal';
@@ -34,7 +34,7 @@ type Props = {
   }) => void | Promise<void>;
 };
 
-const MANAGER_OPTIONS = COMPANY_APP_FEATURE_ASSIGNMENT_OPTIONS.filter((o) => !o.appId);
+const MANAGER_OPTIONS = listVisibleCompanyAppFeatureAssignmentOptions().filter((o) => !o.appId);
 
 function PermissionSegmentRow({
   option,

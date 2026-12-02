@@ -23,6 +23,16 @@ assert.equal(canAccessCompanyApp('mbo', staffMbo), true, 'mbo:view grants MBO ap
 
 assert.equal(
   canAccessCompanyApp('mbo', {
+    role: 'staff',
+    customRole: { permissions: mapPresetPermissionTokensToRoleMap([]) },
+    feature_permissions: {},
+  }),
+  true,
+  'MBO launcher is open to org members without mbo:view'
+);
+
+assert.equal(
+  canAccessCompanyApp('mbo', {
     ...staffMbo,
     feature_permissions: { [companyAppAccessFeatureKey('mbo')]: false },
   }),
@@ -56,7 +66,11 @@ assert.equal(
   'safety:manage feature opens SOP app'
 );
 
-assert.equal(canAccessCompanyApp('research', { role: 'owner', customRole: null }), true);
+assert.equal(
+  canAccessCompanyApp('research', { role: 'owner', customRole: null }),
+  false,
+  'research is hiddenFromLauncher — denied for all roles'
+);
 
 assert.equal(
   canAccessCompanyApp('app_access', {
@@ -104,8 +118,39 @@ assert.equal(
       permissions: mapPresetPermissionTokensToRoleMap(['research_project:update', 'rnd_portal:access']),
     },
   }),
-  true,
-  'research managers with portal token can open launcher'
+  false,
+  'research stays hidden even with portal tokens while hiddenFromLauncher'
+);
+assert.ok(
+  !COMPANY_APP_USAGE_ASSIGNMENT_OPTIONS.some((o) => o.appId === 'research'),
+  'research excluded from usage assignment options'
+);
+assert.equal(
+  canAccessCompanyApp('office_supply', { role: 'owner', customRole: null }),
+  false,
+  'office_supply is hiddenFromLauncher — denied for all roles'
+);
+assert.ok(
+  !COMPANY_APP_USAGE_ASSIGNMENT_OPTIONS.some((o) => o.appId === 'office_supply'),
+  'office_supply excluded from usage assignment options'
+);
+assert.equal(
+  canAccessCompanyApp('supply_restock', { role: 'owner', customRole: null }),
+  false,
+  'supply_restock is hiddenFromLauncher — denied for all roles'
+);
+assert.ok(
+  !COMPANY_APP_USAGE_ASSIGNMENT_OPTIONS.some((o) => o.appId === 'supply_restock'),
+  'supply_restock excluded from usage assignment options'
+);
+assert.equal(
+  canAccessCompanyApp('resources', { role: 'owner', customRole: null }),
+  false,
+  'resources is hiddenFromLauncher — denied for all roles'
+);
+assert.ok(
+  !COMPANY_APP_USAGE_ASSIGNMENT_OPTIONS.some((o) => o.appId === 'resources'),
+  'resources excluded from usage assignment options'
 );
 
 assert.equal(

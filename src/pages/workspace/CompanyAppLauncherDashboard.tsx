@@ -1,14 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
-  FlaskConical,
   Target,
-  Car,
   Bus,
   ShieldAlert,
   HeartHandshake,
-  Package,
-  ClipboardList,
   GraduationCap,
   Bell,
   ChevronRight,
@@ -246,15 +242,8 @@ export const CompanyAppLauncherDashboard: React.FC<{
 
   const appTiles: CompanyAppTile[] = useMemo(() => {
     const iconCls = 'h-5 w-5 text-white drop-shadow-sm';
+    // 연구소(research)는 추후 개발 — publishedCompanyApps.hiddenFromLauncher
     const all: CompanyAppTile[] = [
-      {
-        id: 'research',
-        to: '/rnd',
-        label: '연구소',
-        icon: <FlaskConical className={iconCls} />,
-        gradient: 'from-violet-500 to-purple-600',
-        requiredAnyCapability: ['research_project'],
-      },
       {
         id: 'mbo',
         to: '/workspace/mbo',
@@ -271,14 +260,7 @@ export const CompanyAppLauncherDashboard: React.FC<{
         gradient: 'from-blue-500 to-indigo-600',
         requiredAnyCapability: ['shuttle_dispatch'],
       },
-      {
-        id: 'resources',
-        to: '/workspace/resources',
-        label: '공용 자원',
-        icon: <Car className={iconCls} />,
-        gradient: 'from-amber-500 to-orange-600',
-        requiredAnyCapability: ['booking', 'seat_room'],
-      },
+      // 공용 자원(resources)은 추후 개발 — publishedCompanyApps.hiddenFromLauncher
       {
         id: 'sop_risk',
         to: '/workspace/sop-risk',
@@ -306,22 +288,7 @@ export const CompanyAppLauncherDashboard: React.FC<{
         gradient: 'from-pink-500 to-rose-600',
         requiredAnyCapability: ['volunteer_activity'],
       },
-      {
-        id: 'supply_restock',
-        to: '/workspace/supply-restock',
-        label: '소모품 안전재고',
-        icon: <ClipboardList className={iconCls} />,
-        gradient: 'from-teal-500 to-cyan-600',
-        requiredAnyCapability: ['supply_restock'],
-      },
-      {
-        id: 'office_supply',
-        to: '/workspace/office-supply',
-        label: '사무용품 취합',
-        icon: <Package className={iconCls} />,
-        gradient: 'from-sky-500 to-blue-600',
-        requiredAnyCapability: ['office_supply_request'],
-      },
+      // 소모품 안전재고(supply_restock)·사무용품(office_supply)은 추후 개발 — hiddenFromLauncher
       {
         id: 'training',
         to: '/workspace/training',

@@ -13,7 +13,10 @@ import {
   type AccessMember,
 } from '@/domain/permissions';
 import { FEATURE_OPTION_I18N } from '@/core/i18n/epAppsMessages';
-import type { PublishedCompanyAppId } from './publishedCompanyApps';
+import {
+  isPublishedCompanyAppHiddenFromLauncher,
+  type PublishedCompanyAppId,
+} from './publishedCompanyApps';
 
 /** 멤버별 앱 이용 허용(회원 목록에서 개별 배정) */
 export const COMPANY_APP_ACCESS_FEATURE_PREFIX = 'company_app:';
@@ -104,7 +107,7 @@ export const COMPANY_APP_FEATURE_ASSIGNMENT_OPTIONS: readonly CompanyAppFeatureA
     buildOption(
       companyAppAccessFeatureKey('mbo'),
       'MBO 앱 이용',
-      '런처 표시(company_app:mbo). 목표 조회는 직급 mbo:view(→mbo:goals:read)도 필요합니다.',
+      'MBO 앱 개별 허용·차단. 미설정 시 조직 멤버에게 런처가 열린다.',
       'mbo'
     ),
     buildOption(
@@ -173,11 +176,29 @@ export const COMPANY_APP_FEATURE_ASSIGNMENT_OPTIONS: readonly CompanyAppFeatureA
     buildOption('safety:manage', '현장 안전/SOP 담당', '위험성평가 및 작업표준 관리'),
   ] as const;
 
-/** 앱 이용(company_app:*) 권한만 — 일괄 배정 UI용 */
+/** 앱 이용(company_app:*) 권한만 — 일괄 배정 UI용 (숨김 앱 제외) */
 export const COMPANY_APP_USAGE_ASSIGNMENT_OPTIONS = COMPANY_APP_FEATURE_ASSIGNMENT_OPTIONS.filter(
   (opt): opt is CompanyAppFeatureAssignmentOption & { appId: PublishedCompanyAppId } =>
-    Boolean(opt.appId)
+    Boolean(opt.appId) && !isPublishedCompanyAppHiddenFromLauncher(opt.appId!),
 );
+
+/** 회원 배정 UI용 — 숨김 앱(company_app:*)·관련 담당 키 제외 */
+export function listVisibleCompanyAppFeatureAssignmentOptions(): readonly CompanyAppFeatureAssignmentOption[] {
+  const researchHidden = isPublishedCompanyAppHiddenFromLauncher('research');
+  const hiddenManagerKeys = new Set(
+    (Object.entries(COMPANY_APP_LEGACY_MANAGER_FEATURE_KEYS) as [PublishedCompanyAppId, string][])
+      .filter(([appId]) => isPublishedCompanyAppHiddenFromLauncher(appId))
+      .map(([, key]) => key)
+  );
+  return COMPANY_APP_FEATURE_ASSIGNMENT_OPTIONS.filter((opt) => {
+    if (opt.appId && isPublishedCompanyAppHiddenFromLauncher(opt.appId)) return false;
+    if (hiddenManagerKeys.has(opt.key)) return false;
+    if (researchHidden && (opt.key === 'research:write' || opt.key === 'research:gate:decide')) {
+      return false;
+    }
+    return true;
+  });
+}
 
 export type CompanyAppAccessInput = AccessMember & {
   feature_permissions?: Record<string, boolean> | null;
@@ -218,7 +239,8 @@ function roleGrantsCompanyApp(appId: PublishedCompanyAppId, member: AccessMember
     case 'research':
       return canAccessRndPortal(member);
     case 'mbo':
-      return Boolean(effective['mbo:goals:read']);
+      // 조직 멤버면 런처에 노출. 세부 데이터 권한은 MBO 화면에서 별도 검사.
+      return Boolean(effective['mbo:goals:read']) || true;
     case 'resources':
       return (
         canManageResourceCatalog(member) ||
@@ -282,6 +304,8 @@ export function canAccessCompanyApp(
   input: CompanyAppAccessInput | null | undefined
 ): boolean {
   if (!input) return false;
+  // 추후 개발 예정 등으로 런처 비활성된 앱
+  if (isPublishedCompanyAppHiddenFromLauncher(appId)) return false;
   // 앱 권한 앱: 로그인 멤버면 항상 진입 (직원 읽기 / 관리자 배정)
   if (appId === 'app_access') return true;
   if (isOrgAdmin(input.role)) return true;

@@ -62,7 +62,14 @@ const ownerAccess = filterCommandsByAppAccess(COMMAND_CATALOG, {
   role: 'owner',
   customRole: null,
 });
-assert.ok(ownerAccess.some((i) => i.id === 'menu-rnd'));
+assert.ok(
+  !ownerAccess.some((i) => i.id === 'menu-rnd'),
+  'research hiddenFromLauncher — palette hides menu-rnd for owner too'
+);
+assert.ok(
+  !ownerAccess.some((i) => i.id === 'menu-resources' || i.id === 'menu-schedule'),
+  'resources hiddenFromLauncher — palette hides resources menus for owner too'
+);
 
 // filter: empty / case / chosung / no match
 {

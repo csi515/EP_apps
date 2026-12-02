@@ -8,10 +8,10 @@ import { showToast } from '@/shared/feedback/uiFeedback';
 import { grantMemberFeaturePermission } from '@/core/organizations/services/dynamicRoleService';
 import type { DynamicMemberRow } from '@/core/organizations/services/dynamicRoleService';
 import {
-  COMPANY_APP_FEATURE_ASSIGNMENT_OPTIONS,
   COMPANY_APP_USAGE_ASSIGNMENT_OPTIONS,
   canAccessCompanyApp,
   describeAppPermissionEffectiveState,
+  listVisibleCompanyAppFeatureAssignmentOptions,
   type CompanyAppAccessInput,
 } from '@/pages/workspace/companyAppAccess';
 import { listAssignablePublishedApps } from '@/pages/workspace/publishedCompanyApps';
@@ -22,7 +22,7 @@ import {
   memberInitial,
 } from '@/pages/members/memberFeaturePermissionShared';
 
-const MANAGER_OPTIONS = COMPANY_APP_FEATURE_ASSIGNMENT_OPTIONS.filter((o) => !o.appId);
+const MANAGER_OPTIONS = listVisibleCompanyAppFeatureAssignmentOptions().filter((o) => !o.appId);
 
 type SheetTab = 'apps' | 'duties' | 'final';
 
