@@ -57,6 +57,15 @@ function run() {
   );
   assert.equal(wrappedKorean, '사업장 주소를 입력해 주세요.');
 
+  assert.equal(
+    sanitizeErrorToastMessage('월간 매트릭스를 불러오지 못했습니다.'),
+    '월간 매트릭스를 불러오지 못했습니다.',
+  );
+  assert.equal(
+    userFacingErrorMessage(new Error('월간 매트릭스를 불러오지 못했습니다.')),
+    '월간 매트릭스를 불러오지 못했습니다.',
+  );
+
   console.log('userFacingError.test.ts: ok');
 }
 

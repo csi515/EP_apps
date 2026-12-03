@@ -8,7 +8,6 @@ type Props = {
   status: MonthCellStatus;
   outOfRange: boolean;
   onCommitText: (value: string) => void;
-  onChangeStatus: (status: MonthCellStatus) => void;
 };
 
 function cellTone(status: MonthCellStatus): string {
@@ -23,11 +22,9 @@ export function MboPlanActualMatrixCell({
   status,
   outOfRange,
   onCommitText,
-  onChangeStatus,
 }: Props) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(text ?? '');
-  const [showStatus, setShowStatus] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -52,21 +49,13 @@ export function MboPlanActualMatrixCell({
 
   const commit = () => {
     setEditing(false);
-    setShowStatus(false);
     const next = draft.trim();
     const prev = (text ?? '').trim();
     if (next !== prev) onCommitText(next);
   };
 
   return (
-    <td
-      className={`relative border border-slate-100 p-0 align-top ${cellTone(status)}`}
-      onContextMenu={(e) => {
-        if (!editable) return;
-        e.preventDefault();
-        setShowStatus(true);
-      }}
-    >
+    <td className={`relative border border-slate-100 p-0 align-top ${cellTone(status)}`}>
       {editing && editable ? (
         <input
           ref={inputRef}
@@ -96,7 +85,6 @@ export function MboPlanActualMatrixCell({
           onClick={() => {
             if (!editable) return;
             setEditing(true);
-            setShowStatus(true);
           }}
         >
           <span className={text?.trim() ? '' : 'text-slate-400'}>
@@ -104,32 +92,6 @@ export function MboPlanActualMatrixCell({
           </span>
         </button>
       )}
-      {showStatus && editable ? (
-        <div className="absolute left-0 top-full z-20 flex min-w-[5.5rem] flex-col border border-slate-200 bg-white shadow-md">
-          {(
-            [
-              ['normal', MBO_COPY.matrixStatusNormal],
-              ['highlighted', MBO_COPY.matrixStatusHighlighted],
-              ['changed_or_delayed', MBO_COPY.matrixStatusChanged],
-            ] as const
-          ).map(([value, label]) => (
-            <button
-              key={value}
-              type="button"
-              className={`px-2 py-1 text-left text-[10px] hover:bg-slate-50 ${
-                status === value ? 'font-semibold text-slate-900' : 'text-slate-600'
-              }`}
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={() => {
-                onChangeStatus(value);
-                setShowStatus(false);
-              }}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      ) : null}
     </td>
   );
 }

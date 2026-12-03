@@ -68,5 +68,8 @@ assert.match(read('src/capabilities/mbo/ui/MboManagementView.tsx'), /width=["']h
 const mboPage = read('src/pages/workspace/WorkspaceMboPage.tsx');
 assert.doesNotMatch(mboPage, /max-w-7xl|px-4 py-4/);
 assert.match(mboPage, /Suspense/);
+assert.match(mboPage, /WorkAppShell/);
+assert.match(mboPage, /\/workspace\/mbo\/projects/);
+assert.match(mboPage, /\/workspace\/mbo\/matrix/);
 
 console.log('workPageFrame.contract.test.ts: ok');

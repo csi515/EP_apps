@@ -45,8 +45,10 @@ export type MatrixDualRow = {
   categoryId: string | null;
   categoryLabel: string;
   kind: MatrixRowKind;
-  /** 대분류 라벨을 이 행에만 표시 (그룹 첫 행) */
+  /** @deprecated 대분류 열 제거 — 호환용 */
   showCategoryLabel: boolean;
+  /** 업무명·담당을 이 행에 표시 (계획 행, 또는 계획 숨김 시 실적 행) */
+  showProjectMeta: boolean;
   /** 선택 연도 1~12 — 구간 밖이면 null */
   cellsByMonth: Record<number, MboProjectMonthCellModel | null>;
   /** 해당 연도에서 편집 가능한 월 */
@@ -121,8 +123,6 @@ export function planMonthCellEnsure(
 
 function sortMatrixProjects(projects: MatrixProjectInput[]): MatrixProjectInput[] {
   return [...projects].sort((a, b) => {
-    const catA = (a.categoryLabel ?? '').localeCompare(b.categoryLabel ?? '', 'ko');
-    if (catA !== 0) return catA;
     const titleCmp = a.title.localeCompare(b.title, 'ko');
     if (titleCmp !== 0) return titleCmp;
     return (a.createdAt ?? '').localeCompare(b.createdAt ?? '');
@@ -189,7 +189,6 @@ export function buildPlanActualMatrixRows(
   }
 
   const rows: MatrixDualRow[] = [];
-  let prevCategory = '';
 
   for (const project of sorted) {
     const periodYms = listPeriodYmBetween(project.startDate, project.targetDate);
@@ -210,8 +209,6 @@ export function buildPlanActualMatrixRows(
     }
 
     const categoryLabel = project.categoryLabel?.trim() || '미분류';
-    const showCategoryLabel = categoryLabel !== prevCategory;
-    prevCategory = categoryLabel;
 
     const base = {
       projectId: project.id,
@@ -228,18 +225,21 @@ export function buildPlanActualMatrixRows(
       rows.push({
         ...base,
         kind: 'plan',
-        showCategoryLabel,
+        showCategoryLabel: false,
+        showProjectMeta: true,
       });
       rows.push({
         ...base,
         kind: 'actual',
         showCategoryLabel: false,
+        showProjectMeta: false,
       });
     } else {
       rows.push({
         ...base,
         kind: 'actual',
-        showCategoryLabel,
+        showCategoryLabel: false,
+        showProjectMeta: true,
       });
     }
   }

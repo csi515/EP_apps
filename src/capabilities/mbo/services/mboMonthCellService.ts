@@ -108,14 +108,22 @@ export async function ensureMonthCellsForProject(
   }
 }
 
-/** 여러 과제에 대해 월 칸 선생성 (뷰 오픈 시) */
+/** 여러 과제에 대해 월 칸 선생성 (뷰 오픈 시). 건별 실패는 건너뛴다. */
 export async function ensureMonthCellsForProjects(
   organizationId: string,
   projectIds: string[],
-): Promise<void> {
+): Promise<{ ensured: number; failed: number }> {
+  let ensured = 0;
+  let failed = 0;
   for (const projectId of projectIds) {
-    await ensureMonthCellsForProject(organizationId, projectId);
+    try {
+      await ensureMonthCellsForProject(organizationId, projectId);
+      ensured += 1;
+    } catch {
+      failed += 1;
+    }
   }
+  return { ensured, failed };
 }
 
 /**

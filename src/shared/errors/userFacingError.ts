@@ -71,7 +71,7 @@ export function classifyUserFacingError(error: unknown): UserFacingErrorKind {
   if (/duplicate key|unique constraint|23505|already exists|conflict/.test(text)) {
     return 'conflict';
   }
-  if (/hydrate|불러오지|not found|pgrst116|42p01/.test(text)) {
+  if (/hydrate|not found|pgrst116|42p01/.test(text)) {
     return 'load_failed';
   }
   return 'temporary';
@@ -84,7 +84,10 @@ function localizedDomainMessage(raw: string): string | null {
   if (/relation |column |syntax error|postgrest|permission denied|jwt/i.test(candidate)) {
     return null;
   }
-  if (/[가-힣]/.test(candidate) && /주세요|없습니다|초과|올바르지|실패했습니다/.test(candidate)) {
+  if (
+    /[가-힣]/.test(candidate) &&
+    /주세요|없습니다|초과|올바르지|실패했습니다|못했습니다/.test(candidate)
+  ) {
     return candidate;
   }
   return null;

@@ -86,6 +86,7 @@ for (const rel of [
   'src/pages/workspace/WorkspaceMealSurveyPage.tsx',
   'src/pages/workspace/WorkspaceOfficeSupplyPage.tsx',
   'src/pages/workspace/WorkspaceVolunteerPage.tsx',
+  'src/pages/workspace/WorkspaceMboPage.tsx',
   'src/pages/workspace/RndPortalPage.tsx',
 ] as const) {
   assert.match(read(rel), /WorkAppShell/, `${rel} must use WorkAppShell`);
@@ -138,7 +139,8 @@ assert.match(launcher, /WorkPageFrame/);
 assert.doesNotMatch(launcher, /직급·권한|사업장 설정|id: 'settings'|id: 'roles'|id: 'org_settings'/);
 assert.doesNotMatch(launcher, /id: 'maintenance'|\/workspace\/maintenance/);
 assert.match(launcher, /헤더 계정 메뉴|\/org-admin/);
-assert.match(launcher, /\/rnd\/maintenance|연구소 앱/);
+assert.doesNotMatch(launcher, /id:\s*'research'/, '연구소 런처 타일 비활성');
+assert.match(launcher, /\/rnd\/maintenance|hiddenFromLauncher/);
 
 const rndPortal = read('src/pages/workspace/RndPortalPage.tsx');
 assert.match(rndPortal, /WorkAppShell/);

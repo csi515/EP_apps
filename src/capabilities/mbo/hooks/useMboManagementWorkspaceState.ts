@@ -50,7 +50,8 @@ import { buildHierarchyGanttRows } from '../domain/mboGanttHierarchyEngine';
 /** @deprecated 목표 목록 패널 제거 — 실행 과제만 사용. 호환용 타입 유지 */
 export type MboContentPanel = 'schedule' | 'goals';
 export type MboProjectCompletionFilter = 'active' | 'completed' | 'all';
-export type MboScheduleViewMode = 'table' | 'gantt' | 'matrix';
+/** 실행 과제 페이지 내 표/간트 (월간은 /workspace/mbo/matrix 라우트) */
+export type MboScheduleViewMode = 'table' | 'gantt';
 import {
   canManagerOverrideCycleGoalLock,
   countPendingGoalApprovals,
@@ -219,14 +220,17 @@ export function useMboManagementWorkspaceState() {
   const { query: objQuery } = useList<any>({
     resource: 'mbo_objectives',
     pagination: { mode: 'off' },
+    errorNotification: false,
   });
   const { query: logQuery } = useList<any>({
     resource: 'mbo_progress_logs',
     pagination: { mode: 'off' },
+    errorNotification: false,
   });
   const { query: projectQuery } = useList<any>({
     resource: 'mbo_projects',
     pagination: { mode: 'off' },
+    errorNotification: false,
   });
 
   const { mutate: mutateCreate } = useCreate();

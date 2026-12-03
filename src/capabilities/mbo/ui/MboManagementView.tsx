@@ -1,19 +1,35 @@
-﻿import React from 'react';
+﻿import React, { type ReactNode } from 'react';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
-import { useMboManagementWorkspace } from '../hooks/useMboManagementWorkspace';
-import { MboManagementMainContent } from './MboManagementMainContent';
+import { MboWorkspaceProvider, useMboWorkspace } from './MboWorkspaceContext';
 import { MboManagementOverlayStack } from './MboManagementOverlayStack';
+import { MboOverviewView } from './MboOverviewView';
 
-export const MboManagementView: React.FC = () => {
-  const ws = useMboManagementWorkspace();
+function MboWorkspaceChrome({ children }: { children: ReactNode }) {
+  const ws = useMboWorkspace();
   const progressActive = Boolean(
     ws.objQuery?.isFetching || ws.projectQuery?.isFetching || ws.logQuery?.isFetching,
   );
 
   return (
     <WorkPageFrame width="hub" progressActive={progressActive}>
-      <MboManagementMainContent ws={ws} />
+      {children}
       <MboManagementOverlayStack ws={ws} />
     </WorkPageFrame>
   );
-};
+}
+
+/** 워크스페이스 하위 페이지 공통 래퍼 (Provider + Frame + Overlay) */
+export function MboWorkspacePageRoot({ children }: { children: ReactNode }) {
+  return (
+    <MboWorkspaceProvider>
+      <MboWorkspaceChrome>{children}</MboWorkspaceChrome>
+    </MboWorkspaceProvider>
+  );
+}
+
+/** 산업 셸·단일 진입 — 개요 화면 */
+export const MboManagementView: React.FC = () => (
+  <MboWorkspacePageRoot>
+    <MboOverviewView />
+  </MboWorkspacePageRoot>
+);

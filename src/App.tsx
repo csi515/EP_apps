@@ -68,7 +68,18 @@ const RndPatentsSection = lazy(() =>
   import("./pages/workspace/RndPortalPage").then((m) => ({ default: m.RndPatentsSection })),
 );
 const WorkspaceIntranetHubPage = lazy(() => import("./pages/workspace/WorkspaceIntranetHubPage").then((m) => ({ default: m.WorkspaceIntranetHubPage })));
-const WorkspaceMboPage = lazy(() => import("./pages/workspace/WorkspaceMboPage").then((m) => ({ default: m.WorkspaceMboPage })));
+const WorkspaceMboLayoutPage = lazy(() =>
+  import("./pages/workspace/WorkspaceMboPage").then((m) => ({ default: m.WorkspaceMboLayoutPage })),
+);
+const WorkspaceMboOverviewPage = lazy(() =>
+  import("./pages/workspace/WorkspaceMboPage").then((m) => ({ default: m.WorkspaceMboOverviewPage })),
+);
+const WorkspaceMboProjectsPage = lazy(() =>
+  import("./pages/workspace/WorkspaceMboPage").then((m) => ({ default: m.WorkspaceMboProjectsPage })),
+);
+const WorkspaceMboMatrixPage = lazy(() =>
+  import("./pages/workspace/WorkspaceMboPage").then((m) => ({ default: m.WorkspaceMboMatrixPage })),
+);
 const WorkspaceApprovalsPage = lazy(() => import("./pages/workspace/WorkspaceApprovalsPage").then((m) => ({ default: m.WorkspaceApprovalsPage })));
 const WorkspaceInventoryPage = lazy(() => import("./pages/workspace/WorkspaceInventoryPage").then((m) => ({ default: m.WorkspaceInventoryPage })));
 const WorkspaceSupplyRestockPage = lazy(() => import("./pages/workspace/WorkspaceSupplyRestockPage").then((m) => ({ default: m.WorkspaceSupplyRestockPage })));
@@ -230,7 +241,18 @@ const RefineApp: React.FC = () => {
             <Route path="/workspace/feedbacks" element={<CompanyAppAccessGate appId="grievances"><WorkspaceFeedbacksPage /></CompanyAppAccessGate>} />
             <Route path="/workspace/grievances" element={<CompanyAppAccessGate appId="grievances"><WorkspaceFeedbacksPage /></CompanyAppAccessGate>} />
             <Route path="/workspace/grievances/manage" element={<CompanyAppAccessGate appId="grievances"><WorkspaceGrievancesManagePage /></CompanyAppAccessGate>} />
-            <Route path="/workspace/mbo" element={<CompanyAppAccessGate appId="mbo"><WorkspaceMboPage /></CompanyAppAccessGate>} />
+            <Route
+              path="/workspace/mbo"
+              element={
+                <CompanyAppAccessGate appId="mbo">
+                  <WorkspaceMboLayoutPage />
+                </CompanyAppAccessGate>
+              }
+            >
+              <Route index element={<WorkspaceMboOverviewPage />} />
+              <Route path="projects" element={<WorkspaceMboProjectsPage />} />
+              <Route path="matrix" element={<WorkspaceMboMatrixPage />} />
+            </Route>
             <Route path="/workspace/approvals" element={<WorkspaceApprovalsPage />} />
             <Route path="/workspace/inventory" element={<WorkspaceInventoryPage />} />
             <Route path="/workspace/supply-restock" element={<CompanyAppAccessGate appId="supply_restock"><WorkspaceSupplyRestockPage /></CompanyAppAccessGate>} />

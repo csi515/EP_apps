@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { showToast } from '@/shared/feedback/uiFeedback';
-import type { ProjectCategory } from '../domain/projectCategoryEngine';
+import { Pagination } from '@/shared/components/ui/Pagination';
+import { InlineBusy } from '@/shared/components/ui/Skeleton';
+import { useClientPagination } from '@/shared/hooks/useClientPagination';
 import type { PortfolioProject } from '../domain/projectPortfolioEngine';
 import {
   buildPlanActualMatrixRows,
@@ -10,7 +12,6 @@ import {
   type MonthCellStatus,
 } from '../domain/mboPlanActualMatrixEngine';
 import { MboService, type MboProjectMonthCellRow } from '../services/mboService';
-import { InlineBusy } from '@/shared/components/ui/Skeleton';
 import { MboPlanActualMatrixGrid } from './MboPlanActualMatrixGrid';
 import { MBO_COPY } from './mboUiCopy';
 
@@ -19,7 +20,6 @@ type Props = {
   year: number;
   onYearChange: (year: number) => void;
   projects: PortfolioProject[];
-  categories: ProjectCategory[];
   viewerUserId: string;
   editableProjectIds: ReadonlySet<string>;
   selectedOwnerIds?: string[];
@@ -56,15 +56,12 @@ export function MboPlanActualMatrixView({
   year,
   onYearChange,
   projects,
-  categories,
   viewerUserId,
   editableProjectIds,
   selectedOwnerIds = [],
 }: Props) {
   const [cells, setCells] = useState<MboProjectMonthCellModel[]>([]);
   const [loading, setLoading] = useState(false);
-  const [categoryFilter, setCategoryFilter] = useState('');
-  const [issuesOnly, setIssuesOnly] = useState(false);
   const [hidePlanRows, setHidePlanRows] = useState(false);
 
   const projectIdsKey = useMemo(() => projects.map((p) => p.id).join(','), [projects]);
@@ -85,6 +82,7 @@ export function MboPlanActualMatrixView({
       setCells(rows.map(mapCellRow));
     } catch {
       showToast(MBO_COPY.matrixLoadFailed, 'error');
+      setCells([]);
     } finally {
       setLoading(false);
     }
@@ -98,14 +96,25 @@ export function MboPlanActualMatrixView({
     const inputs = projects.map(toMatrixProject);
     return filterMatrixProjects(inputs, cells, {
       ownerIds: selectedOwnerIds,
-      categoryIds: categoryFilter ? [categoryFilter] : undefined,
-      issuesOnly,
     });
-  }, [projects, cells, selectedOwnerIds, categoryFilter, issuesOnly]);
+  }, [projects, cells, selectedOwnerIds]);
+
+  const {
+    page: matrixPage,
+    pageSize: matrixPageSize,
+    total: matrixTotal,
+    pagedItems: pagedMatrixProjects,
+    setPage: setMatrixPage,
+    setPageSize: setMatrixPageSize,
+  } = useClientPagination(matrixProjects, 50);
+
+  useEffect(() => {
+    setMatrixPage(1);
+  }, [year, projectIdsKey, setMatrixPage]);
 
   const rows = useMemo(
-    () => buildPlanActualMatrixRows(matrixProjects, cells, year, { hidePlanRows }),
-    [matrixProjects, cells, year, hidePlanRows],
+    () => buildPlanActualMatrixRows(pagedMatrixProjects, cells, year, { hidePlanRows }),
+    [pagedMatrixProjects, cells, year, hidePlanRows],
   );
 
   const yearOptions = useMemo(() => {
@@ -173,37 +182,6 @@ export function MboPlanActualMatrixView({
     }
   };
 
-  const handleChangeStatus = async (input: {
-    projectId: string;
-    month: number;
-    kind: 'plan' | 'actual';
-    status: MonthCellStatus;
-  }) => {
-    if (!editableProjectIds.has(input.projectId)) return;
-    const field = input.kind === 'plan' ? 'plan_status' : 'actual_status';
-    const localPatch =
-      input.kind === 'plan'
-        ? { planStatus: input.status }
-        : { actualStatus: input.status };
-    patchLocalCell(input.projectId, input.month, localPatch);
-    try {
-      const row = await MboService.upsertMonthCellField(organizationId, {
-        projectId: input.projectId,
-        year,
-        month: input.month,
-        field,
-        value: input.status,
-        updatedBy: viewerUserId || null,
-      });
-      patchLocalCell(input.projectId, input.month, mapCellRow(row));
-    } catch {
-      showToast(MBO_COPY.matrixSaveFailed, 'error');
-      void reload();
-    }
-  };
-
-  const activeCategories = categories.filter((c) => c.isActive !== false);
-
   return (
     <div className="space-y-2" data-testid="mbo-plan-actual-matrix-view">
       <div className="flex flex-wrap items-end gap-2 border border-slate-200 bg-white p-2.5">
@@ -221,29 +199,6 @@ export function MboPlanActualMatrixView({
             ))}
           </select>
         </label>
-        <label className="flex flex-col gap-0.5 text-[11px] font-semibold text-slate-500">
-          {MBO_COPY.matrixCategoryFilter}
-          <select
-            className="h-9 min-w-[7rem] border border-slate-200 bg-white px-2 text-sm text-slate-800"
-            value={categoryFilter}
-            onChange={(e) => setCategoryFilter(e.target.value)}
-          >
-            <option value="">{MBO_COPY.matrixFilterAll}</option>
-            {activeCategories.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="flex h-9 items-center gap-1.5 text-xs text-slate-700">
-          <input
-            type="checkbox"
-            checked={issuesOnly}
-            onChange={(e) => setIssuesOnly(e.target.checked)}
-          />
-          {MBO_COPY.matrixIssuesOnly}
-        </label>
         <label className="flex h-9 items-center gap-1.5 text-xs text-slate-700">
           <input
             type="checkbox"
@@ -252,7 +207,11 @@ export function MboPlanActualMatrixView({
           />
           {MBO_COPY.matrixHidePlanRows}
         </label>
-        {loading ? <span className="ml-auto"><InlineBusy label={MBO_COPY.matrixLoading} /></span> : null}
+        {loading ? (
+          <span className="ml-auto">
+            <InlineBusy label={MBO_COPY.matrixLoading} />
+          </span>
+        ) : null}
       </div>
 
       <MboPlanActualMatrixGrid
@@ -260,7 +219,13 @@ export function MboPlanActualMatrixView({
         rows={rows}
         canEditProject={(id) => editableProjectIds.has(id)}
         onCommitText={(input) => void handleCommitText(input)}
-        onChangeStatus={(input) => void handleChangeStatus(input)}
+      />
+      <Pagination
+        current={matrixPage}
+        pageSize={matrixPageSize}
+        total={matrixTotal}
+        onPageChange={setMatrixPage}
+        onPageSizeChange={setMatrixPageSize}
       />
     </div>
   );

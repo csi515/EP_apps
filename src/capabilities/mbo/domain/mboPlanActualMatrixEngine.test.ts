@@ -117,17 +117,19 @@ const dual = buildPlanActualMatrixRows(projects, cells, 2026);
 assert.equal(dual.length, 4);
 assert.equal(dual[0].projectId, 'p1');
 assert.equal(dual[0].kind, 'plan');
-assert.equal(dual[0].showCategoryLabel, true);
+assert.equal(dual[0].showProjectMeta, true);
 assert.equal(dual[1].kind, 'actual');
-assert.equal(dual[1].showCategoryLabel, false);
+assert.equal(dual[1].showProjectMeta, false);
 assert.equal(dual[0].editableMonths.has(1), true);
 assert.equal(dual[0].editableMonths.has(4), false);
 assert.equal(dual[2].projectId, 'p2');
-assert.equal(dual[2].showCategoryLabel, false);
+assert.equal(dual[2].showProjectMeta, true);
 
 const actualOnly = buildPlanActualMatrixRows(projects, cells, 2026, { hidePlanRows: true });
 assert.equal(actualOnly.length, 2);
 assert.equal(actualOnly[0].kind, 'actual');
-assert.equal(actualOnly[0].showCategoryLabel, true);
+assert.equal(actualOnly[0].showProjectMeta, true);
+assert.equal(actualOnly[0].ownerName, '홍길');
+assert.equal(actualOnly[0].title, 'A 과제');
 
 console.log('mboPlanActualMatrixEngine.test.ts: ok');

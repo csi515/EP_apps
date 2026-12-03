@@ -1,5 +1,4 @@
 import React from 'react';
-import { uiMotion } from '@/shared/components/ui/uiMotion';
 import { MBO_COPY } from './mboUiCopy';
 
 type Props = {
@@ -9,16 +8,19 @@ type Props = {
 export function MboHubSummaryCards({ hubSummary }: Props) {
   return (
     <div
-      className={`flex flex-wrap gap-x-6 gap-y-2 border-y border-slate-200 py-2.5 ${uiMotion.PROGRESS_WIDTH}`}
+      className="grid grid-cols-2 gap-4 border-y border-slate-200 py-3 sm:gap-6"
       data-testid="mbo-hub-summary"
     >
       {[
         { label: MBO_COPY.hubMineCount, value: hubSummary.mineCount },
         { label: MBO_COPY.hubMineAvg, value: `${hubSummary.mineAvg}%` },
       ].map((item) => (
-        <div key={item.label} className="min-w-[5.5rem]">
+        <div
+          key={item.label}
+          className="min-w-0 rounded-lg border border-slate-100 bg-slate-50/80 px-4 py-3 text-center"
+        >
           <p className="text-[11px] font-semibold text-slate-500">{item.label}</p>
-          <p className="text-lg font-semibold tabular-nums text-slate-900">{item.value}</p>
+          <p className="mt-1 text-xl font-semibold tabular-nums text-slate-900">{item.value}</p>
         </div>
       ))}
     </div>
