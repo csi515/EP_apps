@@ -1,5 +1,7 @@
 /** 사내 식수인원 조사 순수 검증·집계·기간 유틸 */
 
+import { isOmnipotentOrgRole } from '@/core/auth/permissionsRole';
+
 export type MemberWithRole = {
   role?: string | null;
   permissions?: Record<string, boolean> | null;
@@ -69,7 +71,7 @@ export type MealDayAggregate = {
 };
 
 export function canManageMealSurveyActivity(member: MemberWithRole): boolean {
-  if (member.role === 'owner' || member.role === 'admin') return true;
+  if (isOmnipotentOrgRole(member.role)) return true;
   const perms = member.permissions ?? {};
   return perms['meal_survey:manage'] === true;
 }

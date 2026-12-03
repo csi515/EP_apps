@@ -6,5 +6,5 @@ export const training_ackCapability = defineCapability({
   dependencies: [],
   configurable: true,
   defaultEnabled: false,
-  requiredPermissions: ['training_ack:manage'],
+  requiredPermissions: [],
 });

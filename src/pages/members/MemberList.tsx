@@ -17,9 +17,7 @@ import { useAuthorization } from '@/hooks/useAuthorization';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 import { PageHeader } from '@/shared/components/ui/PageHeader';
 import { SearchField } from '@/shared/components/ui/SearchField';
-import { SegmentedControl } from '@/shared/components/ui/SegmentedControl';
 import { Button } from '@/shared/components/ui/Button';
-import { ContentFadeIn } from '@/shared/components/ui/ContentFadeIn';
 import { PageListSkeleton } from '@/shared/components/ui/Skeleton';
 import {
   assignOrganizationRole,
@@ -30,32 +28,45 @@ import { listAuditLogs } from '@/core/audit';
 import type { AuditLog } from '@/core/audit/types';
 import { StorageService } from '@/services/storage';
 import {
+  assertCanAssignOrRevokeRole,
+  buildAccessMemberFromActiveUser,
   canApproveMemberJoins,
   canManageOrgStructure,
   canManageRoles,
-  normalizeRolePermissions,
+  filterAssignableRolesForCaller,
 } from '@/domain/permissions';
-import { isOrgAdmin } from '@/core/auth/permissionsRole';
+import { isOmnipotentOrgRole } from '@/core/auth/permissionsRole';
 import { resolveActiveCapabilityIds } from '@/domain/permissionVisibility';
 import { MemberRoleAssignModal } from '@/pages/members/MemberRoleAssignModal';
 import { MemberRoleRevokeConfirmModal } from '@/pages/members/MemberRoleRevokeConfirmModal';
 import { MemberProvisionModal } from '@/pages/members/MemberProvisionModal';
 import { MemberPasswordResetModal } from '@/pages/members/MemberPasswordResetModal';
 import { useOrgMembersDirectory } from '@/pages/members/useOrgMembersDirectory';
-import { StaffAccessMemberSheet } from '@/pages/workspace/staffAccess/StaffAccessMemberSheet';
-import { StaffAccessAppHomeView } from '@/pages/workspace/staffAccess/StaffAccessAppHomeView';
+import {
+  ORG_ADMIN_ACCESS,
+  ORG_ADMIN_ORGANIZATION,
+  ORG_ADMIN_ROLES,
+  buildStaffAccessPath,
+} from '@/pages/workspace/staffAccess/staffAccessNav';
 import { useOrganizationTree } from '@/pages/organization/useOrganizationTree';
-import { ORG_CHART_COPY } from '@/pages/organization/orgChartCopy';
-import { listEnabledPermissionLabels } from '@/domain/permissionCatalog';
-import type { AdminMemberDirectoryRow } from '@/core/organizations/services/orgMemberAdminService';
-import { summarizeMemberEffectiveAccess } from '@/core/organizations/services/orgMemberAdminService';
-
-type HubTab = 'list' | 'org' | 'apps' | 'roles';
 
 function formatAuditAction(action: string): string {
   if (action === 'ROLE_ASSIGNED') return '직급 부여';
   if (action === 'ROLE_REVOKED') return '권한 회수';
   return action;
+}
+
+function countRolesAssignHolders(
+  members: readonly { organization_role_id?: string | null; role?: string | null }[],
+  roles: readonly { id: string; permissions?: Record<string, boolean> | null }[]
+): number {
+  const assignRoleIds = new Set(
+    roles.filter((r) => r.permissions?.['roles:assign'] === true).map((r) => r.id)
+  );
+  return members.filter((m) => {
+    if (isOmnipotentOrgRole(m.role)) return true;
+    return Boolean(m.organization_role_id && assignRoleIds.has(m.organization_role_id));
+  }).length;
 }
 
 export function MemberList(): React.JSX.Element {
@@ -70,24 +81,21 @@ export function MemberList(): React.JSX.Element {
 
   const activeUser = StorageService.getActiveUser();
   const accessMember = {
+    ...buildAccessMemberFromActiveUser(activeUser),
     role: activeUser?.role ?? callerRole,
-    permissions: normalizeRolePermissions(activeUser?.customRole?.permissions ?? null) ?? undefined,
-    customRole: activeUser?.customRole ?? null,
   };
   const canManage = canManageRoles(accessMember);
   const canProvision = canApproveMemberJoins(accessMember) || canManage;
   const canStructure = canManageOrgStructure(accessMember);
   const canViewRoleAudit = callerRole === 'owner' || canManage;
 
-  const { members, setMembers, roles, loading, error, setError, reload } = useOrgMembersDirectory({
+  const { members, roles, loading, error, setError, reload } = useOrgMembersDirectory({
     orgId,
     enabled: Boolean(orgId),
   });
   const tree = useOrganizationTree(orgId || null);
 
-  const [hubTab, setHubTab] = useState<HubTab>('list');
   const [search, setSearch] = useState('');
-  const [sheetMemberId, setSheetMemberId] = useState<string | null>(null);
   const [provisionOpen, setProvisionOpen] = useState(false);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [roleAuditLogs, setRoleAuditLogs] = useState<AuditLog[]>([]);
@@ -140,16 +148,20 @@ export function MemberList(): React.JSX.Element {
     });
   }, [members, roles, search]);
 
-  const sheetMember = useMemo(
-    () => members.find((m) => m.id === sheetMemberId) ?? null,
-    [members, sheetMemberId]
-  );
+  const assignableRoles = useMemo(() => {
+    if (!assignTarget) return roles;
+    return filterAssignableRolesForCaller(accessMember, assignTarget, roles);
+  }, [accessMember, assignTarget, roles]);
 
   async function handleAssignRole() {
     if (!assignTarget) return;
     setSubmitting(true);
     setError(null);
     try {
+      const nextPerms = selectedRoleId
+        ? roles.find((r) => r.id === selectedRoleId)?.permissions ?? null
+        : null;
+      assertCanAssignOrRevokeRole(accessMember, assignTarget, nextPerms);
       await assignOrganizationRole(
         assignTarget.id,
         selectedRoleId || null,
@@ -172,6 +184,20 @@ export function MemberList(): React.JSX.Element {
     setSubmitting(true);
     setError(null);
     try {
+      assertCanAssignOrRevokeRole(accessMember, revokeTarget, null);
+      const revokeRole = roles.find((r) => r.id === revokeTarget.organization_role_id);
+      if (revokeRole?.permissions?.['roles:assign'] === true) {
+        const holders = countRolesAssignHolders(members, roles);
+        if (holders <= 1) {
+          const ok = window.confirm(
+            translate('ep.roles.lastAssignHolderWarn')
+          );
+          if (!ok) {
+            setSubmitting(false);
+            return;
+          }
+        }
+      }
       await assignOrganizationRole(revokeTarget.id, null, '권한 회수 (기본 사원으로 강등)');
       setSuccessMessage(`${memberDisplayLabel(revokeTarget)} 님의 권한이 회수되었습니다.`);
       setRevokeTarget(null);
@@ -182,29 +208,6 @@ export function MemberList(): React.JSX.Element {
       setSubmitting(false);
     }
   }
-
-  function handleMemberUpdated(updated: DynamicMemberRow) {
-    setMembers((prev) =>
-      prev.map((m) => {
-        if (m.id !== updated.id) return m;
-        const role = roles.find((r) => r.id === updated.organization_role_id);
-        const merged: AdminMemberDirectoryRow = {
-          ...m,
-          ...updated,
-          roleName: role?.name ?? m.roleName ?? null,
-          appSummary: summarizeMemberEffectiveAccess(updated, role),
-        };
-        return merged;
-      })
-    );
-  }
-
-  const tabOptions = [
-    { value: 'list' as const, label: '목록' },
-    { value: 'org' as const, label: '조직 배치' },
-    { value: 'apps' as const, label: '앱 이용' },
-    { value: 'roles' as const, label: '직급·RBAC' },
-  ];
 
   return (
     <WorkPageFrame width="hub" data-testid="member-list-page" progressActive={loading}>
@@ -236,14 +239,24 @@ export function MemberList(): React.JSX.Element {
         {translate('ep.members.count', { count: members.length })}
       </p>
 
-      <div className="mt-4">
-        <SegmentedControl
-          value={hubTab}
-          onChange={setHubTab}
-          options={tabOptions}
-          aria-label="임직원 관리 탭"
-        />
-      </div>
+      <p className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-600" data-testid="members-side-deeplinks">
+        <Link to={ORG_ADMIN_ORGANIZATION} className="inline-flex min-h-11 items-center gap-1 font-semibold text-indigo-700 underline-offset-2 hover:underline">
+          <Network className="h-3.5 w-3.5" />
+          {canStructure ? '조직도에서 부서·배치 편집' : '조직도 보기'}
+        </Link>
+        {canManage ? (
+          <>
+            <Link to={ORG_ADMIN_ACCESS} className="inline-flex min-h-11 items-center gap-1 font-semibold text-indigo-700 underline-offset-2 hover:underline">
+              <KeyRound className="h-3.5 w-3.5" />
+              앱·담당 일괄 배정
+            </Link>
+            <Link to={ORG_ADMIN_ROLES} className="inline-flex min-h-11 items-center gap-1 font-semibold text-indigo-700 underline-offset-2 hover:underline">
+              <Shield className="h-3.5 w-3.5" />
+              직급 템플릿 편집
+            </Link>
+          </>
+        ) : null}
+      </p>
 
       {error ? (
         <div
@@ -269,10 +282,7 @@ export function MemberList(): React.JSX.Element {
         </div>
       ) : null}
 
-      <div className="mt-4">
-        <ContentFadeIn motionKey={hubTab}>
-          {hubTab === 'list' ? (
-            <div className="space-y-3">
+      <div className="mt-4 space-y-3">
               <SearchField
                 value={search}
                 onChange={setSearch}
@@ -307,16 +317,12 @@ export function MemberList(): React.JSX.Element {
                             return (
                               <tr key={member.id} className="transition-colors hover:bg-slate-50/60">
                                 <td className="px-4 py-3">
-                                  <button
-                                    type="button"
-                                    className="text-left"
-                                    onClick={() => setSheetMemberId(member.id)}
-                                  >
+                                  <div className="text-left">
                                     <p className="font-bold text-slate-900">{memberDisplayLabel(member)}</p>
                                     <p className="font-mono text-[11px] text-slate-500">
                                       {member.login_id || member.email || member.user_id.slice(0, 13)}
                                     </p>
-                                  </button>
+                                  </div>
                                 </td>
                                 <td className="px-4 py-3 text-xs font-semibold text-slate-700">
                                   {member.department_name || (
@@ -348,7 +354,7 @@ export function MemberList(): React.JSX.Element {
                                   </p>
                                 </td>
                                 <td className="px-4 py-3">
-                                  {isOrgAdmin(member.role) ? (
+                                  {isOmnipotentOrgRole(member.role) ? (
                                     <span className="text-xs font-bold text-slate-700">
                                       {translate('ep.members.appAccessAdmin')}
                                     </span>
@@ -402,15 +408,18 @@ export function MemberList(): React.JSX.Element {
                                             비밀번호
                                           </Button>
                                         ) : null}
-                                        <Button
-                                          type="button"
-                                          size="sm"
-                                          variant="outline"
-                                          onClick={() => setSheetMemberId(member.id)}
-                                        >
-                                          <Shield className="mr-1 h-3.5 w-3.5" />
-                                          {translate('ep.members.action.appPerm')}
-                                        </Button>
+                                        {canManage ? (
+                                          <Link
+                                            to={buildStaffAccessPath({
+                                              grantMode: 'apps',
+                                              memberId: member.id,
+                                            })}
+                                            className="inline-flex min-h-9 items-center justify-center gap-1 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:border-slate-300 hover:bg-slate-50"
+                                          >
+                                            <Shield className="h-3.5 w-3.5" />
+                                            {translate('ep.members.action.appPerm')}
+                                          </Link>
+                                        ) : null}
                                         <Button
                                           type="button"
                                           size="sm"
@@ -493,161 +502,7 @@ export function MemberList(): React.JSX.Element {
                   )}
                 </section>
               ) : null}
-            </div>
-          ) : null}
-
-          {hubTab === 'org' ? (
-            <div className="space-y-3" data-testid="members-hub-org-tab">
-              <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <h2 className="text-base font-bold text-slate-900">조직 배치</h2>
-                    <p className="mt-1 text-xs text-slate-500">
-                      부서 {tree.nodes.length}개 · 배치 {tree.departmentMembers.length}건
-                    </p>
-                  </div>
-                  <Link
-                    to="/workspace/organization"
-                    className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-indigo-600 px-3 text-xs font-bold text-white"
-                  >
-                    <Network className="h-4 w-4" />
-                    {canStructure ? '조직도에서 편집' : '조직도 보기'}
-                  </Link>
-                </div>
-                <ul className="mt-4 max-h-80 space-y-2 overflow-y-auto">
-                  {tree.nodes.length === 0 ? (
-                    <li className="text-sm text-slate-400">등록된 부서가 없습니다.</li>
-                  ) : (
-                    [...tree.nodes]
-                      .sort((a, b) => a.path.localeCompare(b.path))
-                      .map((node) => {
-                        const placed = tree.departmentMembers.filter(
-                          (dm) => dm.department_id === node.id
-                        ).length;
-                        return (
-                          <li
-                            key={node.id}
-                            className="flex items-center justify-between rounded-xl border border-slate-100 px-3 py-2 text-sm"
-                          >
-                            <span className="font-semibold text-slate-800">
-                              {node.unitKind ? `${node.unitKind} · ` : ''}
-                              {node.name}
-                            </span>
-                            <span className="text-xs text-slate-500">{placed}명</span>
-                          </li>
-                        );
-                      })
-                  )}
-                </ul>
-              </div>
-              <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 p-4 text-xs text-slate-600">
-                <p>
-                  소속이 비어 있는 임직원은 조직도 미배치 풀에서 바로 배치할 수 있습니다.
-                  {!canStructure
-                    ? ' (조직도 편집 권한이 없으면 조회만 가능합니다.)'
-                    : ''}
-                </p>
-                <Link
-                  to="/workspace/organization?unassigned=1"
-                  className="mt-3 inline-flex min-h-11 items-center text-xs font-bold text-indigo-700 underline-offset-2 hover:underline"
-                >
-                  {ORG_CHART_COPY.unassignedDeepLink}
-                </Link>
-              </div>
-            </div>
-          ) : null}
-
-          {hubTab === 'apps' ? (
-            <div data-testid="members-hub-apps-tab">
-              {loading ? (
-                <PageListSkeleton rows={4} />
-              ) : (
-                <StaffAccessAppHomeView
-                  members={members}
-                  onError={setError}
-                  onMembersUpdated={(updater) => {
-                    setMembers((prev) => {
-                      const asDyn = updater(prev);
-                      return asDyn.map((row) => {
-                        const role = roles.find((r) => r.id === row.organization_role_id);
-                        return {
-                          ...(row as AdminMemberDirectoryRow),
-                          roleName:
-                            (row as AdminMemberDirectoryRow).roleName ?? role?.name ?? null,
-                          appSummary:
-                            (row as AdminMemberDirectoryRow).appSummary ??
-                            summarizeMemberEffectiveAccess(row, role),
-                        };
-                      });
-                    });
-                  }}
-                  onOpenMember={(memberId) => {
-                    setSheetMemberId(memberId);
-                  }}
-                />
-              )}
-            </div>
-          ) : null}
-
-          {hubTab === 'roles' ? (
-            <div className="space-y-4" data-testid="members-hub-roles-tab">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <h2 className="text-base font-bold text-slate-900">직급 템플릿</h2>
-                  <p className="text-xs text-slate-500">
-                    직급별 위임 권한은 설정 화면에서 편집합니다.
-                  </p>
-                </div>
-                <Link
-                  to="/workspace/settings/roles"
-                  className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-slate-900 px-3 text-xs font-bold text-white"
-                >
-                  <KeyRound className="h-4 w-4" />
-                  직급·권한 설정
-                </Link>
-              </div>
-              <div className="grid gap-3 sm:grid-cols-2">
-                {roles.map((role) => {
-                  const labels = listEnabledPermissionLabels(role.permissions, scopedCapIds);
-                  const assigneeCount = members.filter(
-                    (m) => m.organization_role_id === role.id
-                  ).length;
-                  return (
-                    <div
-                      key={role.id}
-                      className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs"
-                    >
-                      <p className="font-bold text-slate-900">{role.name}</p>
-                      <p className="mt-1 text-xs text-slate-500">배정 {assigneeCount}명</p>
-                      <ul className="mt-2 space-y-0.5">
-                        {labels.slice(0, 6).map((item) => (
-                          <li key={item.key} className="text-[11px] text-slate-600">
-                            · {item.label}
-                          </li>
-                        ))}
-                        {labels.length > 6 ? (
-                          <li className="text-[11px] text-slate-400">외 {labels.length - 6}개</li>
-                        ) : null}
-                        {labels.length === 0 ? (
-                          <li className="text-[11px] text-slate-400">위임 권한 없음</li>
-                        ) : null}
-                      </ul>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          ) : null}
-        </ContentFadeIn>
       </div>
-
-      <StaffAccessMemberSheet
-        member={canManage ? sheetMember : null}
-        selfUserId={activeUser?.id ?? null}
-        onClose={() => setSheetMemberId(null)}
-        onError={setError}
-        onMemberUpdated={handleMemberUpdated}
-      />
 
       <MemberProvisionModal
         open={provisionOpen}
@@ -662,7 +517,7 @@ export function MemberList(): React.JSX.Element {
 
       <MemberRoleAssignModal
         member={assignTarget}
-        roles={roles}
+        roles={assignableRoles}
         selectedRoleId={selectedRoleId}
         assignReason={assignReason}
         submitting={submitting}

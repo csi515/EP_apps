@@ -4,6 +4,7 @@ import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { showToast } from '@/shared/feedback/uiFeedback';
 import { canActivateShuttleRegistration } from '../domain/shuttleRosterEngine';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
+import { PageHeader } from '@/shared/components/ui/PageHeader';
 import { ContentFadeIn } from '@/shared/components/ui/ContentFadeIn';
 import { ShuttleRegisterDriverContacts } from './ShuttleRegisterDriverContacts';
 import { ShuttleRegisterFormCard } from './ShuttleRegisterFormCard';
@@ -193,14 +194,12 @@ export const ShuttleRegisterView: React.FC = () => {
 
   return (
     <WorkPageFrame width="form">
-      <header>
-        <h1 className="text-xl font-bold text-slate-900">내 통근 셔틀 설정</h1>
-        <p className="text-sm text-slate-500">
-          출근·퇴근 등 노선별로 각각 등록할 수 있습니다. 한 번 설정하면 매일 동일하게 적용됩니다.
-        </p>
-      </header>
+      <PageHeader
+        title="내 통근 셔틀 설정"
+        description="출근·퇴근 등 노선별로 각각 등록할 수 있습니다. 한 번 설정하면 매일 동일하게 적용됩니다."
+      />
 
-      <ContentFadeIn motionKey={`${routeId}-${myRegistrations.length}`} className="space-y-6">
+      <ContentFadeIn motionKey={`${routeId}-${myRegistrations.length}`} className="space-y-4">
         <ShuttleRegisterMyList
           registrations={myRegistrations}
           routeById={routeById}

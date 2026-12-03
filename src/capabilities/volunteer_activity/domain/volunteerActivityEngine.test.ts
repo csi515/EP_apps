@@ -8,6 +8,8 @@ import {
 } from './volunteerActivityEngine';
 
 assert.equal(canManageVolunteerActivity({ role: 'owner' }), true);
+assert.equal(canManageVolunteerActivity({ role: 'admin' }), true);
+assert.equal(canManageVolunteerActivity({ role: 'director' }), true);
 assert.equal(canManageVolunteerActivity({ role: 'staff', permissions: {} }), false);
 assert.equal(
   canManageVolunteerActivity({ role: 'staff', permissions: { 'volunteer:manage': true } }),

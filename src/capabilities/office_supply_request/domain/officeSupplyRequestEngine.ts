@@ -1,5 +1,7 @@
 /** 사무용품 월별 취합 — 마감 판정·부서 집계·CSV 순수 유틸 */
 
+import { isOmnipotentOrgRole } from '@/core/auth/permissionsRole';
+
 export type MemberWithRole = {
   role?: string | null;
   permissions?: Record<string, boolean> | null;
@@ -51,7 +53,7 @@ export type ItemAggregateRow = {
 };
 
 export function canManageOfficeSupplyRequest(member: MemberWithRole): boolean {
-  if (member.role === 'owner' || member.role === 'admin') return true;
+  if (isOmnipotentOrgRole(member.role)) return true;
   const perms = member.permissions ?? {};
   return perms['office_supply_request:manage'] === true;
 }

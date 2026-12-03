@@ -92,6 +92,7 @@ export function useSopRiskWorkspace() {
         customRole: selectedMembership.permissions
           ? { permissions: selectedMembership.permissions }
           : null,
+        feature_permissions: selectedMembership.featurePermissions ?? null,
       })
   );
 

@@ -85,19 +85,37 @@ const rolesUi = readFileSync(
 );
 assert.match(rolesUi, /RolePermissionMatrix/);
 assert.match(rolesUi, /roles:assign|위임/);
+assert.match(rolesUi, /seedMissingRecommendedRanks|roles-seed-recommended/);
+assert.match(rolesUi, /rankOrder|role-rank-order-input/);
 assert.doesNotMatch(rolesUi, /OwnershipTransferCard|소유권 이전/);
+assert.doesNotMatch(rolesUi, /settingTab|직원 직급 지정|조직도·부서 관리/);
+
+const orgMemberRow = readFileSync(
+  join(root, 'src/pages/organization/OrgMemberRow.tsx'),
+  'utf8',
+);
+assert.match(orgMemberRow, /organization_role_id|onOrgRoleChange|org-member-acl-role/);
+assert.doesNotMatch(orgMemberRow, /placement\.custom_role_id/);
+
+const roleService = readFileSync(
+  join(root, 'src/core/organizations/services/dynamicRoleService.ts'),
+  'utf8',
+);
+assert.match(roleService, /rank_order:\s*input\.rankOrder/);
 
 const memberList = readFileSync(join(root, 'src/pages/members/MemberList.tsx'), 'utf8');
-assert.match(memberList, /StaffAccessAppHomeView|StaffAccessMemberSheet|appSummary/);
-assert.match(memberList, /assign_role|위임|직급|MemberRoleAssignModal|MemberProvisionModal|StaffAccessMemberSheet/);
+assert.match(memberList, /buildStaffAccessPath|ORG_ADMIN_ACCESS|appSummary/);
+assert.match(memberList, /assign_role|위임|직급|MemberRoleAssignModal|MemberProvisionModal/);
 assert.match(memberList, /ep\.members\.|MemberProvisionModal/);
+assert.doesNotMatch(memberList, /StaffAccessMemberSheet/);
+assert.doesNotMatch(memberList, /members-hub-org-tab|members-hub-apps-tab|HubTab/);
 
 const accessDenied = readFileSync(
   join(root, 'src/pages/workspace/CompanyAppAccessDeniedPage.tsx'),
   'utf8'
 );
 assert.match(accessDenied, /ep\.access\.denied/);
-assert.match(accessDenied, /\/workspace\/app-access/);
+assert.match(accessDenied, /\/workspace\/org-admin\/access/);
 assert.doesNotMatch(
   readFileSync(join(root, 'src/pages/workspace/CompanyAppAccessGate.tsx'), 'utf8'),
   /Navigate|redirectTo/

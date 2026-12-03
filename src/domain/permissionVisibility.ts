@@ -34,8 +34,7 @@ const KEY_REQUIRES_ANY_CAPABILITY: Partial<Record<RolePermissionKey, readonly st
   'meal_survey:manage': ['meal_survey'],
   'office_supply_request:manage': ['office_supply_request'],
   'supply_restock:manage': ['supply_restock'],
-  'training_ack:manage': ['training_ack'],
-  'safety:manage': ['sop_risk_assessment'],
+  // training_ack:manage / safety:manage — 전원 이용, 직급·담당 배정 UI에서 숨김
   'rnd_portal:access': ['research_project', 'patent_ip_asset'],
   'research:read': ['research_project'],
   'research:write': ['research_project'],

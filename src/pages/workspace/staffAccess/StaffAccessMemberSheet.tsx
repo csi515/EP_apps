@@ -6,12 +6,18 @@ import { Modal } from '@/shared/components/ui/Modal';
 import { SegmentedControl } from '@/shared/components/ui/SegmentedControl';
 import { showToast } from '@/shared/feedback/uiFeedback';
 import { grantMemberFeaturePermission } from '@/core/organizations/services/dynamicRoleService';
-import type { DynamicMemberRow } from '@/core/organizations/services/dynamicRoleService';
+import type {
+  DynamicMemberRow,
+  DynamicRoleRow,
+} from '@/core/organizations/services/dynamicRoleService';
+import { StorageService } from '@/services/storage';
 import {
   COMPANY_APP_USAGE_ASSIGNMENT_OPTIONS,
   canAccessCompanyApp,
   describeAppPermissionEffectiveState,
-  listVisibleCompanyAppFeatureAssignmentOptions,
+  isFeaturePermissionGranted,
+  listVisibleCompanyAppDutyAssignmentOptions,
+  patchFeaturePermissionMap,
   type CompanyAppAccessInput,
 } from '@/pages/workspace/companyAppAccess';
 import { listAssignablePublishedApps } from '@/pages/workspace/publishedCompanyApps';
@@ -22,12 +28,13 @@ import {
   memberInitial,
 } from '@/pages/members/memberFeaturePermissionShared';
 
-const MANAGER_OPTIONS = listVisibleCompanyAppFeatureAssignmentOptions().filter((o) => !o.appId);
+const MANAGER_OPTIONS = listVisibleCompanyAppDutyAssignmentOptions();
 
 type SheetTab = 'apps' | 'duties' | 'final';
 
 type Props = {
   member: DynamicMemberRow | null;
+  roles?: readonly DynamicRoleRow[];
   selfUserId?: string | null;
   initialTab?: SheetTab;
   onClose: () => void;
@@ -37,6 +44,7 @@ type Props = {
 
 export function StaffAccessMemberSheet({
   member,
+  roles = [],
   selfUserId,
   initialTab = 'apps',
   onClose,
@@ -52,40 +60,57 @@ export function StaffAccessMemberSheet({
   const appEnabledCount = useMemo(() => {
     if (!member) return 0;
     return COMPANY_APP_USAGE_ASSIGNMENT_OPTIONS.filter((o) =>
-      Boolean(member.feature_permissions?.[o.key])
+      isFeaturePermissionGranted(member.feature_permissions, o.key)
     ).length;
   }, [member]);
 
   const managerEnabledCount = useMemo(() => {
     if (!member) return 0;
-    return MANAGER_OPTIONS.filter((o) => Boolean(member.feature_permissions?.[o.key])).length;
+    return MANAGER_OPTIONS.filter((o) =>
+      isFeaturePermissionGranted(member.feature_permissions, o.key)
+    ).length;
   }, [member]);
 
   const accessInput: CompanyAppAccessInput | null = useMemo(() => {
     if (!member) return null;
+    const roleRow = roles.find((r) => r.id === member.organization_role_id);
     return {
       role: member.role,
-      customRole: null,
+      customRole: roleRow ? { permissions: roleRow.permissions } : null,
+      permissions: roleRow?.permissions ?? null,
       feature_permissions: member.feature_permissions ?? null,
     };
-  }, [member]);
+  }, [member, roles]);
 
   const isSelf = Boolean(member && selfUserId && member.user_id === selfUserId);
 
+  function syncSelfActiveUser(nextPerms: Record<string, boolean>) {
+    if (!isSelf) return;
+    const active = StorageService.getActiveUser();
+    if (!active?.id) return;
+    StorageService.setActiveUser({
+      ...active,
+      feature_permissions: nextPerms,
+    });
+  }
+
   async function setPermission(key: string, enabled: boolean) {
     if (!member) return;
+    if (isSelf && MANAGER_OPTIONS.some((o) => o.key === key)) {
+      onError(translate('ep.permissions.selfDutyLocked'));
+      return;
+    }
     setSavingKey(key);
     setInlineStatus('idle');
     try {
       await grantMemberFeaturePermission(member.id, key, enabled);
+      const nextPerms = patchFeaturePermissionMap(member.feature_permissions, key, enabled);
       const updated: DynamicMemberRow = {
         ...member,
-        feature_permissions: {
-          ...(member.feature_permissions || {}),
-          [key]: enabled,
-        },
+        feature_permissions: nextPerms,
       };
       onMemberUpdated(updated);
+      syncSelfActiveUser(nextPerms);
       setInlineStatus('saved');
     } catch (err) {
       setInlineStatus('error');
@@ -97,18 +122,21 @@ export function StaffAccessMemberSheet({
 
   async function applyAllAppUsage(enabled: boolean) {
     if (!member) return;
+    if (isSelf && !enabled) {
+      const ok = window.confirm(translate('ep.permissions.selfClearAppsConfirm'));
+      if (!ok) return;
+    }
     setBulkBusy(true);
     setInlineStatus('idle');
     try {
+      let nextPerms = { ...(member.feature_permissions || {}) };
       for (const opt of COMPANY_APP_USAGE_ASSIGNMENT_OPTIONS) {
         await grantMemberFeaturePermission(member.id, opt.key, enabled);
-      }
-      const nextPerms = { ...(member.feature_permissions || {}) };
-      for (const opt of COMPANY_APP_USAGE_ASSIGNMENT_OPTIONS) {
-        nextPerms[opt.key] = enabled;
+        nextPerms = patchFeaturePermissionMap(nextPerms, opt.key, enabled);
       }
       const updated = { ...member, feature_permissions: nextPerms };
       onMemberUpdated(updated);
+      syncSelfActiveUser(nextPerms);
       setInlineStatus('saved');
       showToast(
         enabled
@@ -241,7 +269,7 @@ export function StaffAccessMemberSheet({
                     key={opt.key}
                     option={opt}
                     compact
-                    enabled={Boolean(member.feature_permissions?.[opt.key])}
+                    enabled={isFeaturePermissionGranted(member.feature_permissions, opt.key)}
                     busy={savingKey === opt.key}
                     effectiveState={
                       opt.appId && accessInput
@@ -264,12 +292,17 @@ export function StaffAccessMemberSheet({
                 total: MANAGER_OPTIONS.length,
               })}
             >
+              {isSelf ? (
+                <p className="mb-2 rounded-xl border border-amber-100 bg-amber-50/80 p-2.5 text-[11px] text-amber-900">
+                  {translate('ep.permissions.selfDutyLocked')}
+                </p>
+              ) : null}
               {MANAGER_OPTIONS.map((opt) => (
                 <FeaturePermissionToggleRow
                   key={opt.key}
                   option={opt}
-                  enabled={Boolean(member.feature_permissions?.[opt.key])}
-                  busy={savingKey === opt.key}
+                  enabled={isFeaturePermissionGranted(member.feature_permissions, opt.key)}
+                  busy={savingKey === opt.key || isSelf}
                   onToggle={(next) => void setPermission(opt.key, next)}
                 />
               ))}

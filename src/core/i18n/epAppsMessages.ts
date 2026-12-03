@@ -9,12 +9,43 @@ export const EP_APPS_MESSAGES_KO: Record<string, string> = {
   'ep.access.denied.body':
     '「{{appName}}」은(는) 권한이 배정된 직원만 이용할 수 있습니다. 관리자에게 앱 이용 권한을 요청하세요.',
   'ep.access.denied.backHub': '사내 업무 앱으로',
-  'ep.access.denied.manageMembers': '앱 권한에서 배정',
+  'ep.access.denied.manageMembers': '조직 관리에서 배정',
   'ep.access.denied.rnd': '연구소 포털은 권한이 부여된 담당자만 이용할 수 있습니다.',
 
-  // Staff access company app
-  'ep.staffAccess.title': '앱 권한',
+  // Org admin company app
+  'ep.orgAdmin.title': '조직 관리',
+  'ep.orgAdmin.subtitle': '임직원·부서·직급·앱 이용을 한곳에서 관리합니다.',
+  'ep.orgAdmin.navMembers': '임직원',
+  'ep.orgAdmin.navOrganization': '조직도',
+  'ep.orgAdmin.navRoles': '직급·권한',
+  'ep.orgAdmin.navAccess': '앱·담당',
+
+  // Staff access (앱 배정 — 조직 관리 하위)
+  'ep.staffAccess.title': '조직 관리',
   'ep.staffAccess.subtitle': '런처에 보이는 앱을 직원별로 확인하고 배정합니다.',
+  'ep.staffAccess.assign.subtitle':
+    '앱별로 이용을 허용합니다. 허용하지 않은 직원은 해당 앱에 들어갈 수 없습니다.',
+  'ep.staffAccess.assign.dutyHint':
+    '토글을 끄면 앱 이용(company_app)만 해제됩니다. 담당 직무로 이미 이용 가능한 직원은 「담당 직무로 이용」으로 표시되며 직무 자체는 유지됩니다.',
+  'ep.staffAccess.navMine': '내 권한',
+  'ep.staffAccess.navAssign': '앱별 배정',
+  'ep.staffAccess.navDuties': '담당 직무 배정',
+  'ep.staffAccess.duties.subtitle': '노경 전체 열람·셔틀·봉사 게시 등 담당 직무를 직원별로 부여합니다.',
+  'ep.staffAccess.duties.stepDuty': '담당 직무 선택',
+  'ep.staffAccess.my.dutiesTitle': '담당 직무',
+  'ep.staffAccess.my.dutyHeld': '보유',
+  'ep.staffAccess.my.dutyNone': '없음',
+  'ep.staffAccess.my.dutyOmnipotent': '관리자 전권',
+  'ep.staffAccess.state.unavailable': '이용 불가',
+  'ep.staffAccess.filter.allowed': '허용됨',
+  'ep.staffAccess.filter.notAllowed': '미허용',
+  'ep.staffAccess.bulk.grantAll': '활성 멤버 전원 허용',
+  'ep.staffAccess.bulk.grantAllSuccess': '{{label}} — 활성 {{count}}명 허용',
+  'ep.staffAccess.bulk.allowSelected': '선택 허용',
+  'ep.staffAccess.bulk.clearSelected': '선택 미허용',
+  'ep.staffAccess.bulk.actionAllow': '허용',
+  'ep.staffAccess.bulk.actionClear': '미허용',
+  'ep.staffAccess.row.allowToggle': '{{name}} — {{label}} 이용 허용',
   'ep.staffAccess.mode.admin': '배정 모드',
   'ep.staffAccess.mode.mine': '내 런처 권한',
   'ep.staffAccess.switchToAdmin': '배정 모드로 전환',
@@ -22,9 +53,10 @@ export const EP_APPS_MESSAGES_KO: Record<string, string> = {
   'ep.staffAccess.my.hint':
     '변경이 필요하면 관리자에게 요청하세요. 본인에게 보이는 앱이 런처와 동일합니다.',
   'ep.staffAccess.my.openApp': '앱 열기',
+  'ep.staffAccess.my.openToAll': '전원 이용',
   'ep.staffAccess.state.available': '이용 가능',
-  'ep.staffAccess.home.kpiGranted': '개별 부여 {{n}}',
-  'ep.staffAccess.home.kpiWithout': '미부여 {{n}}',
+  'ep.staffAccess.home.kpiGranted': '허용 {{n}}',
+  'ep.staffAccess.home.kpiWithout': '미허용 {{n}}',
   'ep.staffAccess.home.kpiDenied': '개별 차단 {{n}}',
   'ep.staffAccess.home.openMember': '상세',
   'ep.staffAccess.sheet.tabApps': '앱 이용',
@@ -33,8 +65,11 @@ export const EP_APPS_MESSAGES_KO: Record<string, string> = {
   'ep.staffAccess.sheet.finalHint': '직급·개별·담당을 합친 결과입니다. 런처에 실제로 표시되는 앱입니다.',
   'ep.staffAccess.sheet.finalYes': '런처에 표시',
   'ep.staffAccess.sheet.finalNo': '런처에 숨김',
-  'ep.staffAccess.orgHub.title': '앱 권한',
-  'ep.staffAccess.orgHub.description': '직원별 런처 앱 표시·이용 권한을 배정합니다.',
+  'ep.staffAccess.orgHub.title': '앱 배정',
+  'ep.staffAccess.orgHub.description':
+    '조직 관리 앱에서 앱별·담당 직무를 배정합니다.',
+  'ep.roles.lastAssignHolderWarn':
+    '직급 부여(roles:assign) 권한을 가진 마지막 계정일 수 있습니다. 회수하면 위임 배정이 막힐 수 있습니다. 계속할까요?',
 
   // Launcher
   'ep.launcher.appsHeading': '사내 업무 앱 ({{count}})',
@@ -72,17 +107,21 @@ export const EP_APPS_MESSAGES_KO: Record<string, string> = {
     '해당 앱의 관리·승인 업무까지 위임합니다. 앱 이용 권한도 함께 열립니다.',
   'ep.permissions.manager.count': '{{enabled}} / {{total}} 켜짐',
   'ep.permissions.adminNote':
-    '조직 관리자(owner·admin·manager)는 직급과 관계없이 모든 앱을 볼 수 있습니다. 일반 직원만 위 설정이 적용됩니다.',
+    '전권 계정(owner·admin·director·super_admin)만 앱 배정 없이 모든 앱을 이용합니다. manager를 포함한 그 외 직원은 앱 이용·담당 직무 배정이 필요합니다.',
   'ep.permissions.selfRefreshHint':
     '본인 권한을 변경한 경우 새로고침 후 런처에 반영됩니다.',
+  'ep.permissions.selfDutyLocked':
+    '본인의 담당 직무는 여기서 변경할 수 없습니다. 다른 관리자에게 요청하세요.',
+  'ep.permissions.selfClearAppsConfirm':
+    '본인의 모든 앱 이용을 해제하면 런처에서 앱이 사라질 수 있습니다. 계속할까요?',
   'ep.permissions.saved': '저장됨',
   'ep.permissions.saveError': '저장 실패',
   'ep.permissions.bulkAllGranted': '모든 앱 이용 권한을 부여했습니다.',
   'ep.permissions.bulkAllRevoked': '모든 앱 이용 권한을 회수했습니다.',
   'ep.permissions.state.granted': '개별 부여',
-  'ep.permissions.state.denied': '직급으로 가능하나 개별 차단',
-  'ep.permissions.state.role': '직급/담당으로 허용',
-  'ep.permissions.state.unset': '미설정',
+  'ep.permissions.state.denied': '미허용(레거시 차단)',
+  'ep.permissions.state.role': '담당 직무로 이용',
+  'ep.permissions.state.unset': '미허용',
 
   // Bulk modal
   'ep.members.bulk.title': '앱 이용 권한 일괄 배정',
@@ -123,7 +162,7 @@ export const EP_APPS_MESSAGES_KO: Record<string, string> = {
   'ep.members.subtitle': '계정 발급, 소속 조직, 앱 이용, 직급·권한을 관리합니다.',
   'ep.palette.menu.members': '임직원·권한',
   'ep.members.adminAppHint':
-    '조직 관리자(owner·admin·manager)는 앱 이용 설정과 무관하게 모든 켜진 앱을 볼 수 있습니다.',
+    '전권 계정(owner·admin·director·super_admin)만 앱 배정 없이 전체 이용입니다. manager는 앱·직무를 따로 배정해야 합니다.',
   'ep.members.bulkOpen': '앱 이용 권한 일괄',
   'ep.members.refresh': '새로고침',
   'ep.members.searchPlaceholder': '이름, 이메일, 사번 또는 직급명으로 검색...',
@@ -147,6 +186,7 @@ export const EP_APPS_MESSAGES_KO: Record<string, string> = {
   'ep.palette.menu.intranet': '사내 업무 스위트',
   'ep.palette.menu.approvals': '전자 결재',
   'ep.palette.menu.org': '조직도·직급',
+  'ep.palette.menu.orgAdminMy': '내 권한',
   'ep.palette.menu.resources': '공용자원',
   'ep.palette.menu.rnd': '연구소 포털',
   'ep.palette.menu.settings': '설정',
@@ -157,13 +197,14 @@ export const EP_APPS_MESSAGES_KO: Record<string, string> = {
   'ep.feature.company_app.research.desc': '연구소 포털 런처 표시 및 /rnd 진입',
   'ep.feature.company_app.mbo.label': 'MBO 앱 이용',
   'ep.feature.company_app.mbo.desc':
-    '런처 표시(company_app:mbo). 목표 조회는 직급 mbo:view(→mbo:goals:read)도 필요합니다.',
+    'MBO 앱 런처·진입. 명시 허용된 멤버만 이용할 수 있습니다.',
   'ep.feature.company_app.shuttle.label': '통근 셔틀 앱 이용',
   'ep.feature.company_app.shuttle.desc': '셔틀 신청·노선 앱 진입',
   'ep.feature.company_app.resources.label': '공용 자원 앱 이용',
   'ep.feature.company_app.resources.desc': '차량·회의실 예약 앱 진입',
   'ep.feature.company_app.sop_risk.label': '작업표준·위험성평가 앱 이용',
-  'ep.feature.company_app.sop_risk.desc': 'SOP·위험성평가 앱 진입',
+  'ep.feature.company_app.sop_risk.desc':
+    '조직 멤버면 런처·진입이 열려 있으며, SOP·위험성평가 관리도 전원 가능합니다.',
   'ep.feature.company_app.grievances.label': '노경 건의함 앱 이용',
   'ep.feature.company_app.grievances.desc': '건의함 앱 진입',
   'ep.feature.company_app.volunteer.label': '봉사활동 앱 이용',
@@ -173,7 +214,8 @@ export const EP_APPS_MESSAGES_KO: Record<string, string> = {
   'ep.feature.company_app.supply_restock.label': '소모품 안전재고 앱 이용',
   'ep.feature.company_app.supply_restock.desc': '안전재고·간이 발주 앱 진입',
   'ep.feature.company_app.training.label': '교육관리 앱 이용',
-  'ep.feature.company_app.training.desc': '교육 열람·이수 확인 앱 진입',
+  'ep.feature.company_app.training.desc':
+    '조직 멤버면 런처·진입이 열려 있으며, 작성·배정·이수 관리도 전원 가능합니다.',
   'ep.feature.manager.resources.label': '공용자원/총무 담당',
   'ep.feature.manager.resources.desc': '회의실·업무차량 자원 등록 및 승인',
   'ep.feature.manager.volunteer.label': '봉사활동 담당',
@@ -221,11 +263,42 @@ export const EP_APPS_MESSAGES_EN: Record<string, string> = {
   'ep.access.denied.body':
     '「{{appName}}」 is available only to staff with assigned access. Ask an admin for permission.',
   'ep.access.denied.backHub': 'Back to company apps',
-  'ep.access.denied.manageMembers': 'Assign in App access',
+  'ep.access.denied.manageMembers': 'Assign in Org admin',
   'ep.access.denied.rnd': 'R&D portal is limited to authorized staff.',
 
-  'ep.staffAccess.title': 'App access',
+  'ep.orgAdmin.title': 'Org admin',
+  'ep.orgAdmin.subtitle': 'Manage members, departments, ranks, and app access in one place.',
+  'ep.orgAdmin.navMembers': 'Members',
+  'ep.orgAdmin.navOrganization': 'Org chart',
+  'ep.orgAdmin.navRoles': 'Ranks & permissions',
+  'ep.orgAdmin.navAccess': 'Apps & duties',
+
+  'ep.staffAccess.title': 'Org admin',
   'ep.staffAccess.subtitle': 'See and assign which company apps appear on the launcher.',
+  'ep.staffAccess.assign.subtitle':
+    'Allow app use per member. Staff without allow cannot open that app.',
+  'ep.staffAccess.assign.dutyHint':
+    'Turning a toggle off clears company_app access only. Staff who can still enter via duty show “Allowed via duty”; the duty itself stays.',
+  'ep.staffAccess.navMine': 'My access',
+  'ep.staffAccess.navAssign': 'Assign by app',
+  'ep.staffAccess.navDuties': 'Assign duties',
+  'ep.staffAccess.duties.subtitle':
+    'Grant duty permissions such as full grievance inbox, shuttle publishing, and volunteer posting.',
+  'ep.staffAccess.duties.stepDuty': 'Select a duty',
+  'ep.staffAccess.my.dutiesTitle': 'Duties',
+  'ep.staffAccess.my.dutyHeld': 'Held',
+  'ep.staffAccess.my.dutyNone': 'None',
+  'ep.staffAccess.my.dutyOmnipotent': 'Admin full access',
+  'ep.staffAccess.state.unavailable': 'Unavailable',
+  'ep.staffAccess.filter.allowed': 'Allowed',
+  'ep.staffAccess.filter.notAllowed': 'Not allowed',
+  'ep.staffAccess.bulk.grantAll': 'Allow all active members',
+  'ep.staffAccess.bulk.grantAllSuccess': '{{label}} — allowed for {{count}} active',
+  'ep.staffAccess.bulk.allowSelected': 'Allow selected',
+  'ep.staffAccess.bulk.clearSelected': 'Clear selected',
+  'ep.staffAccess.bulk.actionAllow': 'allowed',
+  'ep.staffAccess.bulk.actionClear': 'cleared',
+  'ep.staffAccess.row.allowToggle': '{{name}} — allow {{label}}',
   'ep.staffAccess.mode.admin': 'Assign mode',
   'ep.staffAccess.mode.mine': 'My launcher access',
   'ep.staffAccess.switchToAdmin': 'Switch to assign mode',
@@ -233,9 +306,10 @@ export const EP_APPS_MESSAGES_EN: Record<string, string> = {
   'ep.staffAccess.my.hint':
     'Ask an admin to change access. Apps shown here match your launcher.',
   'ep.staffAccess.my.openApp': 'Open app',
+  'ep.staffAccess.my.openToAll': 'Open to all members',
   'ep.staffAccess.state.available': 'Available',
-  'ep.staffAccess.home.kpiGranted': 'Granted {{n}}',
-  'ep.staffAccess.home.kpiWithout': 'Without {{n}}',
+  'ep.staffAccess.home.kpiGranted': 'Allowed {{n}}',
+  'ep.staffAccess.home.kpiWithout': 'Not allowed {{n}}',
   'ep.staffAccess.home.kpiDenied': 'Blocked {{n}}',
   'ep.staffAccess.home.openMember': 'Details',
   'ep.staffAccess.sheet.tabApps': 'App access',
@@ -245,8 +319,11 @@ export const EP_APPS_MESSAGES_EN: Record<string, string> = {
     'Combined role, individual, and duty result — what actually appears on the launcher.',
   'ep.staffAccess.sheet.finalYes': 'Shown on launcher',
   'ep.staffAccess.sheet.finalNo': 'Hidden on launcher',
-  'ep.staffAccess.orgHub.title': 'App access',
-  'ep.staffAccess.orgHub.description': 'Assign which launcher apps each member can use.',
+  'ep.staffAccess.orgHub.title': 'App assignment',
+  'ep.staffAccess.orgHub.description':
+    'Assign apps and duties inside the Org admin app.',
+  'ep.roles.lastAssignHolderWarn':
+    'This may be the last account with roles:assign. Revoking can block delegated role assignment. Continue?',
 
   'ep.launcher.appsHeading': 'Company apps ({{count}})',
   'ep.launcher.hubTitle': 'Company apps',
@@ -283,17 +360,21 @@ export const EP_APPS_MESSAGES_EN: Record<string, string> = {
     'Delegates manage/approve duties for the app and also opens app access.',
   'ep.permissions.manager.count': '{{enabled}} / {{total}} on',
   'ep.permissions.adminNote':
-    'Org admins (owner/admin/manager) see all enabled apps regardless of rank. Settings below apply to regular staff.',
+    'Only omnipotent accounts (owner/admin/director/super_admin) get all apps without grants. Managers and staff need app/duty assignment.',
   'ep.permissions.selfRefreshHint':
     'If you changed your own permissions, refresh to update the launcher.',
+  'ep.permissions.selfDutyLocked':
+    'You cannot change your own duties here. Ask another admin.',
+  'ep.permissions.selfClearAppsConfirm':
+    'Clearing all of your app access may hide apps from your launcher. Continue?',
   'ep.permissions.saved': 'Saved',
   'ep.permissions.saveError': 'Save failed',
   'ep.permissions.bulkAllGranted': 'Granted access to all apps.',
   'ep.permissions.bulkAllRevoked': 'Revoked access to all apps.',
   'ep.permissions.state.granted': 'Individually granted',
-  'ep.permissions.state.denied': 'Blocked despite role',
-  'ep.permissions.state.role': 'Allowed by role/duty',
-  'ep.permissions.state.unset': 'Unset',
+  'ep.permissions.state.denied': 'Not allowed (legacy block)',
+  'ep.permissions.state.role': 'Allowed via duty',
+  'ep.permissions.state.unset': 'Not allowed',
 
   'ep.members.bulk.title': 'Bulk app access',
   'ep.members.bulk.description': 'Pick an app, select members, then grant or revoke.',
@@ -332,7 +413,7 @@ export const EP_APPS_MESSAGES_EN: Record<string, string> = {
   'ep.members.subtitle': 'Provision accounts, org placement, apps, and ranks.',
   'ep.palette.menu.members': 'People & access',
   'ep.members.adminAppHint':
-    'Org admins see all enabled apps regardless of individual app-access settings.',
+    'Only omnipotent accounts get all apps without grants. Managers need explicit app/duty assignment.',
   'ep.members.bulkOpen': 'Bulk app access',
   'ep.members.refresh': 'Refresh',
   'ep.members.searchPlaceholder': 'Search name, email, ID, or rank…',
@@ -355,6 +436,7 @@ export const EP_APPS_MESSAGES_EN: Record<string, string> = {
   'ep.palette.menu.intranet': 'Company suite',
   'ep.palette.menu.approvals': 'Approvals',
   'ep.palette.menu.org': 'Org & ranks',
+  'ep.palette.menu.orgAdminMy': 'My access',
   'ep.palette.menu.resources': 'Shared resources',
   'ep.palette.menu.rnd': 'R&D portal',
   'ep.palette.menu.settings': 'Settings',
@@ -364,13 +446,14 @@ export const EP_APPS_MESSAGES_EN: Record<string, string> = {
   'ep.feature.company_app.research.desc': 'Show R&D portal and enter /rnd',
   'ep.feature.company_app.mbo.label': 'MBO app access',
   'ep.feature.company_app.mbo.desc':
-    'Launcher tile (company_app:mbo). Goal read also needs role mbo:view (→ mbo:goals:read).',
+    'MBO launcher and entry. Only members explicitly allowed can use it.',
   'ep.feature.company_app.shuttle.label': 'Shuttle app access',
   'ep.feature.company_app.shuttle.desc': 'Enter shuttle booking & routes',
   'ep.feature.company_app.resources.label': 'Resources app access',
   'ep.feature.company_app.resources.desc': 'Enter vehicle & room booking',
   'ep.feature.company_app.sop_risk.label': 'SOP / risk app access',
-  'ep.feature.company_app.sop_risk.desc': 'Enter SOP & risk assessment',
+  'ep.feature.company_app.sop_risk.desc':
+    'Open to all org members on the launcher; any member can manage SOP & risk assessments.',
   'ep.feature.company_app.grievances.label': 'Grievance app access',
   'ep.feature.company_app.grievances.desc': 'Enter grievance inbox',
   'ep.feature.company_app.volunteer.label': 'Volunteer app access',
@@ -380,7 +463,8 @@ export const EP_APPS_MESSAGES_EN: Record<string, string> = {
   'ep.feature.company_app.supply_restock.label': 'Safety stock app access',
   'ep.feature.company_app.supply_restock.desc': 'Enter safety stock & requisitions',
   'ep.feature.company_app.training.label': 'Training app access',
-  'ep.feature.company_app.training.desc': 'View courses and acknowledge completion',
+  'ep.feature.company_app.training.desc':
+    'Open to all org members on the launcher; any member can author, assign, and manage acks.',
   'ep.feature.manager.resources.label': 'Resources lead',
   'ep.feature.manager.resources.desc': 'Register & approve shared resources',
   'ep.feature.manager.volunteer.label': 'Volunteer lead',

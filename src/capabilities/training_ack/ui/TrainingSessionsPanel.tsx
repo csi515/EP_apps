@@ -3,7 +3,9 @@ import { showErrorToast, showToast } from '@/shared/feedback/uiFeedback';
 import { Button } from '@/shared/components/ui/Button';
 import { EmptyState } from '@/shared/components/ui/EmptyState';
 import { FORM_CONTROL_CLASS, FormField } from '@/shared/components/ui/FormField';
+import { Pagination } from '@/shared/components/ui/Pagination';
 import { InlineBusy } from '@/shared/components/ui/Skeleton';
+import { useClientPagination } from '@/shared/hooks/useClientPagination';
 import {
   filterNewMemberIds,
   OrgTreeMemberPickerModal,
@@ -134,6 +136,32 @@ export const TrainingSessionsPanel: React.FC<Props> = ({
     () => (modalMode === 'edit' ? attendance.map((a) => a.member_id) : []),
     [modalMode, attendance],
   );
+
+  const sessionFilterKey = `${filterFrom}|${filterTo}|${filterQuery}|${filterInstructor}`;
+  const {
+    page: sessionPage,
+    pageSize: sessionPageSize,
+    total: sessionTotal,
+    pagedItems: pagedSessions,
+    setPage: setSessionPage,
+    setPageSize: setSessionPageSize,
+  } = useClientPagination(sessions, 20);
+  const {
+    page: attendancePage,
+    pageSize: attendancePageSize,
+    total: attendanceTotal,
+    pagedItems: pagedAttendance,
+    setPage: setAttendancePage,
+    setPageSize: setAttendancePageSize,
+  } = useClientPagination(attendance, 20);
+
+  useEffect(() => {
+    setSessionPage(1);
+  }, [sessionFilterKey, setSessionPage]);
+
+  useEffect(() => {
+    setAttendancePage(1);
+  }, [selectedId, setAttendancePage]);
 
   const reload = useCallback(async () => {
     if (!organizationId) return;
@@ -405,25 +433,35 @@ export const TrainingSessionsPanel: React.FC<Props> = ({
               <EmptyState title={TRAINING_COPY.sessionsEmpty} />
             </div>
           ) : (
-            <ul className="divide-y divide-slate-100">
-              {sessions.map((s) => (
-                <li key={s.id}>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    className={`h-auto w-full justify-start px-3 py-2.5 text-left text-sm font-normal ${
-                      selectedId === s.id ? 'bg-slate-100 font-semibold' : ''
-                    }`}
-                    onClick={() => setSelectedId(s.id)}
-                  >
-                    <span className="block truncate text-slate-900">{s.title}</span>
-                    <span className="text-[11px] text-slate-500">
-                      {trainingSessionStatusLabel(s.status)} · {formatAckedAt(s.held_at)}
-                    </span>
-                  </Button>
-                </li>
-              ))}
-            </ul>
+            <div className="space-y-2 p-2">
+              <ul className="divide-y divide-slate-100">
+                {pagedSessions.map((s) => (
+                  <li key={s.id}>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      className={`h-auto w-full justify-start px-3 py-2.5 text-left text-sm font-normal ${
+                        selectedId === s.id ? 'bg-slate-100 font-semibold' : ''
+                      }`}
+                      onClick={() => setSelectedId(s.id)}
+                    >
+                      <span className="block truncate text-slate-900">{s.title}</span>
+                      <span className="text-[11px] text-slate-500">
+                        {trainingSessionStatusLabel(s.status)} · {formatAckedAt(s.held_at)}
+                      </span>
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+              <Pagination
+                current={sessionPage}
+                pageSize={sessionPageSize}
+                total={sessionTotal}
+                onPageChange={setSessionPage}
+                onPageSizeChange={setSessionPageSize}
+                hidePageSize
+              />
+            </div>
           )}
         </div>
 
@@ -526,51 +564,61 @@ export const TrainingSessionsPanel: React.FC<Props> = ({
                 {attendance.length === 0 ? (
                   <p className="text-xs text-slate-500">{TRAINING_COPY.sessionNeedAttendee}</p>
                 ) : (
-                  <ul className="max-h-64 space-y-1 overflow-y-auto rounded-lg border border-slate-100 p-2">
-                    {attendance.map((row) => {
-                      const confirmed = isAttendanceConfirmed(row);
-                      return (
-                        <li
-                          key={row.id}
-                          className="flex flex-wrap items-center gap-2 rounded-md px-2 py-1.5 text-sm"
-                        >
-                          <span className="flex-1 font-medium text-slate-800">
-                            {memberName(row.member_id)}
-                          </span>
-                          <span
-                            className={`text-xs ${
-                              confirmed ? 'text-emerald-700' : 'text-amber-700'
-                            }`}
+                  <div className="space-y-2">
+                    <ul className="max-h-64 space-y-1 overflow-y-auto rounded-lg border border-slate-100 p-2">
+                      {pagedAttendance.map((row) => {
+                        const confirmed = isAttendanceConfirmed(row);
+                        return (
+                          <li
+                            key={row.id}
+                            className="flex flex-wrap items-center gap-2 rounded-md px-2 py-1.5 text-sm"
                           >
-                            {attendanceConfirmLabel(row)}
-                            {row.confirmed_at ? ` · ${formatAckedAt(row.confirmed_at)}` : ''}
-                          </span>
-                          {canManage && !confirmed ? (
-                            <div className="flex gap-1">
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="sm"
-                                disabled={busy}
-                                onClick={() => void handleMarkOutcome(row.member_id, 'ABSENT')}
-                              >
-                                {TRAINING_COPY.attendanceAbsent}
-                              </Button>
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="sm"
-                                disabled={busy}
-                                onClick={() => void handleMarkOutcome(row.member_id, 'EXCUSED')}
-                              >
-                                {TRAINING_COPY.attendanceExcused}
-                              </Button>
-                            </div>
-                          ) : null}
-                        </li>
-                      );
-                    })}
-                  </ul>
+                            <span className="flex-1 font-medium text-slate-800">
+                              {memberName(row.member_id)}
+                            </span>
+                            <span
+                              className={`text-xs ${
+                                confirmed ? 'text-emerald-700' : 'text-amber-700'
+                              }`}
+                            >
+                              {attendanceConfirmLabel(row)}
+                              {row.confirmed_at ? ` · ${formatAckedAt(row.confirmed_at)}` : ''}
+                            </span>
+                            {canManage && !confirmed ? (
+                              <div className="flex gap-1">
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="sm"
+                                  disabled={busy}
+                                  onClick={() => void handleMarkOutcome(row.member_id, 'ABSENT')}
+                                >
+                                  {TRAINING_COPY.attendanceAbsent}
+                                </Button>
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="sm"
+                                  disabled={busy}
+                                  onClick={() => void handleMarkOutcome(row.member_id, 'EXCUSED')}
+                                >
+                                  {TRAINING_COPY.attendanceExcused}
+                                </Button>
+                              </div>
+                            ) : null}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                    <Pagination
+                      current={attendancePage}
+                      pageSize={attendancePageSize}
+                      total={attendanceTotal}
+                      onPageChange={setAttendancePage}
+                      onPageSizeChange={setAttendancePageSize}
+                      hidePageSize
+                    />
+                  </div>
                 )}
               </div>
 

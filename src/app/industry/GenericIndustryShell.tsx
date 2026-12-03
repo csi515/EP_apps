@@ -428,7 +428,7 @@ export const GenericIndustryShell: FC<{ viewMap?: Record<string, () => ReactNode
   const CORPORATE_DEDICATED_TAB_ROUTES: Record<string, string> = {
     'approval-workflow': '/workspace/approvals',
     'sop-risk': '/workspace/sop-risk',
-    'risk-approvals': '/workspace/sop-risk?tab=inbox',
+    'risk-approvals': '/workspace/sop-risk/inbox',
     fleet: '/workspace/resources',
     bookings: '/workspace/resources',
     inventory: '/workspace/inventory',

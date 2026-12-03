@@ -27,13 +27,17 @@
 
 | 역할 | 컴포넌트 |
 |------|----------|
-| CTA / 제출 / 승인 | `Button` `primary` \| `success` + `isLoading` |
-| 취소 · 보조 | `outline` \| `ghost` |
-| 삭제 · 반려 | `destructive` |
+| CTA / 생성·저장·확정 | `Button` `primary` + `isLoading` (브랜드 indigo — `className`으로 색 덮어쓰기 금지) |
+| 승인·재개 등 긍정 확정 | `Button` `success` + `isLoading` |
+| 조회·필터·모달 열기·부가 | `Button` `outline` (화이트 + slate 테두리) |
+| 취소 · 텍스트 보조 | `outline` \| `ghost` |
+| 삭제 · 반려 · 위험 확정 | `destructive` |
+| 상태 표시 (`마감됨` 등) | `Badge` — 클릭 가능 버튼과 구분. 상태용 rose/amber raw chip 금지 |
+| 페이지 헤더 | `PageHeader` (`WorkspacePageHeader` 별칭) — 좌 제목+설명 / 우 `actions` |
 | 아이콘만 | `size="icon-md"` (터치 44px) |
 | 텍스트 입력 | `Input` + `FormField` |
 | select | native `<select className={FORM_CONTROL_CLASS}>` + `FormField` |
-| 탭 / 모드 | `SegmentedControl` \| `FilterTabs` |
+| 탭 / 모드 | `SegmentedControl` \| `FilterTabs` (앱 구간은 `WorkAppShell` 사이드 메뉴) |
 | 검색 | `SearchField` |
 | 최초 로딩 | `PageListSkeleton` \| `Skeleton` |
 | refetch | `InlineBusy` |

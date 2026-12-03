@@ -298,19 +298,18 @@ export const CompanyAppLauncherDashboard: React.FC<{
         requiredAnyCapability: ['training_ack'],
       },
       {
-        id: 'app_access',
-        to: '/workspace/app-access',
-        label: '앱 권한',
+        id: 'org_admin',
+        to: '/workspace/org-admin',
+        label: '조직 관리',
         icon: <KeyRound className={iconCls} />,
         gradient: 'from-slate-600 to-slate-800',
         requiredAnyCapability: ['approval_workflow'],
       },
-      // 내 계정·조직 설정(직급·사업장)은 헤더 계정 메뉴 /org-admin 허브로만 진입
     ];
     return all
       .filter((t) => {
         const memberOk =
-          t.id === 'app_access'
+          t.id === 'org_admin'
             ? true
             : canAccessCompanyApp(t.id as PublishedCompanyAppId, appAccessInput);
         return tileAllowed(t, enabledCaps, memberOk);
@@ -429,7 +428,7 @@ export const CompanyAppLauncherDashboard: React.FC<{
                 variant="primary"
                 size="md"
                 className="mt-5"
-                onClick={() => navigate('/workspace/app-access')}
+                onClick={() => navigate('/workspace/org-admin/access?mode=apps')}
               >
                 {translate('ep.launcher.empty.adminCta')}
               </Button>

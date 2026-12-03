@@ -26,9 +26,9 @@ export type PermissionCatalogEntry = {
 };
 
 export const PERMISSION_GROUP_TITLES: Record<PermissionCatalogGroupId, string> = {
-  ops: '출결 및 수업 운영',
+  ops: '출결·일정 운영',
   finance: '재무 및 매출 장부',
-  hr_rbac: '매장 운영 및 인사/권한 위임',
+  hr_rbac: '인사·조직 및 권한 위임',
   facilities: '공용 자원 및 시설/공간 관리',
   intranet: '사내 인트라넷·복지',
 };
@@ -42,19 +42,19 @@ export const PERMISSION_CATALOG: readonly PermissionCatalogEntry[] = [
   },
   {
     key: 'booking',
-    label: '시간표/예약 관리',
+    label: '일정/예약 관리',
     group: 'ops',
     description: '예약 슬롯·캘린더 생성 및 변경',
   },
   {
     key: 'passes',
-    label: '이용권 확인',
+    label: '출입증·이용 확인',
     group: 'ops',
-    description: '이용권 잔여·유효성 확인',
+    description: '출입·이용 잔여·유효성 확인',
   },
   {
     key: 'billing_invoices',
-    label: '수납/미납 장부 조회',
+    label: '청구/수납 장부 조회',
     group: 'finance',
     description: '청구·수납·미납 장부 열람',
   },
@@ -94,10 +94,11 @@ export const PERMISSION_CATALOG: readonly PermissionCatalogEntry[] = [
     label: '사업자 소유권 이전 (미제공)',
     group: 'hr_rbac',
     description: '제품에서 제거된 권한 키. UI·위임에 노출하지 않습니다.',
+    hideInMatrix: true,
   },
   {
     key: 'policies',
-    label: '매장 내규 관리',
+    label: '사업장 내규 관리',
     group: 'hr_rbac',
     description: 'EP_apps에서 미사용. 보유 권한·매트릭스에 노출하지 않습니다.',
     hideInMatrix: true,
@@ -174,13 +175,15 @@ export const PERMISSION_CATALOG: readonly PermissionCatalogEntry[] = [
     key: 'training_ack:manage',
     label: '교육관리 담당',
     group: 'intranet',
-    description: '교육 작성·부서/개인 배정·이수 확인 로그',
+    description: '레거시 키 — 교육관리는 조직 멤버 전원 이용(별도 배정 없음)',
+    hideInMatrix: true,
   },
   {
     key: 'safety:manage',
     label: '현장 안전/SOP 담당',
     group: 'intranet',
-    description: '위험성평가 및 작업표준 관리',
+    description: '레거시 키 — SOP·위험성평가는 조직 멤버 전원 이용(별도 배정 없음)',
+    hideInMatrix: true,
   },
   {
     key: 'rnd_portal:access',
@@ -271,7 +274,7 @@ export function getPermissionCatalogGroupsForMatrix(
   activeCapIds?: readonly string[] | null
 ): {
   title: string;
-  items: { key: RolePermissionKey; label: string }[];
+  items: { key: RolePermissionKey; label: string; description: string }[];
 }[] {
   const order: PermissionCatalogGroupId[] = [
     'ops',
@@ -287,7 +290,11 @@ export function getPermissionCatalogGroupsForMatrix(
         if (entry.group !== groupId || entry.hideInMatrix) return false;
         if (activeCapIds === undefined || activeCapIds === null) return true;
         return isPermissionKeyVisible(entry.key, activeCapIds);
-      }).map((entry) => ({ key: entry.key, label: entry.label })),
+      }).map((entry) => ({
+        key: entry.key,
+        label: entry.label,
+        description: entry.description,
+      })),
     }))
     .filter((group) => group.items.length > 0);
 }

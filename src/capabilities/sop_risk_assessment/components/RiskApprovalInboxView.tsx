@@ -15,8 +15,10 @@ import {
 import { readDocumentBody, type OrgMemberOption } from '../domain/sopStepDocument';
 import type { ApprovalStepState } from '../domain/approvalEngine';
 import { formatRevisionNo } from '../domain/sopNumberingAndAuditEngine';
-import { Button } from '@/shared/components/ui';
+import { Badge, Button, EmptyState, PageHeader } from '@/shared/components/ui';
+import { Pagination } from '@/shared/components/ui/Pagination';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
+import { useClientPagination } from '@/shared/hooks/useClientPagination';
 
 type Identity = { id?: string };
 
@@ -45,6 +47,8 @@ export const RiskApprovalInboxView: React.FC = () => {
   const [modalMode, setModalMode] = useState<'approve' | 'reject' | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+
+  const pendingPager = useClientPagination(pending, 20);
 
   const reload = useCallback(async () => {
     if (!userId) return;
@@ -83,69 +87,77 @@ export const RiskApprovalInboxView: React.FC = () => {
 
   return (
     <WorkPageFrame width="hub">
-      <header>
-        <h2 className="text-xl font-bold text-slate-900">내 결재 대기함</h2>
-        <p className="mt-1 text-sm text-slate-500">
-          사업주·관리감독자가 검토/승인해야 할 작업표준·위험성평가 문서를 모았습니다.
-        </p>
-      </header>
+      <PageHeader
+        title="내 결재 대기함"
+        description="사업주·관리감독자가 검토/승인해야 할 작업표준·위험성평가 문서를 모았습니다."
+      />
 
       {loading ? <p className="text-sm text-slate-500">불러오는 중…</p> : null}
       {error ? <p className="text-sm text-rose-600">{error}</p> : null}
 
       {pending.length === 0 && !loading ? (
-        <p className="rounded-xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">
-          대기 중인 결재 문서가 없습니다.
-        </p>
+        <EmptyState title="대기 중인 결재 문서가 없습니다." />
       ) : (
-        <ul className="space-y-3">
-          {pending.map((line) => {
-            const doc = docs[line.assessment_id];
-            return (
-              <li key={line.id} className="rounded-xl border border-slate-200 bg-white p-4">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div>
-                    <div className="text-xs font-bold text-rose-700">
-                      {line.step_order === 2 ? '검토 대기' : '최종 승인 대기'}
+        <div className="space-y-3">
+          <ul className="space-y-3">
+            {pendingPager.pagedItems.map((line) => {
+              const doc = docs[line.assessment_id];
+              return (
+                <li key={line.id} className="rounded-xl border border-slate-200 bg-white p-4">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <Badge variant="warning" size="sm">
+                        {line.step_order === 2 ? '검토 대기' : '최종 승인 대기'}
+                      </Badge>
+                      <h3 className="mt-1 text-base font-bold text-slate-900">
+                        {doc?.title ?? line.assessment_id}
+                      </h3>
+                      <p className="text-sm text-slate-500">
+                        {doc?.process_name ?? '-'} ·{' '}
+                        {formatRevisionNo(Math.max(0, (doc?.current_version ?? 1) - 1))} ·{' '}
+                        {doc?.document_no}
+                      </p>
                     </div>
-                    <h3 className="mt-1 text-base font-bold text-slate-900">
-                      {doc?.title ?? line.assessment_id}
-                    </h3>
-                    <p className="text-sm text-slate-500">
-                      {doc?.process_name ?? '-'} ·{' '}
-                      {formatRevisionNo(Math.max(0, (doc?.current_version ?? 1) - 1))} · {doc?.document_no}
-                    </p>
+                    <div className="flex gap-2">
+                      <Button
+                        type="button"
+                        variant="success"
+                        onClick={() => {
+                          setSelected(line);
+                          setModalMode('approve');
+                        }}
+                      >
+                        {line.step_order === 2 ? '검토 승인 / 상신' : '최종 승인'}
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="destructive"
+                        onClick={() => {
+                          setSelected(line);
+                          setModalMode('reject');
+                        }}
+                      >
+                        반려
+                      </Button>
+                    </div>
                   </div>
-                  <div className="flex gap-2">
-                    <Button
-                      type="button"
-                      variant="success"
-                      onClick={() => {
-                        setSelected(line);
-                        setModalMode('approve');
-                      }}
-                    >
-                      {line.step_order === 2 ? '검토 승인 / 상신' : '최종 승인'}
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="destructive"
-                      onClick={() => {
-                        setSelected(line);
-                        setModalMode('reject');
-                      }}
-                    >
-                      반려
-                    </Button>
+                  <div className="mt-3">
+                    <DocumentApprovalStepper
+                      steps={stepsByDoc[line.assessment_id] ?? [toStepState(line)]}
+                    />
                   </div>
-                </div>
-                <div className="mt-3">
-                  <DocumentApprovalStepper steps={stepsByDoc[line.assessment_id] ?? [toStepState(line)]} />
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+                </li>
+              );
+            })}
+          </ul>
+          <Pagination
+            current={pendingPager.page}
+            pageSize={pendingPager.pageSize}
+            total={pendingPager.total}
+            onPageChange={pendingPager.setPage}
+            onPageSizeChange={pendingPager.setPageSize}
+          />
+        </div>
       )}
 
       <ApprovalActionModal

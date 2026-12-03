@@ -1,6 +1,6 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { Car, HeartPulse, ArrowLeft } from 'lucide-react';
+import React, { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Navigate, useSearchParams } from 'react-router-dom';
+import { Car, HeartPulse, ArrowLeft, CalendarDays, Layers, Boxes } from 'lucide-react';
 import { useCreate, useDelete, useList } from '@refinedev/core';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { canManageResourceCatalog } from '@/domain/permissions';
@@ -12,9 +12,9 @@ import { showToast } from '@/shared/feedback/uiFeedback';
 import { filterRowsByMemberDepartmentScope } from '@/core/organizations/departmentScope';
 import { Pagination } from '@/shared/components/ui/Pagination';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
-import { Button } from '@/shared/components/ui/Button';
+import { WorkAppShell } from '@/shared/components/layout/WorkAppShell';
+import { Badge, Button, Card, EmptyState, PageHeader } from '@/shared/components/ui';
 import { Input } from '@/shared/components/ui/Input';
-import { FilterTabs } from '@/shared/components/ui/FilterTabs';
 import { FORM_CONTROL_CLASS, FormField } from '@/shared/components/ui/FormField';
 import { useWorkspaceMemberScope } from './useWorkspaceMemberScope';
 
@@ -40,23 +40,62 @@ const BOOKING_ENTRIES: Array<{
   title: string;
   description: string;
   icon: React.ReactNode;
-  accentClass: string;
+  badge: string;
 }> = [
   {
     id: 'vehicle',
     title: '차량 예약',
     description: '업무용 법인 차량 배차·반납',
-    icon: <Car className="h-7 w-7" aria-hidden />,
-    accentClass: 'border-amber-200 bg-amber-50 text-amber-800 hover:border-amber-400',
+    icon: <Car className="h-6 w-6 text-indigo-600" aria-hidden />,
+    badge: '차량',
   },
   {
     id: 'health_room',
     title: '건강관리실 예약',
     description: '상담·휴식 공간 이용 신청',
-    icon: <HeartPulse className="h-7 w-7" aria-hidden />,
-    accentClass: 'border-teal-200 bg-teal-50 text-teal-800 hover:border-teal-400',
+    icon: <HeartPulse className="h-6 w-6 text-indigo-600" aria-hidden />,
+    badge: '공간',
   },
 ];
+
+function useCanManageResources(): boolean {
+  const active = StorageService.getActiveUser();
+  return canManageResourceCatalog({
+    role: active?.role === 'owner' ? 'owner' : 'staff',
+    customRole: { permissions: active?.customRole?.permissions ?? null },
+  });
+}
+
+function ResourcesAppShell({ children }: { children: ReactNode }) {
+  const canManage = useCanManageResources();
+  return (
+    <WorkAppShell
+      title="공용 자원"
+      items={[
+        {
+          to: '/workspace/resources',
+          label: '예약·현황',
+          icon: <CalendarDays className="h-4 w-4" />,
+          end: true,
+        },
+        {
+          to: '/workspace/resources/catalog',
+          label: '자원 종류',
+          icon: <Layers className="h-4 w-4" />,
+          visible: canManage,
+        },
+        {
+          to: '/workspace/resources/instances',
+          label: '인스턴스',
+          icon: <Boxes className="h-4 w-4" />,
+          visible: canManage,
+        },
+      ]}
+    >
+      {children}
+    </WorkAppShell>
+  );
+}
 
 const BOOKING_ENTRY_TITLE: Record<BookingEntry, string> = {
   vehicle: '차량 예약',
@@ -90,21 +129,18 @@ function parseBookingEntry(value: string | null): BookingEntry | null {
   return value === 'vehicle' || value === 'health_room' ? value : null;
 }
 
-export const WorkspaceResourcesPage: React.FC = () => {
+type ResourcesViewProps = { tab: TabId };
+
+const ResourcesView: React.FC<ResourcesViewProps> = ({ tab }) => {
   const { currentOrganization } = useOrganization();
   const memberScope = useWorkspaceMemberScope();
   const [searchParams, setSearchParams] = useSearchParams();
   const settings = (currentOrganization?.settings ?? null) as Record<string, unknown> | null;
   const defaultRequiresApproval = settings?.resource_types_require_approval_default === true;
   const orgId = currentOrganization?.id ?? null;
-  const active = StorageService.getActiveUser();
-  const canManage = canManageResourceCatalog({
-    role: active?.role === 'owner' ? 'owner' : 'staff',
-    customRole: { permissions: active?.customRole?.permissions ?? null },
-  });
+  const canManage = useCanManageResources();
 
   const bookingEntry = parseBookingEntry(searchParams.get('entry'));
-  const [tab, setTab] = useState<TabId>('bookings');
   const [instances, setInstances] = useState<Awaited<ReturnType<typeof listBookableResources>>>([]);
   const [loadingInstances, setLoadingInstances] = useState(false);
 
@@ -117,7 +153,6 @@ export const WorkspaceResourcesPage: React.FC = () => {
   const [instanceName, setInstanceName] = useState('');
 
   const openBookingEntry = (entry: BookingEntry) => {
-    setTab('bookings');
     setSearchParams({ entry });
   };
 
@@ -128,12 +163,6 @@ export const WorkspaceResourcesPage: React.FC = () => {
   useEffect(() => {
     setRequiresApproval(defaultRequiresApproval);
   }, [defaultRequiresApproval]);
-
-  useEffect(() => {
-    if (!canManage && (tab === 'catalog' || tab === 'instances')) {
-      setTab('bookings');
-    }
-  }, [canManage, tab]);
 
   const { query: typesQuery } = useList<ResourceTypeRow>({
     resource: 'resource_types',
@@ -244,49 +273,56 @@ export const WorkspaceResourcesPage: React.FC = () => {
     }
   };
 
-  const tabLabel: Record<TabId, string> = {
-    bookings: '예약·현황',
-    catalog: '자원 종류',
-    instances: '인스턴스',
+  const pageMeta: Record<TabId, { title: string; description: string }> = {
+    bookings: {
+      title: '예약·현황',
+      description: '차량·건강관리실 예약을 선택해 진입합니다.',
+    },
+    catalog: {
+      title: '자원 종류',
+      description: '예약에 쓰일 자원 종류를 등록·관리합니다.',
+    },
+    instances: {
+      title: '인스턴스',
+      description: '실제 배차·예약 대상 자산을 등록합니다.',
+    },
   };
+
+  if (!canManage && (tab === 'catalog' || tab === 'instances')) {
+    return <Navigate to="/workspace/resources" replace />;
+  }
 
   return (
     <WorkPageFrame width="hub" as="main">
-      <div>
-        <h1 className="text-lg font-semibold text-slate-900">공용 자원</h1>
-        <p className="mt-1 text-sm text-slate-600">
-          차량·건강관리실 예약을 선택해 진입합니다. 총무는 자원 종류·인스턴스를 관리할 수 있습니다.
-        </p>
-      </div>
-
-      <FilterTabs
-        tabs={(canManage
-          ? (['bookings', 'catalog', 'instances'] as TabId[])
-          : (['bookings'] as TabId[])
-        ).map((id) => ({ id, label: tabLabel[id] }))}
-        active={tab}
-        onChange={(id) => {
-          setTab(id);
-          if (id !== 'bookings') clearBookingEntry();
-        }}
-      />
+      <PageHeader title={pageMeta[tab].title} description={pageMeta[tab].description} />
 
       {tab === 'bookings' ? (
         <section className="space-y-4">
           {!bookingEntry ? (
-            <div className="grid gap-3 grid-cols-2">
+            <div className="grid grid-cols-2 gap-4">
               {BOOKING_ENTRIES.map((entry) => (
                 <button
                   key={entry.id}
                   type="button"
                   onClick={() => openBookingEntry(entry.id)}
-                  className={`flex min-h-[120px] flex-col items-start justify-between rounded-2xl border p-5 text-left transition-colors ${entry.accentClass}`}
+                  className="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 rounded-2xl"
                 >
-                  <span className="rounded-xl bg-white/80 p-2.5 shadow-2xs">{entry.icon}</span>
-                  <span>
-                    <span className="block text-base font-bold">{entry.title}</span>
-                    <span className="mt-1 block text-xs font-medium opacity-80">{entry.description}</span>
-                  </span>
+                  <Card variant="interactive" className="flex min-h-[120px] flex-col items-start justify-between p-5">
+                    <div className="flex w-full items-start justify-between gap-2">
+                      <span className="rounded-xl border border-slate-100 bg-slate-50 p-2.5">
+                        {entry.icon}
+                      </span>
+                      <Badge variant="neutral" size="sm">
+                        {entry.badge}
+                      </Badge>
+                    </div>
+                    <span>
+                      <span className="block text-base font-bold text-slate-900">{entry.title}</span>
+                      <span className="mt-1 block text-xs font-medium text-slate-500">
+                        {entry.description}
+                      </span>
+                    </span>
+                  </Card>
                 </button>
               ))}
             </div>
@@ -389,7 +425,9 @@ export const WorkspaceResourcesPage: React.FC = () => {
               </li>
             ))}
             {filteredTypes.length === 0 ? (
-              <li className="p-4 text-sm text-slate-500">등록된 자원 종류가 없습니다.</li>
+              <li className="p-0">
+                <EmptyState title="등록된 자원 종류가 없습니다." className="rounded-none border-0" />
+              </li>
             ) : null}
           </ul>
           {filteredTypes.length > 0 ? (
@@ -452,7 +490,9 @@ export const WorkspaceResourcesPage: React.FC = () => {
               </li>
             ))}
             {!loadingInstances && instances.length === 0 ? (
-              <li className="p-4 text-sm text-slate-500">표시할 자원이 없습니다.</li>
+              <li className="p-0">
+                <EmptyState title="표시할 자원이 없습니다." className="rounded-none border-0" />
+              </li>
             ) : null}
           </ul>
         </section>
@@ -460,3 +500,21 @@ export const WorkspaceResourcesPage: React.FC = () => {
     </WorkPageFrame>
   );
 };
+
+export const WorkspaceResourcesPage: React.FC = () => (
+  <ResourcesAppShell>
+    <ResourcesView tab="bookings" />
+  </ResourcesAppShell>
+);
+
+export const WorkspaceResourcesCatalogPage: React.FC = () => (
+  <ResourcesAppShell>
+    <ResourcesView tab="catalog" />
+  </ResourcesAppShell>
+);
+
+export const WorkspaceResourcesInstancesPage: React.FC = () => (
+  <ResourcesAppShell>
+    <ResourcesView tab="instances" />
+  </ResourcesAppShell>
+);

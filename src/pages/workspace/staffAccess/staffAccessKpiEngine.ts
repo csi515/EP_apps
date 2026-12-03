@@ -16,21 +16,30 @@ export type StaffAccessAppKpis = {
   activeTotal: number;
 };
 
-/** 앱별 배정 KPI (활성 멤버만) */
-export function computeStaffAccessAppKpis(
+/** feature_permissions 키 기준 KPI (활성 멤버만). 미허용=unset+denied */
+export function computeStaffAccessFeatureKpis(
   members: readonly StaffAccessMemberPerms[],
-  appId: PublishedCompanyAppId
+  featureKey: string
 ): StaffAccessAppKpis {
-  const key = companyAppAccessFeatureKey(appId);
   const active = members.filter((m) => m.is_active !== false);
   let granted = 0;
   let denied = 0;
   let without = 0;
   for (const m of active) {
-    const state = getMemberFeatureTriState(key, m.feature_permissions);
+    const state = getMemberFeatureTriState(featureKey, m.feature_permissions);
     if (state === 'granted') granted += 1;
-    else if (state === 'denied') denied += 1;
-    else without += 1;
+    else {
+      without += 1;
+      if (state === 'denied') denied += 1;
+    }
   }
   return { granted, without, denied, activeTotal: active.length };
+}
+
+/** 앱별 배정 KPI (활성 멤버만) */
+export function computeStaffAccessAppKpis(
+  members: readonly StaffAccessMemberPerms[],
+  appId: PublishedCompanyAppId
+): StaffAccessAppKpis {
+  return computeStaffAccessFeatureKpis(members, companyAppAccessFeatureKey(appId));
 }

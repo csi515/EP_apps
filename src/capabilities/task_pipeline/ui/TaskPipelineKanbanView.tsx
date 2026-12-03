@@ -30,7 +30,9 @@ import {
   type PipelineStage,
   type TaskOrder,
 } from '../domain/taskPipelineEngine';
+import { Pagination } from '@/shared/components/ui/Pagination';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
+import { useClientPagination } from '@/shared/hooks/useClientPagination';
 import {
   isTaskPipelineOfflinePersistenceEnabled,
   isTaskPipelineServerDataPathActive,
@@ -198,6 +200,15 @@ export const TaskPipelineKanbanView: React.FC<TaskPipelineKanbanViewProps> = ({
     );
   }, [orders, searchTerm]);
 
+  const STAGE_PAGE_SIZE = 20;
+  const [stagePages, setStagePages] = useState<Partial<Record<PipelineStage, number>>>({});
+  const timelinePager = useClientPagination(filteredOrders, 20);
+
+  useEffect(() => {
+    setStagePages({});
+    timelinePager.setPage(1);
+  }, [searchTerm, timelinePager.setPage]);
+
   return (
     <WorkPageFrame width="hub">
       {/* 상단 헤더 */}
@@ -360,6 +371,11 @@ export const TaskPipelineKanbanView: React.FC<TaskPipelineKanbanViewProps> = ({
         <div className="grid grid-cols-1 md:grid-cols-6 gap-3.5 items-start">
           {KANBAN_STAGES.map((col) => {
             const colOrders = filteredOrders.filter((o) => o.currentStage === col.stage);
+            const stagePage = stagePages[col.stage] ?? 1;
+            const pagedColOrders = colOrders.slice(
+              (stagePage - 1) * STAGE_PAGE_SIZE,
+              stagePage * STAGE_PAGE_SIZE,
+            );
             return (
               <div
                 key={col.stage}
@@ -378,7 +394,7 @@ export const TaskPipelineKanbanView: React.FC<TaskPipelineKanbanViewProps> = ({
                   {colOrders.length === 0 ? (
                     <div className="py-12 text-center text-[11px] text-slate-400">진행 건 없음</div>
                   ) : (
-                    colOrders.map((order) => {
+                    pagedColOrders.map((order) => {
                       const slaHours = order.slaHoursPerStage?.[col.stage] || order.slaHours || 24;
                       const sla = evaluateStageSla({
                         stageEnteredAt: order.stageEnteredAt,
@@ -514,6 +530,17 @@ export const TaskPipelineKanbanView: React.FC<TaskPipelineKanbanViewProps> = ({
                     })
                   )}
                 </div>
+                {colOrders.length > 0 ? (
+                  <Pagination
+                    current={stagePage}
+                    pageSize={STAGE_PAGE_SIZE}
+                    total={colOrders.length}
+                    onPageChange={(page) =>
+                      setStagePages((prev) => ({ ...prev, [col.stage]: page }))
+                    }
+                    hidePageSize
+                  />
+                ) : null}
               </div>
             );
           })}
@@ -552,7 +579,7 @@ export const TaskPipelineKanbanView: React.FC<TaskPipelineKanbanViewProps> = ({
             {filteredOrders.length === 0 ? (
               <div className="py-12 text-center text-xs text-slate-400">표시할 과업이 없습니다.</div>
             ) : (
-              filteredOrders.map((order) => {
+              timelinePager.pagedItems.map((order) => {
                 const stageProgressMap: Record<PipelineStage, { pct: number; label: string; color: string }> = {
                   RECEIVED: { pct: 15, label: '접수', color: 'bg-slate-400' },
                   IN_PROGRESS: { pct: 40, label: '작업 중', color: 'bg-blue-600' },
@@ -627,6 +654,17 @@ export const TaskPipelineKanbanView: React.FC<TaskPipelineKanbanViewProps> = ({
               })
             )}
           </div>
+          {filteredOrders.length > 0 ? (
+            <div className="border-t border-slate-100 px-3 py-2">
+              <Pagination
+                current={timelinePager.page}
+                pageSize={timelinePager.pageSize}
+                total={timelinePager.total}
+                onPageChange={timelinePager.setPage}
+                onPageSizeChange={timelinePager.setPageSize}
+              />
+            </div>
+          ) : null}
         </div>
       )}
 

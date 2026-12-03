@@ -13,57 +13,122 @@ import {
 } from './companyAppAccess';
 import { FEATURE_OPTION_I18N, EP_APPS_MESSAGES_KO, EP_APPS_MESSAGES_EN } from '@/core/i18n/epAppsMessages';
 
-const staffMbo = {
+const emptyStaff = {
   role: 'staff',
-  customRole: { permissions: mapPresetPermissionTokensToRoleMap(['mbo:view']) },
+  customRole: { permissions: mapPresetPermissionTokensToRoleMap([]) },
   feature_permissions: {},
 };
 
-assert.equal(canAccessCompanyApp('mbo', staffMbo), true, 'mbo:view grants MBO app');
-
 assert.equal(
-  canAccessCompanyApp('mbo', {
-    role: 'staff',
-    customRole: { permissions: mapPresetPermissionTokensToRoleMap([]) },
-    feature_permissions: {},
-  }),
-  true,
-  'MBO launcher is open to org members without mbo:view'
-);
-
-assert.equal(
-  canAccessCompanyApp('mbo', {
-    ...staffMbo,
-    feature_permissions: { [companyAppAccessFeatureKey('mbo')]: false },
-  }),
+  canAccessCompanyApp('mbo', emptyStaff),
   false,
-  'explicit company_app:mbo false blocks despite role'
+  'staff without company_app:mbo cannot open MBO'
 );
 
 assert.equal(
   canAccessCompanyApp('mbo', {
-    role: 'staff',
-    customRole: { permissions: mapPresetPermissionTokensToRoleMap([]) },
+    ...emptyStaff,
     feature_permissions: { [companyAppAccessFeatureKey('mbo')]: true },
   }),
   true,
-  'explicit company_app:mbo true without role'
+  'explicit company_app:mbo true grants access'
 );
 
 assert.equal(
-  canAccessCompanyApp('sop_risk', staffMbo),
-  true,
-  'SOP app is open to org members for view and dept collab edit'
+  canAccessCompanyApp('mbo', {
+    ...emptyStaff,
+    feature_permissions: { [companyAppAccessFeatureKey('mbo')]: false },
+  }),
+  false,
+  'legacy company_app:mbo false without duty → no access'
 );
 
 assert.equal(
-  canAccessCompanyApp('sop_risk', {
-    role: 'staff',
-    customRole: null,
-    feature_permissions: { 'safety:manage': true },
+  canAccessCompanyApp('shuttle', {
+    ...emptyStaff,
+    feature_permissions: {
+      [companyAppAccessFeatureKey('shuttle')]: false,
+      'shuttle:manage': true,
+    },
   }),
   true,
-  'safety:manage feature opens SOP app'
+  'legacy company_app false does not block duty-implied access'
+);
+
+assert.equal(
+  canAccessCompanyApp('sop_risk', emptyStaff),
+  true,
+  'SOP is openToAllMembers'
+);
+assert.equal(
+  canAccessCompanyApp('training', emptyStaff),
+  true,
+  'training is openToAllMembers'
+);
+
+assert.equal(
+  canAccessCompanyApp('shuttle', emptyStaff),
+  false,
+  'shuttle requires explicit grant'
+);
+
+assert.equal(
+  canAccessCompanyApp('shuttle', {
+    ...emptyStaff,
+    feature_permissions: { 'shuttle:manage': true },
+  }),
+  true,
+  'shuttle:manage duty implies shuttle app access'
+);
+
+assert.equal(
+  canAccessCompanyApp('grievances', {
+    ...emptyStaff,
+    feature_permissions: { grievances_manage: true },
+  }),
+  true,
+  'grievances_manage duty implies grievances app'
+);
+
+assert.equal(
+  canAccessCompanyApp('grievances', {
+    role: 'staff',
+    customRole: {
+      permissions: mapPresetPermissionTokensToRoleMap([]),
+    },
+    permissions: { grievances_manage: true },
+    feature_permissions: {},
+  }),
+  true,
+  'role grievances_manage implies grievances app'
+);
+
+assert.equal(
+  canAccessCompanyApp('mbo', { role: 'admin', customRole: null, feature_permissions: {} }),
+  true,
+  'admin omnipotent opens MBO'
+);
+
+assert.equal(
+  canAccessCompanyApp('mbo', { role: 'owner', customRole: null, feature_permissions: {} }),
+  true,
+  'owner omnipotent opens MBO'
+);
+
+assert.equal(
+  canAccessCompanyApp('mbo', { role: 'manager', customRole: null, feature_permissions: {} }),
+  false,
+  'manager does not auto-open assignable apps without grant'
+);
+
+assert.equal(
+  canAccessCompanyApp('mbo', {
+    role: 'manager',
+    customRole: null,
+    feature_permissions: { [companyAppAccessFeatureKey('mbo')]: false },
+  }),
+  false,
+  'manager cannot bypass explicit deny'
 );
 
 assert.equal(
@@ -73,34 +138,32 @@ assert.equal(
 );
 
 assert.equal(
-  canAccessCompanyApp('app_access', {
+  canAccessCompanyApp('org_admin', {
     role: 'staff',
     customRole: null,
     feature_permissions: {},
   }),
   true,
-  'app_access is always open to signed-in members'
+  'org_admin is always open to signed-in members'
 );
 assert.equal(
-  canAccessCompanyApp('app_access', null),
+  canAccessCompanyApp('org_admin', null),
   false,
-  'app_access still requires a member context'
+  'org_admin still requires a member context'
 );
-
 assert.equal(
-  canAccessCompanyApp('sop_risk', { role: 'manager', customRole: null, feature_permissions: {} }),
+  canAccessCompanyApp('training', { role: 'staff', customRole: null, feature_permissions: {} }),
   true,
-  'org admin (manager) sees all apps including SOP'
+  'training is open to all members'
 );
-
 assert.equal(
-  canAccessCompanyApp('mbo', {
-    role: 'manager',
-    customRole: null,
-    feature_permissions: { [companyAppAccessFeatureKey('mbo')]: false },
-  }),
+  canAccessCompanyApp('sop_risk', { role: 'staff', customRole: null, feature_permissions: {} }),
   true,
-  'org admin bypasses explicit company_app deny'
+  'sop_risk is open to all members'
+);
+assert.ok(
+  !COMPANY_APP_USAGE_ASSIGNMENT_OPTIONS.some((o) => o.appId === 'training' || o.appId === 'sop_risk'),
+  'openToAllMembers apps are not in assignment options'
 );
 
 assert.equal(
@@ -110,16 +173,6 @@ assert.equal(
   }),
   false,
   'research_project:view alone must not open research portal launcher'
-);
-assert.equal(
-  canAccessCompanyApp('research', {
-    role: 'staff',
-    customRole: {
-      permissions: mapPresetPermissionTokensToRoleMap(['research_project:update', 'rnd_portal:access']),
-    },
-  }),
-  false,
-  'research stays hidden even with portal tokens while hiddenFromLauncher'
 );
 assert.ok(
   !COMPANY_APP_USAGE_ASSIGNMENT_OPTIONS.some((o) => o.appId === 'research'),
@@ -154,24 +207,37 @@ assert.ok(
 );
 
 assert.equal(
-  describeAppPermissionEffectiveState('mbo', staffMbo),
-  'role',
-  'mbo:view → role state'
+  describeAppPermissionEffectiveState('mbo', emptyStaff),
+  'unset',
+  'no grant → unset'
 );
 assert.equal(
   describeAppPermissionEffectiveState('mbo', {
-    ...staffMbo,
-    feature_permissions: { [companyAppAccessFeatureKey('mbo')]: false },
-  }),
-  'denied'
-);
-assert.equal(
-  describeAppPermissionEffectiveState('mbo', {
-    role: 'staff',
-    customRole: null,
+    ...emptyStaff,
     feature_permissions: { [companyAppAccessFeatureKey('mbo')]: true },
   }),
   'granted'
+);
+assert.equal(
+  describeAppPermissionEffectiveState('mbo', {
+    ...emptyStaff,
+    feature_permissions: { [companyAppAccessFeatureKey('mbo')]: false },
+  }),
+  'denied',
+  'legacy false with no duty → denied display'
+);
+assert.equal(
+  describeAppPermissionEffectiveState('shuttle', {
+    ...emptyStaff,
+    feature_permissions: { 'shuttle:manage': true },
+  }),
+  'role',
+  'duty key → role effective state'
+);
+assert.equal(
+  describeAppPermissionEffectiveState('mbo', { role: 'admin', customRole: null }),
+  'granted',
+  'omnipotent → granted'
 );
 assert.equal(getMemberFeatureTriState('company_app:mbo', {}), 'unset');
 assert.equal(getMemberFeatureTriState('company_app:mbo', { 'company_app:mbo': false }), 'denied');

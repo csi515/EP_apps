@@ -37,14 +37,25 @@ export function RolePermissionMatrix({ value, onChange, activeCapabilityIds }: P
           <legend className="px-1 text-sm font-bold text-slate-800">{group.title}</legend>
           <div className="mt-2 space-y-2">
             {group.items.map((item) => (
-              <label key={item.key} className="flex min-h-11 items-center gap-3 text-sm">
+              <label
+                key={item.key}
+                className="flex min-h-11 items-start gap-3 text-sm"
+                title={item.description}
+              >
                 <input
                   type="checkbox"
-                  className="h-5 w-5"
+                  className="mt-1 h-5 w-5 shrink-0"
                   checked={Boolean(value[item.key])}
                   onChange={(event) => handleToggle(item.key, event.target.checked)}
                 />
-                <span>{item.label}</span>
+                <span className="min-w-0">
+                  <span className="block font-medium text-slate-800">{item.label}</span>
+                  {item.description ? (
+                    <span className="mt-0.5 block text-[11px] leading-snug text-slate-500">
+                      {item.description}
+                    </span>
+                  ) : null}
+                </span>
               </label>
             ))}
           </div>

@@ -18,9 +18,13 @@ alwaysApply: false
 
 ## 빠른 매핑
 
-- 제출/CTA → `Button` primary + `isLoading`
-- 취소 → outline/ghost · 삭제/반려 → destructive
+- 생성·저장·확정 → `Button` primary + `isLoading` (`className`으로 primary 색 덮어쓰기 금지)
+- 조회·필터·모달 열기 → `Button` outline
+- 승인·재개 → success · 취소 → outline/ghost · 삭제/반려 → destructive
+- 상태 표시 → `Badge` (버튼과 구분)
+- 페이지 헤더 → `PageHeader` / `WorkspacePageHeader`
 - select → `FORM_CONTROL_CLASS`
 - 목록 → `ResponsiveTable` (`@/shared/components/ui`)
+- 앱 구간 전환 → `WorkAppShell` 사이드 메뉴 (풀폭 가로 탭 금지)
 - 탭 전환 본문 → `ContentFadeIn`
 - fetch 중 → `PageProgressBar` 또는 `InlineBusy`

@@ -17,6 +17,6 @@ const kpis = computeStaffAccessAppKpis(
 assert.equal(kpis.activeTotal, 3);
 assert.equal(kpis.granted, 1);
 assert.equal(kpis.denied, 1);
-assert.equal(kpis.without, 1);
+assert.equal(kpis.without, 2, 'unset + denied count as not allowed');
 
 console.log('staffAccessKpiEngine.test.ts: ok');

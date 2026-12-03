@@ -14,7 +14,6 @@ import {
 } from '@/core/organizations/services/dynamicRoleService';
 import { loadOrganizationTree } from '@/core/organizations/services/organizationTreeService';
 import {
-  COMPANY_APP_USAGE_ASSIGNMENT_OPTIONS,
   describeAppPermissionEffectiveState,
   type AppPermissionEffectiveState,
   type CompanyAppAccessInput,
@@ -61,7 +60,7 @@ export function summarizeMemberEffectiveAccess(
   role: DynamicRoleRow | undefined
 ): AdminMemberDirectoryRow['appSummary'] {
   const access = buildAccessInput(member, role);
-  const apps = listAssignablePublishedApps().filter((a) => a.id !== 'app_access');
+  const apps = listAssignablePublishedApps().filter((a) => a.id !== 'org_admin');
   const byApp = apps.map((app) => ({
     appId: app.id,
     state: describeAppPermissionEffectiveState(app.id, access),
@@ -69,7 +68,7 @@ export function summarizeMemberEffectiveAccess(
   const granted = byApp.filter((row) => row.state === 'granted' || row.state === 'role').length;
   return {
     granted,
-    total: COMPANY_APP_USAGE_ASSIGNMENT_OPTIONS.length,
+    total: apps.length,
     byApp,
   };
 }

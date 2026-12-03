@@ -1,5 +1,7 @@
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useList, useCreate, useUpdate } from '@refinedev/core';
+import { Pagination } from '@/shared/components/ui/Pagination';
+import { useClientPagination } from '@/shared/hooks/useClientPagination';
 import {
   Package,
   Layers,
@@ -409,6 +411,22 @@ export const InventoryManagementView: React.FC<InventoryManagementViewProps> = (
     return result;
   }, [lots, expiryFilter, searchTerm]);
 
+  const itemsPager = useClientPagination(filteredItems, 20);
+  const lotsPager = useClientPagination(filteredLots, 20);
+  const auditPager = useClientPagination(auditAnalysis.discrepancies, 20);
+
+  useEffect(() => {
+    itemsPager.setPage(1);
+  }, [searchTerm, itemTypeFilter, itemsPager.setPage]);
+
+  useEffect(() => {
+    lotsPager.setPage(1);
+  }, [searchTerm, expiryFilter, lotsPager.setPage]);
+
+  useEffect(() => {
+    auditPager.setPage(1);
+  }, [activeTab, auditPager.setPage]);
+
   // 실사 감모 승인 전표 발행
   const handleCreateAuditSlip = () => {
     const slip = createStockAuditSlip('AUDIT-AUTO-01', auditAnalysis.discrepancies, '관리자');
@@ -592,7 +610,7 @@ export const InventoryManagementView: React.FC<InventoryManagementViewProps> = (
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {filteredItems.map((it) => {
+                  {itemsPager.pagedItems.map((it) => {
                     const isShortage = checkSafetyStockWarning(it);
                     return (
                       <tr key={it.id} className="hover:bg-slate-50/60 transition-colors">
@@ -649,6 +667,15 @@ export const InventoryManagementView: React.FC<InventoryManagementViewProps> = (
                 </tbody>
               </table>
             </div>
+            <div className="border-t border-slate-100 px-3 py-2">
+              <Pagination
+                current={itemsPager.page}
+                pageSize={itemsPager.pageSize}
+                total={itemsPager.total}
+                onPageChange={itemsPager.setPage}
+                onPageSizeChange={itemsPager.setPageSize}
+              />
+            </div>
           </div>
         </div>
       )}
@@ -699,7 +726,7 @@ export const InventoryManagementView: React.FC<InventoryManagementViewProps> = (
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {filteredLots.map((lot) => {
+                  {lotsPager.pagedItems.map((lot) => {
                     const status = evaluateInventoryExpiryStatus(lot.expiryDate);
                     const targetItem = items.find((it) => it.id === lot.itemId);
 
@@ -729,6 +756,15 @@ export const InventoryManagementView: React.FC<InventoryManagementViewProps> = (
                   })}
                 </tbody>
               </table>
+            </div>
+            <div className="border-t border-slate-100 px-3 py-2">
+              <Pagination
+                current={lotsPager.page}
+                pageSize={lotsPager.pageSize}
+                total={lotsPager.total}
+                onPageChange={lotsPager.setPage}
+                onPageSizeChange={lotsPager.setPageSize}
+              />
             </div>
           </div>
         </div>
@@ -778,7 +814,7 @@ export const InventoryManagementView: React.FC<InventoryManagementViewProps> = (
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {auditAnalysis.discrepancies.map((d) => (
+                  {auditPager.pagedItems.map((d) => (
                     <tr key={d.itemId} className="hover:bg-slate-50/60 transition-colors">
                       <td className="px-4 py-3 font-bold text-slate-900">
                         {d.itemName}
@@ -830,6 +866,15 @@ export const InventoryManagementView: React.FC<InventoryManagementViewProps> = (
                   ))}
                 </tbody>
               </table>
+            </div>
+            <div className="border-t border-slate-100 px-3 py-2">
+              <Pagination
+                current={auditPager.page}
+                pageSize={auditPager.pageSize}
+                total={auditPager.total}
+                onPageChange={auditPager.setPage}
+                onPageSizeChange={auditPager.setPageSize}
+              />
             </div>
           </div>
         </div>

@@ -11,8 +11,19 @@ import {
   type DepartmentScopeType,
 } from '@/core/organizations/departmentScope';
 import { getIndustryPreset } from '@/app/presets/presetRegistry';
-import { listDynamicRoles, type DynamicRoleRow } from '@/core/organizations/services/dynamicRoleService';
-import { canManageOrgStructure } from '@/domain/permissions';
+import {
+  assignOrganizationRole,
+  listDynamicRoles,
+  type DynamicMemberRow,
+  type DynamicRoleRow,
+} from '@/core/organizations/services/dynamicRoleService';
+import {
+  assertCanAssignOrRevokeRole,
+  buildAccessMemberFromActiveUser,
+  canManageOrgStructure,
+  canManageRoles,
+  filterAssignableRolesForCaller,
+} from '@/domain/permissions';
 import { StorageService } from '@/services/storage';
 import { useActiveUser } from '@/shared/session/useActiveUser';
 import { useOrganizationTree } from './useOrganizationTree';
@@ -112,11 +123,12 @@ export function useOrganizationTreePageController() {
   const settings = (currentOrganization?.settings ?? null) as Record<string, unknown> | null;
   const enabled = isOrgChartEnabled(currentOrganization?.industry_type, settings, nodes.length > 0);
   const activeUser = StorageService.getActiveUser();
-  const canManage = canManageOrgStructure({
-    role,
-    permissions: activeUser?.permissions ?? null,
-    customRole: activeUser?.customRole ?? null,
-  });
+  const accessMember = {
+    ...buildAccessMemberFromActiveUser(activeUser),
+    role: activeUser?.role ?? role,
+  };
+  const canManage = canManageOrgStructure(accessMember);
+  const canAssignRoles = canManageRoles(accessMember);
 
   const sortedNodes = useMemo(
     () => [...nodes].sort((a, b) => a.path.localeCompare(b.path)),
@@ -201,6 +213,27 @@ export function useOrganizationTreePageController() {
       }
     },
     [moveMember, snapshotPlacements],
+  );
+
+  const applyUnassignWithUndo = useCallback(
+    async (memberIds: string[], fromDepartmentId: string) => {
+      if (!fromDepartmentId || memberIds.length === 0) return;
+      const previous = snapshotPlacements(memberIds);
+      setLocalError(null);
+      try {
+        for (const id of memberIds) {
+          await unassignFromDepartment(id, fromDepartmentId);
+        }
+        setUndo({ memberIds, targetDepartmentId: fromDepartmentId, previous });
+        setSelectedMemberIds(new Set());
+        showToast(ORG_CHART_COPY.bulkMoveDone(memberIds.length), 'success');
+      } catch (cause) {
+        const message = cause instanceof Error ? cause.message : ORG_CHART_COPY.placeFailed;
+        setLocalError(message);
+        showToast(message, 'error');
+      }
+    },
+    [unassignFromDepartment, snapshotPlacements],
   );
 
   const handleUndo = useCallback(async () => {
@@ -291,25 +324,47 @@ export function useOrganizationTreePageController() {
   );
 
   const handleScopeChange = useCallback(
-    async (
-      memberId: string,
-      departmentId: string,
-      scope: DepartmentScopeType,
-      roleId: string | null,
-    ) => {
+    async (memberId: string, departmentId: string, scope: DepartmentScopeType) => {
+      const current = departmentMembers.find(
+        (dm) => dm.member_id === memberId && dm.department_id === departmentId,
+      );
       try {
         await assignScope({
           departmentId,
           memberId,
           scopeType: scope,
-          customRoleId: roleId,
+          customRoleId: current?.custom_role_id ?? null,
         });
         showToast(ORG_CHART_COPY.placeSaved, 'success');
       } catch (cause) {
         showToast(cause instanceof Error ? cause.message : ORG_CHART_COPY.saveFailed, 'error');
       }
     },
-    [assignScope],
+    [assignScope, departmentMembers],
+  );
+
+  const getAssignableRolesForMember = useCallback(
+    (member: DynamicMemberRow) => filterAssignableRolesForCaller(accessMember, member, roles),
+    [accessMember, roles],
+  );
+
+  const handleOrgRoleChange = useCallback(
+    async (memberId: string, roleId: string | null) => {
+      const target = members.find((m) => m.id === memberId);
+      if (!target) return;
+      const nextPerms = roleId
+        ? roles.find((r) => r.id === roleId)?.permissions ?? null
+        : null;
+      try {
+        assertCanAssignOrRevokeRole(accessMember, target, nextPerms);
+        await assignOrganizationRole(memberId, roleId);
+        await reload();
+        showToast(ORG_CHART_COPY.placeSaved, 'success');
+      } catch (cause) {
+        showToast(cause instanceof Error ? cause.message : ORG_CHART_COPY.saveFailed, 'error');
+      }
+    },
+    [accessMember, members, roles, reload],
   );
 
   const handleConfirmDelete = useCallback(
@@ -341,6 +396,7 @@ export function useOrganizationTreePageController() {
     orgId,
     enabled,
     canManage,
+    canAssignRoles,
     pageMode,
     setPageMode,
     centerView,
@@ -375,6 +431,7 @@ export function useOrganizationTreePageController() {
     focusDepartment,
     handleToggleCollapse,
     applyMoveWithUndo,
+    applyUnassignWithUndo,
     handleUndo,
     expandAll,
     collapseAll,
@@ -386,6 +443,8 @@ export function useOrganizationTreePageController() {
     handleRenameDepartment,
     handleCreateDepartment,
     handleScopeChange,
+    handleOrgRoleChange,
+    getAssignableRolesForMember,
     handleConfirmDelete,
     moveMember,
     bulkMoveMembers,

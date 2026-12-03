@@ -1,11 +1,13 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { showErrorToast, showToast } from '@/shared/feedback/uiFeedback';
-import { Button } from '@/shared/components/ui/Button';
+import { Button, PageHeader, SegmentedControl } from '@/shared/components/ui';
 import { EmptyState } from '@/shared/components/ui/EmptyState';
 import { FORM_CONTROL_CLASS, FormField } from '@/shared/components/ui/FormField';
+import { Pagination } from '@/shared/components/ui/Pagination';
 import { InlineBusy } from '@/shared/components/ui/Skeleton';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
+import { useClientPagination } from '@/shared/hooks/useClientPagination';
 import {
   trainingStatusLabel,
   type TrainingAssigneeTarget,
@@ -60,6 +62,15 @@ export const TrainingManagePage: React.FC = () => {
     () => courses.find((c) => c.id === selectedId) ?? null,
     [courses, selectedId],
   );
+
+  const {
+    page: coursePage,
+    pageSize: coursePageSize,
+    total: courseTotal,
+    pagedItems: pagedCourses,
+    setPage: setCoursePage,
+    setPageSize: setCoursePageSize,
+  } = useClientPagination(courses, 20);
 
   const isDirty = useMemo(() => {
     if (creating) return Boolean(title.trim() || body.trim() || assignees.length);
@@ -201,37 +212,30 @@ export const TrainingManagePage: React.FC = () => {
   const editing = creating || Boolean(selected);
 
   return (
-    <WorkPageFrame title={TRAINING_COPY.tabManage} width="hub">
-      <div className="mb-3 flex flex-wrap items-center gap-2">
-        <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1">
-          <Button
-            type="button"
-            size="sm"
-            variant={mode === 'sessions' ? 'primary' : 'ghost'}
-            onClick={() => setMode('sessions')}
-          >
-            {TRAINING_COPY.manageTabSessions}
-          </Button>
-          {canManage ? (
-            <Button
-              type="button"
-              size="sm"
-              variant={mode === 'courses' ? 'primary' : 'ghost'}
-              onClick={() => setMode('courses')}
-            >
-              {TRAINING_COPY.manageTabCourses}
-            </Button>
-          ) : null}
-        </div>
-        <div className="ml-auto flex items-center gap-2">
-          {loading ? <InlineBusy label={TRAINING_COPY.loading} /> : null}
-          {mode === 'courses' && canManage ? (
-            <Button variant="primary" size="sm" onClick={openCreate}>
-              {TRAINING_COPY.create}
-            </Button>
-          ) : null}
-        </div>
-      </div>
+    <WorkPageFrame width="hub">
+      <PageHeader
+        title={TRAINING_COPY.tabManage}
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            {loading ? <InlineBusy label={TRAINING_COPY.loading} /> : null}
+            {mode === 'courses' && canManage ? (
+              <Button variant="primary" size="sm" onClick={openCreate}>
+                {TRAINING_COPY.create}
+              </Button>
+            ) : null}
+          </div>
+        }
+      />
+      <SegmentedControl
+        value={mode}
+        onChange={(next) => setMode(next as ManageMode)}
+        options={[
+          { value: 'sessions', label: TRAINING_COPY.manageTabSessions },
+          ...(canManage
+            ? [{ value: 'courses' as const, label: TRAINING_COPY.manageTabCourses }]
+            : []),
+        ]}
+      />
       {mode === 'sessions' || !canManage ? (
         <TrainingSessionsPanel
           organizationId={orgId}
@@ -248,29 +252,39 @@ export const TrainingManagePage: React.FC = () => {
               <EmptyState title={TRAINING_COPY.emptyManage} />
             </div>
           ) : (
-            <ul className="divide-y divide-slate-100">
-              {courses.map((c) => (
-                <li key={c.id}>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    className={`h-auto w-full justify-start px-3 py-2.5 text-left text-sm font-normal ${
-                      selectedId === c.id ? 'bg-slate-100 font-semibold' : ''
-                    }`}
-                    onClick={() => {
-                      setCreating(false);
-                      setSelectedId(c.id);
-                    }}
-                  >
-                    <span className="block truncate text-slate-900">{c.title}</span>
-                    <span className="text-[11px] text-slate-500">
-                      {trainingStatusLabel(c.status)}
-                      {c.revision > 1 ? ` · r${c.revision}` : ''}
-                    </span>
-                  </Button>
-                </li>
-              ))}
-            </ul>
+            <div className="space-y-2 p-2">
+              <ul className="divide-y divide-slate-100">
+                {pagedCourses.map((c) => (
+                  <li key={c.id}>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      className={`h-auto w-full justify-start px-3 py-2.5 text-left text-sm font-normal ${
+                        selectedId === c.id ? 'bg-slate-100 font-semibold' : ''
+                      }`}
+                      onClick={() => {
+                        setCreating(false);
+                        setSelectedId(c.id);
+                      }}
+                    >
+                      <span className="block truncate text-slate-900">{c.title}</span>
+                      <span className="text-[11px] text-slate-500">
+                        {trainingStatusLabel(c.status)}
+                        {c.revision > 1 ? ` · r${c.revision}` : ''}
+                      </span>
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+              <Pagination
+                current={coursePage}
+                pageSize={coursePageSize}
+                total={courseTotal}
+                onPageChange={setCoursePage}
+                onPageSizeChange={setCoursePageSize}
+                hidePageSize
+              />
+            </div>
           )}
         </div>
 

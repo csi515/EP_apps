@@ -11,11 +11,5 @@ export const officeSupplyRequestSetupSchema: CapabilitySetupSchema = {
       type: 'number',
       defaultValue: 25,
     },
-    {
-      id: 'maxMonthlyBudgetPerUser',
-      label: '1인당 월별 신청 한도금액 (원)',
-      type: 'number',
-      defaultValue: 50000,
-    },
   ],
 };

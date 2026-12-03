@@ -10,7 +10,7 @@ type Props = {
 export function OrgWorkspaceLayout({ tree, main, drawer }: Props) {
   return (
     <div
-      className="mt-4 grid min-h-[480px] gap-3 lg:grid-cols-[minmax(260px,320px)_minmax(0,1fr)] lg:items-stretch"
+      className="mt-3 grid min-h-[480px] gap-3 lg:grid-cols-[minmax(200px,260px)_minmax(0,1fr)] lg:items-stretch"
       data-testid="org-workspace-layout"
     >
       <aside className="flex min-h-[320px] max-h-[min(72vh,760px)] min-w-0 flex-col overflow-hidden lg:sticky lg:top-2">

@@ -47,11 +47,21 @@ const IndustryAppRouter = lazy(() =>
 );
 const MemberList = lazy(() => import("@/pages/members/MemberList").then((m) => ({ default: m.MemberList })));
 const ScheduleCalendarPage = lazy(() => import("@/capabilities/booking/pages/ScheduleCalendarPage").then((m) => ({ default: m.ScheduleCalendarPage })));
-const RolesPage = lazy(() => import("./pages/settings/RolesPage").then((m) => ({ default: m.RolesPage })));
 const AcceptStaffInvitePage = lazy(() => import("./pages/invite/AcceptStaffInvitePage").then((m) => ({ default: m.AcceptStaffInvitePage })));
 const OrganizationTreePage = lazy(() => import("./pages/organization/OrganizationTreePage").then((m) => ({ default: m.OrganizationTreePage })));
-const OrgAdminHubPage = lazy(() => import("./pages/workspace/OrgAdminHubPage").then((m) => ({ default: m.OrgAdminHubPage })));
-const WorkspaceResourcesPage = lazy(() => import("./pages/workspace/WorkspaceResourcesPage").then((m) => ({ default: m.WorkspaceResourcesPage })));
+const WorkspaceResourcesPage = lazy(() =>
+  import("./pages/workspace/WorkspaceResourcesPage").then((m) => ({ default: m.WorkspaceResourcesPage })),
+);
+const WorkspaceResourcesCatalogPage = lazy(() =>
+  import("./pages/workspace/WorkspaceResourcesPage").then((m) => ({
+    default: m.WorkspaceResourcesCatalogPage,
+  })),
+);
+const WorkspaceResourcesInstancesPage = lazy(() =>
+  import("./pages/workspace/WorkspaceResourcesPage").then((m) => ({
+    default: m.WorkspaceResourcesInstancesPage,
+  })),
+);
 const WorkspaceFeedbacksPage = lazy(() => import("./pages/workspace/WorkspaceFeedbacksPage").then((m) => ({ default: m.WorkspaceFeedbacksPage })));
 const WorkspaceGrievancesManagePage = lazy(() => import("./pages/workspace/WorkspaceFeedbacksPage").then((m) => ({ default: m.WorkspaceGrievancesManagePage })));
 const RndPortalPage = lazy(() => import("./pages/workspace/RndPortalPage").then((m) => ({ default: m.RndPortalPage })));
@@ -83,8 +93,42 @@ const WorkspaceMboMatrixPage = lazy(() =>
 const WorkspaceApprovalsPage = lazy(() => import("./pages/workspace/WorkspaceApprovalsPage").then((m) => ({ default: m.WorkspaceApprovalsPage })));
 const WorkspaceInventoryPage = lazy(() => import("./pages/workspace/WorkspaceInventoryPage").then((m) => ({ default: m.WorkspaceInventoryPage })));
 const WorkspaceSupplyRestockPage = lazy(() => import("./pages/workspace/WorkspaceSupplyRestockPage").then((m) => ({ default: m.WorkspaceSupplyRestockPage })));
-const WorkspaceStaffAccessPage = lazy(() => import("./pages/workspace/WorkspaceStaffAccessPage").then((m) => ({ default: m.WorkspaceStaffAccessPage })));
-const WorkspaceSopRiskPage = lazy(() => import("./pages/workspace/WorkspaceSopRiskPage").then((m) => ({ default: m.WorkspaceSopRiskPage })));
+const WorkspaceStaffAccessLayoutPage = lazy(() =>
+  import("./pages/workspace/WorkspaceStaffAccessPage").then((m) => ({
+    default: m.WorkspaceStaffAccessLayoutPage,
+  })),
+);
+const OrgAdminIndexRedirect = lazy(() =>
+  import("./pages/workspace/WorkspaceStaffAccessPage").then((m) => ({
+    default: m.OrgAdminIndexRedirect,
+  })),
+);
+const WorkspaceStaffAccessMyPage = lazy(() =>
+  import("./pages/workspace/WorkspaceStaffAccessPage").then((m) => ({
+    default: m.WorkspaceStaffAccessMyPage,
+  })),
+);
+const OrgAdminAccessPage = lazy(() =>
+  import("./pages/workspace/WorkspaceStaffAccessPage").then((m) => ({
+    default: m.OrgAdminAccessPage,
+  })),
+);
+const OrgAdminLegacyAssignRedirect = lazy(() =>
+  import("./pages/workspace/WorkspaceStaffAccessPage").then((m) => ({
+    default: m.OrgAdminLegacyAssignRedirect,
+  })),
+);
+const OrgAdminLegacyDutiesRedirect = lazy(() =>
+  import("./pages/workspace/WorkspaceStaffAccessPage").then((m) => ({
+    default: m.OrgAdminLegacyDutiesRedirect,
+  })),
+);
+const WorkspaceSopRiskDocumentsPage = lazy(() =>
+  import("./pages/workspace/WorkspaceSopRiskPage").then((m) => ({ default: m.WorkspaceSopRiskDocumentsPage })),
+);
+const WorkspaceSopRiskInboxPage = lazy(() =>
+  import("./pages/workspace/WorkspaceSopRiskPage").then((m) => ({ default: m.WorkspaceSopRiskInboxPage })),
+);
 const WorkspaceShuttleMyPage = lazy(() => import("./pages/workspace/WorkspaceShuttlePage").then((m) => ({ default: m.WorkspaceShuttleMyPage })));
 const WorkspaceShuttleRosterPage = lazy(() => import("./pages/workspace/WorkspaceShuttlePage").then((m) => ({ default: m.WorkspaceShuttleRosterPage })));
 const WorkspaceShuttleRoutesPage = lazy(() => import("./pages/workspace/WorkspaceShuttlePage").then((m) => ({ default: m.WorkspaceShuttleRoutesPage })));
@@ -231,13 +275,34 @@ const RefineApp: React.FC = () => {
             }
           >
             <Route index element={<IndustryAppRouter />} />
-            <Route path="/workspace/settings/roles" element={<DynamicRoleSettingsPage />} />
-            <Route path="/workspace/org-admin" element={<OrgAdminHubPage />} />
-            <Route path="/workspace/members" element={<MemberList />} />
-            <Route path="/workspace/organization" element={<OrganizationTreePage />} />
+            <Route
+              path="/workspace/org-admin"
+              element={
+                <CompanyAppAccessGate appId="org_admin">
+                  <WorkspaceStaffAccessLayoutPage />
+                </CompanyAppAccessGate>
+              }
+            >
+              <Route index element={<OrgAdminIndexRedirect />} />
+              <Route path="my" element={<WorkspaceStaffAccessMyPage />} />
+              <Route path="members" element={<MemberList />} />
+              <Route path="organization" element={<OrganizationTreePage />} />
+              <Route path="roles" element={<DynamicRoleSettingsPage />} />
+              <Route path="access" element={<OrgAdminAccessPage />} />
+              <Route path="app-access" element={<Navigate to="/workspace/org-admin/access?mode=apps" replace />} />
+              <Route path="app-access/assign" element={<OrgAdminLegacyAssignRedirect />} />
+              <Route path="app-access/duties" element={<OrgAdminLegacyDutiesRedirect />} />
+            </Route>
+            <Route path="/workspace/settings/roles" element={<Navigate to="/workspace/org-admin/roles" replace />} />
+            <Route path="/workspace/members" element={<Navigate to="/workspace/org-admin/members" replace />} />
+            <Route path="/workspace/organization" element={<Navigate to="/workspace/org-admin/organization" replace />} />
+            <Route path="/workspace/app-access" element={<Navigate to="/workspace/org-admin/access?mode=apps" replace />} />
+            <Route path="/workspace/app-access/assign" element={<OrgAdminLegacyAssignRedirect />} />
+            <Route path="/workspace/app-access/duties" element={<OrgAdminLegacyDutiesRedirect />} />
             <Route path="/workspace/intranet" element={<WorkspaceIntranetHubPage />} />
-            <Route path="/workspace/app-access" element={<CompanyAppAccessGate appId="app_access"><WorkspaceStaffAccessPage /></CompanyAppAccessGate>} />
             <Route path="/workspace/resources" element={<CompanyAppAccessGate appId="resources"><WorkspaceResourcesPage /></CompanyAppAccessGate>} />
+            <Route path="/workspace/resources/catalog" element={<CompanyAppAccessGate appId="resources"><WorkspaceResourcesCatalogPage /></CompanyAppAccessGate>} />
+            <Route path="/workspace/resources/instances" element={<CompanyAppAccessGate appId="resources"><WorkspaceResourcesInstancesPage /></CompanyAppAccessGate>} />
             <Route path="/workspace/feedbacks" element={<CompanyAppAccessGate appId="grievances"><WorkspaceFeedbacksPage /></CompanyAppAccessGate>} />
             <Route path="/workspace/grievances" element={<CompanyAppAccessGate appId="grievances"><WorkspaceFeedbacksPage /></CompanyAppAccessGate>} />
             <Route path="/workspace/grievances/manage" element={<CompanyAppAccessGate appId="grievances"><WorkspaceGrievancesManagePage /></CompanyAppAccessGate>} />
@@ -259,7 +324,8 @@ const RefineApp: React.FC = () => {
             <Route path="/workspace/shuttle/routes" element={<CompanyAppAccessGate appId="shuttle"><WorkspaceShuttleRoutesPage /></CompanyAppAccessGate>} />
             <Route path="/workspace/shuttle/roster" element={<CompanyAppAccessGate appId="shuttle"><WorkspaceShuttleRosterPage /></CompanyAppAccessGate>} />
             <Route path="/workspace/shuttle/my" element={<CompanyAppAccessGate appId="shuttle"><WorkspaceShuttleMyPage /></CompanyAppAccessGate>} />
-            <Route path="/workspace/sop-risk" element={<CompanyAppAccessGate appId="sop_risk"><WorkspaceSopRiskPage /></CompanyAppAccessGate>} />
+            <Route path="/workspace/sop-risk" element={<CompanyAppAccessGate appId="sop_risk"><WorkspaceSopRiskDocumentsPage /></CompanyAppAccessGate>} />
+            <Route path="/workspace/sop-risk/inbox" element={<CompanyAppAccessGate appId="sop_risk"><WorkspaceSopRiskInboxPage /></CompanyAppAccessGate>} />
             {/* facility_incident_report는 plant 기본 앱이 아님 — SOP 게이트로 열지 않음 */}
             <Route path="/workspace/volunteer" element={<CompanyAppAccessGate appId="volunteer"><WorkspaceVolunteerListPage /></CompanyAppAccessGate>} />
             <Route path="/workspace/volunteer/manage" element={<CompanyAppAccessGate appId="volunteer"><WorkspaceVolunteerManagePage /></CompanyAppAccessGate>} />
@@ -297,7 +363,7 @@ const RefineApp: React.FC = () => {
             <Route path="/schedules" element={<WeeklyTimetableView />} />
             <Route path="/booking/week" element={<ScheduleCalendarPage />} />
             <Route path="/customer/booking" element={<Navigate to="/workspace" replace />} />
-            <Route path="/settings/roles" element={<RolesPage />} />
+            <Route path="/settings/roles" element={<Navigate to="/workspace/org-admin/roles" replace />} />
             <Route path="/workspace/*" element={<IndustryAppRouter />} />
 
             {CAPABILITY_ROUTE_PATHS.map((path) => (

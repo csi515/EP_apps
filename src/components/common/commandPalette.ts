@@ -59,7 +59,7 @@ export const COMMAND_CATALOG: CommandItem[] = [
     labelKey: 'ep.palette.menu.members',
     chosung: 'ㅇㅈㅇㄱㅎ',
     group: 'menu',
-    href: '/workspace/members',
+    href: '/workspace/org-admin/members',
   },
   {
     id: 'menu-org',
@@ -67,7 +67,15 @@ export const COMMAND_CATALOG: CommandItem[] = [
     labelKey: 'ep.palette.menu.org',
     chosung: 'ㅈㅈㄷㅈㄱ',
     group: 'menu',
-    href: '/workspace/organization',
+    href: '/workspace/org-admin/organization',
+  },
+  {
+    id: 'menu-org-admin-my',
+    label: '내 권한',
+    labelKey: 'ep.palette.menu.orgAdminMy',
+    chosung: 'ㄴㄱㅎ',
+    group: 'menu',
+    href: '/workspace/org-admin/my',
   },
   {
     id: 'menu-resources',

@@ -12,7 +12,8 @@ export {
 export { Input, type InputProps } from './Input';
 export { FilterBar } from './FilterBar';
 export { Modal } from './Modal';
-export { PageHeader } from './PageHeader';
+export { PageHeader } from './PageHeader';/** 워크스페이스 페이지 헤더 표준 별칭 */
+export { PageHeader as WorkspacePageHeader } from './PageHeader';
 export {
   WorkPageFrame,
   type WorkPageFrameProps,

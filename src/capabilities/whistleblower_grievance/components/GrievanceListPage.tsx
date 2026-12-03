@@ -12,7 +12,7 @@ import {
   type GrievanceVisibility,
 } from '../domain/grievanceEngine';
 import { showErrorToast, showToast } from '@/shared/feedback/uiFeedback';
-import { canReadAllFeedbacks, type AccessMember } from '@/domain/permissions';
+import { buildAccessMemberFromActiveUser, canReadAllFeedbacks } from '@/domain/permissions';
 import { useActiveUser } from '@/shared/session/useActiveUser';
 import { useAuth } from '@/core/auth/AuthProvider';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
@@ -22,7 +22,7 @@ import { ContentFadeIn } from '@/shared/components/ui/ContentFadeIn';
 import { EmptyState } from '@/shared/components/ui/EmptyState';
 import { InlineBusy } from '@/shared/components/ui/Skeleton';
 import { Modal } from '@/shared/components/ui/Modal';
-import { Button } from '@/shared/components/ui/Button';
+import { Badge, Button, PageHeader } from '@/shared/components/ui';
 import { Input } from '@/shared/components/ui/Input';
 import { FORM_CONTROL_CLASS, FormField } from '@/shared/components/ui/FormField';
 import { AccessDeniedBanner } from '@/pages/settings/DynamicRoleSettingsPage';
@@ -30,17 +30,10 @@ import { getCoreClient } from '@/lib/supabase';
 
 export type GrievanceListMode = 'mine' | 'manage';
 
-function resolveAccessMember(): AccessMember {
-  const active = useActiveUser();
-  return {
-    role: active?.role === 'owner' ? 'owner' : 'staff',
-    customRole: { permissions: active?.customRole?.permissions ?? null },
-  };
-}
-
 export function useCanManageGrievances(): boolean {
+  const active = useActiveUser();
   try {
-    return canReadAllFeedbacks(resolveAccessMember());
+    return canReadAllFeedbacks(buildAccessMemberFromActiveUser(active));
   } catch {
     return false;
   }
@@ -391,40 +384,33 @@ export const GrievanceListPage: React.FC<GrievanceListPageProps> = ({ mode = 'mi
 
   return (
     <WorkPageFrame width="hub">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="flex items-center gap-2 text-2xl font-bold text-slate-800">
-            <HelpCircle className="h-7 w-7 text-rose-600" aria-hidden />
-            {isHandler ? '노경 건의 접수함' : '내 건의함'}
-          </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            {isHandler
-              ? '기명·익명 건의를 조회하고 조치 회신을 등록합니다. 급여·승진과 연결되지 않습니다.'
-              : '본인이 접수한 기명 건의를 작성·수정·삭제할 수 있습니다. (접수 대기 상태만)'}
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Button
-            variant="outline"
-            leftIcon={<Search className="h-4 w-4" />}
-            onClick={() => {
-              setInquiryModalOpen(true);
-              setInquiryError('');
-              setInquiryResult(null);
-            }}
-          >
-            접수 조회
-          </Button>
-          <Button
-            variant="primary"
-            className="bg-rose-600 hover:bg-rose-700"
-            leftIcon={<Plus className="h-4 w-4" />}
-            onClick={openCreateModal}
-          >
-            새 건의
-          </Button>
-        </div>
-      </div>
+      <PageHeader
+        icon={<HelpCircle className="h-5 w-5" aria-hidden />}
+        title={isHandler ? '노경 건의 접수함' : '내 건의함'}
+        description={
+          isHandler
+            ? '기명·익명 건의를 조회하고 조치 회신을 등록합니다. 급여·승진과 연결되지 않습니다.'
+            : '본인이 접수한 기명 건의를 작성·수정·삭제할 수 있습니다. (접수 대기 상태만)'
+        }
+        actions={
+          <div className="flex flex-wrap gap-2">
+            <Button
+              variant="outline"
+              leftIcon={<Search className="h-4 w-4" />}
+              onClick={() => {
+                setInquiryModalOpen(true);
+                setInquiryError('');
+                setInquiryResult(null);
+              }}
+            >
+              접수 조회
+            </Button>
+            <Button variant="primary" leftIcon={<Plus className="h-4 w-4" />} onClick={openCreateModal}>
+              새 건의
+            </Button>
+          </div>
+        }
+      />
 
       <ContentFadeIn motionKey={`${isHandler ? 'handler' : 'mine'}-${page}`} className="space-y-4">
         <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
@@ -463,12 +449,12 @@ export const GrievanceListPage: React.FC<GrievanceListPageProps> = ({ mode = 'mi
                   });
                   return (
                   <tr key={r.id} className="hover:bg-slate-50">
-                    <td className="p-3 font-mono font-bold text-rose-600">{r.ticket_code}</td>
+                    <td className="p-3 font-mono font-semibold text-slate-800">{r.ticket_code}</td>
                     <td className="p-3 text-xs">{r.visibility === 'anonymous' ? '익명' : '기명'}</td>
                     <td className="p-3">
-                      <span className="rounded border border-rose-200 bg-rose-50 px-2 py-0.5 text-xs font-medium text-rose-700">
+                      <Badge variant="neutral" size="sm">
                         {getCategoryLabel(r.category)}
-                      </span>
+                      </Badge>
                     </td>
                     <td className="max-w-sm truncate p-3 font-medium">{r.subject_title}</td>
                     <td className="p-3 text-slate-500">
@@ -476,19 +462,19 @@ export const GrievanceListPage: React.FC<GrievanceListPageProps> = ({ mode = 'mi
                     </td>
                     <td className="p-3">
                       {r.status === 'SUBMITTED' && (
-                        <span className="rounded bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">
+                        <Badge variant="warning" size="sm">
                           접수 대기
-                        </span>
+                        </Badge>
                       )}
                       {r.status === 'UNDER_INVESTIGATION' && (
-                        <span className="rounded bg-blue-100 px-2 py-0.5 text-xs font-semibold text-blue-800">
+                        <Badge variant="brand" size="sm">
                           조사 진행중
-                        </span>
+                        </Badge>
                       )}
                       {r.status === 'RESOLVED' && (
-                        <span className="rounded bg-emerald-100 px-2 py-0.5 text-xs font-bold text-emerald-800">
+                        <Badge variant="success" size="sm">
                           조치 완료
-                        </span>
+                        </Badge>
                       )}
                       {r.investigation_feedback && !isHandler ? (
                         <p className="mt-1 text-xs text-slate-500">{r.investigation_feedback}</p>
@@ -509,10 +495,9 @@ export const GrievanceListPage: React.FC<GrievanceListPageProps> = ({ mode = 'mi
                             </Button>
                             <Button
                               type="button"
-                              variant="ghost"
+                              variant="destructive"
                               size="icon-md"
                               aria-label="건의 삭제"
-                              className="text-rose-600 hover:text-rose-700"
                               onClick={() => handleDeleteOwn(r)}
                             >
                               <Trash2 className="h-4 w-4" aria-hidden />
@@ -656,20 +641,6 @@ export const GrievanceListPage: React.FC<GrievanceListPageProps> = ({ mode = 'mi
                   기명 건의 · 접수 대기 상태에서만 수정할 수 있습니다.
                 </p>
               )}
-          <FormField label="분류" htmlFor="grievance-category" required>
-            <select
-              id="grievance-category"
-              value={category}
-              onChange={(e) => setCategory(e.target.value as GrievanceCategory)}
-              className={FORM_CONTROL_CLASS}
-            >
-              <option value="WORKPLACE_HARASSMENT">직장 내 괴롭힘</option>
-              <option value="SEXUAL_HARASSMENT">성희롱/성추행</option>
-              <option value="FRAUD_EMBEZZLEMENT">횡령 및 부정회계</option>
-              <option value="SAFETY_VIOLATION">안전 보건 위반</option>
-              <option value="GENERAL_GRIEVANCE">일반 근무조건 고충</option>
-            </select>
-          </FormField>
           <FormField label="제목" htmlFor="grievance-title" required>
             <Input
               id="grievance-title"

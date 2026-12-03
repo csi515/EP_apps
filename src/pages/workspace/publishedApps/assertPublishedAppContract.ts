@@ -34,23 +34,30 @@ export function assertPublishedAppContract(app: PublishedCompanyApp): void {
       `${app.id}: capability ${cap} should be enabled (or sibling cap)`
     );
   }
-  assert.equal(
-    tileAllowed({ requiredAnyCapability: app.capabilities } as never, enabled),
-    true,
-    `${app.id}: launcher tile must be allowed for default plant caps`
-  );
-
   const launcher = read('src/pages/workspace/CompanyAppLauncherDashboard.tsx');
-  assert.match(
-    launcher,
-    new RegExp(`id:\\s*'${app.id}'`),
-    `${app.id}: must appear in CompanyAppLauncherDashboard`
-  );
-  assert.match(
-    launcher,
-    new RegExp(`to:\\s*'${app.path.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}'`),
-    `${app.id}: launcher path must be ${app.path}`
-  );
+  if (app.hiddenFromLauncher) {
+    assert.doesNotMatch(
+      launcher,
+      new RegExp(`id:\\s*'${app.id}'`),
+      `${app.id}: hiddenFromLauncher must not appear in CompanyAppLauncherDashboard`
+    );
+  } else {
+    assert.equal(
+      tileAllowed({ requiredAnyCapability: app.capabilities } as never, enabled),
+      true,
+      `${app.id}: launcher tile must be allowed for default plant caps`
+    );
+    assert.match(
+      launcher,
+      new RegExp(`id:\\s*'${app.id}'`),
+      `${app.id}: must appear in CompanyAppLauncherDashboard`
+    );
+    assert.match(
+      launcher,
+      new RegExp(`to:\\s*'${app.path.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}'`),
+      `${app.id}: launcher path must be ${app.path}`
+    );
+  }
 
   const appTsx = read('src/App.tsx');
   assert.match(

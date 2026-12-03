@@ -1,5 +1,7 @@
 import React from 'react';
 import { Phone } from 'lucide-react';
+import { Button } from '@/shared/components/ui/Button';
+import { EmptyState } from '@/shared/components/ui/EmptyState';
 import { normalizeDriverPhoneForTel } from '../domain/shuttleRosterEngine';
 import { shuttleDirectionLabel, type ShuttleRouteRow } from './shuttleRegisterTypes';
 
@@ -20,7 +22,9 @@ export const ShuttleRegisterDriverContacts: React.FC<Props> = ({ routes, selecte
       전직원이 확인할 수 있습니다. 통화 버튼으로 바로 연결하세요.
     </p>
     {routes.length === 0 ? (
-      <p className="mt-3 text-sm text-slate-400">등록된 활성 노선이 없습니다.</p>
+      <div className="mt-3">
+        <EmptyState title="등록된 활성 노선이 없습니다." className="border-dashed" />
+      </div>
     ) : (
       <ul className="mt-3 space-y-2">
         {routes.map((route) => {
@@ -47,14 +51,18 @@ export const ShuttleRegisterDriverContacts: React.FC<Props> = ({ routes, selecte
                   </p>
                 </div>
                 {tel ? (
-                  <a
-                    href={`tel:${tel}`}
-                    className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1 rounded-xl bg-emerald-600 px-3 text-xs font-bold text-white"
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    leftIcon={<Phone className="h-4 w-4" aria-hidden />}
                     aria-label={`${route.name} 기사에게 전화`}
+                    onClick={() => {
+                      window.location.href = `tel:${tel}`;
+                    }}
                   >
-                    <Phone className="h-4 w-4" aria-hidden />
                     전화
-                  </a>
+                  </Button>
                 ) : null}
               </div>
             </li>

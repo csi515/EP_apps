@@ -9,6 +9,7 @@ import {
   getCoLeadNames,
   getCurrentGate,
   getLeadName,
+  type ResearchProject,
   type ResearchProjectStatus,
 } from '../domain/researchProjectEngine';
 import { useResearchProjectWorkspace } from '../hooks/useResearchProjectWorkspace';
@@ -25,7 +26,9 @@ import { ContentFadeIn } from '@/shared/components/ui/ContentFadeIn';
 import { uiMotion } from '@/shared/components/ui/uiMotion';
 import { FilterTabs } from '@/shared/components/ui/FilterTabs';
 import { EmptyState } from '@/shared/components/ui/EmptyState';
+import { Pagination } from '@/shared/components/ui/Pagination';
 import { PageListSkeleton } from '@/shared/components/ui/Skeleton';
+import { useClientPagination } from '@/shared/hooks/useClientPagination';
 import { usePermissions } from '@/core/auth/usePermissions';
 import {
   listApprovalOrgMembers,
@@ -54,6 +57,62 @@ function formatKrw(value: number): string {
   }).format(value);
 }
 
+type ResearchKanbanColumnProps = {
+  label: string;
+  cards: ResearchProject[];
+  selectedId: string | null;
+  onSelect: (id: string) => void;
+};
+
+const ResearchKanbanColumn: React.FC<ResearchKanbanColumnProps> = ({
+  label,
+  cards,
+  selectedId,
+  onSelect,
+}) => {
+  const { page, pageSize, total, pagedItems, setPage, setPageSize } = useClientPagination(
+    cards,
+    20,
+  );
+  return (
+    <div className="min-w-[12rem] rounded-xl border border-slate-200 bg-slate-50 p-3">
+      <p className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-500">
+        {label} ({cards.length})
+      </p>
+      <div className="space-y-2">
+        {pagedItems.map((p) => (
+          <button
+            key={p.id}
+            type="button"
+            onClick={() => onSelect(p.id)}
+            className={`w-full rounded-lg border p-3 text-left text-sm ${
+              selectedId === p.id
+                ? 'border-indigo-500 bg-indigo-50'
+                : 'border-slate-200 bg-white'
+            }`}
+          >
+            <p className="font-medium text-slate-900">{p.title}</p>
+            <p className="mt-1 text-xs text-slate-500">
+              {getLeadName(p)} · {p.progressRate}%
+            </p>
+          </button>
+        ))}
+        {cards.length === 0 ? <p className="text-xs text-slate-400">없음</p> : null}
+      </div>
+      <div className="mt-2">
+        <Pagination
+          current={page}
+          pageSize={pageSize}
+          total={total}
+          onPageChange={setPage}
+          onPageSizeChange={setPageSize}
+          hidePageSize
+        />
+      </div>
+    </div>
+  );
+};
+
 export const ResearchProjectManagementView: React.FC = () => {
   const ws = useResearchProjectWorkspace();
   const { data: identity } = useGetIdentity<Identity>();
@@ -69,6 +128,8 @@ export const ResearchProjectManagementView: React.FC = () => {
   const [orgMembers, setOrgMembers] = useState<ApprovalMemberOption[]>([]);
   const [mobileDetailOpen, setMobileDetailOpen] = useState(false);
 
+  const listPager = useClientPagination(ws.filteredProjects, 20);
+
   useEffect(() => {
     if (!ws.orgId) return;
     void listApprovalOrgMembers(ws.orgId)
@@ -79,6 +140,10 @@ export const ResearchProjectManagementView: React.FC = () => {
   useEffect(() => {
     if (ws.selectedId) setMobileDetailOpen(true);
   }, [ws.selectedId]);
+
+  useEffect(() => {
+    listPager.setPage(1);
+  }, [ws.filter, viewMode, listPager.setPage]);
 
   const workload = useMemo(
     () => buildMemberProjectLoad(ws.projects ?? []),
@@ -230,43 +295,20 @@ export const ResearchProjectManagementView: React.FC = () => {
               {RESEARCH_KANBAN_COLUMNS.map((col) => {
                 const cards = ws.filteredProjects.filter((p) => col.statuses.includes(p.status));
                 return (
-                  <div
+                  <ResearchKanbanColumn
                     key={col.id}
-                    className="min-w-[12rem] rounded-xl border border-slate-200 bg-slate-50 p-3"
-                  >
-                    <p className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-500">
-                      {col.label} ({cards.length})
-                    </p>
-                    <div className="space-y-2">
-                      {cards.map((p) => (
-                        <button
-                          key={p.id}
-                          type="button"
-                          onClick={() => selectProject(p.id)}
-                          className={`w-full rounded-lg border p-3 text-left text-sm ${
-                            ws.selectedId === p.id
-                              ? 'border-indigo-500 bg-indigo-50'
-                              : 'border-slate-200 bg-white'
-                          }`}
-                        >
-                          <p className="font-medium text-slate-900">{p.title}</p>
-                          <p className="mt-1 text-xs text-slate-500">
-                            {getLeadName(p)} · {p.progressRate}%
-                          </p>
-                        </button>
-                      ))}
-                      {cards.length === 0 ? (
-                        <p className="text-xs text-slate-400">없음</p>
-                      ) : null}
-                    </div>
-                  </div>
+                    label={col.label}
+                    cards={cards}
+                    selectedId={ws.selectedId}
+                    onSelect={selectProject}
+                  />
                 );
               })}
             </div>
           ) : null}
 
           <div className={`space-y-2 ${viewMode === 'kanban' ? 'hidden lg:block' : ''}`}>
-            {ws.filteredProjects.map((p) => {
+            {listPager.pagedItems.map((p) => {
               const gate = getCurrentGate(p.gates);
               return (
                 <button
@@ -308,6 +350,15 @@ export const ResearchProjectManagementView: React.FC = () => {
                 </button>
               );
             })}
+            {ws.filteredProjects.length > 0 ? (
+              <Pagination
+                current={listPager.page}
+                pageSize={listPager.pageSize}
+                total={listPager.total}
+                onPageChange={listPager.setPage}
+                onPageSizeChange={listPager.setPageSize}
+              />
+            ) : null}
             {!hasAnyProjects ? (
               <EmptyState
                 title={RESEARCH_COPY.emptyNoProjects}

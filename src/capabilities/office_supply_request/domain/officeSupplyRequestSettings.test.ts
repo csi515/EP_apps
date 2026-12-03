@@ -4,7 +4,7 @@ import { readOfficeSupplyRequestSettings } from './officeSupplyRequestSettings';
 {
   const defaults = readOfficeSupplyRequestSettings({});
   assert.equal(defaults.monthlyCutoffDay, 25);
-  assert.equal(defaults.maxMonthlyBudgetPerUser, 50000);
+  assert.equal(defaults.maxMonthlyBudgetPerUser, null, 'default: no monthly budget cap');
 }
 
 {

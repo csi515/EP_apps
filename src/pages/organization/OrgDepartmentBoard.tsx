@@ -13,18 +13,23 @@ type Props = {
   members: DynamicMemberRow[];
   departmentMembers: DepartmentMemberRow[];
   roles: DynamicRoleRow[];
-  canEdit: boolean;
+  /** 배치·이동·선택 */
+  canEditPlacement: boolean;
+  /** ACL 직급 부여 */
+  canAssignRoles: boolean;
   selectedMemberIds: ReadonlySet<string>;
   onToggleSelect: (memberId: string) => void;
   onClearSelection: () => void;
   onSelectDepartment: (id: string) => void;
   onBulkMove: (departmentId: string) => void | Promise<void>;
+  onBulkUnassign?: () => void | Promise<void>;
   onScopeChange: (
     memberId: string,
     departmentId: string,
     scope: DepartmentScopeType,
-    roleId: string | null,
   ) => void | Promise<void>;
+  onOrgRoleChange: (memberId: string, roleId: string | null) => void | Promise<void>;
+  getAssignableRolesForMember: (member: DynamicMemberRow) => DynamicRoleRow[];
   onRequestDelete?: () => void;
 };
 
@@ -34,13 +39,17 @@ export function OrgDepartmentBoard({
   members,
   departmentMembers,
   roles,
-  canEdit,
+  canEditPlacement,
+  canAssignRoles,
   selectedMemberIds,
   onToggleSelect,
   onClearSelection,
   onSelectDepartment,
   onBulkMove,
+  onBulkUnassign,
   onScopeChange,
+  onOrgRoleChange,
+  getAssignableRolesForMember,
   onRequestDelete,
 }: Props) {
   const children = useMemo(
@@ -89,19 +98,23 @@ export function OrgDepartmentBoard({
             {ORG_CHART_COPY.memberCount(rows.length)}
           </p>
         </div>
-        {canEdit && onRequestDelete ? (
-          <Button type="button" variant="outline" size="sm" onClick={onRequestDelete}>
+        {canEditPlacement && onRequestDelete ? (
+          <Button type="button" variant="destructive" size="sm" onClick={onRequestDelete}>
             {ORG_CHART_COPY.delete}
           </Button>
         ) : null}
       </div>
 
-      <OrgBulkMoveBar
-        selectedCount={selectedMemberIds.size}
-        nodes={nodes}
-        onClear={onClearSelection}
-        onMove={onBulkMove}
-      />
+      {canEditPlacement ? (
+        <OrgBulkMoveBar
+          selectedCount={selectedMemberIds.size}
+          nodes={nodes}
+          currentDepartmentId={node.id}
+          onClear={onClearSelection}
+          onMove={onBulkMove}
+          onUnassign={onBulkUnassign}
+        />
+      ) : null}
 
       {children.length > 0 ? (
         <div className="shrink-0 border-b border-slate-100 px-3 py-2">
@@ -130,33 +143,30 @@ export function OrgDepartmentBoard({
         </div>
       ) : null}
 
-      <div className="min-h-0 min-w-0 flex-1 overflow-x-auto overflow-y-auto">
+      <div className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto">
         <p className="sticky top-0 z-[1] border-b border-slate-100 bg-white px-3 py-1.5 text-[10px] font-bold uppercase tracking-wide text-slate-400">
           {ORG_CHART_COPY.membersInDept}
         </p>
         {rows.length === 0 ? (
           <p className="p-4 text-sm text-slate-500">{ORG_CHART_COPY.noMembersInDept}</p>
         ) : (
-          <ul className="m-0 min-w-full list-none p-0">
+          <ul className="m-0 w-full min-w-0 list-none p-0">
             {rows.map(({ member, placement }) => (
               <OrgMemberRow
                 key={placement.id}
                 member={member}
                 placement={placement}
                 roles={roles}
+                assignableRoles={getAssignableRolesForMember(member)}
                 selected={selectedMemberIds.has(member.id)}
-                canEdit={canEdit}
+                canEditPlacement={canEditPlacement}
+                canAssignRoles={canAssignRoles}
                 onToggleSelect={onToggleSelect}
                 onScopeChange={(scope) => {
-                  void onScopeChange(
-                    member.id,
-                    node.id,
-                    scope,
-                    placement.custom_role_id,
-                  );
+                  void onScopeChange(member.id, node.id, scope);
                 }}
-                onRoleChange={(roleId) => {
-                  void onScopeChange(member.id, node.id, placement.scope_type, roleId);
+                onOrgRoleChange={(roleId) => {
+                  void onOrgRoleChange(member.id, roleId);
                 }}
               />
             ))}

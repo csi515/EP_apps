@@ -120,15 +120,19 @@ export async function saveDynamicRole(input: {
   }
 
   const client = getCoreClient();
+  // generated types may omit rank_order; persist when provided
   const payload = {
     tenant_id: input.organizationId,
     name: input.name,
     permissions: input.permissions,
     updated_at: new Date().toISOString(),
+    ...(typeof input.rankOrder === 'number' && Number.isFinite(input.rankOrder)
+      ? { rank_order: input.rankOrder }
+      : {}),
   };
   const result = input.id
-    ? await client.from('organization_roles').update(payload).eq('id', input.id)
-    : await client.from('organization_roles').insert(payload);
+    ? await client.from('organization_roles').update(payload as never).eq('id', input.id)
+    : await client.from('organization_roles').insert(payload as never);
   if (result.error) throw new Error(result.error.message);
 }
 

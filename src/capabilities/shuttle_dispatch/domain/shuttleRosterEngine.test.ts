@@ -13,6 +13,8 @@ import {
 
 function run() {
   assert.equal(canManageShuttle({ role: 'owner', permissions: {} }), true);
+  assert.equal(canManageShuttle({ role: 'admin', permissions: {} }), true);
+  assert.equal(canManageShuttle({ role: 'director', permissions: {} }), true);
   assert.equal(canManageShuttle({ role: 'staff', permissions: { 'shuttle:manage': true } }), true);
   assert.equal(canManageShuttle({ role: 'staff', permissions: { 'shuttle:routes:manage': true } }), true);
   assert.equal(canManageShuttle({ role: 'staff', permissions: {} }), false);

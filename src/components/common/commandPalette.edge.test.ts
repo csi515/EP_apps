@@ -45,7 +45,9 @@ for (const item of COMMAND_CATALOG) {
 
 assert.ok(COMMAND_CATALOG.some((i) => i.href === '/workspace/approvals'));
 assert.ok(COMMAND_CATALOG.some((i) => i.href === '/workspace/intranet'));
-assert.ok(COMMAND_CATALOG.some((i) => i.href === '/workspace/organization'));
+assert.ok(COMMAND_CATALOG.some((i) => i.href === '/workspace/org-admin/organization'));
+assert.ok(COMMAND_CATALOG.some((i) => i.href === '/workspace/org-admin/my'));
+assert.ok(COMMAND_CATALOG.some((i) => i.id === 'menu-org-admin-my'));
 assert.ok(COMMAND_CATALOG.some((i) => i.href === '/rnd'));
 assert.ok(COMMAND_CATALOG.find((i) => i.id === 'menu-rnd')?.appId === 'research');
 assert.ok(COMMAND_CATALOG.find((i) => i.id === 'menu-resources')?.appId === 'resources');

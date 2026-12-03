@@ -13,7 +13,7 @@ import {
 import { validateVolunteerActivityDraft } from '../domain/volunteerActivityEngine';
 import { downloadCsv } from '@/shared/utils/csvDownload';
 import { VolunteerManageGate } from './VolunteerAccessGate';
-import { Button } from '@/shared/components/ui/Button';
+import { Badge, Button, EmptyState, PageHeader } from '@/shared/components/ui';
 import { FORM_CONTROL_CLASS, FormField } from '@/shared/components/ui/FormField';
 import { Input } from '@/shared/components/ui/Input';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
@@ -147,10 +147,10 @@ function VolunteerManageInner() {
 
   return (
     <WorkPageFrame width="hub">
-      <header>
-        <h1 className="text-xl font-black text-slate-900">봉사활동 게시·관리</h1>
-        <p className="text-sm text-slate-500">종류와 모집 인원을 게시하고 마감할 수 있습니다.</p>
-      </header>
+      <PageHeader
+        title="봉사활동 게시·관리"
+        description="종류와 모집 인원을 게시하고 마감할 수 있습니다."
+      />
 
       <section className="rounded-2xl border border-slate-200 bg-white p-4 space-y-3">
         <h2 className="text-base font-bold">새 봉사활동 게시</h2>
@@ -198,7 +198,7 @@ function VolunteerManageInner() {
       <section className="space-y-3">
         <h2 className="text-base font-bold">게시된 활동 {loading ? '(불러오는 중…)' : ''}</h2>
         {activities.length === 0 ? (
-          <p className="text-sm text-slate-400">게시된 봉사활동이 없습니다.</p>
+          <EmptyState title="게시된 봉사활동이 없습니다." />
         ) : (
           activities.map((act) => {
             const count = signupCountByActivity.get(act.id) ?? 0;
@@ -208,12 +208,9 @@ function VolunteerManageInner() {
                 className="rounded-2xl border border-slate-200 bg-white p-4 space-y-2"
               >
                 {act.status === 'closed' ? (
-                  <div
-                    role="status"
-                    className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-950"
-                  >
+                  <Badge variant="warning" size="sm">
                     마감됨 — 신규 신청이 불가합니다.
-                  </div>
+                  </Badge>
                 ) : null}
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <Button
@@ -230,9 +227,9 @@ function VolunteerManageInner() {
                       </p>
                     </span>
                   </Button>
-                  <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold text-slate-700">
+                  <Badge variant="neutral" size="sm" pill>
                     {act.status}
-                  </span>
+                  </Badge>
                 </div>
                 <p className="text-sm text-slate-600">
                   참가 {count}/{act.capacity}명

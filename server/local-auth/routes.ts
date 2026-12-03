@@ -200,24 +200,129 @@ async function requireUser(req: IncomingMessage, res: ServerResponse) {
   return user;
 }
 
+const OMNIPOTENT_ORG_ROLES = new Set(['owner', 'admin', 'director', 'super_admin']);
+
+function permissionFlagTrue(
+  feature: Record<string, unknown>,
+  rolePerms: Record<string, unknown>,
+  keys: readonly string[]
+): boolean {
+  return keys.some(
+    (key) => feature[key] === true || rolePerms[key] === true
+  );
+}
+
 async function assertOrgManager(
   userId: string,
   organizationId: string
 ): Promise<{ ok: true; role: string } | { ok: false; status: number; error: string }> {
   const pool = await getLocalAuthPool();
-  const row = await pool.query<{ role: string }>(
+  const row = await pool.query<{
+    role: string;
+    feature_permissions: unknown;
+    role_permissions: unknown;
+  }>(
     `
-    SELECT role::text AS role FROM core.organization_members
-    WHERE user_id = $1::uuid AND organization_id = $2::uuid AND deleted_at IS NULL
+    SELECT m.role::text AS role,
+           m.feature_permissions,
+           r.permissions AS role_permissions
+    FROM core.organization_members m
+    LEFT JOIN core.organization_roles r ON r.id = m.organization_role_id
+    WHERE m.user_id = $1::uuid
+      AND m.organization_id = $2::uuid
+      AND m.deleted_at IS NULL
   `,
     [userId, organizationId]
   );
-  const role = row.rows[0]?.role;
-  if (!role) return { ok: false, status: 403, error: '조직 멤버가 아닙니다.' };
-  if (role !== 'owner' && role !== 'admin') {
+  const member = row.rows[0];
+  if (!member?.role) return { ok: false, status: 403, error: '조직 멤버가 아닙니다.' };
+  if (OMNIPOTENT_ORG_ROLES.has(member.role)) {
+    return { ok: true, role: member.role };
+  }
+  const feature = parseJsonObject(member.feature_permissions);
+  const rolePerms = parseJsonObject(member.role_permissions);
+  const allowed = permissionFlagTrue(feature, rolePerms, [
+    'roles:assign',
+    'roles_assign',
+    'roles:manage',
+  ]);
+  if (!allowed) {
     return { ok: false, status: 403, error: '직급/권한 관리 권한이 없습니다.' };
   }
-  return { ok: true, role };
+  return { ok: true, role: member.role };
+}
+
+/** 직급 부여/회수 — 위임·상승 방지 (클라이언트 assertCanAssignOrRevokeRole 와 동일 기준) */
+async function assertCanAssignMemberRole(
+  actorUserId: string,
+  organizationId: string,
+  targetMemberId: string,
+  newRoleId: string | null
+): Promise<{ ok: true } | { ok: false; status: number; error: string }> {
+  const pool = await getLocalAuthPool();
+  const actorRow = await pool.query<{
+    role: string;
+    feature_permissions: unknown;
+    role_permissions: unknown;
+  }>(
+    `
+    SELECT m.role::text AS role,
+           m.feature_permissions,
+           r.permissions AS role_permissions
+    FROM core.organization_members m
+    LEFT JOIN core.organization_roles r ON r.id = m.organization_role_id
+    WHERE m.user_id = $1::uuid
+      AND m.organization_id = $2::uuid
+      AND m.deleted_at IS NULL
+  `,
+    [actorUserId, organizationId]
+  );
+  const actor = actorRow.rows[0];
+  if (!actor?.role) return { ok: false, status: 403, error: '조직 멤버가 아닙니다.' };
+
+  const actorFeature = parseJsonObject(actor.feature_permissions);
+  const actorRolePerms = parseJsonObject(actor.role_permissions);
+  const canManage =
+    OMNIPOTENT_ORG_ROLES.has(actor.role) ||
+    permissionFlagTrue(actorFeature, actorRolePerms, [
+      'roles:assign',
+      'roles_assign',
+      'roles:manage',
+    ]);
+  if (!canManage) {
+    return { ok: false, status: 403, error: '직급/권한 관리 권한이 없습니다.' };
+  }
+
+  const targetRow = await pool.query<{ role: string }>(
+    `SELECT role::text AS role FROM core.organization_members WHERE id = $1 AND organization_id = $2`,
+    [targetMemberId, organizationId]
+  );
+  const target = targetRow.rows[0];
+  if (!target) return { ok: false, status: 404, error: '멤버를 찾을 수 없습니다.' };
+  if (target.role === 'owner') {
+    return { ok: false, status: 403, error: '대표이사의 권한은 수정하거나 회수할 수 없습니다.' };
+  }
+
+  if (!newRoleId || OMNIPOTENT_ORG_ROLES.has(actor.role)) {
+    return { ok: true };
+  }
+
+  const roleRow = await pool.query<{ permissions: unknown }>(
+    `SELECT permissions FROM core.organization_roles WHERE id = $1 AND tenant_id = $2`,
+    [newRoleId, organizationId]
+  );
+  const newPerms = parseJsonObject(roleRow.rows[0]?.permissions);
+  const callerKeys = { ...actorFeature, ...actorRolePerms };
+  for (const [key, val] of Object.entries(newPerms)) {
+    if (val === true && callerKeys[key] !== true) {
+      return {
+        ok: false,
+        status: 403,
+        error: `권한 상승 방지: 본인이 보유하지 않은 권한(${key})을 포함한 직급은 부여할 수 없습니다.`,
+      };
+    }
+  }
+  return { ok: true };
 }
 
 function matchOrgRolesPath(pathname: string): { orgId: string } | null {
@@ -971,7 +1076,12 @@ export async function handleLocalAuthRequest(
         sendJson(res, 404, { error: '멤버를 찾을 수 없습니다.' });
         return;
       }
-      const gate = await assertOrgManager(user.id, target.rows[0].organization_id);
+      const gate = await assertCanAssignMemberRole(
+        user.id,
+        target.rows[0].organization_id,
+        assignPath.memberId,
+        roleId
+      );
       if (!gate.ok) {
         sendJson(res, gate.status, { error: gate.error });
         return;
@@ -1135,10 +1245,13 @@ export async function handleLocalAuthRequest(
         sendJson(res, gate.status, { error: gate.error });
         return;
       }
-      const next = {
-        ...parseJsonObject(target.rows[0].feature_permissions),
-        [featureKey]: enabled,
-      };
+      const next = { ...parseJsonObject(target.rows[0].feature_permissions) };
+      if (enabled) {
+        next[featureKey] = true;
+      } else {
+        // 미허용 = 키 삭제(unset). false 잔존은 배정 UI에서 차단과 혼동됨.
+        delete next[featureKey];
+      }
       await pool.query(
         `UPDATE core.organization_members SET feature_permissions = $1::jsonb WHERE id = $2`,
         [JSON.stringify(next), featurePath.memberId]

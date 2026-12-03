@@ -10,6 +10,7 @@ import {
 } from '@/domain/permissions';
 import { isLocalAuthEnabled } from '@/core/auth/localAuth/isLocalAuth';
 import { localReplaceOrgRoles } from '@/core/auth/localAuth/localAuthApi';
+import { RECOMMENDED_RANK_TITLES } from '@/core/organizations/poscoOrgTitleRecommendations';
 import { listDynamicRoles, saveDynamicRole } from './dynamicRoleService';
 
 export type EpSeedRoleInput = {
@@ -105,9 +106,7 @@ export function mapPresetPermissionTokensToRoleMap(
     next['meal_survey:manage'] = true;
   }
 
-  if (hasPrefix('training')) {
-    next['training_ack:manage'] = true;
-  }
+  // training_ack / sop_risk — 조직 멤버 전원 이용(레거시 manage 키 시드하지 않음)
 
   if (hasPrefix('office_supply')) {
     next['office_supply_request:manage'] = true;
@@ -115,10 +114,6 @@ export function mapPresetPermissionTokensToRoleMap(
 
   if (hasPrefix('supply_restock') || hasPrefix('supply')) {
     next['supply_restock:manage'] = true;
-  }
-
-  if (hasPrefix('safety') || hasPrefix('sop') || hasPrefix('risk')) {
-    next['safety:manage'] = true;
   }
 
   // MBO ACL: mbo:view → goals:read만. evaluations:read_all은 상위 권한만.
@@ -272,4 +267,38 @@ export async function seedEpOrganizationRoles(input: {
   }
 
   return { seeded, skipped: false };
+}
+
+/**
+ * 추천 직급명 중 아직 없는 것만 추가한다(기존 직급 유지).
+ * rank_order는 기존 최대값 뒤로 100 간격.
+ */
+export async function seedMissingRecommendedRanks(organizationId: string): Promise<{
+  seeded: number;
+  skippedNames: string[];
+}> {
+  const existing = await listDynamicRoles(organizationId);
+  const existingNames = new Set(existing.map((r) => r.name.trim().toLowerCase()));
+  const maxOrder = existing.reduce((max, r) => Math.max(max, r.rank_order ?? 0), 0);
+  const skippedNames: string[] = [];
+  let seeded = 0;
+  let nextOrder = maxOrder + 100;
+
+  for (const title of RECOMMENDED_RANK_TITLES) {
+    if (existingNames.has(title.toLowerCase())) {
+      skippedNames.push(title);
+      continue;
+    }
+    await saveDynamicRole({
+      organizationId,
+      name: title,
+      permissions: { ...EMPTY_ROLE_PERMISSIONS },
+      rankOrder: nextOrder,
+    });
+    existingNames.add(title.toLowerCase());
+    nextOrder += 100;
+    seeded += 1;
+  }
+
+  return { seeded, skippedNames };
 }

@@ -15,7 +15,7 @@ import {
   remainingVolunteerSlots,
 } from '../domain/volunteerActivityEngine';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
-import { Button } from '@/shared/components/ui/Button';
+import { Badge, Button, PageHeader } from '@/shared/components/ui';
 import { ContentFadeIn } from '@/shared/components/ui/ContentFadeIn';
 import { EmptyState } from '@/shared/components/ui/EmptyState';
 import { PageListSkeleton } from '@/shared/components/ui/Skeleton';
@@ -119,12 +119,10 @@ export const VolunteerListView: React.FC = () => {
 
   return (
     <WorkPageFrame width="form" progressActive={loading}>
-      <header>
-        <h1 className="text-xl font-black text-slate-900">사내 봉사활동</h1>
-        <p className="text-sm text-slate-500">
-          참여 버튼을 눌러 의사를 표시하세요. 모집 인원이 차면 더 이상 신청할 수 없습니다.
-        </p>
-      </header>
+      <PageHeader
+        title="사내 봉사활동"
+        description="참여 버튼을 눌러 의사를 표시하세요. 모집 인원이 차면 더 이상 신청할 수 없습니다."
+      />
 
       {loading ? <PageListSkeleton rows={3} /> : null}
 
@@ -154,15 +152,13 @@ export const VolunteerListView: React.FC = () => {
                       {act.event_date ? ` · ${act.event_date}` : ''}
                     </p>
                   </div>
-                  <span
-                    className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
-                      act.status === 'open'
-                        ? 'bg-emerald-50 text-emerald-800'
-                        : 'bg-slate-100 text-slate-600'
-                    }`}
+                  <Badge
+                    variant={act.status === 'open' ? 'success' : 'neutral'}
+                    size="sm"
+                    pill
                   >
                     {act.status === 'open' ? `모집중 · ${remaining}자리` : '모집마감'}
-                  </span>
+                  </Badge>
                 </div>
                 {act.description ? (
                   <p className="text-sm text-slate-600 whitespace-pre-wrap">{act.description}</p>

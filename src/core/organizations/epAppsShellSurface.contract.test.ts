@@ -86,7 +86,10 @@ for (const rel of [
   'src/pages/workspace/WorkspaceMealSurveyPage.tsx',
   'src/pages/workspace/WorkspaceOfficeSupplyPage.tsx',
   'src/pages/workspace/WorkspaceVolunteerPage.tsx',
+  'src/pages/workspace/WorkspaceSopRiskPage.tsx',
+  'src/pages/workspace/WorkspaceResourcesPage.tsx',
   'src/pages/workspace/WorkspaceMboPage.tsx',
+  'src/pages/workspace/WorkspaceStaffAccessPage.tsx',
   'src/pages/workspace/RndPortalPage.tsx',
 ] as const) {
   assert.match(read(rel), /WorkAppShell/, `${rel} must use WorkAppShell`);
@@ -97,10 +100,19 @@ assert.match(workPageSpacing, /WORK_PAGE_GUTTER_CLASS/);
 assert.match(workPageSpacing, /px-4/);
 assert.doesNotMatch(workPageSpacing, /px-2/);
 
-const orgAdmin = read('src/pages/workspace/OrgAdminHubPage.tsx');
-assert.match(orgAdmin, /\/workspace\/organization/);
-assert.match(orgAdmin, /\/workspace\/settings\/roles/);
-assert.match(orgAdmin, /canManageOrgStructure|canManageRoles/);
+const orgAdminShell = read('src/pages/workspace/WorkspaceStaffAccessPage.tsx');
+assert.match(orgAdminShell, /ORG_ADMIN_ORGANIZATION|org-admin\/organization/);
+assert.match(orgAdminShell, /ORG_ADMIN_ROLES|org-admin\/roles/);
+assert.match(orgAdminShell, /ORG_ADMIN_ACCESS|org-admin\/access/);
+assert.match(orgAdminShell, /OrgAdminIndexRedirect|ORG_ADMIN_MEMBERS/);
+assert.match(orgAdminShell, /ep\.orgAdmin\.navAccess/);
+assert.doesNotMatch(orgAdminShell, /to:\s*ORG_ADMIN_MY/);
+assert.match(orgAdminShell, /canManageOrgStructure|canManageRoles/);
+assert.match(orgAdminShell, /WorkAppShell/);
+
+const orgAdminApp = read('src/App.tsx');
+assert.match(orgAdminApp, /path="access"/);
+assert.match(orgAdminApp, /OrgAdminIndexRedirect|OrgAdminAccessPage/);
 
 const roleSwitcher = read('src/core/organizations/RoleContextSwitcher.tsx');
 assert.doesNotMatch(roleSwitcher, /사업장 추가\/선택|clearOrganization/);
@@ -118,6 +130,7 @@ assert.match(settings, /isPlantOps|personal_plant_ops/);
 const account = read('src/core/account/MyAccountView.tsx');
 assert.match(account, /PasswordChangeCard/);
 assert.match(account, /보유 권한|직급|showPasswordChange/);
+assert.match(account, /ORG_ADMIN_MY|org-admin\/my/);
 assert.doesNotMatch(account, /AccountDeletionCard|계정 탈퇴/);
 
 const app = read('src/App.tsx');
@@ -138,7 +151,7 @@ assert.match(launcher, /lg:grid-cols-5/);
 assert.match(launcher, /WorkPageFrame/);
 assert.doesNotMatch(launcher, /직급·권한|사업장 설정|id: 'settings'|id: 'roles'|id: 'org_settings'/);
 assert.doesNotMatch(launcher, /id: 'maintenance'|\/workspace\/maintenance/);
-assert.match(launcher, /헤더 계정 메뉴|\/org-admin/);
+assert.match(launcher, /id:\s*'org_admin'|\/workspace\/org-admin/);
 assert.doesNotMatch(launcher, /id:\s*'research'/, '연구소 런처 타일 비활성');
 assert.match(launcher, /\/rnd\/maintenance|hiddenFromLauncher/);
 

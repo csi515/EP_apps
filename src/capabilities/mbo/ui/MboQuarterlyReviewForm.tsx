@@ -1,9 +1,11 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { FolderKanban, Plus, User } from 'lucide-react';
 import { showToast } from '@/shared/feedback/uiFeedback';
 import { Button } from '@/shared/components/ui/Button';
-import { Modal } from '@/shared/components/ui/Modal';
 import { FormField, FORM_CONTROL_CLASS } from '@/shared/components/ui/FormField';
+import { Modal } from '@/shared/components/ui/Modal';
+import { Pagination } from '@/shared/components/ui/Pagination';
+import { useClientPagination } from '@/shared/hooks/useClientPagination';
 import { formatPeriodYm } from '../domain/mboMonthlyCheckin';
 import { MBO_COPY } from './mboUiCopy';
 
@@ -60,8 +62,19 @@ export const MboQuarterlyReviewForm: React.FC<MboQuarterlyReviewFormProps> = ({
   const [periodYm, setPeriodYm] = useState(defaultPeriodYm || formatPeriodYm());
   const [busy, setBusy] = useState(false);
 
-  const filteredLogs = logs.filter((l) => l.projectId === projectId);
+  const filteredLogs = useMemo(
+    () => logs.filter((l) => l.projectId === projectId),
+    [logs, projectId],
+  );
   const canWrite = mode === 'owner-write';
+  const {
+    page: logPage,
+    pageSize: logPageSize,
+    total: logTotal,
+    pagedItems: pagedLogs,
+    setPage: setLogPage,
+    setPageSize: setLogPageSize,
+  } = useClientPagination(filteredLogs, 20);
 
   useEffect(() => {
     setShowLogModal(initialShowWrite);
@@ -70,7 +83,8 @@ export const MboQuarterlyReviewForm: React.FC<MboQuarterlyReviewFormProps> = ({
     setLogAchievements('');
     setLogIssues('');
     setLogNextSteps('');
-  }, [projectId, initialShowWrite, defaultProgressRate, defaultPeriodYm]);
+    setLogPage(1);
+  }, [projectId, initialShowWrite, defaultProgressRate, defaultPeriodYm, setLogPage]);
 
   const handleLogSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -150,38 +164,47 @@ export const MboQuarterlyReviewForm: React.FC<MboQuarterlyReviewFormProps> = ({
             {MBO_COPY.monthlyReportMissing}
           </div>
         ) : (
-          filteredLogs.map((log) => (
-            <div key={log.id} className="space-y-3 border border-slate-200 bg-white p-4">
-              <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-                <div className="flex items-center gap-2">
-                  <User className="h-3.5 w-3.5 text-slate-400" />
-                  <span className="text-xs font-semibold text-slate-800">{log.authorName}</span>
-                  <span className="text-[11px] text-slate-400">{log.logDate}</span>
-                </div>
-                <span className="text-xs font-semibold tabular-nums text-slate-800">
-                  진척률 {log.progressRate}%
-                </span>
-              </div>
-              <div className="space-y-2 text-xs">
-                <div>
-                  <h4 className="font-semibold text-slate-700">주요 달성 성과</h4>
-                  <p className="mt-0.5 leading-relaxed text-slate-600">{log.achievements}</p>
-                </div>
-                {log.issuesAndActions ? (
-                  <div>
-                    <h4 className="font-semibold text-amber-800">이슈 및 조치</h4>
-                    <p className="mt-0.5 leading-relaxed text-slate-600">{log.issuesAndActions}</p>
+          <div className="space-y-3">
+            {pagedLogs.map((log) => (
+              <div key={log.id} className="space-y-3 border border-slate-200 bg-white p-4">
+                <div className="flex items-center justify-between border-b border-slate-100 pb-2">
+                  <div className="flex items-center gap-2">
+                    <User className="h-3.5 w-3.5 text-slate-400" />
+                    <span className="text-xs font-semibold text-slate-800">{log.authorName}</span>
+                    <span className="text-[11px] text-slate-400">{log.logDate}</span>
                   </div>
-                ) : null}
-                {log.nextSteps ? (
+                  <span className="text-xs font-semibold tabular-nums text-slate-800">
+                    진척률 {log.progressRate}%
+                  </span>
+                </div>
+                <div className="space-y-2 text-xs">
                   <div>
-                    <h4 className="font-semibold text-slate-700">향후 계획</h4>
-                    <p className="mt-0.5 leading-relaxed text-slate-600">{log.nextSteps}</p>
+                    <h4 className="font-semibold text-slate-700">주요 달성 성과</h4>
+                    <p className="mt-0.5 leading-relaxed text-slate-600">{log.achievements}</p>
                   </div>
-                ) : null}
+                  {log.issuesAndActions ? (
+                    <div>
+                      <h4 className="font-semibold text-amber-800">이슈 및 조치</h4>
+                      <p className="mt-0.5 leading-relaxed text-slate-600">{log.issuesAndActions}</p>
+                    </div>
+                  ) : null}
+                  {log.nextSteps ? (
+                    <div>
+                      <h4 className="font-semibold text-slate-700">향후 계획</h4>
+                      <p className="mt-0.5 leading-relaxed text-slate-600">{log.nextSteps}</p>
+                    </div>
+                  ) : null}
+                </div>
               </div>
-            </div>
-          ))
+            ))}
+            <Pagination
+              current={logPage}
+              pageSize={logPageSize}
+              total={logTotal}
+              onPageChange={setLogPage}
+              onPageSizeChange={setLogPageSize}
+            />
+          </div>
         )}
       </div>
 

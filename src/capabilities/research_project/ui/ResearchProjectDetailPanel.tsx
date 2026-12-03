@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Users,
   Wallet,
@@ -12,6 +12,8 @@ import {
   Play,
 } from 'lucide-react';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
+import { Pagination } from '@/shared/components/ui/Pagination';
+import { useClientPagination } from '@/shared/hooks/useClientPagination';
 import {
   RESEARCH_STATUS_LABELS,
   GATE_STATUS_LABELS,
@@ -145,6 +147,19 @@ export const ResearchProjectDetailPanel: React.FC<ResearchProjectDetailPanelProp
   }, [orgId, hasApprovalWorkflow]);
 
   const currentGate = getCurrentGate(project.gates);
+  const sortedGates = useMemo(
+    () => project.gates.slice().sort((a, b) => a.gateOrder - b.gateOrder),
+    [project.gates],
+  );
+  const deliverablePager = useClientPagination(project.deliverables, 20);
+  const memberPager = useClientPagination(project.members, 20);
+  const gatePager = useClientPagination(sortedGates, 20);
+
+  useEffect(() => {
+    deliverablePager.setPage(1);
+    memberPager.setPage(1);
+    gatePager.setPage(1);
+  }, [project.id, deliverablePager.setPage, memberPager.setPage, gatePager.setPage]);
 
   const handleSpend = () => {
     const err = onSpend(Number(spendAmount) || 0);
@@ -277,13 +292,21 @@ export const ResearchProjectDetailPanel: React.FC<ResearchProjectDetailPanelProp
           <Users className="h-4 w-4" /> 연구진 (PI 및 참여 연구원)
         </h3>
         <ul className="space-y-1 text-sm text-slate-600">
-          {project.members.map((m) => (
+          {memberPager.pagedItems.map((m) => (
             <li key={`${m.memberId}-${m.role}`}>
               <span className="font-medium text-slate-700">{MEMBER_ROLE_LABELS[m.role]}</span> —{' '}
               {m.memberName}
             </li>
           ))}
         </ul>
+        <Pagination
+          current={memberPager.page}
+          pageSize={memberPager.pageSize}
+          total={memberPager.total}
+          onPageChange={memberPager.setPage}
+          onPageSizeChange={memberPager.setPageSize}
+          hidePageSize
+        />
       </section>
 
       <section className="space-y-2">
@@ -405,7 +428,7 @@ export const ResearchProjectDetailPanel: React.FC<ResearchProjectDetailPanelProp
         )}
 
         <ul className="space-y-2 text-sm text-slate-600">
-          {project.deliverables.map((d) => {
+          {deliverablePager.pagedItems.map((d) => {
             const parsed = parseDeliverableType(d.title);
             const badgeClass = TYPE_BADGE_STYLES[parsed.type] || TYPE_BADGE_STYLES.other;
             return (
@@ -480,6 +503,15 @@ export const ResearchProjectDetailPanel: React.FC<ResearchProjectDetailPanelProp
             <li className="py-2 text-xs text-slate-400">등록된 산출물이 없습니다.</li>
           )}
         </ul>
+        {project.deliverables.length > 0 ? (
+          <Pagination
+            current={deliverablePager.page}
+            pageSize={deliverablePager.pageSize}
+            total={deliverablePager.total}
+            onPageChange={deliverablePager.setPage}
+            onPageSizeChange={deliverablePager.setPageSize}
+          />
+        ) : null}
       </section>
 
       <section className="space-y-3">
@@ -487,50 +519,56 @@ export const ResearchProjectDetailPanel: React.FC<ResearchProjectDetailPanelProp
           <GitBranch className="h-4 w-4" /> 게이트 심의 & 단계 승인
         </h3>
         <ol className="space-y-2">
-          {project.gates
-            .slice()
-            .sort((a, b) => a.gateOrder - b.gateOrder)
-            .map((g) => (
-              <li
-                key={g.id}
-                className="flex items-start gap-2 rounded-lg border border-slate-100 px-3 py-2 text-sm"
-              >
-                {g.status === 'approved' || g.status === 'skipped' ? (
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 text-emerald-600" />
-                ) : g.status === 'rejected' ? (
-                  <XCircle className="mt-0.5 h-4 w-4 text-rose-600" />
-                ) : (
-                  <Clock className="mt-0.5 h-4 w-4 text-amber-500" />
-                )}
-                <div className="min-w-0 flex-1">
-                  <div className="font-medium text-slate-800">
-                    {g.gateOrder}차 · {g.title}
-                  </div>
-                  <div className="text-xs text-slate-500">
-                    상태: {GATE_STATUS_LABELS[g.status]}
-                    {g.approvalRequestId ? (
-                      <>
-                        {' · '}
-                        <a
-                          href={`/workspace/approvals?requestId=${encodeURIComponent(g.approvalRequestId)}`}
-                          className="font-medium text-indigo-600 hover:underline"
-                        >
-                          {RESEARCH_COPY.openApproval}
-                        </a>
-                      </>
-                    ) : null}
-                    {g.decidedByName ? ` · 승인자: ${g.decidedByName}` : ''}
-                    {g.decidedAt ? ` (${g.decidedAt.slice(0, 10)})` : ''}
-                  </div>
-                  {g.decisionNote && (
-                    <div className="mt-1 rounded bg-slate-50 p-1.5 text-xs text-slate-600">
-                      심의 의견: {g.decisionNote}
-                    </div>
-                  )}
+          {gatePager.pagedItems.map((g) => (
+            <li
+              key={g.id}
+              className="flex items-start gap-2 rounded-lg border border-slate-100 px-3 py-2 text-sm"
+            >
+              {g.status === 'approved' || g.status === 'skipped' ? (
+                <CheckCircle2 className="mt-0.5 h-4 w-4 text-emerald-600" />
+              ) : g.status === 'rejected' ? (
+                <XCircle className="mt-0.5 h-4 w-4 text-rose-600" />
+              ) : (
+                <Clock className="mt-0.5 h-4 w-4 text-amber-500" />
+              )}
+              <div className="min-w-0 flex-1">
+                <div className="font-medium text-slate-800">
+                  {g.gateOrder}차 · {g.title}
                 </div>
-              </li>
-            ))}
+                <div className="text-xs text-slate-500">
+                  상태: {GATE_STATUS_LABELS[g.status]}
+                  {g.approvalRequestId ? (
+                    <>
+                      {' · '}
+                      <a
+                        href={`/workspace/approvals?requestId=${encodeURIComponent(g.approvalRequestId)}`}
+                        className="font-medium text-indigo-600 hover:underline"
+                      >
+                        {RESEARCH_COPY.openApproval}
+                      </a>
+                    </>
+                  ) : null}
+                  {g.decidedByName ? ` · 승인자: ${g.decidedByName}` : ''}
+                  {g.decidedAt ? ` (${g.decidedAt.slice(0, 10)})` : ''}
+                </div>
+                {g.decisionNote && (
+                  <div className="mt-1 rounded bg-slate-50 p-1.5 text-xs text-slate-600">
+                    심의 의견: {g.decisionNote}
+                  </div>
+                )}
+              </div>
+            </li>
+          ))}
         </ol>
+        {sortedGates.length > 0 ? (
+          <Pagination
+            current={gatePager.page}
+            pageSize={gatePager.pageSize}
+            total={gatePager.total}
+            onPageChange={gatePager.setPage}
+            onPageSizeChange={gatePager.setPageSize}
+          />
+        ) : null}
 
         {currentGate && (
           <div className="space-y-2 rounded-lg border border-slate-200 bg-slate-50 p-3">

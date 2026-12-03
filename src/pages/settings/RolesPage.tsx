@@ -311,7 +311,7 @@ export const RolesPage: React.FC = () => {
           이 화면은 제로컨피그 템플릿·직원 초대(QR)용 레거시 경로입니다. 사업장 Capability에 맞는 권한
           체크박스는{' '}
           <Link
-            to="/workspace/settings/roles"
+            to="/workspace/org-admin/roles"
             className="font-semibold underline underline-offset-2"
           >
             워크스페이스 직급·권한 설정
@@ -331,7 +331,7 @@ export const RolesPage: React.FC = () => {
             매장 직급 및 권한 설정
           </h1>
           <p className="text-sm text-slate-500 mt-1">
-            매장 운영 형태에 맞게 직급을 자유롭게 신설하고 1회용 QR로 직원을 초대하세요.
+            사업장에 맞게 직급을 자유롭게 신설하고 1회용 QR로 직원을 초대하세요.
           </p>
         </div>
 
@@ -397,7 +397,7 @@ export const RolesPage: React.FC = () => {
             </div>
             {isCorporateEp ? (
               <Link
-                to="/workspace/settings/roles"
+                to="/workspace/org-admin/roles"
                 className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700 shadow-sm transition-colors"
               >
                 <Shield className="w-4 h-4" />

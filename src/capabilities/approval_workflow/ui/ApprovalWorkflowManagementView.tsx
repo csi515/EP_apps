@@ -55,14 +55,22 @@ export const ApprovalWorkflowManagementView: React.FC<Props> = ({
     sorters: [{ field: 'created_at', order: 'desc' }],
     pagination: { pageSize: 50 },
   });
-  const stepsQuery = useList<ApprovalStepRow>({
-    resource: 'approval_steps',
-    pagination: { mode: 'off' },
-  });
 
   const requests = query?.data?.data ?? [];
+  const requestIds = useMemo(() => requests.map((r) => r.id), [requests]);
+
+  const stepsQuery = useList<ApprovalStepRow>({
+    resource: 'approval_steps',
+    filters:
+      requestIds.length > 0
+        ? [{ field: 'request_id', operator: 'in', value: requestIds }]
+        : [],
+    pagination: { mode: 'off' },
+    queryOptions: { enabled: requestIds.length > 0 },
+  });
+
   const steps = stepsQuery.query?.data?.data ?? [];
-  const isLoading = query?.isLoading || stepsQuery.query?.isLoading;
+  const isLoading = query?.isLoading || (requestIds.length > 0 && stepsQuery.query?.isLoading);
   const refetch = query?.refetch ?? (() => {});
 
   const reloadSavedLines = () => {
@@ -167,6 +175,12 @@ export const ApprovalWorkflowManagementView: React.FC<Props> = ({
     return true;
   });
 
+  /** 테이블 렌더용 — 현재 필터된 요청의 steps만 전달 (전체 steps 순회 부담 축소) */
+  const tableSteps = useMemo(() => {
+    const ids = new Set(filteredRequests.map((r) => r.id));
+    return steps.filter((s) => ids.has(s.request_id));
+  }, [steps, filteredRequests]);
+
   if (isLoading) {
     return <div className="p-6 text-slate-500">전자결재 문서를 불러오는 중...</div>;
   }
@@ -244,7 +258,7 @@ export const ApprovalWorkflowManagementView: React.FC<Props> = ({
       <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
         <ApprovalRequestTable
           requests={filteredRequests}
-          steps={steps}
+          steps={tableSteps}
           userId={userId}
           processingId={actions.processingId}
           allowRequesterCancel={allowRequesterCancel}

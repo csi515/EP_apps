@@ -8,6 +8,7 @@ import {
 } from './orgMemberAdminService';
 import type { DynamicMemberRow, DynamicRoleRow } from './dynamicRoleService';
 import { EMPTY_ROLE_PERMISSIONS } from '@/domain/permissions';
+import { listAssignablePublishedApps } from '@/pages/workspace/publishedCompanyApps';
 
 const member: DynamicMemberRow = {
   id: 'm1',
@@ -29,8 +30,10 @@ const role: DynamicRoleRow = {
   permissions: { ...EMPTY_ROLE_PERMISSIONS, 'mbo:goals:read': true },
 };
 
+const assignableCount = listAssignablePublishedApps().filter((a) => a.id !== 'org_admin').length;
 const summary = summarizeMemberEffectiveAccess(member, role);
-assert.ok(summary.total > 0);
+assert.equal(summary.total, assignableCount);
+assert.equal(summary.byApp.length, assignableCount);
 assert.ok(summary.granted >= 1);
 assert.ok(summary.byApp.some((a) => a.appId === 'mbo' && a.state === 'granted'));
 

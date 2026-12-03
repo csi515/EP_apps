@@ -26,6 +26,7 @@ npm run db:migrate:domain          # soft skip (임베디드/개발 폴백)
 | 037 | SOP·위험성평가 자식 RLS + WORM + 결재/개정/재서약 RPC |
 | 038 | 유해화학 MSDS `hazardous_substances`·`chemical_usage_logs` + safety:manage RLS (히스토리 유지) |
 | 039 | MSDS 앱 제거: `hazardous_substances`·`chemical_usage_logs`·`can_manage_hazardous_substances` DROP |
+| 048 | training/SOP can_manage_* 를 활성 조직 멤버 전원으로 정렬 (openToAllMembers) |
 
 032+ 적용 후 PostgREST 스키마 캐시 리로드: `NOTIFY pgrst, 'reload schema';` (또는 postgrest 재시작).
 로컬 테이블 소유자가 `postgres`이면 `postgresql://postgres:…` 로 적용한다.

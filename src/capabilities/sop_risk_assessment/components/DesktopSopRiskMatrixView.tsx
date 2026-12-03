@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Eye, History, Plus, Printer, Send, Trash2 } from 'lucide-react';
 import { DocumentApprovalStepper } from './DocumentApprovalStepper';
@@ -12,9 +12,11 @@ import type { ApprovalStepState } from '../domain/approvalEngine';
 import type { ApprovalLineRow } from '../services/riskAssessmentApprovalService';
 import type { RejectionNote } from '../domain/sopStepDocument';
 import { Button } from '@/shared/components/ui';
-import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
-import { ContentFadeIn } from '@/shared/components/ui/ContentFadeIn';
 import { EmptyState } from '@/shared/components/ui/EmptyState';
+import { Pagination } from '@/shared/components/ui/Pagination';
+import { ContentFadeIn } from '@/shared/components/ui/ContentFadeIn';
+import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
+import { useClientPagination } from '@/shared/hooks/useClientPagination';
 import { SOP_RISK_UI_COPY } from '../ui/sopRiskUiCopy';
 import { SOP_RISK_SETUP_DEFAULTS } from '../setupSchema';
 
@@ -82,6 +84,7 @@ export const DesktopSopRiskMatrixView: React.FC = () => {
   const [showNew, setShowNew] = useState(false);
   const [showRevise, setShowRevise] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
+  const [docQuery, setDocQuery] = useState('');
 
   const canCreate = Boolean(workspace.userId);
   const doc = workspace.selected;
@@ -91,6 +94,22 @@ export const DesktopSopRiskMatrixView: React.FC = () => {
     [workspace.members]
   );
 
+  const filteredDocList = useMemo(() => {
+    const q = docQuery.trim().toLowerCase();
+    if (!q) return workspace.filteredDocs;
+    return workspace.filteredDocs.filter(
+      (item) =>
+        item.document_no.toLowerCase().includes(q) ||
+        item.process_name.toLowerCase().includes(q) ||
+        (item.title ?? '').toLowerCase().includes(q),
+    );
+  }, [workspace.filteredDocs, docQuery]);
+
+  const docPager = useClientPagination(filteredDocList, 20);
+  useEffect(() => {
+    docPager.setPage(1);
+  }, [workspace.departmentFilter, docQuery, docPager.setPage]);
+
   return (
     <WorkPageFrame width="hub" data-testid="desktop-sop-risk-matrix">
       <p className="mb-2 text-xs text-slate-500 print:hidden">
@@ -99,7 +118,7 @@ export const DesktopSopRiskMatrixView: React.FC = () => {
       </p>
       <p className="mb-3 print:hidden">
         <Link
-          to="/workspace/sop-risk?tab=inbox"
+          to="/workspace/sop-risk/inbox"
           className="inline-flex min-h-[44px] items-center text-sm font-bold text-indigo-700 underline-offset-2 hover:underline"
         >
           {SOP_RISK_UI_COPY.inboxLink}
@@ -153,7 +172,7 @@ export const DesktopSopRiskMatrixView: React.FC = () => {
           {canCreate ? (
             <Button
               type="button"
-              variant="secondary"
+              variant="primary"
               size="md"
               data-testid="sop-risk-create-open"
               leftIcon={<Plus className="h-3.5 w-3.5" />}
@@ -197,6 +216,53 @@ export const DesktopSopRiskMatrixView: React.FC = () => {
           ) : null}
         </div>
       </header>
+
+      <section className="space-y-2 rounded-2xl border border-slate-200 bg-white p-3 print:hidden">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-sm font-bold text-slate-800">문서 목록</h2>
+          <input
+            type="search"
+            value={docQuery}
+            onChange={(e) => setDocQuery(e.target.value)}
+            placeholder="문서번호·공정명 검색"
+            className="h-11 min-w-[12rem] flex-1 rounded-xl border border-slate-300 px-3 text-sm"
+            aria-label="문서 검색"
+          />
+        </div>
+        {filteredDocList.length === 0 ? (
+          <p className="py-4 text-center text-xs text-slate-500">표시할 문서가 없습니다.</p>
+        ) : (
+          <ul className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-100">
+            {docPager.pagedItems.map((item) => (
+              <li key={item.id}>
+                <button
+                  type="button"
+                  onClick={() => void workspace.selectDoc(item.id)}
+                  className={`flex min-h-[44px] w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm ${
+                    doc?.id === item.id
+                      ? 'bg-indigo-50 font-semibold text-indigo-900'
+                      : 'bg-white text-slate-800 hover:bg-slate-50'
+                  }`}
+                >
+                  <span className="min-w-0 truncate">
+                    {item.document_no} · {item.process_name}
+                  </span>
+                  <span className="shrink-0 text-xs text-slate-500">
+                    {STATUS_LABEL[item.status] ?? item.status}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <Pagination
+          current={docPager.page}
+          pageSize={docPager.pageSize}
+          total={docPager.total}
+          onPageChange={docPager.setPage}
+          onPageSizeChange={docPager.setPageSize}
+        />
+      </section>
 
       {workspace.error ? <p className="rounded-xl bg-rose-50 px-3 py-2 text-sm text-rose-700">{workspace.error}</p> : null}
       {workspace.message ? <p className="rounded-xl bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{workspace.message}</p> : null}

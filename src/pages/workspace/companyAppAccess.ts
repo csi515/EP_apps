@@ -1,13 +1,15 @@
-import { isOrgAdmin } from '@/core/auth/permissionsRole';
+/**
+ * 사내 앱 접근 평가.
+ *
+ * 세 개념 (혼동 금지):
+ * 1. 직급(organization_roles) — 템플릿 ACL·roles:assign 등
+ * 2. 담당(duty) — feature/직급의 manage 키; 해당 앱 진입도 함의
+ * 3. 앱 이용(company_app:*) — 런처·라우트 entitlement
+ *
+ * org_admin·openToAllMembers(training/sop_risk)는 멤버면 게이트 통과.
+ */
+import { isOmnipotentOrgRole } from '@/core/auth/permissionsRole';
 import {
-  canAccessRndPortal,
-  canManageOfficeSupplyRequest,
-  canManageResourceCatalog,
-  canManageRiskAssessments,
-  canManageShuttleRoutes,
-  canManageSupplyRestock,
-  canManageTrainingAck,
-  canManageVolunteer,
   getCallerEffectivePermissions,
   normalizeRolePermissions,
   type AccessMember,
@@ -15,6 +17,7 @@ import {
 import { FEATURE_OPTION_I18N } from '@/core/i18n/epAppsMessages';
 import {
   isPublishedCompanyAppHiddenFromLauncher,
+  isPublishedCompanyAppOpenToAllMembers,
   type PublishedCompanyAppId,
 } from './publishedCompanyApps';
 
@@ -35,8 +38,7 @@ export const COMPANY_APP_LEGACY_MANAGER_FEATURE_KEYS: Partial<
   shuttle: 'shuttle:manage',
   office_supply: 'office_supply_request:manage',
   supply_restock: 'supply_restock:manage',
-  training: 'training_ack:manage',
-  sop_risk: 'safety:manage',
+  // training / sop_risk: 별도 담당 권한 없음(전원 관리)
 };
 
 /** @deprecated UI는 FEATURE_OPTION_I18N + translate 사용. 폴백/레거시 표시용 */
@@ -57,8 +59,6 @@ export const COMPANY_APP_ACCESS_LABELS: Record<string, string> = {
   'shuttle:manage': '통근셔틀 담당',
   'office_supply_request:manage': '사무용품 담당',
   'supply_restock:manage': '소모품 안전재고 담당',
-  'training_ack:manage': '교육관리 담당',
-  'safety:manage': '현장 안전/SOP 담당',
 };
 
 export type CompanyAppFeatureAssignmentOption = {
@@ -107,7 +107,7 @@ export const COMPANY_APP_FEATURE_ASSIGNMENT_OPTIONS: readonly CompanyAppFeatureA
     buildOption(
       companyAppAccessFeatureKey('mbo'),
       'MBO 앱 이용',
-      'MBO 앱 개별 허용·차단. 미설정 시 조직 멤버에게 런처가 열린다.',
+      'MBO 앱 런처·진입. 명시 허용된 멤버만 이용할 수 있습니다.',
       'mbo'
     ),
     buildOption(
@@ -172,14 +172,14 @@ export const COMPANY_APP_FEATURE_ASSIGNMENT_OPTIONS: readonly CompanyAppFeatureA
       '소모품 안전재고 담당',
       '안전재고 품목·간이 발주·구매요청 관리'
     ),
-    buildOption('training_ack:manage', '교육관리 담당', '교육 작성·배정·이수 로그 관리'),
-    buildOption('safety:manage', '현장 안전/SOP 담당', '위험성평가 및 작업표준 관리'),
   ] as const;
 
-/** 앱 이용(company_app:*) 권한만 — 일괄 배정 UI용 (숨김 앱 제외) */
+/** 앱 이용(company_app:*) 권한만 — 일괄 배정 UI용 (숨김·전원 오픈 앱 제외) */
 export const COMPANY_APP_USAGE_ASSIGNMENT_OPTIONS = COMPANY_APP_FEATURE_ASSIGNMENT_OPTIONS.filter(
   (opt): opt is CompanyAppFeatureAssignmentOption & { appId: PublishedCompanyAppId } =>
-    Boolean(opt.appId) && !isPublishedCompanyAppHiddenFromLauncher(opt.appId!),
+    Boolean(opt.appId) &&
+    !isPublishedCompanyAppHiddenFromLauncher(opt.appId!) &&
+    !isPublishedCompanyAppOpenToAllMembers(opt.appId!),
 );
 
 /** 회원 배정 UI용 — 숨김 앱(company_app:*)·관련 담당 키 제외 */
@@ -192,12 +192,18 @@ export function listVisibleCompanyAppFeatureAssignmentOptions(): readonly Compan
   );
   return COMPANY_APP_FEATURE_ASSIGNMENT_OPTIONS.filter((opt) => {
     if (opt.appId && isPublishedCompanyAppHiddenFromLauncher(opt.appId)) return false;
+    if (opt.appId && isPublishedCompanyAppOpenToAllMembers(opt.appId)) return false;
     if (hiddenManagerKeys.has(opt.key)) return false;
     if (researchHidden && (opt.key === 'research:write' || opt.key === 'research:gate:decide')) {
       return false;
     }
     return true;
   });
+}
+
+/** 담당 직무(앱 이용 company_app:* 제외) 배정 옵션 */
+export function listVisibleCompanyAppDutyAssignmentOptions(): readonly CompanyAppFeatureAssignmentOption[] {
+  return listVisibleCompanyAppFeatureAssignmentOptions().filter((opt) => !opt.appId);
 }
 
 export type CompanyAppAccessInput = AccessMember & {
@@ -217,110 +223,75 @@ export function getMemberFeatureTriState(
   return featurePermissions[key] ? 'granted' : 'denied';
 }
 
-function resolveMemberFeatureAccess(
+/** 담당 직무 키로 앱 이용이 허용되는지 (feature_permissions + 직급 권한) */
+function dutyKeyGrantsCompanyApp(
   appId: PublishedCompanyAppId,
-  featurePermissions: Record<string, boolean> | null | undefined
-): FeatureTriState {
-  const primary = getMemberFeatureTriState(
-    companyAppAccessFeatureKey(appId),
-    featurePermissions
-  );
-  if (primary !== 'unset') return primary;
-
+  input: CompanyAppAccessInput
+): boolean {
   const legacyKey = COMPANY_APP_LEGACY_MANAGER_FEATURE_KEYS[appId];
-  if (!legacyKey) return 'unset';
-  return getMemberFeatureTriState(legacyKey, featurePermissions);
-}
-
-function roleGrantsCompanyApp(appId: PublishedCompanyAppId, member: AccessMember): boolean {
+  if (!legacyKey) return false;
+  const member: AccessMember = {
+    role: input.role,
+    customRole: input.customRole,
+    permissions: input.permissions ?? input.customRole?.permissions ?? null,
+    feature_permissions: input.feature_permissions ?? null,
+  };
   const effective = getCallerEffectivePermissions(member);
-
-  switch (appId) {
-    case 'research':
-      return canAccessRndPortal(member);
-    case 'mbo':
-      // 조직 멤버면 런처에 노출. 세부 데이터 권한은 MBO 화면에서 별도 검사.
-      return Boolean(effective['mbo:goals:read']) || true;
-    case 'resources':
-      return (
-        canManageResourceCatalog(member) ||
-        Boolean(effective.booking || effective.seat_room || effective.rental_equipment)
-      );
-    case 'shuttle':
-      return canManageShuttleRoutes(member) || true;
-    case 'sop_risk':
-      // 조직 멤버는 조회·부서 공동편집, 관리 권한은 문서 ACL에서 추가 적용
-      return canManageRiskAssessments(member) || true;
-    case 'grievances':
-      return Boolean(effective.grievances_manage || effective['feedbacks:read_all']);
-    case 'volunteer':
-      return canManageVolunteer(member) || true;
-    case 'office_supply':
-      return canManageOfficeSupplyRequest(member) || true;
-    case 'supply_restock':
-      return canManageSupplyRestock(member) || true;
-    case 'training':
-      return canManageTrainingAck(member) || true;
-    case 'app_access':
-      return true;
-    default:
-      return false;
-  }
+  return effective[legacyKey] === true;
 }
 
 export type AppPermissionEffectiveState = 'granted' | 'denied' | 'role' | 'unset';
 
 /**
  * UI용 앱 권한 유효 상태.
- * granted = 개별 부여, denied = 명시 차단, role = 직급/담당으로 허용, unset = 미설정·불가
+ * granted = company_app 개별 부여, denied = 명시 차단,
+ * role = 담당 직무로 허용, unset = 미허용
  */
 export function describeAppPermissionEffectiveState(
   appId: PublishedCompanyAppId,
   input: CompanyAppAccessInput | null | undefined
 ): AppPermissionEffectiveState {
   if (!input) return 'unset';
-  if (isOrgAdmin(input.role)) return 'granted';
+  if (isOmnipotentOrgRole(input.role)) return 'granted';
+  if (isPublishedCompanyAppHiddenFromLauncher(appId)) return 'unset';
+  if (appId === 'org_admin') return 'granted';
+  if (isPublishedCompanyAppOpenToAllMembers(appId)) return 'granted';
 
-  const featureState = resolveMemberFeatureAccess(appId, input.feature_permissions);
-  if (featureState === 'granted') return 'granted';
-  if (featureState === 'denied') return 'denied';
-
-  const member: AccessMember = {
-    role: input.role,
-    customRole: input.customRole,
-    permissions: input.permissions ?? input.customRole?.permissions ?? null,
-  };
-  if (roleGrantsCompanyApp(appId, member)) return 'role';
+  const primary = getMemberFeatureTriState(
+    companyAppAccessFeatureKey(appId),
+    input.feature_permissions
+  );
+  if (primary === 'granted') return 'granted';
+  // 레거시 false는 미허용과 동일 — 담당 직무 함의를 막지 않음
+  if (dutyKeyGrantsCompanyApp(appId, input)) return 'role';
+  if (primary === 'denied') return 'denied';
   return 'unset';
 }
 
 /**
  * 사내 게시 앱 런처·라우트 진입 가능 여부.
- * - owner/admin/manager/director 등 조직 관리자: capability만 충족하면 전 앱 표시
- * - 그 외: 멤버 feature_permissions(명시 거부) 또는 직급 위임
+ * - owner/director/admin/super_admin: 전 앱(숨김 앱 제외)
+ * - org_admin·openToAllMembers(training/sop_risk): 조직 멤버면 허용
+ * - 그 외: company_app:* 명시 부여, 또는 해당 앱 담당 직무 키
+ * - 미설정·레거시 false 후 담당 직무가 없으면 진입 불가
  */
 export function canAccessCompanyApp(
   appId: PublishedCompanyAppId,
   input: CompanyAppAccessInput | null | undefined
 ): boolean {
   if (!input) return false;
-  // 추후 개발 예정 등으로 런처 비활성된 앱
   if (isPublishedCompanyAppHiddenFromLauncher(appId)) return false;
-  // 앱 권한 앱: 로그인 멤버면 항상 진입 (직원 읽기 / 관리자 배정)
-  if (appId === 'app_access') return true;
-  if (isOrgAdmin(input.role)) return true;
+  if (appId === 'org_admin') return true;
+  if (isPublishedCompanyAppOpenToAllMembers(appId)) return true;
+  if (isOmnipotentOrgRole(input.role)) return true;
 
-  const member: AccessMember = {
-    role: input.role,
-    customRole: input.customRole,
-    permissions: input.permissions ?? input.customRole?.permissions ?? null,
-  };
-
-  const featureState = resolveMemberFeatureAccess(appId, input.feature_permissions);
-  if (featureState === 'granted') return true;
-  if (featureState === 'denied') return false;
-
-  return roleGrantsCompanyApp(appId, member);
+  const primary = getMemberFeatureTriState(
+    companyAppAccessFeatureKey(appId),
+    input.feature_permissions
+  );
+  if (primary === 'granted') return true;
+  // 레거시 company_app:* false 는 duty 함의를 막지 않음(unset과 동일)
+  return dutyKeyGrantsCompanyApp(appId, input);
 }
 
 export function countGrantedCompanyAppUsage(
@@ -329,6 +300,29 @@ export function countGrantedCompanyAppUsage(
   return COMPANY_APP_USAGE_ASSIGNMENT_OPTIONS.filter((opt) =>
     Boolean(featurePermissions?.[opt.key])
   ).length;
+}
+
+/** 로컬 feature_permissions 갱신 — 허용=true, 미허용=키 삭제 */
+export function patchFeaturePermissionMap(
+  featurePermissions: Record<string, boolean> | null | undefined,
+  key: string,
+  enabled: boolean
+): Record<string, boolean> {
+  const next = { ...(featurePermissions || {}) };
+  if (enabled) {
+    next[key] = true;
+  } else {
+    delete next[key];
+  }
+  return next;
+}
+
+/** 키가 명시 허용(true)인지 — 미설정·차단은 모두 미허용 */
+export function isFeaturePermissionGranted(
+  featurePermissions: Record<string, boolean> | null | undefined,
+  key: string
+): boolean {
+  return getMemberFeatureTriState(key, featurePermissions) === 'granted';
 }
 
 export function buildCompanyAppAccessInputFromStorageUser(
@@ -344,5 +338,22 @@ export function buildCompanyAppAccessInputFromStorageUser(
     customRole: activeUser.customRole ?? null,
     permissions: normalizeRolePermissions(activeUser.customRole?.permissions ?? null),
     feature_permissions: activeUser.feature_permissions ?? null,
+  };
+}
+
+/** 멤버 디렉터리 행 + 직급 템플릿으로 접근 판정 입력 구성 */
+export function buildCompanyAppAccessInputForMember(
+  member: {
+    role?: string | null;
+    feature_permissions?: Record<string, boolean> | null;
+  },
+  rolePermissions?: Record<string, boolean> | null
+): CompanyAppAccessInput {
+  const normalized = normalizeRolePermissions(rolePermissions ?? null);
+  return {
+    role: member.role ?? null,
+    customRole: normalized ? { permissions: normalized } : null,
+    permissions: normalized,
+    feature_permissions: member.feature_permissions ?? null,
   };
 }

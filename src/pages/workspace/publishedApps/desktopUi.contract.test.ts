@@ -24,7 +24,7 @@ const CAPABILITY_ROOTS: Record<string, readonly string[]> = {
   office_supply: ['src/capabilities/office_supply_request/ui'],
   supply_restock: ['src/capabilities/supply_restock/ui'],
   training: ['src/capabilities/training_ack/ui'],
-  app_access: [
+  org_admin: [
     'src/pages/workspace/WorkspaceStaffAccessPage.tsx',
     'src/pages/workspace/staffAccess',
   ],

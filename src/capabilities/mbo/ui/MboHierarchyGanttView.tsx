@@ -1,7 +1,9 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Button } from '@/shared/components/ui/Button';
 import { EmptyState } from '@/shared/components/ui/EmptyState';
 import { FORM_CONTROL_CLASS } from '@/shared/components/ui/FormField';
+import { Pagination } from '@/shared/components/ui/Pagination';
+import { useClientPagination } from '@/shared/hooks/useClientPagination';
 import type { HierarchyGanttRow } from '../domain/mboGanttHierarchyEngine';
 import { buildMboFrappeGanttTasks } from '../domain/mboFrappeGanttTasks';
 import {
@@ -72,9 +74,27 @@ export function MboHierarchyGanttView({
     [rows, normalizedRange],
   );
 
+  const {
+    page: ganttPage,
+    pageSize: ganttPageSize,
+    total: ganttTotal,
+    pagedItems: pagedGanttRows,
+    setPage: setGanttPage,
+    setPageSize: setGanttPageSize,
+  } = useClientPagination(filteredRows, 50);
+
+  useEffect(() => {
+    setGanttPage(1);
+  }, [
+    normalizedRange.startDate,
+    normalizedRange.endDate,
+    rows.length,
+    setGanttPage,
+  ]);
+
   const tasks = useMemo(
-    () => buildMboFrappeGanttTasks(filteredRows, normalizedRange),
-    [filteredRows, normalizedRange],
+    () => buildMboFrappeGanttTasks(pagedGanttRows, normalizedRange),
+    [pagedGanttRows, normalizedRange],
   );
 
   const openProject = (projectId: string) => {
@@ -185,17 +205,26 @@ export function MboHierarchyGanttView({
           )}
         </div>
       ) : (
-        <MboFrappeGanttChart
-          tasks={tasks}
-          visibleRange={normalizedRange}
-          scheduleEditable={scheduleEditable}
-          editableProjectIds={editableProjectIds}
-          onOpenProject={openProject}
-          onOpenObjective={(id) => onOpenObjectiveDetail?.(id)}
-          onProjectScheduleChange={(projectId, range) => {
-            void onScheduleChange?.(projectId, range);
-          }}
-        />
+        <div className="space-y-2">
+          <MboFrappeGanttChart
+            tasks={tasks}
+            visibleRange={normalizedRange}
+            scheduleEditable={scheduleEditable}
+            editableProjectIds={editableProjectIds}
+            onOpenProject={openProject}
+            onOpenObjective={(id) => onOpenObjectiveDetail?.(id)}
+            onProjectScheduleChange={(projectId, range) => {
+              void onScheduleChange?.(projectId, range);
+            }}
+          />
+          <Pagination
+            current={ganttPage}
+            pageSize={ganttPageSize}
+            total={ganttTotal}
+            onPageChange={setGanttPage}
+            onPageSizeChange={setGanttPageSize}
+          />
+        </div>
       )}
 
     </div>

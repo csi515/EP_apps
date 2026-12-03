@@ -1,5 +1,7 @@
 /** 사내 봉사활동 게시·정원·참여 순수 검증 */
 
+import { isOmnipotentOrgRole } from '@/core/auth/permissionsRole';
+
 export type MemberWithRole = {
   role?: string | null;
   permissions?: Record<string, boolean> | null;
@@ -28,7 +30,7 @@ export type VolunteerActivity = {
 };
 
 export function canManageVolunteerActivity(member: MemberWithRole): boolean {
-  if (member.role === 'owner' || member.role === 'admin') return true;
+  if (isOmnipotentOrgRole(member.role)) return true;
   const perms = member.permissions ?? {};
   return perms['volunteer:manage'] === true;
 }

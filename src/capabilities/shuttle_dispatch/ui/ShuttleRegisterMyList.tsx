@@ -1,5 +1,5 @@
 import React from 'react';
-import { Button } from '@/shared/components/ui/Button';
+import { Badge, Button, EmptyState } from '@/shared/components/ui';
 import {
   shuttleDirectionLabel,
   type ShuttleRegistrationRow,
@@ -34,7 +34,9 @@ export const ShuttleRegisterMyList: React.FC<Props> = ({
       등록된 노선을 선택해 수정하거나 이용을 중지할 수 있습니다.
     </p>
     {registrations.length === 0 ? (
-      <p className="mt-3 text-sm text-slate-400">아직 등록한 노선이 없습니다.</p>
+      <div className="mt-3">
+        <EmptyState title="아직 등록한 노선이 없습니다." className="border-dashed" />
+      </div>
     ) : (
       <ul className="mt-3 space-y-2">
         {registrations.map((reg) => {
@@ -58,9 +60,11 @@ export const ShuttleRegisterMyList: React.FC<Props> = ({
                       </span>
                     ) : null}
                   </p>
-                  <p className="mt-0.5 text-xs text-slate-600">
-                    {reg.is_active ? '이용 중' : '이용 중지'}
-                    {route?.departure_time ? ` · 출발 ${route.departure_time.slice(0, 5)}` : ''}
+                  <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-slate-600">
+                    <Badge variant={reg.is_active ? 'success' : 'neutral'} size="sm">
+                      {reg.is_active ? '이용 중' : '이용 중지'}
+                    </Badge>
+                    {route?.departure_time ? `출발 ${route.departure_time.slice(0, 5)}` : ''}
                   </p>
                 </div>
                 <div className="flex shrink-0 gap-2">

@@ -1,4 +1,6 @@
 import React, { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useTranslate } from '@refinedev/core';
 import { ArrowLeft, KeyRound, Shield, User } from 'lucide-react';
 import { PageHeader } from '@/shared/components';
 import { Button, SettingsCard } from '@/shared/components/ui';
@@ -8,6 +10,7 @@ import { useOptionalOrganization } from '@/core/organizations/OrganizationProvid
 import { getRoleLabel } from '@/core/organizations/services/organizationService';
 import { listEnabledPermissionLabels } from '@/domain/permissionCatalog';
 import { PasswordChangeCard } from './PasswordChangeCard';
+import { ORG_ADMIN_MY } from '@/pages/workspace/staffAccess/staffAccessNav';
 
 import { COMPANY_APP_ACCESS_LABELS } from '@/pages/workspace/companyAppAccess';
 
@@ -15,6 +18,7 @@ const FEATURE_PERMISSION_LABELS: Record<string, string> = COMPANY_APP_ACCESS_LAB
 
 /** 로그인 사용자 공통 계정 관리 (프로필·비밀번호·법적 고지) */
 export const MyAccountView: React.FC = () => {
+  const translate = useTranslate();
   const [showPasswordChange, setShowPasswordChange] = useState(false);
   const activeUser = useActiveUser();
   const org = useOptionalOrganization();
@@ -134,6 +138,13 @@ export const MyAccountView: React.FC = () => {
             표시할 개별 권한이 없습니다. 기본 직급 권한으로 이용 중입니다.
           </p>
         )}
+        <Link
+          to={ORG_ADMIN_MY}
+          className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-indigo-700 underline-offset-2 hover:underline"
+          data-testid="account-org-admin-my-link"
+        >
+          {translate('ep.staffAccess.switchToMine')}
+        </Link>
       </SettingsCard>
 
       <Button

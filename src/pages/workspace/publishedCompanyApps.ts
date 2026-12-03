@@ -13,7 +13,7 @@ export type PublishedCompanyAppId =
   | 'office_supply'
   | 'supply_restock'
   | 'training'
-  | 'app_access';
+  | 'org_admin';
 
 export type PublishedCompanyApp = {
   id: PublishedCompanyAppId;
@@ -31,6 +31,11 @@ export type PublishedCompanyApp = {
    * 카탈로그 id는 유지(추후 재활성화).
    */
   hiddenFromLauncher?: boolean;
+  /**
+   * true면 조직 멤버에게 런처·게이트 항상 허용(company_app 배정 불필요).
+   * 배정 UI·listAssignable 대상에서 제외한다.
+   */
+  openToAllMembers?: boolean;
 };
 
 export const PUBLISHED_COMPANY_APPS: readonly PublishedCompanyApp[] = [
@@ -92,6 +97,7 @@ export const PUBLISHED_COMPANY_APPS: readonly PublishedCompanyApp[] = [
       'src/capabilities/sop_risk_assessment/components/SopPendingApprovalStrip.tsx',
       'src/capabilities/sop_risk_assessment/components/ApprovalActionModal.tsx',
     ],
+    openToAllMembers: true,
   },
   {
     id: 'grievances',
@@ -148,11 +154,12 @@ export const PUBLISHED_COMPANY_APPS: readonly PublishedCompanyApp[] = [
       'src/capabilities/training_ack/ui/TrainingMyView.tsx',
       'src/capabilities/training_ack/ui/TrainingManagePage.tsx',
     ],
+    openToAllMembers: true,
   },
   {
-    id: 'app_access',
-    label: '앱 권한',
-    path: '/workspace/app-access',
+    id: 'org_admin',
+    label: '조직 관리',
+    path: '/workspace/org-admin',
     capabilities: ['approval_workflow'],
     pageRel: 'src/pages/workspace/WorkspaceStaffAccessPage.tsx',
     errorSurfaceRels: [
@@ -162,16 +169,22 @@ export const PUBLISHED_COMPANY_APPS: readonly PublishedCompanyApp[] = [
   },
 ] as const;
 
-/** 런처에 노출하는 게시 앱 (숨김·앱 권한 앱 제외) */
+/** 런처에 노출하는 게시 앱 (숨김·조직 관리 앱 제외 — 조직 관리는 런처에서 별도 타일) */
 export function listLauncherPublishedApps(): readonly PublishedCompanyApp[] {
   return PUBLISHED_COMPANY_APPS.filter(
-    (app) => app.id !== 'app_access' && !app.hiddenFromLauncher,
+    (app) => app.id !== 'org_admin' && !app.hiddenFromLauncher,
   );
 }
 
-/** 런처 배정·내 권한 그리드 대상 (앱 권한 앱·숨김 앱 제외) */
+/** 런처 배정·내 권한 그리드 대상 (조직 관리·전원 오픈·숨김 앱 제외) */
 export function listAssignablePublishedApps(): readonly PublishedCompanyApp[] {
-  return listLauncherPublishedApps();
+  return listLauncherPublishedApps().filter((app) => !app.openToAllMembers);
+}
+
+export function isPublishedCompanyAppOpenToAllMembers(
+  id: PublishedCompanyAppId,
+): boolean {
+  return Boolean(getPublishedCompanyApp(id).openToAllMembers);
 }
 
 export function getPublishedCompanyApp(id: PublishedCompanyAppId): PublishedCompanyApp {

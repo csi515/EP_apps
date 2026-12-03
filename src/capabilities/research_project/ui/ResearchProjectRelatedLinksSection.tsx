@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { ExternalLink, Link2, Plus, Trash2 } from 'lucide-react';
+import { Pagination } from '@/shared/components/ui/Pagination';
+import { useClientPagination } from '@/shared/hooks/useClientPagination';
 import { validateHttpUrl, type ResearchProjectLink } from '../domain/researchProjectEngine';
 import { showToast } from '@/shared/feedback/uiFeedback';
 import { RESEARCH_COPY } from './researchUiCopy';
@@ -19,6 +21,14 @@ export const ResearchProjectRelatedLinksSection: React.FC<Props> = ({
   const [title, setTitle] = useState('');
   const [url, setUrl] = useState('');
   const [saving, setSaving] = useState(false);
+  const {
+    page,
+    pageSize,
+    total,
+    pagedItems,
+    setPage,
+    setPageSize,
+  } = useClientPagination(links, 20);
 
   const handleAdd = async () => {
     if (!onAdd) return;
@@ -106,7 +116,7 @@ export const ResearchProjectRelatedLinksSection: React.FC<Props> = ({
       ) : null}
 
       <ul className="space-y-2 text-sm text-slate-600">
-        {links.map((link) => (
+        {pagedItems.map((link) => (
           <li
             key={link.id}
             className="flex items-center justify-between gap-2 rounded-lg border border-slate-100 bg-slate-50/50 p-2.5"
@@ -136,6 +146,15 @@ export const ResearchProjectRelatedLinksSection: React.FC<Props> = ({
           <li className="py-2 text-xs text-slate-400">{RESEARCH_COPY.relatedLinksEmpty}</li>
         ) : null}
       </ul>
+      {links.length > 0 ? (
+        <Pagination
+          current={page}
+          pageSize={pageSize}
+          total={total}
+          onPageChange={setPage}
+          onPageSizeChange={setPageSize}
+        />
+      ) : null}
     </section>
   );
 };

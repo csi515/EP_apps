@@ -15,6 +15,7 @@ import {
 import { readDocumentBody, type OrgMemberOption } from '../domain/sopStepDocument';
 import type { ApprovalStepState } from '../domain/approvalEngine';
 import { userFacingErrorMessage } from '@/shared/errors/userFacingError';
+import { Button } from '@/shared/components/ui/Button';
 
 type Identity = { id?: string };
 
@@ -95,26 +96,28 @@ export const SopPendingApprovalStrip: React.FC = () => {
                   </p>
                 </div>
                 <div className="flex gap-2">
-                  <button
+                  <Button
                     type="button"
-                    className="h-11 rounded-xl bg-emerald-700 px-3 text-sm font-bold text-white"
+                    variant="success"
+                    size="sm"
                     onClick={() => {
                       setSelected(line);
                       setMode('approve');
                     }}
                   >
                     {line.step_order === 2 ? '검토' : '승인'}
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     type="button"
-                    className="h-11 rounded-xl bg-rose-700 px-3 text-sm font-bold text-white"
+                    variant="destructive"
+                    size="sm"
                     onClick={() => {
                       setSelected(line);
                       setMode('reject');
                     }}
                   >
                     반려
-                  </button>
+                  </Button>
                 </div>
               </div>
               <DocumentApprovalStepper steps={stepsByDoc[line.assessment_id] ?? [toStep(line)]} />

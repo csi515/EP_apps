@@ -1,5 +1,6 @@
 import React, { useState, ReactNode } from 'react';
 import { Lightbulb, ChevronDown, ChevronUp, CheckCircle2, ArrowRight } from 'lucide-react';
+import { Button } from './Button';
 
 export interface EmptyStateGuideStep {
   stepNumber?: number;
@@ -73,28 +74,24 @@ export const EmptyStateHero: React.FC<EmptyStateHeroProps> = ({
             (React.isValidElement(action) ? (
               action
             ) : typeof action === 'object' && 'label' in action ? (
-              <button
+              <Button
                 type="button"
+                variant="primary"
+                leftIcon={action.icon}
+                rightIcon={<ArrowRight className="w-4 h-4" />}
                 onClick={action.onClick}
-                className="inline-flex items-center gap-2 px-5 py-2.5 min-h-[44px] bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold rounded-xl shadow-xs transition-colors"
               >
-                {action.icon}
-                <span>{action.label}</span>
-                <ArrowRight className="w-4 h-4 ml-0.5" />
-              </button>
+                {action.label}
+              </Button>
             ) : null)}
 
           {secondaryAction &&
             (React.isValidElement(secondaryAction) ? (
               secondaryAction
             ) : typeof secondaryAction === 'object' && 'label' in secondaryAction ? (
-              <button
-                type="button"
-                onClick={secondaryAction.onClick}
-                className="inline-flex items-center px-4 py-2.5 min-h-[44px] bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold rounded-xl transition-colors"
-              >
+              <Button type="button" variant="outline" onClick={secondaryAction.onClick}>
                 {secondaryAction.label}
-              </button>
+              </Button>
             ) : null)}
         </div>
       )}

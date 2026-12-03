@@ -21,7 +21,7 @@ import {
 } from '../officeSupplyRequestService';
 import { useOfficeSupplyManageAccess } from './OfficeSupplyAccessGate';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
-import { Button } from '@/shared/components/ui/Button';
+import { Badge, Button, EmptyState, PageHeader } from '@/shared/components/ui';
 import { Input } from '@/shared/components/ui/Input';
 import { PageListSkeleton } from '@/shared/components/ui/Skeleton';
 import { ContentFadeIn } from '@/shared/components/ui/ContentFadeIn';
@@ -122,41 +122,42 @@ export const OfficeSupplyMyView: React.FC = () => {
 
   return (
     <WorkPageFrame width="form" progressActive={loading}>
-      <header>
-        <h1 className="text-xl font-semibold text-slate-900">사무용품 신청</h1>
-        <p className="mt-1 text-sm text-slate-500">월별 구매 희망 품목과 수량을 입력하세요.</p>
-      </header>
-
-      <div className="flex items-center gap-2">
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => setYearMonth((ym) => shiftYearMonth(ym, -1))}
-        >
-          이전 달
-        </Button>
-        <span className="min-w-[7rem] text-center text-base font-semibold text-slate-900">
-          {yearMonth}
-        </span>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => setYearMonth((ym) => shiftYearMonth(ym, 1))}
-        >
-          다음 달
-        </Button>
-      </div>
+      <PageHeader
+        title="사무용품 신청"
+        description="월별 구매 희망 품목과 수량을 입력하세요."
+        actions={
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setYearMonth((ym) => shiftYearMonth(ym, -1))}
+            >
+              이전 달
+            </Button>
+            <span className="min-w-[7rem] text-center text-sm font-semibold text-slate-900">
+              {yearMonth}
+            </span>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setYearMonth((ym) => shiftYearMonth(ym, 1))}
+            >
+              다음 달
+            </Button>
+          </div>
+        }
+      />
 
       {!campaign ? (
         <div
           role="status"
-          className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950"
+          className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800"
         >
           해당 월 신청 캠페인이 아직 열리지 않았습니다.
           {canManage ? (
             <>
               {' '}
-              <Link to="/workspace/office-supply/manage" className="font-semibold underline">
+              <Link to="/workspace/office-supply/manage" className="font-semibold text-indigo-700 underline">
                 취합 화면
               </Link>
               에서 마감일과 함께 열어 주세요.
@@ -166,10 +167,14 @@ export const OfficeSupplyMyView: React.FC = () => {
       ) : !writable ? (
         <div
           role="status"
-          className="rounded-xl border border-slate-300 bg-slate-100 px-4 py-3 text-sm text-slate-800"
+          className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-800"
         >
-          <p className="font-semibold">마감됨</p>
-          <p className="mt-1">{lockReason}</p>
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge variant="neutral" size="sm">
+              마감됨
+            </Badge>
+            <span>{lockReason}</span>
+          </div>
           <p className="mt-1 text-slate-600">
             마감일시:{' '}
             {new Date(campaign.deadlineAt).toLocaleString('ko-KR', {
@@ -181,13 +186,20 @@ export const OfficeSupplyMyView: React.FC = () => {
       ) : (
         <div
           role="status"
-          className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-950"
+          className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-800"
         >
-          신청 가능 · 마감{' '}
-          {new Date(campaign.deadlineAt).toLocaleString('ko-KR', {
-            dateStyle: 'medium',
-            timeStyle: 'short',
-          })}
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge variant="success" size="sm">
+              신청 가능
+            </Badge>
+            <span>
+              마감{' '}
+              {new Date(campaign.deadlineAt).toLocaleString('ko-KR', {
+                dateStyle: 'medium',
+                timeStyle: 'short',
+              })}
+            </span>
+          </div>
         </div>
       )}
 
@@ -196,7 +208,7 @@ export const OfficeSupplyMyView: React.FC = () => {
       ) : (
         <ContentFadeIn motionKey={yearMonth}>
           {catalog.length === 0 ? (
-            <p className="text-sm text-slate-500">구매 가능 품목이 없습니다.</p>
+            <EmptyState title="구매 가능 품목이 없습니다." />
           ) : (
             <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
               {catalog.map((item) => (
@@ -243,20 +255,21 @@ export const OfficeSupplyMyView: React.FC = () => {
           <span className="font-semibold text-slate-900">
             {estimatedTotal.toLocaleString('ko-KR')}원
           </span>
-          {runtimeSettings.maxMonthlyBudgetPerUser != null ? (
-            <span className="ml-2 text-slate-500">
-              / 한도 {runtimeSettings.maxMonthlyBudgetPerUser.toLocaleString('ko-KR')}원
-            </span>
-          ) : null}
         </p>
-        <Button
-          variant="primary"
-          isLoading={saving}
-          disabled={!writable || !campaign}
-          onClick={() => void handleSave()}
-        >
-          {writable ? '신청 저장' : '마감됨'}
-        </Button>
+        {writable ? (
+          <Button
+            variant="primary"
+            isLoading={saving}
+            disabled={!campaign}
+            onClick={() => void handleSave()}
+          >
+            신청 저장
+          </Button>
+        ) : (
+          <Badge variant="neutral" size="md">
+            마감됨
+          </Badge>
+        )}
       </div>
     </WorkPageFrame>
   );

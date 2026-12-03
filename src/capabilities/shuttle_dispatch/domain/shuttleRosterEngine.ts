@@ -1,5 +1,7 @@
 /** 사내 통근 셔틀 노선·정류장·고정 명부 순수 검증·집계 */
 
+import { isOmnipotentOrgRole } from '@/core/auth/permissionsRole';
+
 export type ShuttleDirection = 'TO_WORK' | 'FROM_WORK';
 
 export type MemberWithRole = {
@@ -80,7 +82,7 @@ function parseMinutes(time: string | null | undefined): number | null {
 }
 
 export function canManageShuttle(member: MemberWithRole): boolean {
-  if (member.role === 'owner' || member.role === 'admin') return true;
+  if (isOmnipotentOrgRole(member.role)) return true;
   const perms = member.permissions ?? {};
   return (
     perms['shuttle:manage'] === true ||

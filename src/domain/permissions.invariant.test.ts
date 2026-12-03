@@ -8,11 +8,18 @@ import {
   canManageMemberRoles,
   canTransferOwnership,
   assertCanTransferOwnership,
+  filterAssignableRolesForCaller,
   filterByDepartmentScope,
   evaluateMemberAccess,
   canManageResourceCatalog,
+  canManageRiskAssessments,
+  canManageShuttleRoutes,
+  canManageTrainingAck,
+  canManageVolunteer,
   canReadAllFeedbacks,
+  buildAccessMemberFromActiveUser,
   evaluatePermission,
+  mergeManagePermissionFlags,
   normalizeRolePermissions,
   type AccessMember,
   type RolePermissionMap,
@@ -237,6 +244,18 @@ assert.throws(
   '총무팀 관리자의 미보유 권한 부여 시도 차단 필수'
 );
 
+{
+  const roles = [
+    { id: 'r1', permissions: { booking: true } as Record<string, boolean> },
+    { id: 'r2', permissions: { billing_invoices: true } as Record<string, boolean> },
+  ];
+  const filtered = filterAssignableRolesForCaller(gaManager, regularStaff, roles);
+  assert.equal(filtered.length, 1, '위임자는 보유 권한 이내 직급만');
+  assert.equal(filtered[0]?.id, 'r1');
+  const forOwner = filterAssignableRolesForCaller(ownerUser, regularStaff, roles);
+  assert.equal(forOwner.length, 2, '전권은 전체 직급');
+}
+
 // [케이스 5] 사업자 소유권 이전 기능은 제품에서 제거 — 항상 거절
 assert.equal(canTransferOwnership(ownerUser), false);
 assert.equal(canTransferOwnership(hrManagerWithTransfer), false);
@@ -267,6 +286,61 @@ const hrGrievance: AccessMember = {
 };
 assert.equal(canReadAllFeedbacks(hrGrievance), true, 'feedbacks:read_all alias enables inbox');
 assert.equal(canReadAllFeedbacks({ role: 'owner' }), true);
+assert.equal(canReadAllFeedbacks({ role: 'admin' }), true, 'admin omnipotent reads all grievances');
+assert.equal(
+  canReadAllFeedbacks({
+    role: 'staff',
+    feature_permissions: { grievances_manage: true },
+  }),
+  true,
+  'feature_permissions grievances_manage enables inbox'
+);
+assert.equal(
+  canManageShuttleRoutes({
+    role: 'staff',
+    feature_permissions: { 'shuttle:manage': true },
+  }),
+  true,
+  'feature_permissions shuttle:manage'
+);
+assert.equal(
+  canManageVolunteer({
+    role: 'staff',
+    feature_permissions: { 'volunteer:manage': true },
+  }),
+  true,
+  'feature_permissions volunteer:manage'
+);
+
+const mergedFromActive = buildAccessMemberFromActiveUser({
+  role: 'staff',
+  customRole: { permissions: { booking: true } },
+  feature_permissions: { 'shuttle:manage': true, grievances_manage: true },
+});
+assert.equal(
+  (mergedFromActive.permissions as Record<string, boolean>)['shuttle:manage'],
+  true
+);
+assert.equal(
+  mergeManagePermissionFlags({
+    feature_permissions: { grievances_manage: true },
+  })['feedbacks:read_all'],
+  true,
+  'grievances_manage syncs feedbacks:read_all'
+);
+
+assert.equal(
+  canManageTrainingAck({ role: 'staff' }),
+  true,
+  'training manage open to all members'
+);
+assert.equal(
+  canManageRiskAssessments({ role: 'staff' }),
+  true,
+  'SOP manage open to all members'
+);
+assert.equal(canManageTrainingAck({ role: null }), false);
+assert.equal(canManageRiskAssessments({}), false);
 
 const scopedMember: AccessMember = {
   role: 'staff',

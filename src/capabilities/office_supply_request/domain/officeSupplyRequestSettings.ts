@@ -15,7 +15,8 @@ export type OfficeSupplyRuntimeSettings = {
 
 const DEFAULTS: OfficeSupplyRuntimeSettings = {
   monthlyCutoffDay: 25,
-  maxMonthlyBudgetPerUser: 50000,
+  /** 한도 미적용 (조직이 명시 설정한 경우만 검사) */
+  maxMonthlyBudgetPerUser: null,
 };
 
 function asRecord(value: unknown): Record<string, unknown> | null {

@@ -111,7 +111,84 @@ export type AccessMember = {
   role?: string | null;
   permissions?: RolePermissionMap | Record<string, boolean> | string[] | null;
   customRole?: { permissions?: RolePermissionMap | Record<string, boolean> | string[] | null } | null;
+  /** 멤버별 직무 기능 권한(노경 담당·셔틀 게시 등) */
+  feature_permissions?: Record<string, boolean> | null;
 };
+
+type PermissionSource =
+  | RolePermissionMap
+  | Record<string, boolean>
+  | string[]
+  | null
+  | undefined;
+
+function collectTruePermissionKeys(
+  source: PermissionSource,
+  into: Record<string, boolean>
+): void {
+  if (!source) return;
+  if (Array.isArray(source)) {
+    for (const k of source) {
+      if (typeof k === 'string' && k) into[k] = true;
+    }
+    return;
+  }
+  if (typeof source === 'object') {
+    for (const [k, v] of Object.entries(source)) {
+      if (v === true) into[k] = true;
+    }
+  }
+}
+
+/**
+ * 직급 권한·멤버 feature_permissions 중 true 키를 하나로 병합.
+ * 게이트·엔진에 넘길 permissions 맵 생성용.
+ */
+export function mergeManagePermissionFlags(input: {
+  permissions?: PermissionSource;
+  customRolePermissions?: PermissionSource;
+  feature_permissions?: Record<string, boolean> | null | undefined;
+}): Record<string, boolean> {
+  const result: Record<string, boolean> = {};
+  collectTruePermissionKeys(input.permissions, result);
+  collectTruePermissionKeys(input.customRolePermissions, result);
+  collectTruePermissionKeys(input.feature_permissions ?? null, result);
+  if (result['members:manage']) result.members_manage = true;
+  if (result.members_manage) result['members:manage'] = true;
+  if (result['roles:assign']) result.roles_assign = true;
+  if (result.roles_assign) result['roles:assign'] = true;
+  if (result.grievances_manage) result['feedbacks:read_all'] = true;
+  if (result['feedbacks:read_all']) result.grievances_manage = true;
+  if (result['resources:manage']) result.resources_manage = true;
+  if (result.resources_manage) result['resources:manage'] = true;
+  return result;
+}
+
+/** ACTIVE_USER / 세션에서 AccessMember(+병합 permissions) 구성 */
+export function buildAccessMemberFromActiveUser(
+  active:
+    | {
+        role?: string | null;
+        permissions?: PermissionSource;
+        customRole?: { permissions?: PermissionSource } | null;
+        feature_permissions?: Record<string, boolean> | null;
+      }
+    | null
+    | undefined
+): AccessMember {
+  if (!active) return { role: null };
+  const merged = mergeManagePermissionFlags({
+    permissions: active.permissions,
+    customRolePermissions: active.customRole?.permissions,
+    feature_permissions: active.feature_permissions,
+  });
+  return {
+    role: active.role ?? null,
+    permissions: merged,
+    customRole: active.customRole ?? null,
+    feature_permissions: active.feature_permissions ?? null,
+  };
+}
 
 /** 누락 키는 false(또는 EMPTY 기본값)로 채운다. 구버전 및 신규 네임스페이스 호환. */
 export function normalizeRolePermissions(value: unknown): RolePermissionMap | null {
@@ -170,37 +247,11 @@ export function getCallerEffectivePermissions(caller: AccessMember): Record<stri
   if (isOmnipotentOrgRole(caller.role)) {
     return Object.fromEntries(ROLE_PERMISSION_KEYS.map((k) => [k, true]));
   }
-  const result: Record<string, boolean> = {};
-
-  const direct = caller.permissions;
-  if (direct) {
-    if (Array.isArray(direct)) {
-      for (const k of direct) result[k] = true;
-    } else if (typeof direct === 'object') {
-      for (const [k, v] of Object.entries(direct)) {
-        if (v === true) result[k] = true;
-      }
-    }
-  }
-
-  const custom = caller.customRole?.permissions;
-  if (custom) {
-    if (Array.isArray(custom)) {
-      for (const k of custom) result[k] = true;
-    } else if (typeof custom === 'object') {
-      for (const [k, v] of Object.entries(custom)) {
-        if (v === true) result[k] = true;
-      }
-    }
-  }
-
-  // members:manage <-> members_manage 동기화
-  if (result['members:manage']) result['members_manage'] = true;
-  if (result['members_manage']) result['members:manage'] = true;
-  if (result['roles:assign']) result['roles_assign'] = true;
-  if (result['roles_assign']) result['roles:assign'] = true;
-
-  return result;
+  return mergeManagePermissionFlags({
+    permissions: caller.permissions,
+    customRolePermissions: caller.customRole?.permissions,
+    feature_permissions: caller.feature_permissions,
+  });
 }
 
 /**
@@ -302,6 +353,21 @@ export function canAssignOrRevokeRole(
   } catch {
     return false;
   }
+}
+
+/**
+ * 호출자가 부여 가능한 직급만 남긴다.
+ * - 전권: 전부
+ * - 위임(roles:assign): 본인 보유 권한 이내 직급만
+ */
+export function filterAssignableRolesForCaller<T extends { permissions?: Record<string, boolean> | null }>(
+  callerMember: AccessMember,
+  targetMember: AccessMember,
+  roles: readonly T[]
+): T[] {
+  return roles.filter((role) =>
+    canAssignOrRevokeRole(callerMember, targetMember, role.permissions ?? null)
+  );
 }
 
 /**
@@ -421,13 +487,12 @@ export function canManageOfficeSupplyRequest(member: AccessMember): boolean {
   return effective['office_supply_request:manage'] === true;
 }
 
-/** 교육관리 작성·배정·이수 로그 위임 권한 */
+/**
+ * 교육관리 작성·배정·이수 로그.
+ * 별도 담당 권한 없음 — 조직 멤버면 전원 가능.
+ */
 export function canManageTrainingAck(member: AccessMember): boolean {
-  if (isOmnipotentOrgRole(member.role)) return true;
-  const flags = normalizeRolePermissions(member.customRole?.permissions ?? null);
-  if (flags?.['training_ack:manage']) return true;
-  const effective = getCallerEffectivePermissions(member);
-  return effective['training_ack:manage'] === true;
+  return Boolean(member.role);
 }
 
 /** 소모품 안전재고·간이 발주 위임 권한 */
@@ -439,13 +504,12 @@ export function canManageSupplyRestock(member: AccessMember): boolean {
   return effective['supply_restock:manage'] === true;
 }
 
-/** 현장 안전·SOP·위험성평가 위임 권한 */
+/**
+ * 현장 안전·SOP·위험성평가 관리.
+ * 별도 담당 권한 없음 — 조직 멤버면 전원 가능.
+ */
 export function canManageRiskAssessments(member: AccessMember): boolean {
-  if (isOmnipotentOrgRole(member.role)) return true;
-  const flags = normalizeRolePermissions(member.customRole?.permissions ?? null);
-  if (flags?.['safety:manage']) return true;
-  const effective = getCallerEffectivePermissions(member);
-  return effective['safety:manage'] === true;
+  return Boolean(member.role);
 }
 
 /** 연구소 통합 포털 진입 (과제 조회 view 와 분리) */
@@ -490,9 +554,8 @@ export function canDecideResearchGate(member: AccessMember): boolean {
 
 export function canReadAllFeedbacks(member: AccessMember): boolean {
   if (isOmnipotentOrgRole(member.role)) return true;
-  const flags = normalizeRolePermissions(member.customRole?.permissions ?? null);
-  if (!flags) return false;
-  return flags.grievances_manage || flags['feedbacks:read_all'];
+  const effective = getCallerEffectivePermissions(member);
+  return effective.grievances_manage === true || effective['feedbacks:read_all'] === true;
 }
 
 export function isNavTabAllowed(tab: string, member: AccessMember): boolean {
