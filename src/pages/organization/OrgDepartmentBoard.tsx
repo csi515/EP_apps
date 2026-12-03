@@ -97,6 +97,11 @@ export function OrgDepartmentBoard({
           <p className="text-[11px] font-medium text-slate-500">
             {ORG_CHART_COPY.memberCount(rows.length)}
           </p>
+          {canAssignRoles ? (
+            <p className="mt-1 max-w-md text-[11px] leading-snug text-slate-500">
+              {ORG_CHART_COPY.roleAclHint}
+            </p>
+          ) : null}
         </div>
         {canEditPlacement && onRequestDelete ? (
           <Button type="button" variant="destructive" size="sm" onClick={onRequestDelete}>

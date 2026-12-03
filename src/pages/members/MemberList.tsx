@@ -98,6 +98,8 @@ export function MemberList(): React.JSX.Element {
   const [search, setSearch] = useState('');
   const [provisionOpen, setProvisionOpen] = useState(false);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  /** 직급 부여 성공 후 앱 배정 CTA용 */
+  const [roleAssignSuccessMemberId, setRoleAssignSuccessMemberId] = useState<string | null>(null);
   const [roleAuditLogs, setRoleAuditLogs] = useState<AuditLog[]>([]);
 
   const [assignTarget, setAssignTarget] = useState<DynamicMemberRow | null>(null);
@@ -167,6 +169,7 @@ export function MemberList(): React.JSX.Element {
         selectedRoleId || null,
         assignReason.trim() || '총무/운영 위임 관리자 직급 부여'
       );
+      setRoleAssignSuccessMemberId(assignTarget.id);
       setSuccessMessage(`${memberDisplayLabel(assignTarget)} 님에게 직급이 부여되었습니다.`);
       setAssignTarget(null);
       setSelectedRoleId('');
@@ -275,8 +278,27 @@ export function MemberList(): React.JSX.Element {
           role="status"
           className="mt-4 rounded-2xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800"
         >
-          {successMessage}
-          <Button variant="ghost" size="sm" className="ml-2" onClick={() => setSuccessMessage(null)}>
+          <span>{successMessage}</span>
+          {roleAssignSuccessMemberId ? (
+            <Link
+              to={buildStaffAccessPath({
+                grantMode: 'apps',
+                memberId: roleAssignSuccessMemberId,
+              })}
+              className="ml-3 inline-flex min-h-11 items-center font-semibold text-indigo-800 underline-offset-2 hover:underline"
+            >
+              {translate('ep.members.roleAssign.appsCta')}
+            </Link>
+          ) : null}
+          <Button
+            variant="ghost"
+            size="sm"
+            className="ml-2"
+            onClick={() => {
+              setSuccessMessage(null);
+              setRoleAssignSuccessMemberId(null);
+            }}
+          >
             ×
           </Button>
         </div>

@@ -10,7 +10,10 @@ export const EP_APPS_MESSAGES_KO: Record<string, string> = {
     '「{{appName}}」은(는) 권한이 배정된 직원만 이용할 수 있습니다. 관리자에게 앱 이용 권한을 요청하세요.',
   'ep.access.denied.backHub': '사내 업무 앱으로',
   'ep.access.denied.manageMembers': '조직 관리에서 배정',
+  'ep.access.denied.notAssignable':
+    '이 앱은 개별 배정 대상이 아닙니다. 조직 관리 홈에서 다른 앱·담당을 확인하세요.',
   'ep.access.denied.rnd': '연구소 포털은 권한이 부여된 담당자만 이용할 수 있습니다.',
+  'ep.members.roleAssign.appsCta': '이어서 앱 이용 배정하기',
 
   // Org admin company app
   'ep.orgAdmin.title': '조직 관리',
@@ -46,6 +49,8 @@ export const EP_APPS_MESSAGES_KO: Record<string, string> = {
   'ep.staffAccess.bulk.actionAllow': '허용',
   'ep.staffAccess.bulk.actionClear': '미허용',
   'ep.staffAccess.row.allowToggle': '{{name}} — {{label}} 이용 허용',
+  'ep.staffAccess.row.viaRoleDuty': '직급/담당으로 이용',
+  'ep.staffAccess.row.toggleLockedHint': '직급·담당으로 이미 이용 가능합니다. 개별 앱 토글은 끌 수 없습니다.',
   'ep.staffAccess.mode.admin': '배정 모드',
   'ep.staffAccess.mode.mine': '내 런처 권한',
   'ep.staffAccess.switchToAdmin': '배정 모드로 전환',
@@ -264,7 +269,10 @@ export const EP_APPS_MESSAGES_EN: Record<string, string> = {
     '「{{appName}}」 is available only to staff with assigned access. Ask an admin for permission.',
   'ep.access.denied.backHub': 'Back to company apps',
   'ep.access.denied.manageMembers': 'Assign in Org admin',
+  'ep.access.denied.notAssignable':
+    'This app is not individually assignable. Open Org admin to review other apps and duties.',
   'ep.access.denied.rnd': 'R&D portal is limited to authorized staff.',
+  'ep.members.roleAssign.appsCta': 'Continue to app access assignment',
 
   'ep.orgAdmin.title': 'Org admin',
   'ep.orgAdmin.subtitle': 'Manage members, departments, ranks, and app access in one place.',
@@ -299,6 +307,9 @@ export const EP_APPS_MESSAGES_EN: Record<string, string> = {
   'ep.staffAccess.bulk.actionAllow': 'allowed',
   'ep.staffAccess.bulk.actionClear': 'cleared',
   'ep.staffAccess.row.allowToggle': '{{name}} — allow {{label}}',
+  'ep.staffAccess.row.viaRoleDuty': 'Via rank/duty',
+  'ep.staffAccess.row.toggleLockedHint':
+    'Already available via rank or duty. Individual app toggle cannot be turned off here.',
   'ep.staffAccess.mode.admin': 'Assign mode',
   'ep.staffAccess.mode.mine': 'My launcher access',
   'ep.staffAccess.switchToAdmin': 'Switch to assign mode',

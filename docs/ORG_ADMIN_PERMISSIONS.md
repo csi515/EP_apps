@@ -22,7 +22,7 @@
 | 직급 구조 설정 | `/roles` | `organization_roles` (이름·`rank_order`·permissions) |
 | 사람별 직급 | `/members` 및 조직도 보드 | `organization_members.organization_role_id` |
 
-조직도 보드의「직급」셀렉트는 ACL(`organization_role_id`)이다. 배치 테이블 `department_members.custom_role_id`와 혼동하지 않는다. 보드「배치 역할」은 `scope_type`(구성원/리더)만 담당한다.
+조직도 보드의「직급」셀렉트는 ACL(`organization_role_id`)이다. 배치 테이블 `department_members.custom_role_id`와 혼동하지 않는다. 보드「배치 역할」은 `scope_type`(구성원/리더/전사 열람)만 담당한다.
 
 ## 세 개념
 
@@ -38,8 +38,22 @@
 
 `training` · `sop_risk`는 `openToAllMembers` — 조직 멤버면 런처·게이트·(DB) 관리 RPC 허용. 배정 UI에서 제외.
 
+## 서버 SoT (P0 · migration 049)
+
+| 객체 | 역할 |
+|------|------|
+| `core.assign_or_revoke_member_role(p_target_member_id, p_new_role_id, p_reason)` | 멤버 `organization_role_id` 부여/회수. `roles:assign`·전권 게이트 + 위임·상승 방지 |
+| `core.grant_member_feature_permission(p_target_member_id, p_feature_key, p_enabled)` | `feature_permissions` 키 부여(true) / 회수(키 삭제). 관리자·`roles:assign` 게이트 |
+| `core.can_access_company_app(p_org_id, p_app_id text)` | 클라이언트 `canAccessCompanyApp` 골격(멤버 + 전권 / openToAll / `company_app:*` / duty 키) |
+| `core.can_write_mbo_goals` | 기존 `mbo:goals:write` **OR** `company_app:mbo`(및 `can_access_company_app(..., 'mbo')`) |
+
+클라이언트는 PostgREST 경로에서 위 RPC를 호출하고, 로컬 인증에서는 `server/local-auth`가 동일 게이트를 유지한다. `organization_roles.rank_order`는 005에서 도입·049에서 `IF NOT EXISTS` 보강.
+
+앱 배정 UI(`StaffAccessAppHomeView`) KPI·칩·필터는 **실효 접근** 기준이며, 토글은 명시 `company_app:*`만 켜고 끈다. 직급/담당으로만 허용이면 토글 비활성.
+
 ## 후속 (미구현)
 
+- 나머지 capability RLS에 `can_access_company_app` 전면 연동
 - capability 매니페스트 SSOT로 시드·카탈로그·배정 옵션 생성
-- `company_app:*` 서버/RLS 강제
 - 단일 access evaluator로 `canManage*` 통합
+- staffAccess 경로 rename·설정 마법사·팔레트 전면 재설계

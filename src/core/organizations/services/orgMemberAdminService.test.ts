@@ -37,6 +37,24 @@ assert.equal(summary.byApp.length, assignableCount);
 assert.ok(summary.granted >= 1);
 assert.ok(summary.byApp.some((a) => a.appId === 'mbo' && a.state === 'granted'));
 
+/** 갱신 후 granted 반영 — feature_permissions 변경 시 요약 재계산 */
+const beforeGrant = summarizeMemberEffectiveAccess(
+  { ...member, feature_permissions: {} },
+  role
+);
+const afterGrant = summarizeMemberEffectiveAccess(
+  {
+    ...member,
+    feature_permissions: {
+      'company_app:mbo': true,
+      'company_app:shuttle': true,
+    },
+  },
+  role
+);
+assert.ok(afterGrant.granted > beforeGrant.granted);
+assert.ok(afterGrant.byApp.some((a) => a.appId === 'shuttle' && a.state === 'granted'));
+
 const pwd = generateInitialPassword(12);
 assert.equal(pwd.length, 12);
 

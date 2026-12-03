@@ -108,7 +108,9 @@ export function OrgMemberRow({
           <span className="shrink-0 text-[11px] font-medium text-slate-500">
             {placement.scope_type === 'DESCENDANTS'
               ? ORG_CHART_COPY.scopeLeader
-              : ORG_CHART_COPY.scopeMember}
+              : placement.scope_type === 'GLOBAL'
+                ? ORG_CHART_COPY.scopeGlobal
+                : ORG_CHART_COPY.scopeMember}
           </span>
         )}
         {canAssignRoles ? (

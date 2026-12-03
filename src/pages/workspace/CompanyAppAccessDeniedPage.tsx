@@ -6,7 +6,12 @@ import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 import { Button } from '@/shared/components/ui/Button';
 import { StorageService } from '@/services/storage';
 import { canManageRoles } from '@/domain/permissions';
-import { getPublishedCompanyApp, type PublishedCompanyAppId } from './publishedCompanyApps';
+import {
+  getPublishedCompanyApp,
+  listAssignablePublishedApps,
+  type PublishedCompanyAppId,
+} from './publishedCompanyApps';
+import { buildStaffAccessPath } from './staffAccess/staffAccessNav';
 
 type Props = {
   appId: PublishedCompanyAppId;
@@ -19,6 +24,7 @@ export function CompanyAppAccessDeniedPage({ appId }: Props): React.JSX.Element 
   const app = getPublishedCompanyApp(appId);
   const activeUser = StorageService.getActiveUser();
   const showAdminLink = canManageRoles(activeUser);
+  const assignable = listAssignablePublishedApps().some((a) => a.id === appId);
 
   return (
     <WorkPageFrame width="form" as="main" data-testid="company-app-access-denied">
@@ -32,6 +38,11 @@ export function CompanyAppAccessDeniedPage({ appId }: Props): React.JSX.Element 
         <p className="mt-2 text-sm leading-relaxed text-slate-600">
           {translate('ep.access.denied.body', { appName: app.label })}
         </p>
+        {!assignable ? (
+          <p className="mt-2 text-xs leading-relaxed text-slate-500">
+            {translate('ep.access.denied.notAssignable')}
+          </p>
+        ) : null}
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
           <Button variant="outline" onClick={() => navigate('/workspace/intranet')}>
             {translate('ep.access.denied.backHub')}
@@ -41,7 +52,13 @@ export function CompanyAppAccessDeniedPage({ appId }: Props): React.JSX.Element 
               variant="primary"
               onClick={() =>
                 navigate(
-                  `/workspace/org-admin/access?mode=apps&app=${encodeURIComponent(appId)}&intent=grant`,
+                  assignable
+                    ? buildStaffAccessPath({
+                        grantMode: 'apps',
+                        appId,
+                        intent: 'grant',
+                      })
+                    : buildStaffAccessPath({ grantMode: 'apps' }),
                 )
               }
             >

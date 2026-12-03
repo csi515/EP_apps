@@ -17,8 +17,11 @@ import {
 } from '@/pages/workspace/companyAppAccess';
 import type { PublishedCompanyAppId } from '@/pages/workspace/publishedCompanyApps';
 import { useOrgMembersDirectory } from '@/pages/members/useOrgMembersDirectory';
-import type { AdminMemberDirectoryRow } from '@/core/organizations/services/orgMemberAdminService';
-import type { DynamicMemberRow } from '@/core/organizations/services/dynamicRoleService';
+import {
+  summarizeMemberEffectiveAccess,
+  type AdminMemberDirectoryRow,
+} from '@/core/organizations/services/orgMemberAdminService';
+import type { DynamicMemberRow, DynamicRoleRow } from '@/core/organizations/services/dynamicRoleService';
 import { StaffAccessMyLauncherView } from './staffAccess/StaffAccessMyLauncherView';
 import { StaffAccessAppHomeView } from './staffAccess/StaffAccessAppHomeView';
 import { StaffAccessMemberSheet } from './staffAccess/StaffAccessMemberSheet';
@@ -105,20 +108,21 @@ function useStaffAccessOutlet(): StaffAccessOutletContext {
   return useOutletContext<StaffAccessOutletContext>();
 }
 
+/** feature_permissions·organization_role_id 변경 후 실효 앱 요약 재계산 */
 function mapMembersUpdated(
   prev: AdminMemberDirectoryRow[],
-  updater: (rows: DynamicMemberRow[]) => DynamicMemberRow[]
+  updater: (rows: DynamicMemberRow[]) => DynamicMemberRow[],
+  roles: DynamicRoleRow[]
 ): AdminMemberDirectoryRow[] {
+  const roleById = new Map(roles.map((r) => [r.id, r]));
   return updater(prev).map((row) => {
-    const existing = prev.find((m) => m.id === row.id);
+    const role = row.organization_role_id
+      ? roleById.get(row.organization_role_id)
+      : undefined;
     return {
       ...row,
-      roleName: existing?.roleName ?? null,
-      appSummary: existing?.appSummary ?? {
-        granted: 0,
-        total: 0,
-        byApp: [],
-      },
+      roleName: role?.name ?? null,
+      appSummary: summarizeMemberEffectiveAccess(row, role),
     };
   });
 }
@@ -225,15 +229,11 @@ export const WorkspaceStaffAccessLayoutPage: React.FC = () => {
 
   function handleMemberUpdated(updated: DynamicMemberRow) {
     setMembers((prev) =>
-      prev.map((m) =>
-        m.id === updated.id
-          ? {
-              ...m,
-              ...updated,
-              roleName: m.roleName,
-              appSummary: m.appSummary,
-            }
-          : m
+      mapMembersUpdated(
+        prev,
+        (rows) =>
+          rows.map((m) => (m.id === updated.id ? { ...m, ...updated } : m)),
+        roles
       )
     );
   }
@@ -394,7 +394,9 @@ export const OrgAdminAccessPage: React.FC = () => {
           initialAppId={nav.appId}
           intentGrant={nav.intent === 'grant'}
           onError={setError}
-          onMembersUpdated={(updater) => setMembers((prev) => mapMembersUpdated(prev, updater))}
+          onMembersUpdated={(updater) =>
+            setMembers((prev) => mapMembersUpdated(prev, updater, roles))
+          }
           onOpenMember={(memberId, appId) => {
             goNav({ memberId, appId, grantMode: 'apps' });
           }}
@@ -411,7 +413,9 @@ export const OrgAdminAccessPage: React.FC = () => {
           initialFeatureKey={nav.dutyKey}
           intentGrant={nav.intent === 'grant'}
           onError={setError}
-          onMembersUpdated={(updater) => setMembers((prev) => mapMembersUpdated(prev, updater))}
+          onMembersUpdated={(updater) =>
+            setMembers((prev) => mapMembersUpdated(prev, updater, roles))
+          }
           onOpenMember={(memberId) => {
             goNav({ memberId, grantMode: 'duties', appId: null });
           }}

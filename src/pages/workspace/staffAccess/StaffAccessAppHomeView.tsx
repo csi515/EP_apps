@@ -364,9 +364,16 @@ export function StaffAccessAppHomeView({
         >
           {options.map((opt) => {
             const active = opt.key === featureKey;
-            const count = activeMembers.filter((m) =>
-              isFeaturePermissionGranted(m.feature_permissions, opt.key)
-            ).length;
+            /** 앱 모드: 실효 접근 수 / 직무 모드: 명시 부여 수 */
+            const count =
+              mode === 'apps' && opt.appId
+                ? activeMembers.filter((m) => {
+                    if (isOmnipotentOrgRole(m.role)) return true;
+                    return canAccessCompanyApp(opt.appId!, memberAccessInput(m));
+                  }).length
+                : activeMembers.filter((m) =>
+                    isFeaturePermissionGranted(m.feature_permissions, opt.key)
+                  ).length;
             return (
               <Button
                 key={opt.key}
@@ -461,7 +468,9 @@ export function StaffAccessAppHomeView({
                 const badge = memberRowBadge(member);
                 const rowBusy =
                   busyKey === `${member.id}:${selectedFeature?.key ?? ''}` || bulkBusy;
-                const toggleLocked = badge === 'omnipotent';
+                /** 명시 company_app만 토글. 직급/담당·전권으로만 허용이면 비활성 */
+                const toggleLocked =
+                  badge === 'omnipotent' || (badge === 'duty' && !explicitGranted);
                 return (
                   <li
                     key={member.id}
@@ -491,8 +500,11 @@ export function StaffAccessAppHomeView({
                         ) : null}
                       </span>
                       {badge === 'duty' ? (
-                        <span className="shrink-0 rounded-md bg-amber-50 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">
-                          {translate('ep.permissions.state.role')}
+                        <span
+                          className="shrink-0 rounded-md bg-amber-50 px-1.5 py-0.5 text-[10px] font-bold text-amber-800"
+                          title={translate('ep.staffAccess.row.toggleLockedHint')}
+                        >
+                          {translate('ep.staffAccess.row.viaRoleDuty')}
                         </span>
                       ) : badge === 'omnipotent' ? (
                         <span className="shrink-0 rounded-md bg-indigo-50 px-1.5 py-0.5 text-[10px] font-bold text-indigo-800">
@@ -503,10 +515,14 @@ export function StaffAccessAppHomeView({
                     <ToggleSwitch
                       enabled={explicitGranted}
                       disabled={rowBusy || toggleLocked}
-                      ariaLabel={translate('ep.staffAccess.row.allowToggle', {
-                        name: memberDisplayName(member),
-                        label: selectedLabel,
-                      })}
+                      ariaLabel={
+                        toggleLocked && badge === 'duty'
+                          ? translate('ep.staffAccess.row.toggleLockedHint')
+                          : translate('ep.staffAccess.row.allowToggle', {
+                              name: memberDisplayName(member),
+                              label: selectedLabel,
+                            })
+                      }
                       onChange={(next) => void setMemberPermission(member.id, next)}
                     />
                     <Button

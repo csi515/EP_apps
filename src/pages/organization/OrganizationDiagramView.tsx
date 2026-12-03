@@ -104,9 +104,13 @@ export function OrganizationDiagramView({
           const deptMembers = departmentMembers.filter((dm) => dm.department_id === node.id);
           const leadDm = deptMembers.find((dm) => dm.scope_type === 'DESCENDANTS');
           const leadMember = leadDm ? members.find((m) => m.id === leadDm.member_id) : null;
-          const leadRole = leadDm?.custom_role_id
-            ? roles.find((r) => r.id === leadDm.custom_role_id)?.name
-            : null;
+          const leadRole =
+            (leadMember?.organization_role_id
+              ? roles.find((r) => r.id === leadMember.organization_role_id)?.name
+              : null) ??
+            (leadDm?.custom_role_id
+              ? roles.find((r) => r.id === leadDm.custom_role_id)?.name
+              : null);
           const leadName = leadMember
             ? leadMember.name?.trim() || leadMember.email?.trim() || null
             : null;

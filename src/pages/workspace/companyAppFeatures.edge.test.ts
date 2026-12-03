@@ -107,6 +107,7 @@ const memberList = readFileSync(join(root, 'src/pages/members/MemberList.tsx'), 
 assert.match(memberList, /buildStaffAccessPath|ORG_ADMIN_ACCESS|appSummary/);
 assert.match(memberList, /assign_role|위임|직급|MemberRoleAssignModal|MemberProvisionModal/);
 assert.match(memberList, /ep\.members\.|MemberProvisionModal/);
+assert.match(memberList, /ep\.members\.roleAssign\.appsCta|roleAssignSuccessMemberId/);
 assert.doesNotMatch(memberList, /StaffAccessMemberSheet/);
 assert.doesNotMatch(memberList, /members-hub-org-tab|members-hub-apps-tab|HubTab/);
 
@@ -115,10 +116,17 @@ const accessDenied = readFileSync(
   'utf8'
 );
 assert.match(accessDenied, /ep\.access\.denied/);
-assert.match(accessDenied, /\/workspace\/org-admin\/access/);
+assert.match(accessDenied, /buildStaffAccessPath|listAssignablePublishedApps/);
+assert.match(accessDenied, /ep\.access\.denied\.notAssignable/);
 assert.doesNotMatch(
   readFileSync(join(root, 'src/pages/workspace/CompanyAppAccessGate.tsx'), 'utf8'),
   /Navigate|redirectTo/
 );
+
+const staffAccessPage = readFileSync(
+  join(root, 'src/pages/workspace/WorkspaceStaffAccessPage.tsx'),
+  'utf8'
+);
+assert.match(staffAccessPage, /summarizeMemberEffectiveAccess/);
 
 console.log('companyAppFeatures.edge.test.ts: ok');

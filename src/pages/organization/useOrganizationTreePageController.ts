@@ -359,7 +359,7 @@ export function useOrganizationTreePageController() {
         assertCanAssignOrRevokeRole(accessMember, target, nextPerms);
         await assignOrganizationRole(memberId, roleId);
         await reload();
-        showToast(ORG_CHART_COPY.placeSaved, 'success');
+        showToast(ORG_CHART_COPY.roleSaved, 'success');
       } catch (cause) {
         showToast(cause instanceof Error ? cause.message : ORG_CHART_COPY.saveFailed, 'error');
       }
