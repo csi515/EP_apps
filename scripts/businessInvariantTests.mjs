@@ -173,6 +173,7 @@ export const BUSINESS_INVARIANT_TESTS = [
   { script: 'test:mbo-project-category', group: 'capability', kind: 'unit', ci: 'always', order: 675 },
   { script: 'test:mbo-objective-service', group: 'capability', kind: 'unit', ci: 'always', order: 676 },
   { script: 'test:ops-capability-readiness', group: 'architecture', kind: 'unit', ci: 'always', order: 677 },
+  { script: 'test:cross-cache-bridge', group: 'persistence', kind: 'unit', ci: 'always', order: 679 },
   {
     script: 'test:grievance-engine',
     group: 'capability',
@@ -438,7 +439,6 @@ export const INVENTORY_OUT_OF_SCOPE = {
   'test:tenant-query': 'tenant query keys factory unit',
   'test:vite-preload': 'Vite preload error recovery handler unit',
   'test:session-pass-mappers': 'session pass & core.passes adapter mapper unit',
-  'test:cross-cache-bridge': 'Refine QueryClient & StorageService cross-cache bridge unit',
   'test:book-schedule-slot': 'atomic schedule slot booking client & local mirror unit',
   'test:roles-permissions': 'tenant roles and permission matrix validation unit',
   'test:logger': 'Central logger and sensitive data masking unit',

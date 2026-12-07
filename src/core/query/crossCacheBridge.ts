@@ -1,7 +1,7 @@
 /**
  * Cross-Cache Synchronization Bridge (Refine TanStack Query <-> StorageService)
  * 
- * 참조 아키텍처: docs/MOA_DATA_CACHE_BOUNDARY.md
+ * 참조 아키텍처: docs/EP_DATA_CACHE_BOUNDARY.md
  * - 단방향 CUD 전파: Refine 관리자 화면에서 변경 시 StorageService 캐시/알림을 갱신.
  * - 현장/오프라인 복구 전파: StorageService Outbox flush 또는 로컬 쓰기 시 TanStack Query 캐시를 무효화.
  */
@@ -15,51 +15,23 @@ import { createLogger } from '@/core/logging';
 
 const logger = createLogger('CrossCacheBridge');
 
-/** Refine resource 명칭 -> StorageKey 매핑 */
+/** Refine resource 명칭 -> StorageKey 매핑. personal_plant_ops에 등록되는 리소스만 둔다. */
 export const RESOURCE_TO_STORAGE_KEY_MAP: Record<string, StorageKey> = {
   customers: STORAGE_KEYS.STUDENTS,
   schedules: STORAGE_KEYS.SCHEDULES,
   bookings: STORAGE_KEYS.SCHEDULES,
-  session_passes: STORAGE_KEYS.SESSION_PASSES,
-  passes: STORAGE_KEYS.SESSION_PASSES,
-  lockers: STORAGE_KEYS.LOCKERS,
-  tuition_invoices: STORAGE_KEYS.INVOICES,
-  billing_invoices: STORAGE_KEYS.INVOICES,
-  billing: STORAGE_KEYS.INVOICES,
-  staff: STORAGE_KEYS.TEACHERS,
-  instructors: STORAGE_KEYS.TEACHERS,
-  classes: STORAGE_KEYS.CLASSES,
-  attendance: STORAGE_KEYS.ATTENDANCE,
   inventory_items: STORAGE_KEYS.TEXTBOOKS,
   seat_rooms: STORAGE_KEYS.PRACTICE_ROOM_BOOKINGS,
-  curriculum_levels: STORAGE_KEYS.CURRICULUM_LEVELS,
-  simple_ledgers: STORAGE_KEYS.EXPENSES,
   shuttle_routes: STORAGE_KEYS.SHUTTLE_RIDE_REQUESTS,
-  daily_care_logs: STORAGE_KEYS.CARE_JOURNALS,
-  care_timeline_entries: STORAGE_KEYS.CARE_CHILD_RECORDS,
-  learning_journals: STORAGE_KEYS.LEARNING_REPORTS,
-  achievement_quests: STORAGE_KEYS.ACHIEVEMENTS,
 };
 
 /** StorageKey -> 연관된 Refine resource 목록 역매핑 */
 export const STORAGE_KEY_TO_RESOURCE_MAP: Partial<Record<StorageKey, readonly string[]>> = {
   [STORAGE_KEYS.STUDENTS]: ['customers'],
   [STORAGE_KEYS.SCHEDULES]: ['schedules', 'bookings'],
-  [STORAGE_KEYS.SESSION_PASSES]: ['session_passes', 'passes'],
-  [STORAGE_KEYS.LOCKERS]: ['lockers'],
-  [STORAGE_KEYS.INVOICES]: ['tuition_invoices', 'billing_invoices', 'billing'],
-  [STORAGE_KEYS.TEACHERS]: ['staff', 'instructors'],
-  [STORAGE_KEYS.CLASSES]: ['classes'],
-  [STORAGE_KEYS.ATTENDANCE]: ['attendance'],
   [STORAGE_KEYS.TEXTBOOKS]: ['inventory_items'],
   [STORAGE_KEYS.PRACTICE_ROOM_BOOKINGS]: ['seat_rooms'],
-  [STORAGE_KEYS.CURRICULUM_LEVELS]: ['curriculum_levels'],
-  [STORAGE_KEYS.EXPENSES]: ['simple_ledgers'],
   [STORAGE_KEYS.SHUTTLE_RIDE_REQUESTS]: ['shuttle_routes'],
-  [STORAGE_KEYS.CARE_JOURNALS]: ['daily_care_logs'],
-  [STORAGE_KEYS.CARE_CHILD_RECORDS]: ['care_timeline_entries'],
-  [STORAGE_KEYS.LEARNING_REPORTS]: ['learning_journals'],
-  [STORAGE_KEYS.ACHIEVEMENTS]: ['achievement_quests'],
 };
 
 /**

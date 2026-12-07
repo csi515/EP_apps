@@ -211,7 +211,7 @@ flowchart TD
 | **공용자원 (`seat_rooms`, `bookings`)** | `['seat_rooms', ...]`, `['bookings', ...]` | `STORAGE_KEYS.PRACTICE_ROOM_BOOKINGS`, `STORAGE_KEYS.SCHEDULES` | - **Refine**: 자원·예약 목록.<br>- **Storage**: 예약 캘린더 오프라인 표시. |
 | **통근 셔틀 (`shuttle_routes`)** | `['shuttle_routes', ...]` | `STORAGE_KEYS.SHUTTLE_RIDE_REQUESTS` | - **Refine**: 노선 관리 목록.<br>- **Storage**: 탑승 신청 임시 상태. |
 
-매핑 SoT는 [`src/core/query/crossCacheBridge.ts`](../src/core/query/crossCacheBridge.ts)의 `RESOURCE_TO_STORAGE_KEY_MAP`이다. 이 맵의 나머지 항목(`customers`, `tuition_invoices`, `lockers`, `attendance` 등)은 레거시 매핑으로 코드에 남아 있으며 EP 화면에서는 쓰지 않는다.
+매핑 SoT는 [`src/core/query/crossCacheBridge.ts`](../src/core/query/crossCacheBridge.ts)의 `RESOURCE_TO_STORAGE_KEY_MAP`이다. 이 맵에는 `personal_plant_ops`에 등록되는 Refine 리소스만 둔다(위 항목 외 `customers`→`STORAGE_KEYS.STUDENTS`). 학원 시절 매핑(`tuition_invoices`, `lockers`, `attendance` 등)은 제거했다.
 
 ### 5.2 캐시 불일치(Cache Inconsistency) 방지 정책
 
@@ -239,8 +239,8 @@ flowchart TD
 ```mermaid
 timeline
     title 데이터 및 캐시 아키텍처 점진적 진화 로드맵
-    Phase 1 (현재 완료) : Refine 표준 CRUD 분리 : DataProvider 테넌트 격리 : 캐시 경계 및 문서화
-    Phase 2 (단기) : Cross-Cache Bridge 레거시 매핑 정리 : 표준 목록 Refine 전환 : 백오피스 전용 데이터 Storage Hydrate 목록에서 제외
+    Phase 1 (현재 완료) : Refine 표준 CRUD 분리 : DataProvider 테넌트 격리 : 캐시 경계 및 문서화 : Cross-Cache Bridge 레거시 매핑 정리
+    Phase 2 (단기) : 레거시 STORAGE_KEYS 정리 : 표준 목록 Refine 전환 : 백오피스 전용 데이터 Storage Hydrate 목록에서 제외
     Phase 3 (장기) : 현장 화면 TanStack Query 일원화 : StorageService를 순수 오프라인 어댑터로 경량화 : LocalStorage 복제 최소화
 ```
 
