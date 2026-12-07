@@ -42,7 +42,7 @@ Infrastructure (src/lib/supabase, src/services/storage)
 ### 2.1 Core 규칙
 - **Core는 특정 업종과 개별 Capability의 업무 의미를 몰라야 한다.**
 - Core는 인증, 테넌트 격리, 공통 권한 기반, 공통 설정, 확장 인터페이스 등 기반 기능을 담당한다.
-- Core가 `attendance`, `booking`, `inventory`, `piano`, `pilates` 같은 개별 기능이나 업종을 직접 참조하는 구조를 새로 만들지 않는다.
+- Core가 `mbo`, `training_ack`, `approval_workflow` 같은 개별 Capability를 직접 참조하는 구조를 새로 만들지 않는다.
 - 단, Capability를 등록하고 실행하기 위한 **일반적인 인터페이스(Generic Interface, Plugin Contract, Registry Slot)**는 허용한다.
 
 ### 2.2 Capability 규칙
@@ -50,7 +50,7 @@ Infrastructure (src/lib/supabase, src/services/storage)
 - 여러 업종에서 같은 본질의 업무가 필요하면 하나의 Capability를 재사용한다.
 - **업종 이름만 달라졌다는 이유로 새로운 Capability를 만들지 않는다.**
 - 업종별 차이는 기존 Capability의 설정, 옵션, 정책, 업무 규칙으로 표현할 수 있는지 먼저 검토한다.
-- Capability 내부에서 특정 업종에 따른 조건 분기(`if (industry === 'piano')`)를 누적하지 않는다.
+- Capability 내부에서 특정 업종에 따른 조건 분기(`if (industry === '...')`)를 누적하지 않는다.
 
 ### 2.3 Preset 규칙
 - **Preset은 필요한 Capability와 설정을 조합해 업종별 사업장 관리 프로그램을 구성한다.**
@@ -97,7 +97,7 @@ Infrastructure (src/lib/supabase, src/services/storage)
 
 2. **Capability → 업종 직접 import 금지**
    - 출석, 예약, 결제, 수강권, 커머스 등 Capability는 특정 업종에 종속되지 않는다.
-   - `if (industry === 'piano')`와 같은 업종 분기 축적을 엄격히 금지하며, 업종별 동작 차이는 Capability 설정(setupSchema), 옵션(options), 정책(policy) 주입으로 해결한다.
+   - `if (industry === '...')`와 같은 업종 분기 축적을 엄격히 금지하며, 업종별 동작 차이는 Capability 설정(setupSchema), 옵션(options), 정책(policy) 주입으로 해결한다.
 
 3. **Preset의 비즈니스 로직 소유 및 앱 복제 금지**
    - Preset은 활성화할 Capability 목록과 업종별 설정값(설정 스키마 입력값, 레이블 매핑 등)만 선언해야 한다.
@@ -124,13 +124,11 @@ Infrastructure (src/lib/supabase, src/services/storage)
 - **Build**: `npm run build`
 - **계층 간 의존성 검사**: `npm run test:architecture` (`scripts/check-architecture-dependencies.mjs`, `check:all`에 포함). 임시 허용은 `scripts/architecture-allowlist.json`
 - **비즈니스 불변식 검사**: `npm run test:business-invariants`
-- **계약 테스트**: `test:capability-contract`, `test:preset-assembler`, `test:industry-contract`
+- **계약 테스트**: `test:preset-assembler`, `test:industry-capability-map`
+- **Core → Capability 정적 참조 격리**: `npm run test:core-capability-boundary` (`scripts/check-core-capability-boundary.mjs`). 프리셋 레지스트리는 Composition 계층 [`src/app/presets/presetRegistry.ts`](../src/app/presets/presetRegistry.ts)에 있고, `src/core/presets/presetAssembler.ts`는 Capability를 모르는 조립 엔진이다.
 
 ### 7.2 아직 자동화되지 않은 검사 (향후 과제 및 코드 리뷰 필수 기준)
-1. **Core → Capability 정적 참조 완전 격리**:
-   - 현재 `src/core/presets/presetRegistry.ts`가 온보딩 프리셋 조립을 위해 Capability들의 스키마를 정적으로 import하는 구조는 Core가 Capability를 직접 아는 예외 상태다.
-   - 향후 프리셋 조립 엔진은 Core 외부(Composition/App 레이어)로 분리하거나 런타임 동적 등록 방식으로 전환하여 정적 의존성을 완전히 제거해야 한다.
-2. **새로운 Capability 승인 6단계 게이트 검사**:
+1. **새로운 Capability 승인 6단계 게이트 검사**:
    - PR 검토 시 새로운 디렉터리(`src/capabilities/<new>`)가 추가될 경우 6단계 승인 체크리스트를 통과했는지 수동 리뷰로 확인해야 한다.
-3. **업종별 애플리케이션 복제 방지**:
+2. **업종별 애플리케이션 복제 방지**:
    - 신규 업종 도입 시 `src/industries/<new>` 형태의 전체 앱 복제 대신 기존 Capability + Preset 조합으로 구성되었는지 코드 리뷰에서 강제한다.

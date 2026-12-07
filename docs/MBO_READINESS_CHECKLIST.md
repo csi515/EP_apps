@@ -38,9 +38,9 @@ Docker 없이 네이티브 Postgres(예: 바이너리 `:54329`) + PostgREST `:30
 | 조직도 | `core.departments.path` 계층 + `department_members` |
 | 리더 위임 | 팀장 이상 `scope_type=DESCENDANTS` |
 | 직급 | `organization_roles.rank_order` (임원 100 … 사원 900) + `mbo:goals:*` 키 |
-| 앱 접근 | `feature_permissions.company_app:mbo` 부여(또는 unset+역할). **deny면 차단** |
+| 앱 접근 | 전권 역할(owner/admin/director/super_admin) 외에는 `feature_permissions.company_app:mbo` **명시 배정 필수**. 담당 직무 키로 함의되지 않음 (`companyAppAccess.test.ts`) |
 | 역할 권한 | `mbo:view`→read, `mbo:*`→write+평가, `mbo:evaluations:approve` |
-| 연구 포털 | `rnd_portal:access` — 연구소 런처/포털 게이트. 일반 `research_project:view`와 분리 ([Wave 1](./EP_PERSONAL_PLANT_OPS_GAP_WAVE1.md)) |
+| 연구 포털 | `rnd_portal:access` — 연구소 런처/포털 게이트. 일반 `research_project:view`와 분리 ([Wave 1](./archive/EP_PERSONAL_PLANT_OPS_GAP_WAVE1.md)). 현재 연구소 앱은 `hiddenFromLauncher` |
 | 결재 | `require_plan_approval` 기본 true → capability `approval_workflow` 활성 |
 | 사이클 | `mbo_cycle_settings` (없으면 UI 기본값) |
 | 캐스케이드 | 전사→부서→개인. 상위 없으면 하위 생성 실패가 정상 |
@@ -86,7 +86,7 @@ E2E: 스택이 healthy(`postgres` health + PostgREST 200)인데 create UI가 없
 
 | 역할 | 시나리오 | 합격 |
 |------|----------|------|
-| 사원 `member@` | 타일 보임, `/workspace/mbo` 내 목표, 상위 존재 시 개인 목표·월별 체크인 | 타인 PRIVATE 미노출 |
+| 사원 `member@` (`company_app:mbo` 배정) | 타일 보임, `/workspace/mbo` 내 목표, 상위 존재 시 개인 목표·월별 체크인 | 타인 PRIVATE 미노출 |
 | 팀장 `teamlead@` + DESCENDANTS | 팀 탭·팀보드·하위 열람 | 타 부서 비공개 미노출 |
 | 임원/owner `ceo@` / `owner@` | 전사 목표 생성, 사이클 바, 가시성 | 가중치·계층 메시지 |
 | 결재자 `mbo@` | 계획 상신 → `/workspace/approvals` → sync | sync 실패 toast |

@@ -1,6 +1,6 @@
 # EP_apps Architecture Boundaries
 
-> 최종 개정일: 2026-10-09  
+> 최종 개정일: 2026-12-07 (EP 기준 예시·표 정리)  
 > 기준: EP_apps Core–Capability–Preset 아키텍처 원칙 개정  
 > 기준 브랜치: `main`  
 > 검증: `npm run lint` 통과, `npm run test:architecture` 통과
@@ -24,7 +24,7 @@ EP_apps의 확장을 위해 **Core – Capability – Preset** 3계층 아키텍
 ┌─────────────────────────────────────────────────────────┐
 │  Refine (dataProvider / authProvider / accessControl)   │
 ├─────────────────────────────────────────────────────────┤
-│  1. MOA Core                                            │
+│  1. Core                                                │
 │  src/core/  +  src/providers/                           │
 │  (인증, 테넌트 격리, 공통 권한 기반, 공통 설정, 확장 인터페이스) │
 ├─────────────────────────────────────────────────────────┤
@@ -33,8 +33,8 @@ EP_apps의 확장을 위해 **Core – Capability – Preset** 3계층 아키텍
 │  (독립 업무 영역, 업종 중립적 재사용 도메인 로직)             │
 ├─────────────────────────────────────────────────────────┤
 │  3. Preset                                              │
-│  src/core/presets/  (또는 app/presets/)                  │
-│  (Capability + 설정 조합, 업종별 사업장 관리 프로그램 구성)   │
+│  src/app/presets/  (+ core/presets/presetAssembler.ts)  │
+│  (Capability + 설정 조합 — personal_plant_ops 단일 프리셋) │
 ├─────────────────────────────────────────────────────────┤
 │  Shared  (src/shared/)                                  │
 ├─────────────────────────────────────────────────────────┤
@@ -84,13 +84,13 @@ src/App.tsx                            ← <Refine> 선언 및 resource 목록
 
 ### 경계 규칙
 
-- **Refine은 MOA의 업무 규칙을 결정하지 않는다.**
-- `accessControlProvider`는 `MOA 권한 엔진(authorizationApi)`에 위임하며, 자체적인 역할별 조건문을 갖지 않는다.
+- **Refine은 EP_apps의 업무 규칙을 결정하지 않는다.**
+- `accessControlProvider`는 `Core 권한 엔진(authorizationApi)`에 위임하며, 자체적인 역할별 조건문을 갖지 않는다.
 - `authProvider`는 Supabase 세션과 StorageService를 통해 role을 읽으며, 조직/역할 계산 로직을 직접 소유하지 않는다.
 
 ---
 
-## 2. MOA Core
+## 2. Core
 
 ### 책임
 
@@ -110,7 +110,7 @@ Core는 플랫폼의 근간이 되는 기반 기능을 담당한다.
 
 1. **Core는 특정 업종과 개별 Capability의 업무 의미를 몰라야 한다.**
 2. Core는 인증, 테넌트 격리, 공통 권한 기반, 공통 설정, 확장 인터페이스 등 기반 기능만을 담당한다.
-3. **Core가 `attendance`, `booking`, `inventory`, `piano`, `pilates` 같은 개별 기능이나 업종을 직접 참조하는 구조를 새로 만들지 않는다.**
+3. **Core가 `mbo`, `training_ack`, `approval_workflow` 같은 개별 Capability를 직접 참조하는 구조를 새로 만들지 않는다.**
 4. 단, Capability를 등록하고 실행하기 위한 **일반적인 인터페이스(Generic Interface, Dynamic Registry, Injection Slot)**는 허용한다.
 
 ### Import 규칙
@@ -126,8 +126,8 @@ Core는 플랫폼의 근간이 되는 기반 기능을 담당한다.
 
 ```typescript
 // ❌ Core에서 특정 업종이나 개별 Capability 의미를 직접 분기하지 않는다
-if (industry === 'piano') { /* ... */ }
-if (capability === 'attendance') { /* ... */ }
+if (industry === 'personal_plant_ops') { /* ... */ }
+if (capability === 'mbo') { /* ... */ }
 
 // ✅ 일반적인 인터페이스(플러그인/슬롯/동적 레지스트리)로 위임한다
 const extension = getRegisteredExtension(slotId);
@@ -144,16 +144,18 @@ Capability는 **독립적인 업무 영역**을 담당하며, 특정 업종에 �
 
 | Capability (예시) | 경로 | 설명 |
 |-------------------|------|------|
-| roster | `src/capabilities/roster/` | 원생/회원 명부 관리 |
-| scheduling | `src/capabilities/scheduling/` | 시간표 및 수업 스케줄링 |
-| booking | `src/capabilities/booking/` | 예약 및 타석/좌석/레슨 신청 |
-| billing | `src/capabilities/billing/` | 청구, 수강료 결제, 정기 과금 |
-| attendance | `src/capabilities/attendance/` | PIN/QR 출결 체크 및 이력 |
-| commerce | `src/capabilities/commerce/` | 상품 판매, 재고, 포인트 원장 |
-| locker | `src/capabilities/locker/` | 사물함 및 락커 배정/관리 |
-| passes | `src/capabilities/passes/` | 횟수권/기간권 이용권 발행 및 차감 |
-| seat_room | `src/capabilities/seat_room/` | 룸/공간/좌석 점유 타이머 |
-| treatment_chart | `src/capabilities/treatment_chart/` | 시술 차트 및 고객 이력 |
+| approval_workflow | `src/capabilities/approval_workflow/` | 전자결재 상신·다단계 승인·반려 |
+| mbo | `src/capabilities/mbo/` | 목표·실행 과제·월별 체크인·평가 |
+| training_ack | `src/capabilities/training_ack/` | 교육 차수·대상자·이수 확인 |
+| sop_risk_assessment | `src/capabilities/sop_risk_assessment/` | 작업표준·위험성평가 작성·결재·개정 |
+| shuttle_dispatch | `src/capabilities/shuttle_dispatch/` | 통근 셔틀 노선·신청·배차 |
+| whistleblower_grievance | `src/capabilities/whistleblower_grievance/` | 노경 건의·익명 고충 접수·답변 |
+| volunteer_activity | `src/capabilities/volunteer_activity/` | 봉사 프로그램 개설·신청·체크인 |
+| office_supply_request | `src/capabilities/office_supply_request/` | 사무용품 월별 신청·취합 |
+| inventory | `src/capabilities/inventory/` | 현장 자재 입출고·재고 |
+| resources | `src/capabilities/resources/` | 회의실·업무차량 등 공용자원 예약 |
+
+전체 목록(25개)은 `src/capabilities/` 디렉터리를 기준으로 한다.
 
 ### Capability 핵심 규칙
 
@@ -161,7 +163,7 @@ Capability는 **독립적인 업무 영역**을 담당하며, 특정 업종에 �
 2. **여러 업종에서 같은 본질의 업무가 필요하면 하나의 Capability를 재사용한다.**
 3. **업종 이름만 달라졌다는 이유로 새로운 Capability를 만들지 않는다.**
 4. 업종별 차이는 기존 Capability의 설정(setupSchema), 옵션(options), 정책(policy), 업무 규칙(business rules)으로 표현할 수 있는지 먼저 검토한다.
-5. Capability 내부에서 업종에 따른 분기(`if (industry === 'piano')`)를 누적하지 않는다.
+5. Capability 내부에서 업종에 따른 분기(`if (industry === '...')`)를 누적하지 않는다.
 
 ### 새로운 Capability 생성 승인 규칙 (6단계 필수 검증)
 
@@ -211,21 +213,21 @@ flowchart TD
 
 ### 책임
 
-Preset은 **필요한 Capability와 설정을 조합해 업종별 사업장 관리 프로그램을 구성**하는 선언적 조립 단위다.
+Preset은 **필요한 Capability와 설정을 조합해 사내 업무 프로그램을 구성**하는 선언적 조립 단위다. EP_apps는 `personal_plant_ops` 단일 프리셋만 사용한다.
 
 | 항목 | 내용 |
 |------|------|
-| Capability 조합 선언 | `capabilities: ['passes', 'booking', 'locker', ...]` |
+| Capability 조합 선언 | `capabilities: ['approval_workflow', 'mbo', 'training_ack', ...]` |
 | 온보딩 설정 스키마 통합 | 각 Capability의 `setupSchema` 취합 |
 | 프레임워크 리소스 맵 통합 | 각 Capability의 Refine `resources` 취합 |
-| 업종별 어휘 및 레이블 매핑 | 용어집(학생/회원/고객, 교습비/이용료/회비 등) 매핑 |
+| 어휘 및 레이블 매핑 | 현장 용어(예: inventory →「현장 자재」) 매핑 |
 
 ### Preset 핵심 규칙
 
 1. **Preset 자체에 중복된 업무 로직을 구현하지 않는다.**
 2. **업종별 애플리케이션을 복제하지 않는다.**
 3. 모든 비즈니스 실행은 결합된 Capability의 도메인 로직에 위임한다.
-4. 신규 업종 도입 시 새로운 애플리케이션 코드를 복제 작성하는 것이 아니라, 61개 원자적 번들(범주 A~AV)과 설정을 조합하는 Preset 정의(`src/app/presets/presetRegistry.ts`)만 추가한다.
+4. 기능 확장 시 새로운 애플리케이션 코드를 복제 작성하는 것이 아니라, 기존 Capability와 설정을 조합하는 `personal_plant_ops` 프리셋 정의(`src/app/presets/presetRegistry.ts`)만 갱신한다.
 5. **프리셋-런타임 매핑 단일 진실 공급원(SSOT)**: 업종별 기능 활성화(`hasIndustryCapability`)는 `presetRegistry`의 선언적 정의를 직접 조회하여 판정하며, 수동 플래그 맵을 임의 작성하지 않는다.
 6. **Core Compatibility Shim 동결**: Core(`src/core/`) 내부의 `@/capabilities` 참조 Shim 파일들은 기존 하위 호환을 위해 동결되며, 신규 Shim 생성을 영구 금지한다.
 
@@ -262,9 +264,9 @@ Preset은 **필요한 Capability와 설정을 조합해 업종별 사업장 관�
 1. **Industry 카탈로그 단일화**: `definitions.ts`가 단일 원천이며, capability 조합이 분리됨.
 2. **권한 엔진 캡슐화**: `authorizationApi`를 통해서만 인가 판정 수행.
 3. **스토리지 어댑터 정규화**: StorageService가 개별 업종 이름 분기 없이 capability 단위로 동작.
-4. **`src/core/academy` 영구 금지**: 과거 역사적 이유로 존재했던 academy 코드는 완전히 제거되었으며, CI 규칙(`CORE_ACADEMY_FORBIDDEN_MESSAGE`)으로 영구 차단됨.
+4. **`src/core/academy` 제거**: 과거 academy 코드는 완전히 제거되었다. 전용 CI 규칙은 없으며, 재도입 금지는 코드 리뷰 기준(본 문서 7절)으로 유지한다.
 5. **Core–Capability 정적 참조 완전 분리 (`CAP-001`)**: 프리셋 번들 레지스트리를 Composition 계층(`src/app/presets/presetRegistry.ts`)으로 이전하고, `src/core/presets/presetAssembler.ts`는 Capability를 알지 않는 순수 조립 엔진으로 단일화.
-6. **학부모 포털 격리 (`ARCH-001`)**: 학부모 포털(`src/modules/parent`)이 원장/관리자 전용 뷰나 리테일 내부 뷰를 직접 참조하지 않도록 `check-architecture-dependencies.mjs`로 영구 차단.
+6. **학부모 포털 제거 (`ARCH-001`)**: 학부모 포털(`src/modules/parent`)은 제품 범위에서 제외되어 제거되었다.
 7. **Refine vs StorageService 양방향 캐시 브리지 (`DATA-001`)**: `crossCacheBridge.ts`를 통해 Refine 데이터 변이 시 StorageService 알림 발행 및 StorageService 변경 시 Refine QueryClient 자동 무효화 양방향 동기화 구축.
 
 ### ⚠️ 코드 리뷰 및 커밋 전 필수 점검 기준
@@ -273,7 +275,7 @@ Preset은 **필요한 Capability와 설정을 조합해 업종별 사업장 관�
 |------|-------------|-----------|
 | **새 Capability 승인 6단계 게이트** | 새 Capability 디렉터리 생성 전 6단계 질문 검토 필수 | PR 제출 및 코드 리뷰 시 6단계 질문 체크리스트 필수 작성 |
 | **업종별 앱 복제 차단** | `src/industries/<new>` 복제 금지, 오직 Preset 조합으로만 확장 | Preset 정의(`src/app/presets/presetRegistry.ts`)에만 추가 |
-| **원스톱 무결성 검증** | 린트, CI 구조, 아키텍처, DB 타입, 57개 테스트 일괄 확인 | 커밋 전 `npm run check:all` 전수 통과 필수 |
+| **원스톱 무결성 검증** | 린트, 아키텍처, CI 구조, 비즈니스 불변식 테스트 일괄 확인 | 커밋 전 `npm run check:all` 전수 통과 필수 |
 
 ---
 
