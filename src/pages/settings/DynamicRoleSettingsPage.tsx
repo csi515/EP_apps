@@ -27,12 +27,14 @@ import {
 import { isOmnipotentOrgRole } from '@/core/auth/permissionsRole';
 import { resolveActiveCapabilityIds } from '@/domain/permissionVisibility';
 import { RolePermissionMatrix } from './RolePermissionMatrix';
+import { OrganizationPositionTitlesPanel } from './OrganizationPositionTitlesPanel';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 import { PageHeader } from '@/shared/components/ui/PageHeader';
 import { Modal } from '@/shared/components/ui/Modal';
 import { Button } from '@/shared/components/ui/Button';
 import { Input } from '@/shared/components/ui/Input';
 import { FormField } from '@/shared/components/ui/FormField';
+import { SegmentedControl } from '@/shared/components/ui/SegmentedControl';
 
 type RoleRow = DynamicRoleRow;
 type MemberRow = DynamicMemberRow;
@@ -79,6 +81,7 @@ export function DynamicRoleSettingsPage() {
   const [success, setSuccess] = useState('');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [pageTab, setPageTab] = useState<'ranks' | 'positions'>('ranks');
 
   const activeUser = StorageService.getActiveUser();
   const accessMember = {
@@ -166,12 +169,7 @@ export function DynamicRoleSettingsPage() {
 
   async function moveRole(roleId: string, direction: -1 | 1) {
     const plan = planAdjacentRankMove(roles, roleId, direction);
-    if (plan.kind === 'noop') {
-      if (plan.reason === 'peer') {
-        setSuccess(translate('ep.roles.peerMoveHint'));
-      }
-      return;
-    }
+    if (plan.kind === 'noop') return;
     setError('');
     setSuccess('');
     try {
@@ -227,12 +225,32 @@ export function DynamicRoleSettingsPage() {
         title={translate('ep.roles.pageTitle')}
         description={translate('ep.roles.pageSubtitle')}
         actions={
-          <Button type="button" variant="primary" size="sm" onClick={openCreate}>
-            + 새 직급 만들기
-          </Button>
+          pageTab === 'ranks' ? (
+            <Button type="button" variant="primary" size="sm" onClick={openCreate}>
+              + 새 직급 만들기
+            </Button>
+          ) : null
         }
       />
 
+      <div className="mt-3" data-testid="roles-positions-tabs">
+        <SegmentedControl
+          value={pageTab}
+          onChange={(v) => setPageTab(v as 'ranks' | 'positions')}
+          activeClassName="bg-slate-800 text-white shadow-none"
+          options={[
+            { value: 'ranks', label: translate('ep.roles.tabRanks') },
+            { value: 'positions', label: translate('ep.roles.tabPositions') },
+          ]}
+        />
+      </div>
+
+      {pageTab === 'positions' ? (
+        <div className="mt-4">
+          <OrganizationPositionTitlesPanel organizationId={orgId} />
+        </div>
+      ) : (
+        <>
       {error ? <p className="mt-3 text-sm text-rose-600">{error}</p> : null}
       {success ? (
         <p className="mt-3 text-sm text-emerald-700" role="status">
@@ -365,6 +383,8 @@ export function DynamicRoleSettingsPage() {
           />
         </div>
       </Modal>
+        </>
+      )}
     </WorkPageFrame>
   );
 }

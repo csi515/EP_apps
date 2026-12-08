@@ -93,12 +93,15 @@ assert.doesNotMatch(rolesUi, /assigneesDetails|배정된 직원 보기|listEnabl
 assert.doesNotMatch(rolesUi, /permission-dictionary|dictTitle|위임 가능 권한 사전/);
 assert.doesNotMatch(rolesUi, /OwnershipTransferCard|소유권 이전/);
 assert.doesNotMatch(rolesUi, /settingTab|직원 직급 지정|조직도·부서 관리/);
+assert.match(rolesUi, /OrganizationPositionTitlesPanel|ep\.roles\.tabPositions|roles-positions-tabs/);
 
 const orgMemberRow = readFileSync(
   join(root, 'src/pages/organization/OrgMemberRow.tsx'),
   'utf8',
 );
-assert.match(orgMemberRow, /organization_role_id|onOrgRoleChange|org-member-acl-role/);
+/** 조직도 보드는 직책만 — ACL 직급 select 제거 */
+assert.doesNotMatch(orgMemberRow, /onOrgRoleChange|org-member-acl-role|canAssignRoles/);
+assert.match(orgMemberRow, /org-member-position|listPositionOptionsForUnit|positionMasters/);
 assert.doesNotMatch(orgMemberRow, /placement\.custom_role_id/);
 
 const roleService = readFileSync(
@@ -112,6 +115,7 @@ assert.match(memberList, /MemberAppAccessModal|appSummary/);
 assert.match(memberList, /assign_role|위임|직급|MemberRoleAssignModal|MemberProvisionModal/);
 assert.match(memberList, /ep\.members\.|MemberProvisionModal/);
 assert.match(memberList, /ep\.members\.roleAssign\.appsCta|roleAssignSuccessMemberId/);
+assert.match(memberList, /MemberPositionModal|formatDepartmentBreadcrumb|onSetPosition/);
 assert.doesNotMatch(memberList, /StaffAccessMemberSheet/);
 assert.doesNotMatch(memberList, /members-bulk-open|members-hub-org-tab|members-hub-apps-tab|HubTab/);
 assert.doesNotMatch(memberList, /members-side-deeplinks|직급 템플릿 편집|openOrgBulk/);

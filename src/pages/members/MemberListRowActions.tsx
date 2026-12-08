@@ -1,6 +1,6 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { KeyRound, MoreHorizontal, Shield, UserX } from 'lucide-react';
+import { BadgeCheck, Briefcase, KeyRound, MoreHorizontal, Shield, UserX } from 'lucide-react';
 import { Button } from '@/shared/components/ui/Button';
 import type { DynamicMemberRow } from '@/core/organizations/services/dynamicRoleService';
 
@@ -11,10 +11,12 @@ type Props = {
   onToggleMenu: () => void;
   onCloseMenu: () => void;
   onAssign: () => void;
+  onSetPosition: () => void;
   onOpenAppAccess: () => void;
   onPasswordReset: () => void;
   onRevoke: () => void;
   assignLabel: string;
+  positionLabel: string;
   appPermLabel: string;
   revokeLabel: string;
   passwordResetLabel: string;
@@ -24,7 +26,7 @@ type Props = {
 type MenuCoords = { top: number; left: number; openUp: boolean };
 
 /**
- * 임직원 목록 행 액션: 직급 부여/변경(주) + ⋯ 더보기.
+ * 임직원 목록 행 액션: 단일 ⋯ 메뉴(직급·앱·비밀번호·회수).
  * 메뉴는 테이블 overflow에 잘리지 않도록 fixed 포털로 렌더한다.
  */
 export function MemberListRowActions({
@@ -34,10 +36,12 @@ export function MemberListRowActions({
   onToggleMenu,
   onCloseMenu,
   onAssign,
+  onSetPosition,
   onOpenAppAccess,
   onPasswordReset,
   onRevoke,
   assignLabel,
+  positionLabel,
   appPermLabel,
   revokeLabel,
   passwordResetLabel,
@@ -52,7 +56,6 @@ export function MemberListRowActions({
   const showAppAccess = canManage;
   const showPasswordReset = canManage;
   const showRevoke = hasRole;
-  const hasOverflowItems = showAppAccess || showPasswordReset || showRevoke;
 
   useEffect(() => {
     if (!menuOpen) {
@@ -64,7 +67,7 @@ export function MemberListRowActions({
       if (!el) return;
       const rect = el.getBoundingClientRect();
       const menuWidth = 196;
-      const estimatedHeight = 160;
+      const estimatedHeight = 240;
       const openUp = rect.bottom + estimatedHeight > window.innerHeight - 8;
       const left = Math.min(
         Math.max(8, rect.right - menuWidth),
@@ -106,99 +109,111 @@ export function MemberListRowActions({
   }, [menuOpen, onCloseMenu]);
 
   return (
-    <div className="inline-flex items-center justify-end gap-1.5">
+    <div className="inline-flex items-center justify-end">
       <Button
+        ref={triggerRef}
         type="button"
-        size="sm"
+        size="icon-sm"
         variant="outline"
-        className="min-w-[5.25rem] shrink-0"
-        onClick={onAssign}
+        className="shrink-0"
+        aria-label={moreActionsLabel}
+        aria-haspopup="menu"
+        aria-expanded={menuOpen}
+        aria-controls={menuOpen ? menuId : undefined}
+        onClick={onToggleMenu}
       >
-        {assignLabel}
+        <MoreHorizontal className="h-4 w-4" />
       </Button>
-      {hasOverflowItems ? (
-        <>
-          <Button
-            ref={triggerRef}
-            type="button"
-            size="icon-sm"
-            variant="outline"
-            className="shrink-0"
-            aria-label={moreActionsLabel}
-            aria-haspopup="menu"
-            aria-expanded={menuOpen}
-            aria-controls={menuOpen ? menuId : undefined}
-            onClick={onToggleMenu}
-          >
-            <MoreHorizontal className="h-4 w-4" />
-          </Button>
-          {menuOpen && coords
-            ? createPortal(
-                <div
-                  ref={menuRef}
-                  id={menuId}
-                  role="menu"
-                  className="fixed z-[80] min-w-[12rem] rounded-xl border border-slate-200 bg-white py-1 shadow-lg"
-                  style={{
-                    top: coords.openUp ? undefined : coords.top,
-                    bottom: coords.openUp
-                      ? `${window.innerHeight - coords.top}px`
-                      : undefined,
-                    left: coords.left,
+      {menuOpen && coords
+        ? createPortal(
+            <div
+              ref={menuRef}
+              id={menuId}
+              role="menu"
+              className="fixed z-[80] min-w-[12rem] rounded-xl border border-slate-200 bg-white py-1 shadow-lg"
+              style={{
+                top: coords.openUp ? undefined : coords.top,
+                bottom: coords.openUp
+                  ? `${window.innerHeight - coords.top}px`
+                  : undefined,
+                left: coords.left,
+              }}
+            >
+              <button
+                type="button"
+                role="menuitem"
+                className="flex w-full items-center gap-2 px-3 py-2.5 text-left text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                onClick={() => {
+                  onCloseMenu();
+                  onAssign();
+                }}
+              >
+                <BadgeCheck className="h-3.5 w-3.5 shrink-0 text-slate-500" />
+                {assignLabel}
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                className="flex w-full items-center gap-2 px-3 py-2.5 text-left text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                data-testid="member-set-position"
+                onClick={() => {
+                  onCloseMenu();
+                  onSetPosition();
+                }}
+              >
+                <Briefcase className="h-3.5 w-3.5 shrink-0 text-slate-500" />
+                {positionLabel}
+              </button>
+              {showAppAccess ? (
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="flex w-full items-center gap-2 px-3 py-2.5 text-left text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                  onClick={() => {
+                    onCloseMenu();
+                    onOpenAppAccess();
                   }}
                 >
-                  {showAppAccess ? (
-                    <button
-                      type="button"
-                      role="menuitem"
-                      className="flex w-full items-center gap-2 px-3 py-2.5 text-left text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                      onClick={() => {
-                        onCloseMenu();
-                        onOpenAppAccess();
-                      }}
-                    >
-                      <Shield className="h-3.5 w-3.5 shrink-0 text-slate-500" />
-                      {appPermLabel}
-                    </button>
-                  ) : null}
-                  {showPasswordReset ? (
-                    <button
-                      type="button"
-                      role="menuitem"
-                      className="flex w-full items-center gap-2 px-3 py-2.5 text-left text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                      data-testid="member-password-reset-open"
-                      onClick={() => {
-                        onCloseMenu();
-                        onPasswordReset();
-                      }}
-                    >
-                      <KeyRound className="h-3.5 w-3.5 shrink-0 text-slate-500" />
-                      {passwordResetLabel}
-                    </button>
-                  ) : null}
-                  {showRevoke ? (
-                    <>
-                      <div className="my-1 border-t border-slate-100" role="separator" />
-                      <button
-                        type="button"
-                        role="menuitem"
-                        className="flex w-full items-center gap-2 px-3 py-2.5 text-left text-xs font-semibold text-rose-600 hover:bg-rose-50"
-                        onClick={() => {
-                          onCloseMenu();
-                          onRevoke();
-                        }}
-                      >
-                        <UserX className="h-3.5 w-3.5 shrink-0" />
-                        {revokeLabel}
-                      </button>
-                    </>
-                  ) : null}
-                </div>,
-                document.body,
-              )
-            : null}
-        </>
-      ) : null}
+                  <Shield className="h-3.5 w-3.5 shrink-0 text-slate-500" />
+                  {appPermLabel}
+                </button>
+              ) : null}
+              {showPasswordReset ? (
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="flex w-full items-center gap-2 px-3 py-2.5 text-left text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                  data-testid="member-password-reset-open"
+                  onClick={() => {
+                    onCloseMenu();
+                    onPasswordReset();
+                  }}
+                >
+                  <KeyRound className="h-3.5 w-3.5 shrink-0 text-slate-500" />
+                  {passwordResetLabel}
+                </button>
+              ) : null}
+              {showRevoke ? (
+                <>
+                  <div className="my-1 border-t border-slate-100" role="separator" />
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="flex w-full items-center gap-2 px-3 py-2.5 text-left text-xs font-semibold text-rose-600 hover:bg-rose-50"
+                    onClick={() => {
+                      onCloseMenu();
+                      onRevoke();
+                    }}
+                  >
+                    <UserX className="h-3.5 w-3.5 shrink-0" />
+                    {revokeLabel}
+                  </button>
+                </>
+              ) : null}
+            </div>,
+            document.body,
+          )
+        : null}
     </div>
   );
 }

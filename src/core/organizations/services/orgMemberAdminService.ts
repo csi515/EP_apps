@@ -7,6 +7,10 @@ import {
 } from '@/core/auth/localAuth/localAuthApi';
 import { getCoreClient } from '@/lib/supabase';
 import {
+  resolvePrimaryPlacement,
+  type DepartmentPlacementLike,
+} from '@/core/organizations/orgChartPrimitives';
+import {
   listDynamicRoles,
   listRoleMembers,
   type DynamicMemberRow,
@@ -75,67 +79,58 @@ export function summarizeMemberEffectiveAccess(
   };
 }
 
+/** 조직도 주 배치로 멤버 소속 필드를 맞춤 (임직원 목록 ↔ 조직도 일치) */
+export function enrichMembersWithOrgTreePlacement(
+  members: readonly DynamicMemberRow[],
+  nodes: readonly { id: string; name: string; path: string; unitKind?: string | null }[],
+  departmentMembers: readonly DepartmentPlacementLike[],
+): DynamicMemberRow[] {
+  const nodeById = new Map(nodes.map((n) => [n.id, n]));
+  return members.map((m) => {
+    const placement = resolvePrimaryPlacement(m.id, departmentMembers);
+    if (!placement) {
+      return {
+        ...m,
+        department_id: m.department_id ?? null,
+        department_name: m.department_name ?? null,
+        department_path: m.department_path ?? null,
+        department_scope_type: m.department_scope_type ?? null,
+        department_position_title: m.department_position_title ?? null,
+        department_unit_kind: m.department_unit_kind ?? null,
+      };
+    }
+    const node = nodeById.get(placement.department_id);
+    return {
+      ...m,
+      department_id: placement.department_id,
+      department_name: node?.name ?? m.department_name ?? null,
+      department_path: node?.path ?? m.department_path ?? null,
+      department_scope_type: placement.scope_type,
+      department_position_title: placement.position_title ?? null,
+      department_unit_kind: node?.unitKind ?? null,
+    };
+  });
+}
+
 /**
  * 임직원 관리 허브용 디렉터리 스냅샷.
- * local-auth GET members 는 부서 조인을 포함. PostgREST 경로는 tree 조인으로 보강.
+ * 멤버·직급은 organization_members, 소속은 조직도 department_members 주 배치와 동일 규칙.
  */
 export async function loadOrgMembersAdminDirectory(
   organizationId: string
 ): Promise<OrgMembersAdminDirectory> {
-  const [roles, members] = await Promise.all([
+  const [roles, members, tree] = await Promise.all([
     listDynamicRoles(organizationId),
     listRoleMembers(organizationId),
+    loadOrganizationTree(organizationId).catch(() => null),
   ]);
 
   const roleById = new Map(roles.map((r) => [r.id, r]));
-  let enriched = members;
-
-  const needsDeptJoin = members.some((m) => m.department_id == null && m.department_name == null);
-  if (needsDeptJoin && !isLocalAuthEnabled()) {
-    try {
-      const tree = await loadOrganizationTree(organizationId);
-      const nodeById = new Map(tree.nodes.map((n) => [n.id, n]));
-      const primaryDept = new Map<
-        string,
-        { department_id: string; scope_type: string; name: string; path: string }
-      >();
-      for (const dm of tree.departmentMembers) {
-        const node = nodeById.get(dm.department_id);
-        if (!node) continue;
-        const prev = primaryDept.get(dm.member_id);
-        const rank =
-          dm.scope_type === 'DESCENDANTS' ? 0 : dm.scope_type === 'GLOBAL' ? 1 : 2;
-        const prevRank = prev
-          ? prev.scope_type === 'DESCENDANTS'
-            ? 0
-            : prev.scope_type === 'GLOBAL'
-              ? 1
-              : 2
-          : 99;
-        if (!prev || rank < prevRank) {
-          primaryDept.set(dm.member_id, {
-            department_id: dm.department_id,
-            scope_type: dm.scope_type,
-            name: node.name,
-            path: node.path,
-          });
-        }
-      }
-      enriched = members.map((m) => {
-        const dept = primaryDept.get(m.id);
-        if (!dept) return m;
-        return {
-          ...m,
-          department_id: dept.department_id,
-          department_name: dept.name,
-          department_path: dept.path,
-          department_scope_type: dept.scope_type,
-        };
-      });
-    } catch {
-      /* 부서 조인 실패 시 멤버만 반환 */
-    }
-  }
+  const enriched = enrichMembersWithOrgTreePlacement(
+    members,
+    tree?.nodes ?? [],
+    tree?.departmentMembers ?? [],
+  );
 
   return {
     roles,

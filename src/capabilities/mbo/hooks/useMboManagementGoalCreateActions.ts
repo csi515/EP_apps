@@ -84,12 +84,13 @@ export function useMboManagementGoalCreateActions(
     setNewVisibility(
       defaultLevel === 'company' || defaultLevel === 'department' ? 'PUBLIC' : 'PRIVATE',
     );
+    // 기본은 상위 미연결. 트리에서 선택한 목표가 적격 부모일 때만 프리필.
     const parents = listEligibleParentGoals(defaultLevel, existingGoalRefs);
-    const preferredParent =
-      (selectedObjectiveId && parents.find((p) => p.id === selectedObjectiveId)?.id) ||
-      parents[0]?.id ||
-      '';
-    setNewParentId(defaultLevel === 'company' ? '' : preferredParent);
+    const selectedAsParent =
+      selectedObjectiveId && parents.some((p) => p.id === selectedObjectiveId)
+        ? selectedObjectiveId
+        : '';
+    setNewParentId(defaultLevel === 'company' ? '' : selectedAsParent);
     setShowCreateModal(true);
   }, [
     goalsLocked,

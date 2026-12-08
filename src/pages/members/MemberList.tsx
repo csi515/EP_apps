@@ -7,6 +7,7 @@ import {
   ShieldAlert,
   RefreshCw,
   UserPlus,
+  Download,
 } from 'lucide-react';
 import { MemberListRowActions } from '@/pages/members/MemberListRowActions';
 import { MemberAppAccessModal } from '@/pages/members/MemberAppAccessModal';
@@ -26,6 +27,16 @@ import {
   type DynamicMemberRow,
 } from '@/core/organizations/services/dynamicRoleService';
 import { memberDisplayLabel } from '@/core/organizations/orgChartPrimitives';
+import {
+  formatDepartmentBreadcrumb,
+  formatMemberListPositionBadge,
+  resolveDisplayPositionTitle,
+  scopeTypeForPosition,
+} from '@/core/organizations/orgUnitPositionEngine';
+import {
+  listOrganizationPositions,
+  type OrganizationPositionRow,
+} from '@/core/organizations/services/organizationPositionService';
 import { listAuditLogs } from '@/core/audit';
 import type { AuditLog } from '@/core/audit/types';
 import { StorageService } from '@/services/storage';
@@ -38,13 +49,36 @@ import {
 } from '@/domain/permissions';
 import { isOmnipotentOrgRole } from '@/core/auth/permissionsRole';
 import { formatSystemRoleLabel } from '@/core/organizations/systemRoleLabels';
-import { resolveActiveCapabilityIds } from '@/domain/permissionVisibility';
 import { MemberRoleAssignModal } from '@/pages/members/MemberRoleAssignModal';
+import { MemberPositionModal } from '@/pages/members/MemberPositionModal';
 import { MemberRoleRevokeConfirmModal } from '@/pages/members/MemberRoleRevokeConfirmModal';
 import { MemberProvisionModal } from '@/pages/members/MemberProvisionModal';
 import { MemberPasswordResetModal } from '@/pages/members/MemberPasswordResetModal';
 import { useOrgMembersDirectory } from '@/pages/members/useOrgMembersDirectory';
 import { useOrganizationTree } from '@/pages/organization/useOrganizationTree';
+import {
+  type OrgRosterEmploymentFilter,
+  type OrgRosterRow,
+} from '@/pages/organization/orgRosterEngine';
+import { exportOrgRosterXlsx } from '@/pages/organization/exportOrgRosterXlsx';
+import { showToast } from '@/shared/feedback/uiFeedback';
+
+function toMemberExportRows(members: readonly AdminMemberDirectoryRow[]): OrgRosterRow[] {
+  return members.map((member) => ({
+    memberId: member.id,
+    loginId: (member.login_id ?? '').trim(),
+    name: memberDisplayLabel(member),
+    email: (member.email ?? '').trim(),
+    phone: (member.phone ?? '').trim(),
+    roleId: member.organization_role_id ?? null,
+    roleName: member.roleName ?? '',
+    placementRoleId: null,
+    departmentId: member.department_id ?? null,
+    departmentName: member.department_name ?? '',
+    isActive: member.is_active !== false,
+    joinedAt: member.joined_at ?? null,
+  }));
+}
 
 function formatAuditAction(action: string): string {
   if (action === 'ROLE_ASSIGNED') return '직급 부여';
@@ -67,13 +101,9 @@ function countRolesAssignHolders(
 
 export function MemberList(): React.JSX.Element {
   const translate = useTranslate();
-  const { currentOrganization, activeCapabilities, hiddenCapabilities } = useOrganization();
+  const { currentOrganization } = useOrganization();
   const { role: callerRole } = useAuthorization();
   const orgId = currentOrganization?.id ?? '';
-  const scopedCapIds = useMemo(
-    () => resolveActiveCapabilityIds(activeCapabilities, hiddenCapabilities),
-    [activeCapabilities, hiddenCapabilities]
-  );
 
   const activeUser = StorageService.getActiveUser();
   const accessMember = {
@@ -92,6 +122,8 @@ export function MemberList(): React.JSX.Element {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [search, setSearch] = useState('');
+  const [employment, setEmployment] = useState<OrgRosterEmploymentFilter>('all');
+  const [exporting, setExporting] = useState(false);
   const [provisionOpen, setProvisionOpen] = useState(false);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   /** 직급 부여 성공 후 앱 배정 CTA용 */
@@ -99,14 +131,25 @@ export function MemberList(): React.JSX.Element {
   const [roleAuditLogs, setRoleAuditLogs] = useState<AuditLog[]>([]);
 
   const [assignTarget, setAssignTarget] = useState<DynamicMemberRow | null>(null);
+  const [positionTarget, setPositionTarget] = useState<DynamicMemberRow | null>(null);
+  const [positionMasters, setPositionMasters] = useState<OrganizationPositionRow[]>([]);
   const [selectedRoleId, setSelectedRoleId] = useState('');
-  const [assignReason, setAssignReason] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [revokeTarget, setRevokeTarget] = useState<DynamicMemberRow | null>(null);
   const [passwordResetTarget, setPasswordResetTarget] = useState<DynamicMemberRow | null>(null);
   const [appAccessTarget, setAppAccessTarget] = useState<AdminMemberDirectoryRow | null>(null);
   /** 행 액션 ⋯ 메뉴 — 한 행만 열림 */
   const [actionsMenuMemberId, setActionsMenuMemberId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!orgId) {
+      setPositionMasters([]);
+      return;
+    }
+    void listOrganizationPositions(orgId)
+      .then(setPositionMasters)
+      .catch(() => setPositionMasters([]));
+  }, [orgId]);
 
   /** `/members?appAccess=` 또는 레거시 access 리다이렉트 딥링크 */
   useEffect(() => {
@@ -145,9 +188,11 @@ export function MemberList(): React.JSX.Element {
   }, [orgId, canViewRoleAudit, members.length]);
 
   const filteredMembers = useMemo(() => {
-    if (!search.trim()) return members;
     const q = search.trim().toLowerCase();
     return members.filter((m) => {
+      if (employment === 'active' && m.is_active === false) return false;
+      if (employment === 'inactive' && m.is_active !== false) return false;
+      if (!q) return true;
       const roleName = roles.find((r) => r.id === m.organization_role_id)?.name.toLowerCase() ?? '';
       return (
         m.user_id.toLowerCase().includes(q) ||
@@ -158,7 +203,27 @@ export function MemberList(): React.JSX.Element {
         roleName.includes(q)
       );
     });
-  }, [members, roles, search]);
+  }, [members, roles, search, employment]);
+
+  async function handleExportExcel() {
+    if (!orgId) return;
+    if (filteredMembers.length === 0) {
+      showToast(translate('ep.members.exportEmpty'), 'info');
+      return;
+    }
+    setExporting(true);
+    try {
+      await exportOrgRosterXlsx({
+        organizationId: orgId,
+        rows: toMemberExportRows(filteredMembers),
+      });
+      showToast(translate('ep.members.exportDone'), 'success');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : translate('ep.members.exportEmpty'), 'error');
+    } finally {
+      setExporting(false);
+    }
+  }
 
   const assignableRoles = useMemo(() => {
     if (!assignTarget) return roles;
@@ -174,16 +239,11 @@ export function MemberList(): React.JSX.Element {
         ? roles.find((r) => r.id === selectedRoleId)?.permissions ?? null
         : null;
       assertCanAssignOrRevokeRole(accessMember, assignTarget, nextPerms);
-      await assignOrganizationRole(
-        assignTarget.id,
-        selectedRoleId || null,
-        assignReason.trim() || '총무/운영 위임 관리자 직급 부여'
-      );
+      await assignOrganizationRole(assignTarget.id, selectedRoleId || null, '직급 변경');
       setRoleAssignSuccessMemberId(assignTarget.id);
       setSuccessMessage(`${memberDisplayLabel(assignTarget)} 님에게 직급이 부여되었습니다.`);
       setAssignTarget(null);
       setSelectedRoleId('');
-      setAssignReason('');
       await reload();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : '직급 부여 처리에 실패했습니다.');
@@ -222,6 +282,29 @@ export function MemberList(): React.JSX.Element {
     }
   }
 
+  async function handleAssignPosition(positionTitle: string) {
+    if (!positionTarget?.department_id) return;
+    setSubmitting(true);
+    setError(null);
+    try {
+      const scope = scopeTypeForPosition(positionTitle, positionMasters);
+      await tree.assignScope({
+        departmentId: positionTarget.department_id,
+        memberId: positionTarget.id,
+        scopeType: scope,
+        positionTitle,
+      });
+      setSuccessMessage(translate('ep.members.positionModal.saved'));
+      setPositionTarget(null);
+      await reload();
+      await tree.reload();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : translate('ep.positions.saveFailed'));
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
   return (
     <WorkPageFrame width="hub" data-testid="member-list-page" progressActive={loading}>
       <PageHeader
@@ -240,6 +323,16 @@ export function MemberList(): React.JSX.Element {
                 {translate('ep.members.emptyCtaProvision')}
               </Button>
             ) : null}
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => void handleExportExcel()}
+              disabled={exporting || loading}
+              data-testid="member-export-excel"
+            >
+              <Download className="mr-1.5 h-4 w-4" />
+              {translate('ep.members.exportExcel')}
+            </Button>
             <Button type="button" variant="outline" onClick={() => void reload()} disabled={loading}>
               <RefreshCw className={`mr-1.5 h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
               {translate('ep.members.refresh')}
@@ -303,11 +396,28 @@ export function MemberList(): React.JSX.Element {
       ) : null}
 
       <div className="mt-4 space-y-3">
-              <SearchField
-                value={search}
-                onChange={setSearch}
-                placeholder={translate('ep.members.searchPlaceholder')}
-              />
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
+                <div className="min-w-0 flex-1">
+                  <SearchField
+                    value={search}
+                    onChange={setSearch}
+                    placeholder={translate('ep.members.searchPlaceholder')}
+                  />
+                </div>
+                <label className="flex min-h-11 flex-col gap-1 text-xs font-semibold text-slate-600">
+                  {translate('ep.members.statusFilter')}
+                  <select
+                    className="min-h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-800"
+                    value={employment}
+                    onChange={(e) => setEmployment(e.target.value as OrgRosterEmploymentFilter)}
+                    data-testid="member-status-filter"
+                  >
+                    <option value="all">{translate('ep.members.statusAll')}</option>
+                    <option value="active">{translate('ep.members.statusActive')}</option>
+                    <option value="inactive">{translate('ep.members.statusInactive')}</option>
+                  </select>
+                </label>
+              </div>
               {loading && members.length === 0 ? (
                 <PageListSkeleton rows={5} message={translate('ep.members.refresh')} />
               ) : (
@@ -317,7 +427,7 @@ export function MemberList(): React.JSX.Element {
                       <thead className="border-b border-slate-200 bg-slate-50 text-xs font-bold uppercase tracking-wider text-slate-600">
                         <tr>
                           <th className="px-4 py-3">{translate('ep.members.col.employee')}</th>
-                          <th className="px-4 py-3">소속</th>
+                          <th className="px-4 py-3">{translate('ep.members.col.department')}</th>
                           <th className="px-4 py-3">{translate('ep.members.col.assignedRole')}</th>
                           <th className="px-4 py-3">{translate('ep.members.col.appAccess')}</th>
                           <th className="px-4 py-3">{translate('ep.members.col.status')}</th>
@@ -361,16 +471,34 @@ export function MemberList(): React.JSX.Element {
                                   </div>
                                 </td>
                                 <td className="px-4 py-3 text-xs font-semibold text-slate-700">
-                                  {member.department_name || (
-                                    <span className="text-slate-400">
-                                      {translate('ep.members.deptUnplaced')}
-                                    </span>
-                                  )}
-                                  {member.department_scope_type === 'DESCENDANTS' ? (
-                                    <span className="mt-0.5 block text-[10px] font-bold text-indigo-600">
-                                      리더
-                                    </span>
-                                  ) : null}
+                                  {(() => {
+                                    const pathLabel = formatDepartmentBreadcrumb(
+                                      member.department_id,
+                                      tree.nodes,
+                                    );
+                                    if (!pathLabel) {
+                                      return (
+                                        <span className="text-slate-400">
+                                          {translate('ep.members.deptUnplaced')}
+                                        </span>
+                                      );
+                                    }
+                                    return <span>{pathLabel}</span>;
+                                  })()}
+                                  {(() => {
+                                    const badge = formatMemberListPositionBadge(
+                                      resolveDisplayPositionTitle({
+                                        unitKind: member.department_unit_kind,
+                                        scopeType: member.department_scope_type,
+                                        positionTitle: member.department_position_title,
+                                      }),
+                                    );
+                                    return badge ? (
+                                      <span className="mt-0.5 block text-[10px] font-bold text-indigo-600">
+                                        {badge}
+                                      </span>
+                                    ) : null;
+                                  })()}
                                 </td>
                                 <td className="px-4 py-3">
                                   {member.roleName ? (
@@ -414,7 +542,7 @@ export function MemberList(): React.JSX.Element {
                                     </span>
                                   )}
                                 </td>
-                                <td className="w-[9.5rem] min-w-[9.5rem] px-3 py-3 text-right">
+                                <td className="w-12 min-w-12 px-2 py-3 text-right">
                                   <CanAccess
                                     resource="members"
                                     action="assign_role"
@@ -442,7 +570,10 @@ export function MemberList(): React.JSX.Element {
                                           setActionsMenuMemberId(null);
                                           setAssignTarget(member);
                                           setSelectedRoleId(member.organization_role_id ?? '');
-                                          setAssignReason('');
+                                        }}
+                                        onSetPosition={() => {
+                                          setActionsMenuMemberId(null);
+                                          setPositionTarget(member);
                                         }}
                                         onOpenAppAccess={() => {
                                           setAppAccessTarget(member);
@@ -453,6 +584,11 @@ export function MemberList(): React.JSX.Element {
                                           member.organization_role_id
                                             ? translate('ep.members.action.changeRole')
                                             : translate('ep.members.action.assignRole')
+                                        }
+                                        positionLabel={
+                                          member.department_position_title
+                                            ? translate('ep.members.action.changePosition')
+                                            : translate('ep.members.action.setPosition')
                                         }
                                         appPermLabel={translate('ep.members.action.appPerm')}
                                         revokeLabel={translate('ep.members.action.revoke')}
@@ -536,13 +672,18 @@ export function MemberList(): React.JSX.Element {
         member={assignTarget}
         roles={assignableRoles}
         selectedRoleId={selectedRoleId}
-        assignReason={assignReason}
         submitting={submitting}
-        scopedCapIds={scopedCapIds}
         onSelectedRoleIdChange={setSelectedRoleId}
-        onAssignReasonChange={setAssignReason}
         onClose={() => setAssignTarget(null)}
         onSubmit={() => void handleAssignRole()}
+      />
+
+      <MemberPositionModal
+        member={positionTarget}
+        positions={positionMasters}
+        submitting={submitting}
+        onClose={() => setPositionTarget(null)}
+        onSubmit={(title) => void handleAssignPosition(title)}
       />
 
       <MemberRoleRevokeConfirmModal

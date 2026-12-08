@@ -40,6 +40,9 @@ export type DynamicMemberRow = {
   department_name?: string | null;
   department_path?: string | null;
   department_scope_type?: string | null;
+  /** 조직 배치 직책(센터장·팀장 등) */
+  department_position_title?: string | null;
+  department_unit_kind?: string | null;
 };
 
 function sortDynamicRolesByRank(rows: DynamicRoleRow[]): DynamicRoleRow[] {

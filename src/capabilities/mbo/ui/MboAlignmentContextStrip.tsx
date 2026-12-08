@@ -98,7 +98,11 @@ export const MboAlignmentContextStrip: React.FC<Props> = ({
               : null
           }
           count={context.companyCount}
-          emptyHint={MBO_COPY.alignmentEmptyHint}
+          emptyHint={
+            context.departmentCount > 0
+              ? MBO_COPY.parentGoalUnlinked
+              : MBO_COPY.alignmentEmptyHint
+          }
           onSelect={onSelectSlot}
           onEmptyAction={!context.company ? onEmptyScopeAction : undefined}
         />
@@ -108,7 +112,13 @@ export const MboAlignmentContextStrip: React.FC<Props> = ({
           title={context.department?.title ?? null}
           owner={
             context.department
-              ? `${context.department.departmentName || levelLabelKo('department')} · ${context.department.ownerName}`
+              ? [
+                  context.department.departmentName || levelLabelKo('department'),
+                  context.department.ownerName,
+                  !context.department.parentId ? MBO_COPY.parentGoalUnlinked : null,
+                ]
+                  .filter(Boolean)
+                  .join(' · ')
               : null
           }
           count={context.departmentCount}

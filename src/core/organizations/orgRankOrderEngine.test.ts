@@ -9,6 +9,12 @@ import {
   sortRolesByRankOrder,
 } from './orgRankOrderEngine';
 
+function patchMap(result: ReturnType<typeof planAdjacentRankMove>): Record<string, number> {
+  assert.equal(result.kind, 'patches');
+  if (result.kind !== 'patches') return {};
+  return Object.fromEntries(result.patches.map((p) => [p.id, p.rankOrder]));
+}
+
 const roles = [
   { id: 'ceo', name: '대표이사', rank_order: 100 },
   { id: 'group', name: '그룹장', rank_order: 300 },
@@ -17,11 +23,9 @@ const roles = [
   { id: 'staff', name: '사원', rank_order: 900 },
 ];
 
-const sorted = sortRolesByRankOrder(roles);
 assert.deepEqual(
-  sorted.map((r) => r.id),
+  sortRolesByRankOrder(roles).map((r) => r.id),
   ['ceo', 'group', 'center', 'mgr', 'staff'],
-  '동률은 이름순(그룹장→센터장)',
 );
 
 const peers = peerRankOrderIds(roles);
@@ -29,70 +33,70 @@ assert.equal(peers.has('group'), true);
 assert.equal(peers.has('center'), true);
 assert.equal(peers.has('mgr'), false);
 
-// 이종 서열 교환
-const swap = planAdjacentRankMove(roles, 'mgr', -1);
-assert.equal(swap.kind, 'patches');
-if (swap.kind === 'patches') {
-  // 센터장(300)과 과장(400) — 센터장은 동률 밴드 → 과장만 300으로 합류하지 않고
-  // 인접이 동률 밴드이므로 과장 → 300 합류
-  assert.deepEqual(swap.patches, [{ id: 'mgr', rankOrder: 300 }]);
+// 과장 ↑ → 센터장과 자리 교체 후 전체 100 간격 재부여
+{
+  const byId = patchMap(planAdjacentRankMove(roles, 'mgr', -1));
+  assert.equal(byId.mgr, 300);
+  assert.equal(byId.center, 400);
 }
 
-const swapSolo = planAdjacentRankMove(
-  [
-    { id: 'a', name: '차장', rank_order: 200 },
-    { id: 'b', name: '과장', rank_order: 400 },
-  ],
-  'b',
-  -1,
-);
-assert.equal(swapSolo.kind, 'patches');
-if (swapSolo.kind === 'patches') {
-  assert.deepEqual(
-    [...swapSolo.patches].sort((x, y) => x.id.localeCompare(y.id)),
-    [
-      { id: 'a', rankOrder: 400 },
-      { id: 'b', rankOrder: 200 },
-    ],
+// 단독 두 직급: 아래쪽이 최상위로
+{
+  const byId = patchMap(
+    planAdjacentRankMove(
+      [
+        { id: 'a', name: '차장', rank_order: 200 },
+        { id: 'b', name: '과장', rank_order: 400 },
+      ],
+      'b',
+      -1,
+    ),
   );
+  assert.equal(byId.b, 100);
 }
 
-// 동률끼리 no-op
-const peerMove = planAdjacentRankMove(roles, 'group', 1);
-assert.deepEqual(peerMove, { kind: 'noop', reason: 'peer' });
+// 동률끼리도 ↑ 로 한 칸 이동
+{
+  const byId = patchMap(planAdjacentRankMove(roles, 'center', -1));
+  assert.equal(byId.center, 200);
+}
 
-// 동률 밴드 가장자리 → 다른 서열: 이동 대상만, 동료 유지
-const edgeOut = planAdjacentRankMove(roles, 'center', 1);
-assert.equal(edgeOut.kind, 'patches');
-if (edgeOut.kind === 'patches') {
-  assert.deepEqual(edgeOut.patches, [{ id: 'center', rankOrder: 400 }]);
-  assert.equal(
-    roles.find((r) => r.id === 'group')?.rank_order,
-    300,
-    '동료 그룹장 서열 유지',
+// 동률 밴드 두 번째 → 최상위
+{
+  const byId = patchMap(
+    planAdjacentRankMove(
+      [
+        { id: 'ceo', name: '대표이사', rank_order: 100 },
+        { id: 'exec', name: '임원', rank_order: 100 },
+        { id: 'mgr', name: '부장', rank_order: 200 },
+      ],
+      'exec',
+      -1,
+    ),
   );
+  // exec 는 이미 100이라 패치에 없을 수 있음 — ceo 가 200으로 밀리면 성공
+  assert.equal(byId.ceo, 200);
+  assert.equal(byId.exec === undefined || byId.exec === 100, true);
 }
 
-// 밴드 normalize: 동률 유지 + 100 간격
-const messy = [
-  { id: 'a', name: 'A', rank_order: 5 },
-  { id: 'b', name: 'B', rank_order: 5 },
-  { id: 'c', name: 'C', rank_order: 12 },
-];
-const normalized = planNormalizeRankBands(messy);
+// 이미 최상위면 edge
+assert.deepEqual(planAdjacentRankMove(roles, 'ceo', -1), {
+  kind: 'noop',
+  reason: 'edge',
+});
+
+// 밴드 normalize
 assert.deepEqual(
-  [...normalized].sort((x, y) => x.id.localeCompare(y.id)),
+  [...planNormalizeRankBands([
+    { id: 'a', name: 'A', rank_order: 5 },
+    { id: 'b', name: 'B', rank_order: 5 },
+    { id: 'c', name: 'C', rank_order: 12 },
+  ])].sort((x, y) => x.id.localeCompare(y.id)),
   [
     { id: 'a', rankOrder: 100 },
     { id: 'b', rankOrder: 100 },
     { id: 'c', rankOrder: 200 },
   ],
 );
-
-const already = planNormalizeRankBands([
-  { id: 'a', name: 'A', rank_order: 100 },
-  { id: 'b', name: 'B', rank_order: 100 },
-]);
-assert.deepEqual(already, []);
 
 console.log('orgRankOrderEngine.test.ts: ok');

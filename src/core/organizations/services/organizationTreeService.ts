@@ -24,6 +24,8 @@ export type DepartmentMemberRow = {
   member_id: string;
   scope_type: DepartmentScopeType;
   custom_role_id: string | null;
+  /** 조직 직책(센터장·팀장·구성원 등). NULL이면 UI가 unit_kind+scope로 파생 */
+  position_title?: string | null;
 };
 
 export type OrgTreeNode = {
@@ -82,9 +84,17 @@ export async function listDepartmentMembers(organizationId: string): Promise<Dep
   const client = getCoreClient();
   const { data, error } = await client
     .from('department_members' as never)
-    .select('id,department_id,member_id,scope_type,custom_role_id')
+    .select('id,department_id,member_id,scope_type,custom_role_id,position_title')
     .eq('organization_id', organizationId);
-  if (error) throw new Error(error.message);
+  if (error) {
+    // position_title 미적용 DB 호환
+    const fallback = await client
+      .from('department_members' as never)
+      .select('id,department_id,member_id,scope_type,custom_role_id')
+      .eq('organization_id', organizationId);
+    if (fallback.error) throw new Error(fallback.error.message);
+    return (fallback.data ?? []) as unknown as DepartmentMemberRow[];
+  }
   return (data ?? []) as unknown as DepartmentMemberRow[];
 }
 
@@ -239,6 +249,7 @@ export async function assignDepartmentScope(input: {
   memberId: string;
   scopeType: DepartmentScopeType;
   customRoleId?: string | null;
+  positionTitle?: string | null;
 }): Promise<void> {
   const client = getCoreClient();
   if (input.customRoleId) {
@@ -249,6 +260,14 @@ export async function assignDepartmentScope(input: {
       p_scope_type: input.scopeType,
     } as never);
     if (rpcError) throw new Error(rpcError.message);
+    if (input.positionTitle !== undefined) {
+      await client
+        .from('department_members' as never)
+        .update({ position_title: input.positionTitle } as never)
+        .eq('organization_id', input.organizationId)
+        .eq('department_id', input.departmentId)
+        .eq('member_id', input.memberId);
+    }
     try {
       await client.auth.refreshSession();
     } catch {
@@ -256,14 +275,18 @@ export async function assignDepartmentScope(input: {
     }
     return;
   }
+  const row: Record<string, unknown> = {
+    organization_id: input.organizationId,
+    department_id: input.departmentId,
+    member_id: input.memberId,
+    scope_type: input.scopeType,
+    custom_role_id: input.customRoleId ?? null,
+  };
+  if (input.positionTitle !== undefined) {
+    row.position_title = input.positionTitle;
+  }
   const { error } = await client.from('department_members' as never).upsert(
-    {
-      organization_id: input.organizationId,
-      department_id: input.departmentId,
-      member_id: input.memberId,
-      scope_type: input.scopeType,
-      custom_role_id: input.customRoleId ?? null,
-    } as never,
+    row as never,
     { onConflict: 'department_id,member_id' } as never,
   );
   if (error) throw new Error(error.message);
@@ -287,6 +310,7 @@ export async function reassignMemberDepartment(input: {
   departmentId: string;
   scopeType?: DepartmentScopeType;
   customRoleId?: string | null;
+  positionTitle?: string | null;
 }): Promise<void> {
   const client = getCoreClient();
   const { error: delError } = await client
@@ -295,13 +319,17 @@ export async function reassignMemberDepartment(input: {
     .eq('organization_id', input.organizationId)
     .eq('member_id', input.memberId);
   if (delError) throw new Error(delError.message);
-  const { error } = await client.from('department_members' as never).insert({
+  const insertRow: Record<string, unknown> = {
     organization_id: input.organizationId,
     department_id: input.departmentId,
     member_id: input.memberId,
     scope_type: input.scopeType ?? 'SELF_ONLY',
     custom_role_id: input.customRoleId ?? null,
-  } as never);
+  };
+  if (input.positionTitle !== undefined) {
+    insertRow.position_title = input.positionTitle;
+  }
+  const { error } = await client.from('department_members' as never).insert(insertRow as never);
   if (error) throw new Error(error.message);
 }
 
@@ -312,6 +340,7 @@ export async function moveMemberToDepartment(input: {
   departmentId: string;
   scopeType?: DepartmentScopeType;
   customRoleId?: string | null;
+  positionTitle?: string | null;
 }): Promise<void> {
   await reassignMemberDepartment(input);
 }

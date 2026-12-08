@@ -17,6 +17,7 @@ export type DepartmentPlacementLike = {
   member_id: string;
   scope_type: DepartmentScopeType | string;
   custom_role_id?: string | null;
+  position_title?: string | null;
 };
 
 /** 표시명: name → email → login_id → user_id 앞 8자 */

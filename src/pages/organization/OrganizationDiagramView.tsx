@@ -5,6 +5,7 @@ import {
   buildDepartmentChildrenMap,
   memberDisplayLabel,
 } from '@/core/organizations/orgChartPrimitives';
+import { resolveDisplayPositionTitle } from '@/core/organizations/orgUnitPositionEngine';
 import type { DepartmentMemberRow, OrgNode } from './useOrganizationTree';
 import { ORG_CHART_COPY } from './orgChartCopy';
 import './organizationDiagram.css';
@@ -104,15 +105,15 @@ export function OrganizationDiagramView({
           const deptMembers = departmentMembers.filter((dm) => dm.department_id === node.id);
           const leadDm = deptMembers.find((dm) => dm.scope_type === 'DESCENDANTS');
           const leadMember = leadDm ? members.find((m) => m.id === leadDm.member_id) : null;
-          const leadRole =
-            (leadMember?.organization_role_id
-              ? roles.find((r) => r.id === leadMember.organization_role_id)?.name
-              : null) ??
-            (leadDm?.custom_role_id
-              ? roles.find((r) => r.id === leadDm.custom_role_id)?.name
-              : null);
           const leadName = leadMember
             ? leadMember.name?.trim() || leadMember.email?.trim() || null
+            : null;
+          const leadPosition = leadDm
+            ? resolveDisplayPositionTitle({
+                unitKind: node.unitKind,
+                scopeType: leadDm.scope_type,
+                positionTitle: leadDm.position_title,
+              })
             : null;
           const childList = childrenMap.get(node.id) ?? [];
           const hasChildren = childList.some((c) => !visibleIds || visibleIds.has(c.id));
@@ -175,8 +176,8 @@ export function OrganizationDiagramView({
                       ].join(' ')}
                     >
                       {ORG_CHART_COPY.memberCount(deptMembers.length)}
-                      {leadName
-                        ? ` · ${leadRole ? `${leadRole} ` : ''}${leadName}`
+                      {leadName && leadPosition
+                        ? ` · ${leadPosition} ${leadName}`
                         : ` · ${ORG_CHART_COPY.leaderMissing}`}
                     </p>
                   </button>

@@ -126,6 +126,7 @@ export function useOrganizationTree(organizationId: string | null | undefined) {
       memberId: string;
       scopeType: DepartmentScopeType;
       customRoleId?: string | null;
+      positionTitle?: string | null;
     }) => {
       if (!organizationId) return;
       await assignDepartmentScope({
@@ -134,6 +135,7 @@ export function useOrganizationTree(organizationId: string | null | undefined) {
         memberId: input.memberId,
         scopeType: input.scopeType,
         customRoleId: input.customRoleId,
+        positionTitle: input.positionTitle,
       });
       await reload();
     },
@@ -153,7 +155,11 @@ export function useOrganizationTree(organizationId: string | null | undefined) {
     async (
       memberId: string,
       departmentId: string,
-      opts?: { scopeType?: DepartmentScopeType; customRoleId?: string | null },
+      opts?: {
+        scopeType?: DepartmentScopeType;
+        customRoleId?: string | null;
+        positionTitle?: string | null;
+      },
     ) => {
       if (!organizationId) return;
       await moveMemberToDepartment({
@@ -162,6 +168,7 @@ export function useOrganizationTree(organizationId: string | null | undefined) {
         departmentId,
         scopeType: opts?.scopeType,
         customRoleId: opts?.customRoleId,
+        positionTitle: opts?.positionTitle,
       });
       await reload();
     },

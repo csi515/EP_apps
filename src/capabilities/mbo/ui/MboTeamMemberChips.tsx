@@ -7,12 +7,23 @@ type Props = {
   chips: TeamMemberChipModel[];
   selectedUserIds: string[];
   onChangeSelected: (userIds: string[]) => void;
+  /** 로그인 사용자 — `내 과제` 빠른 필터 */
+  viewerUserId?: string | null;
 };
 
 const DRAG_THRESHOLD_PX = 6;
 
-export function MboTeamMemberChips({ chips, selectedUserIds, onChangeSelected }: Props) {
+export function MboTeamMemberChips({
+  chips,
+  selectedUserIds,
+  onChangeSelected,
+  viewerUserId,
+}: Props) {
   const allSelected = selectedUserIds.length === 0;
+  const myTasksSelected =
+    Boolean(viewerUserId) &&
+    selectedUserIds.length === 1 &&
+    selectedUserIds[0] === viewerUserId;
   const scrollerRef = useRef<HTMLDivElement>(null);
   const didDragRef = useRef(false);
   const dragRef = useRef<{
@@ -91,9 +102,21 @@ export function MboTeamMemberChips({ chips, selectedUserIds, onChangeSelected }:
           size="sm"
           className={`shrink-0 ${allSelected ? '' : 'text-slate-900'}`}
           onClick={() => onChangeSelected([])}
+          data-testid="mbo-filter-all-members"
         >
           {MBO_COPY.memberFilterAll}
         </Button>
+        {viewerUserId ? (
+          <Button
+            variant={myTasksSelected ? 'primary' : 'outline'}
+            size="sm"
+            className={`shrink-0 ${myTasksSelected ? '' : 'text-slate-900'}`}
+            onClick={() => onChangeSelected([viewerUserId])}
+            data-testid="mbo-filter-my-tasks"
+          >
+            {MBO_COPY.filterMyTasks}
+          </Button>
+        ) : null}
         {chips.map((chip) => {
           const selected = !allSelected && selectedUserIds.includes(chip.userId);
           const titleParts = [

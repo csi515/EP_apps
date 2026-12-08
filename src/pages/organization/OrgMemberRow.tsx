@@ -1,7 +1,11 @@
 import React, { useMemo } from 'react';
-import type { DepartmentScopeType } from '@/core/organizations/departmentScope';
-import type { DynamicMemberRow, DynamicRoleRow } from '@/core/organizations/services/dynamicRoleService';
+import type { DynamicMemberRow } from '@/core/organizations/services/dynamicRoleService';
 import { memberDisplayLabel } from '@/core/organizations/orgChartPrimitives';
+import {
+  listPositionOptionsForUnit,
+  resolveDisplayPositionTitle,
+  type OrgPositionMasterLike,
+} from '@/core/organizations/orgUnitPositionEngine';
 import type { DepartmentMemberRow } from './useOrganizationTree';
 import { ORG_CHART_COPY } from './orgChartCopy';
 import { MEMBER_DRAG_MIME } from './orgMemberDrag';
@@ -14,49 +18,45 @@ function initials(member: DynamicMemberRow): string {
 type Props = {
   member: DynamicMemberRow;
   placement: DepartmentMemberRow;
-  roles: DynamicRoleRow[];
-  /** ACL 직급 select에 쓸 옵션(호출자가 위임 가능 범위로 필터) */
-  assignableRoles: DynamicRoleRow[];
+  unitKind: string | null;
+  /** 직책 마스터(없으면 엔진 시드 폴백) */
+  positionMasters?: readonly OrgPositionMasterLike[] | null;
   selected: boolean;
   canEditPlacement: boolean;
-  canAssignRoles: boolean;
   onToggleSelect: (memberId: string) => void;
-  onScopeChange: (scope: DepartmentScopeType) => void;
-  onOrgRoleChange: (roleId: string | null) => void;
+  onPositionChange: (positionTitle: string) => void;
 };
 
 export function OrgMemberRow({
   member,
   placement,
-  roles,
-  assignableRoles,
+  unitKind,
+  positionMasters,
   selected,
   canEditPlacement,
-  canAssignRoles,
   onToggleSelect,
-  onScopeChange,
-  onOrgRoleChange,
+  onPositionChange,
 }: Props) {
   const inactive = member.is_active === false;
-  const orgRoleId = member.organization_role_id ?? '';
-  const orgRoleName = useMemo(() => {
-    if (!orgRoleId) return null;
-    return roles.find((r) => r.id === orgRoleId)?.name ?? null;
-  }, [orgRoleId, roles]);
 
-  const roleOptions = useMemo(() => {
-    const byId = new Map(assignableRoles.map((r) => [r.id, r]));
-    if (orgRoleId && !byId.has(orgRoleId)) {
-      const current = roles.find((r) => r.id === orgRoleId);
-      if (current) byId.set(current.id, current);
+  const displayPosition = resolveDisplayPositionTitle({
+    unitKind,
+    scopeType: placement.scope_type,
+    positionTitle: placement.position_title,
+  });
+
+  const positionOptions = useMemo(() => {
+    const opts = listPositionOptionsForUnit(unitKind, positionMasters);
+    if (displayPosition && !opts.includes(displayPosition)) {
+      return [displayPosition, ...opts];
     }
-    return [...byId.values()].sort((a, b) => {
-      const ao = a.rank_order ?? Number.MAX_SAFE_INTEGER;
-      const bo = b.rank_order ?? Number.MAX_SAFE_INTEGER;
-      if (ao !== bo) return ao - bo;
-      return a.name.localeCompare(b.name, 'ko');
-    });
-  }, [assignableRoles, orgRoleId, roles]);
+    return opts;
+  }, [unitKind, positionMasters, displayPosition]);
+
+  const suggestedLeader = useMemo(
+    () => listPositionOptionsForUnit(unitKind, positionMasters)[0] ?? '',
+    [unitKind, positionMasters],
+  );
 
   return (
     <li
@@ -93,48 +93,27 @@ export function OrgMemberRow({
         ) : null}
       </div>
       <div className="flex min-w-0 flex-wrap items-center gap-1.5 sm:ml-auto">
+        <label className="sr-only" htmlFor={`org-pos-${placement.id}`}>
+          {ORG_CHART_COPY.positionLabel}
+        </label>
         {canEditPlacement ? (
           <select
-            className={`${FORM_CONTROL_CLASS} h-9 w-[7rem] max-w-full shrink-0 py-0 text-xs`}
-            value={placement.scope_type}
-            onChange={(e) => onScopeChange(e.target.value as DepartmentScopeType)}
-            aria-label={ORG_CHART_COPY.scope}
-          >
-            <option value="SELF_ONLY">{ORG_CHART_COPY.scopeMember}</option>
-            <option value="DESCENDANTS">{ORG_CHART_COPY.scopeLeader}</option>
-            <option value="GLOBAL">{ORG_CHART_COPY.scopeGlobal}</option>
-          </select>
-        ) : (
-          <span className="shrink-0 text-[11px] font-medium text-slate-500">
-            {placement.scope_type === 'DESCENDANTS'
-              ? ORG_CHART_COPY.scopeLeader
-              : placement.scope_type === 'GLOBAL'
-                ? ORG_CHART_COPY.scopeGlobal
-                : ORG_CHART_COPY.scopeMember}
-          </span>
-        )}
-        {canAssignRoles ? (
-          <select
+            id={`org-pos-${placement.id}`}
             className={`${FORM_CONTROL_CLASS} h-9 w-[7.5rem] max-w-full shrink-0 py-0 text-xs`}
-            value={orgRoleId}
-            onChange={(e) => onOrgRoleChange(e.target.value || null)}
-            aria-label={ORG_CHART_COPY.roleLabel}
-            data-testid="org-member-acl-role"
+            value={displayPosition}
+            title={ORG_CHART_COPY.positionHint}
+            onChange={(e) => onPositionChange(e.target.value)}
+            aria-label={ORG_CHART_COPY.positionLabel}
+            data-testid="org-member-position"
           >
-            <option value="">{ORG_CHART_COPY.roleNone}</option>
-            {roleOptions.map((r) => (
-              <option key={r.id} value={r.id} disabled={r.id === orgRoleId && !assignableRoles.some((a) => a.id === r.id)}>
-                {r.name}
-                {r.id === orgRoleId && !assignableRoles.some((a) => a.id === r.id)
-                  ? ' (부여 권한 없음)'
-                  : ''}
+            {positionOptions.map((opt) => (
+              <option key={opt} value={opt}>
+                {opt === suggestedLeader ? `${opt} ★` : opt}
               </option>
             ))}
           </select>
         ) : (
-          <span className="shrink-0 text-[11px] font-medium text-slate-600">
-            {orgRoleName ?? ORG_CHART_COPY.roleNone}
-          </span>
+          <span className="shrink-0 text-[11px] font-medium text-slate-500">{displayPosition}</span>
         )}
       </div>
     </li>

@@ -88,7 +88,16 @@ export const MboObjectiveDetailModal: React.FC<MboObjectiveDetailModalProps> = (
       onClose={onClose}
       title={objective.title}
       maxWidth="lg"
-      description={`${levelLabelKo(objective.level)} · ${objective.departmentName} · ${objective.ownerName}`}
+      description={[
+        levelLabelKo(objective.level),
+        objective.departmentName,
+        objective.ownerName,
+        objective.level === 'department' && !objective.parentId
+          ? MBO_COPY.parentGoalUnlinked
+          : null,
+      ]
+        .filter(Boolean)
+        .join(' · ')}
       footer={
         <div className="flex w-full flex-col gap-3">
           <div className="flex flex-col gap-2">

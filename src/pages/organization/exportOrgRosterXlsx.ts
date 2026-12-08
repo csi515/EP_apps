@@ -98,7 +98,7 @@ export async function exportOrgRosterXlsx(input: {
       entityType: 'permissions',
       action: 'excel_export',
       metadata: {
-        export: 'org_roster',
+        export: 'org_members',
         rowCount: input.rows.length,
         filename,
       },

@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
-import type { DepartmentScopeType } from '@/core/organizations/departmentScope';
-import type { DynamicMemberRow, DynamicRoleRow } from '@/core/organizations/services/dynamicRoleService';
+import type { DynamicMemberRow } from '@/core/organizations/services/dynamicRoleService';
+import type { OrgPositionMasterLike } from '@/core/organizations/orgUnitPositionEngine';
 import type { DepartmentMemberRow, OrgNode } from './useOrganizationTree';
 import { OrgBulkMoveBar } from './OrgBulkMoveBar';
 import { OrgMemberRow } from './OrgMemberRow';
@@ -12,24 +12,20 @@ type Props = {
   nodes: OrgNode[];
   members: DynamicMemberRow[];
   departmentMembers: DepartmentMemberRow[];
-  roles: DynamicRoleRow[];
+  positionMasters?: readonly OrgPositionMasterLike[] | null;
   /** 배치·이동·선택 */
   canEditPlacement: boolean;
-  /** ACL 직급 부여 */
-  canAssignRoles: boolean;
   selectedMemberIds: ReadonlySet<string>;
   onToggleSelect: (memberId: string) => void;
   onClearSelection: () => void;
   onSelectDepartment: (id: string) => void;
   onBulkMove: (departmentId: string) => void | Promise<void>;
   onBulkUnassign?: () => void | Promise<void>;
-  onScopeChange: (
+  onPositionChange: (
     memberId: string,
     departmentId: string,
-    scope: DepartmentScopeType,
+    positionTitle: string,
   ) => void | Promise<void>;
-  onOrgRoleChange: (memberId: string, roleId: string | null) => void | Promise<void>;
-  getAssignableRolesForMember: (member: DynamicMemberRow) => DynamicRoleRow[];
   onRequestDelete?: () => void;
   onOpenUnassigned?: () => void;
   onOpenMembers?: () => void;
@@ -40,18 +36,15 @@ export function OrgDepartmentBoard({
   nodes,
   members,
   departmentMembers,
-  roles,
+  positionMasters,
   canEditPlacement,
-  canAssignRoles,
   selectedMemberIds,
   onToggleSelect,
   onClearSelection,
   onSelectDepartment,
   onBulkMove,
   onBulkUnassign,
-  onScopeChange,
-  onOrgRoleChange,
-  getAssignableRolesForMember,
+  onPositionChange,
   onRequestDelete,
   onOpenUnassigned,
   onOpenMembers,
@@ -106,11 +99,6 @@ export function OrgDepartmentBoard({
           <p className="text-[11px] font-medium text-slate-500">
             {ORG_CHART_COPY.memberCount(rows.length)}
           </p>
-          {canAssignRoles ? (
-            <p className="mt-1 max-w-md text-[11px] leading-snug text-slate-500">
-              {ORG_CHART_COPY.roleAclHint}
-            </p>
-          ) : null}
         </div>
         {canEditPlacement && onRequestDelete ? (
           <Button type="button" variant="destructive" size="sm" onClick={onRequestDelete}>
@@ -184,17 +172,13 @@ export function OrgDepartmentBoard({
                 key={placement.id}
                 member={member}
                 placement={placement}
-                roles={roles}
-                assignableRoles={getAssignableRolesForMember(member)}
+                unitKind={node.unitKind}
+                positionMasters={positionMasters}
                 selected={selectedMemberIds.has(member.id)}
                 canEditPlacement={canEditPlacement}
-                canAssignRoles={canAssignRoles}
                 onToggleSelect={onToggleSelect}
-                onScopeChange={(scope) => {
-                  void onScopeChange(member.id, node.id, scope);
-                }}
-                onOrgRoleChange={(roleId) => {
-                  void onOrgRoleChange(member.id, roleId);
+                onPositionChange={(positionTitle) => {
+                  void onPositionChange(member.id, node.id, positionTitle);
                 }}
               />
             ))}

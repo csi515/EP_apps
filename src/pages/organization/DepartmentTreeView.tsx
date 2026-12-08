@@ -3,6 +3,7 @@ import { ChevronDown, ChevronRight, GripVertical, Pencil, Plus } from 'lucide-re
 import type { OrgNode, DepartmentMemberRow } from './useOrganizationTree';
 import type { DynamicMemberRow, DynamicRoleRow } from '@/core/organizations/services/dynamicRoleService';
 import { buildDepartmentChildrenMap } from '@/core/organizations/orgChartPrimitives';
+import { resolveDisplayPositionTitle } from '@/core/organizations/orgUnitPositionEngine';
 import { ORG_CHART_COPY } from './orgChartCopy';
 import { DEPT_DRAG_MIME, MEMBER_DRAG_MIME } from './orgMemberDrag';
 import {
@@ -97,13 +98,6 @@ export const DepartmentTreeView: React.FC<Props> = ({
       const deptMembers = departmentMembers.filter((dm) => dm.department_id === node.id);
       const leadDm = deptMembers.find((dm) => dm.scope_type === 'DESCENDANTS');
       const leadMember = leadDm ? members.find((m) => m.id === leadDm.member_id) : null;
-      const leadRole =
-        (leadMember?.organization_role_id
-          ? roles.find((r) => r.id === leadMember.organization_role_id)?.name
-          : null) ??
-        (leadDm?.custom_role_id
-          ? roles.find((r) => r.id === leadDm.custom_role_id)?.name
-          : null);
       const leadName = leadMember
         ? leadMember.name?.trim() || leadMember.email?.trim() || ORG_CHART_COPY.leader
         : null;
@@ -261,10 +255,14 @@ export const DepartmentTreeView: React.FC<Props> = ({
                   <span className="shrink-0 text-[11px] font-medium tabular-nums text-slate-500">
                     · {ORG_CHART_COPY.memberCount(deptMembers.length)}
                   </span>
-                  {leadName ? (
+                  {leadName && leadDm ? (
                     <span className="min-w-0 truncate text-[11px] font-medium text-slate-500">
-                      · {ORG_CHART_COPY.leader}{' '}
-                      {leadRole ? `${leadRole} ` : ''}
+                      ·{' '}
+                      {resolveDisplayPositionTitle({
+                        unitKind: node.unitKind,
+                        scopeType: leadDm.scope_type,
+                        positionTitle: leadDm.position_title,
+                      })}{' '}
                       {leadName}
                     </span>
                   ) : (

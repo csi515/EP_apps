@@ -3,6 +3,7 @@
  */
 import assert from 'node:assert/strict';
 import {
+  enrichMembersWithOrgTreePlacement,
   generateInitialPassword,
   summarizeMemberEffectiveAccess,
 } from './orgMemberAdminService';
@@ -57,5 +58,35 @@ assert.ok(afterGrant.byApp.some((a) => a.appId === 'grievances' && a.state === '
 
 const pwd = generateInitialPassword(12);
 assert.equal(pwd.length, 12);
+
+/** 조직도 주 배치가 임직원 소속 표시를 덮어씀 (로컬 join 값과 불일치해도 트리 우선) */
+{
+  const stale: DynamicMemberRow = {
+    ...member,
+    department_id: 'stale-dept',
+    department_name: '구버전부서',
+    department_path: '/stale/',
+    department_scope_type: 'SELF_ONLY',
+  };
+  const [aligned] = enrichMembersWithOrgTreePlacement(
+    [stale],
+    [{ id: 'd-real', name: '생산파트', path: '/d-real/', unitKind: '파트' }],
+    [
+      {
+        id: 'dm1',
+        member_id: 'm1',
+        department_id: 'd-real',
+        scope_type: 'DESCENDANTS',
+        position_title: '파트장',
+      },
+    ],
+  );
+  assert.equal(aligned.department_id, 'd-real');
+  assert.equal(aligned.department_name, '생산파트');
+  assert.equal(aligned.department_path, '/d-real/');
+  assert.equal(aligned.department_scope_type, 'DESCENDANTS');
+  assert.equal(aligned.department_position_title, '파트장');
+  assert.equal(aligned.department_unit_kind, '파트');
+}
 
 console.log('orgMemberAdminService.test.ts: ok');

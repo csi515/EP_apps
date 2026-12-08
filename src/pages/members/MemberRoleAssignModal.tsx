@@ -2,7 +2,6 @@ import React from 'react';
 import { KeyRound } from 'lucide-react';
 import { useTranslate } from '@refinedev/core';
 import { Modal } from '@/shared/components/ui/Modal';
-import { listEnabledPermissionLabels } from '@/domain/permissionCatalog';
 import type { DynamicMemberRow, DynamicRoleRow } from '@/core/organizations/services/dynamicRoleService';
 import { memberDisplayName } from './memberFeaturePermissionShared';
 
@@ -10,11 +9,8 @@ type Props = {
   member: DynamicMemberRow | null;
   roles: DynamicRoleRow[];
   selectedRoleId: string;
-  assignReason: string;
   submitting: boolean;
-  scopedCapIds: string[] | null;
   onSelectedRoleIdChange: (id: string) => void;
-  onAssignReasonChange: (reason: string) => void;
   onClose: () => void;
   onSubmit: () => void;
 };
@@ -23,16 +19,13 @@ export function MemberRoleAssignModal({
   member,
   roles,
   selectedRoleId,
-  assignReason,
   submitting,
-  scopedCapIds,
   onSelectedRoleIdChange,
-  onAssignReasonChange,
   onClose,
   onSubmit,
 }: Props): React.JSX.Element {
   const translate = useTranslate();
-  const selectedRole = roles.find((r) => r.id === selectedRoleId);
+  const isChange = Boolean(member?.organization_role_id);
 
   return (
     <Modal
@@ -66,9 +59,11 @@ export function MemberRoleAssignModal({
         <div className="space-y-4">
           <div className="flex items-center gap-2 text-indigo-600">
             <KeyRound className="h-5 w-5" />
-            <span className="text-xs font-bold uppercase tracking-wide">직급 위임</span>
+            <span className="text-xs font-bold uppercase tracking-wide">
+              {isChange ? '직급 변경' : '직급 부여'}
+            </span>
           </div>
-          <div className="rounded-xl bg-slate-50 p-3 text-xs text-slate-600 space-y-1">
+          <div className="space-y-1 rounded-xl bg-slate-50 p-3 text-xs text-slate-600">
             <p>
               <strong className="text-slate-800">대상 직원:</strong> {memberDisplayName(member)}
             </p>
@@ -89,36 +84,6 @@ export function MemberRoleAssignModal({
                 </option>
               ))}
             </select>
-          </div>
-
-          {selectedRole ? (
-            <div className="rounded-xl border border-indigo-100 bg-indigo-50/60 p-3 text-xs space-y-2">
-              <p className="font-bold text-indigo-900">포함된 세부 권한:</p>
-              <div className="flex flex-wrap gap-1">
-                {listEnabledPermissionLabels(selectedRole.permissions, scopedCapIds).map((item) => (
-                  <span
-                    key={item.key}
-                    title={item.key}
-                    className="rounded-md border border-indigo-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-indigo-800"
-                  >
-                    ✓ {item.label}
-                  </span>
-                ))}
-              </div>
-            </div>
-          ) : null}
-
-          <div>
-            <label className="block text-xs font-bold text-slate-700">
-              위임 및 부여 사유 (감사 로그용)
-            </label>
-            <input
-              type="text"
-              value={assignReason}
-              onChange={(e) => onAssignReasonChange(e.target.value)}
-              placeholder="예: 2026 하반기 기업 총무팀 위임 관리자 지정"
-              className="mt-1.5 min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm placeholder:text-slate-400 focus:border-slate-900 focus:outline-none"
-            />
           </div>
         </div>
       ) : null}

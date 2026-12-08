@@ -1,18 +1,22 @@
-import React, { useMemo } from 'react';
-import { Button, ContentFadeIn, PageHeader } from '@/shared/components/ui';
+import React, { useMemo, useState } from 'react';
+import { AccordionSection, Button, ContentFadeIn, PageHeader } from '@/shared/components/ui';
 import { MboHierarchyGanttView } from './MboHierarchyGanttView';
 import { MboProjectsTable } from './MboProjectsTable';
 import { MboProjectsPanelChrome } from './MboProjectsPanelChrome';
+import { MboAlignmentContextStrip } from './MboAlignmentContextStrip';
+import { MboAlignmentSlotModal } from './MboAlignmentSlotModal';
 import { MBO_COPY } from './mboUiCopy';
 import { useMboWorkspace } from './MboWorkspaceContext';
 import {
   filterProjectsByCompletion,
   filterProjectsByOwners,
 } from '../domain/projectPortfolioEngine';
+import type { AlignmentSlot } from '../domain/mboOrgAlignedTreeEngine';
 
-/** MBO 실행 과제 — 표 / 간트 */
+/** MBO 실행 과제 — 표 / 간트 (+ 접기형 전사·팀 목표 현황) */
 export const MboProjectsView: React.FC = () => {
   const ws = useMboWorkspace();
+  const [alignmentModalSlot, setAlignmentModalSlot] = useState<AlignmentSlot | null>(null);
   const {
     goalsLocked,
     canManagerCreateWhileLocked,
@@ -42,6 +46,8 @@ export const MboProjectsView: React.FC = () => {
     projectCompletionFilter,
     setProjectCompletionFilter,
     missingMonthlyProjectIds,
+    alignmentContext,
+    setSelectedObjectiveId,
   } = ws;
 
   const createDisabled = goalsLocked && !canManagerCreateWhileLocked;
@@ -57,7 +63,7 @@ export const MboProjectsView: React.FC = () => {
 
   const filteredPortfolioProjects = useMemo(() => {
     let list = portfolioProjects;
-    if (isManager && selectedMemberUserIds.length > 0) {
+    if (selectedMemberUserIds.length > 0) {
       list = filterProjectsByOwners(list, selectedMemberUserIds);
     }
     list = filterProjectsByCompletion(list, projectCompletionFilter);
@@ -68,7 +74,6 @@ export const MboProjectsView: React.FC = () => {
     return list;
   }, [
     portfolioProjects,
-    isManager,
     selectedMemberUserIds,
     projectCompletionFilter,
     ganttCheckinOnly,
@@ -86,6 +91,11 @@ export const MboProjectsView: React.FC = () => {
     setSelectedMemberUserIds([]);
     setPersonQuery('');
   };
+
+  const alignmentSummary = MBO_COPY.alignmentGoalsSummaryHint(
+    alignmentContext.companyCount,
+    alignmentContext.departmentCount,
+  );
 
   return (
     <div className="space-y-3">
@@ -120,6 +130,29 @@ export const MboProjectsView: React.FC = () => {
         <p className="text-[11px] font-medium text-slate-600">{MBO_COPY.lockCreateManagerHint}</p>
       ) : null}
 
+      <AccordionSection
+        title={MBO_COPY.alignmentGoalsSummary}
+        description={alignmentSummary}
+        defaultOpen={false}
+      >
+        <div className="p-2.5" data-testid="mbo-alignment-accordion-body">
+          <MboAlignmentContextStrip
+            context={alignmentContext}
+            onSelectSlot={setAlignmentModalSlot}
+            onEmptyMineAction={
+              createDisabled
+                ? undefined
+                : () => {
+                    openCreateObjectiveModal();
+                  }
+            }
+            emptyMineHint={
+              createDisabled ? MBO_COPY.lockBlockCreate : MBO_COPY.alignmentEmptyMineHint
+            }
+          />
+        </div>
+      </AccordionSection>
+
       {ganttCheckinOnly ? (
         <p className="text-xs font-medium text-slate-700">
           {MBO_COPY.filterMissingReport}
@@ -147,6 +180,7 @@ export const MboProjectsView: React.FC = () => {
                 setSelectedMemberUserIds(ids);
                 setGanttCheckinOnly(false);
               }}
+              viewerUserId={viewerUserId}
             />
             {scheduleViewMode === 'table' ? (
               <MboProjectsTable
@@ -177,6 +211,16 @@ export const MboProjectsView: React.FC = () => {
           </div>
         </ContentFadeIn>
       </section>
+
+      <MboAlignmentSlotModal
+        slot={alignmentModalSlot}
+        context={alignmentContext}
+        onClose={() => setAlignmentModalSlot(null)}
+        onOpenDetail={(id) => {
+          setSelectedObjectiveId(id);
+          setDetailObjectiveId(id);
+        }}
+      />
     </div>
   );
 };

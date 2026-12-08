@@ -153,7 +153,7 @@ export function useMboManagementWorkspaceState() {
       managerScopeSyncedRef.current = true;
     } else {
       setListScope('visible');
-      setDashboardView('mine');
+      setDashboardView('team_overview');
       setSelectedMemberUserIds([]);
       setOwnerFilterId('');
     }

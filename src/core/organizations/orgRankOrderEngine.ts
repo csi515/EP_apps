@@ -1,6 +1,7 @@
 /**
  * 직급 서열(rank_order) 정렬·이동·밴드 normalize.
- * 동일 숫자는 동률(예: 센터장·그룹장)로 취급하며 강제 유니크화하지 않는다.
+ * 동일 숫자는 동률(예: 센터장·그룹장)로 표시하되, ↑↓ 는 목록 위치를 바꾸며
+ * 최상위까지 이동할 수 있게 한다.
  */
 
 export type RankOrderRole = {
@@ -12,7 +13,7 @@ export type RankOrderRole = {
 export type RankOrderPatch = { id: string; rankOrder: number };
 
 export type AdjacentRankMoveResult =
-  | { kind: 'noop'; reason: 'not_found' | 'edge' | 'peer' }
+  | { kind: 'noop'; reason: 'not_found' | 'edge' }
   | { kind: 'patches'; patches: RankOrderPatch[] };
 
 function orderOf(role: RankOrderRole): number {
@@ -51,9 +52,8 @@ export function peerRankOrderIds(rows: readonly RankOrderRole[]): ReadonlySet<st
 
 /**
  * 인접 ↑↓ 이동 계획.
- * - 이종 서열: 두 행의 rank_order 만 교환
- * - 동률끼리: no-op (이름순 표시 유지)
- * - 동률 밴드 가장자리에서 다른 서열로: 이동 대상만 이웃 order로 합류 (동료 유지)
+ * 표시 목록에서 이웃과 자리를 바꾼 뒤 (i+1)*100 으로 재부여한다.
+ * → 동률이어도 한 칸씩 이동·최상위 도달이 가능하다.
  */
 export function planAdjacentRankMove(
   roles: readonly RankOrderRole[],
@@ -63,48 +63,30 @@ export function planAdjacentRankMove(
   const ordered = sortRolesByRankOrder(roles);
   const index = ordered.findIndex((r) => r.id === roleId);
   if (index < 0) return { kind: 'noop', reason: 'not_found' };
-  const neighbor = ordered[index + direction];
-  if (!neighbor) return { kind: 'noop', reason: 'edge' };
-
-  const moving = ordered[index]!;
-  const a = orderOf(moving);
-  const b = orderOf(neighbor);
-
-  if (a === b) {
-    return { kind: 'noop', reason: 'peer' };
+  const swapIndex = index + direction;
+  if (swapIndex < 0 || swapIndex >= ordered.length) {
+    return { kind: 'noop', reason: 'edge' };
   }
 
-  // 이동 대상이 동률 밴드에 있으면 이웃 order로만 합류 (밴드 동료 유지)
-  const peerCount = ordered.filter((r) => orderOf(r) === a).length;
-  if (peerCount > 1) {
-    return {
-      kind: 'patches',
-      patches: [{ id: moving.id, rankOrder: b }],
-    };
-  }
+  const next = [...ordered];
+  const moving = next[index]!;
+  next[index] = next[swapIndex]!;
+  next[swapIndex] = moving;
 
-  // 이웃이 동률 밴드면 이동 대상을 그 밴드에 합류
-  const neighborPeerCount = ordered.filter((r) => orderOf(r) === b).length;
-  if (neighborPeerCount > 1) {
-    return {
-      kind: 'patches',
-      patches: [{ id: moving.id, rankOrder: b }],
-    };
+  const patches: RankOrderPatch[] = [];
+  for (let i = 0; i < next.length; i += 1) {
+    const row = next[i]!;
+    const desired = (i + 1) * 100;
+    if (row.rank_order !== desired) {
+      patches.push({ id: row.id, rankOrder: desired });
+    }
   }
-
-  // 단독끼리: 교환
-  return {
-    kind: 'patches',
-    patches: [
-      { id: moving.id, rankOrder: b },
-      { id: neighbor.id, rankOrder: a },
-    ],
-  };
+  if (patches.length === 0) return { kind: 'noop', reason: 'edge' };
+  return { kind: 'patches', patches };
 }
 
 /**
  * 같은 order 밴드를 유지한 채 밴드에 100, 200, … 부여.
- * (기존 전부 유니크 100/200/… 와 달리 동률을 깨지 않음)
  */
 export function planNormalizeRankBands(roles: readonly RankOrderRole[]): RankOrderPatch[] {
   const ordered = sortRolesByRankOrder(roles);

@@ -20,9 +20,10 @@ type Props = {
   teamMemberChips: TeamMemberChipModel[];
   selectedMemberUserIds: string[];
   onChangeSelectedMembers: (ids: string[]) => void;
+  viewerUserId?: string | null;
 };
 
-/** 실행 과제 패널: 표/간트 · 완료 필터 · 팀원 칩 */
+/** 실행 과제 패널: 표/간트 · 완료 필터 · 담당자 칩(내 과제 포함) */
 export function MboProjectsPanelChrome({
   isManager,
   scheduleViewMode,
@@ -35,7 +36,12 @@ export function MboProjectsPanelChrome({
   teamMemberChips,
   selectedMemberUserIds,
   onChangeSelectedMembers,
+  viewerUserId,
 }: Props) {
+  const visibleChips = teamMemberChips.filter(
+    (c) => !personQuery.trim() || memberMatchesQuery(c.displayName, personQuery),
+  );
+
   return (
     <div className="space-y-2 border border-slate-200 bg-white p-2.5">
       <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
@@ -66,26 +72,22 @@ export function MboProjectsPanelChrome({
             ]}
           />
         </div>
-        {isManager ? (
-          <div className="flex min-w-[200px] flex-1 flex-col gap-1">
-            <span className="text-[11px] font-semibold text-slate-500">{MBO_COPY.searchMember}</span>
-            <SearchField
-              value={personQuery}
-              onChange={onPersonQueryChange}
-              placeholder={MBO_COPY.searchMemberPlaceholder}
-            />
-          </div>
-        ) : null}
+        <div className="flex min-w-[200px] flex-1 flex-col gap-1">
+          <span className="text-[11px] font-semibold text-slate-500">{MBO_COPY.searchMember}</span>
+          <SearchField
+            value={personQuery}
+            onChange={onPersonQueryChange}
+            placeholder={MBO_COPY.searchMemberPlaceholder}
+          />
+          <p className="text-[10px] font-medium text-slate-400">{MBO_COPY.personSearchHint}</p>
+        </div>
       </div>
-      {isManager ? (
-        <MboTeamMemberChips
-          chips={teamMemberChips.filter(
-            (c) => !personQuery.trim() || memberMatchesQuery(c.displayName, personQuery),
-          )}
-          selectedUserIds={selectedMemberUserIds}
-          onChangeSelected={onChangeSelectedMembers}
-        />
-      ) : null}
+      <MboTeamMemberChips
+        chips={isManager ? visibleChips : visibleChips.filter((c) => c.userId === viewerUserId)}
+        selectedUserIds={selectedMemberUserIds}
+        onChangeSelected={onChangeSelectedMembers}
+        viewerUserId={viewerUserId}
+      />
     </div>
   );
 }

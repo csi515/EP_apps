@@ -6,7 +6,6 @@ import {
   hasPrerequisiteGoals,
   levelLabelKo,
   listEligibleParentGoals,
-  prerequisiteLabel,
   type ExistingGoalRef,
 } from '../domain/mboGoalHierarchy';
 import type { MboPickerMember } from '../services/mboOrgScopeService';
@@ -92,7 +91,7 @@ function LevelSelectField({
       htmlFor="mbo-create-level"
       hint={
         !hasPrerequisiteGoals(newLevel, existingGoalRefs)
-          ? `${prerequisiteLabel(newLevel)}가 아직 없습니다.`
+          ? MBO_COPY.parentGoalOptionalHint
           : undefined
       }
     >
