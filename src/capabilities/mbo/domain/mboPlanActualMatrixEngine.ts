@@ -246,3 +246,30 @@ export function buildPlanActualMatrixRows(
 
   return rows;
 }
+
+export type MatrixRowYearSummary = {
+  filledCount: number;
+  periodCount: number;
+  /** "n/m" 표시용 */
+  fillLabel: string;
+};
+
+/**
+ * 행(계획/실적)의 연간 입력 현황 — 기간 내 비어 있지 않은 월 수 / 기간 월 수.
+ */
+export function summarizeMatrixRowYear(row: MatrixDualRow): MatrixRowYearSummary {
+  const periodMonths = [...row.editableMonths].sort((a, b) => a - b);
+  let filledCount = 0;
+  for (const month of periodMonths) {
+    const cell = row.cellsByMonth[month];
+    const text =
+      row.kind === 'plan' ? cell?.planText?.trim() : cell?.actualText?.trim();
+    if (text) filledCount += 1;
+  }
+  const periodCount = periodMonths.length;
+  return {
+    filledCount,
+    periodCount,
+    fillLabel: periodCount === 0 ? '—' : `${filledCount}/${periodCount}`,
+  };
+}

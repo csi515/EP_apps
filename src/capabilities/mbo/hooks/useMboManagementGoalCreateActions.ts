@@ -134,6 +134,10 @@ export function useMboManagementGoalCreateActions(
       toastWarning(MBO_COPY.pickShareMembers);
       return;
     }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(newStartDate) || !/^\d{4}-\d{2}-\d{2}$/.test(newTargetDate)) {
+      toastWarning(MBO_COPY.createDateInvalid);
+      return;
+    }
 
     const parentId = newLevel === 'company' ? null : newParentId || null;
     const departmentId = selectedOwnerMember.departmentId || newDepartmentId || null;

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Copy, KeyRound, RefreshCw } from 'lucide-react';
+import { useTranslate } from '@refinedev/core';
 import { Modal } from '@/shared/components/ui/Modal';
 import { Button } from '@/shared/components/ui/Button';
 import { FORM_CONTROL_CLASS, FormField } from '@/shared/components/ui';
@@ -10,6 +11,7 @@ import {
 } from '@/core/organizations/services/orgMemberAdminService';
 import type { DynamicMemberRow } from '@/core/organizations/services/dynamicRoleService';
 import { memberDisplayLabel } from '@/core/organizations/orgChartPrimitives';
+import { buildCredentialHandoffText } from '@/core/organizations/systemRoleLabels';
 
 type Props = {
   member: DynamicMemberRow | null;
@@ -24,6 +26,7 @@ export function MemberPasswordResetModal({
   onClose,
   onReset,
 }: Props): React.JSX.Element {
+  const translate = useTranslate();
   const [password, setPassword] = useState(() => generateInitialPassword());
   const [submitting, setSubmitting] = useState(false);
   const [issued, setIssued] = useState<{ loginId: string; password: string } | null>(null);
@@ -55,12 +58,26 @@ export function MemberPasswordResetModal({
     }
   }
 
-  async function copyCredentials() {
+  async function copyPasswordOnly() {
     if (!issued) return;
-    const text = `아이디: ${issued.loginId}\n임시 비밀번호: ${issued.password}\n※ 다음 로그인 시 비밀번호 변경이 필요합니다.`;
+    try {
+      await navigator.clipboard.writeText(issued.password);
+      showToast(translate('ep.members.copyDone'), 'success');
+    } catch {
+      showToast('복사에 실패했습니다. 화면에 표시된 값을 직접 전달하세요.', 'warning');
+    }
+  }
+
+  async function copyHandoff() {
+    if (!issued) return;
+    const text = buildCredentialHandoffText({
+      loginId: issued.loginId,
+      password: issued.password,
+      appName: 'EP_apps',
+    });
     try {
       await navigator.clipboard.writeText(text);
-      showToast('아이디·임시 비밀번호를 복사했습니다.', 'success');
+      showToast(translate('ep.members.copyDone'), 'success');
     } catch {
       showToast('복사에 실패했습니다. 화면에 표시된 값을 직접 전달하세요.', 'warning');
     }
@@ -76,10 +93,14 @@ export function MemberPasswordResetModal({
       intent="form"
       footer={
         issued ? (
-          <div className="flex justify-end gap-2">
-            <Button type="button" variant="outline" onClick={() => void copyCredentials()}>
+          <div className="flex flex-wrap justify-end gap-2">
+            <Button type="button" variant="outline" onClick={() => void copyPasswordOnly()}>
               <Copy className="mr-1.5 h-4 w-4" />
-              복사
+              {translate('ep.members.copyPasswordOnly')}
+            </Button>
+            <Button type="button" variant="outline" onClick={() => void copyHandoff()}>
+              <Copy className="mr-1.5 h-4 w-4" />
+              {translate('ep.members.copyHandoff')}
             </Button>
             <Button type="button" onClick={onClose}>
               완료

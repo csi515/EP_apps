@@ -7,6 +7,9 @@ type Props = {
   context: AlignmentContext;
   onSelectSlot?: (slot: AlignmentSlot) => void;
   onEmptyScopeAction?: () => void;
+  /** 내 KPI 슬롯이 비어 있을 때 (등록/조회 CTA) */
+  onEmptyMineAction?: () => void;
+  emptyMineHint?: string;
 };
 
 function Slot({
@@ -75,6 +78,8 @@ export const MboAlignmentContextStrip: React.FC<Props> = ({
   context,
   onSelectSlot,
   onEmptyScopeAction,
+  onEmptyMineAction,
+  emptyMineHint,
 }) => {
   return (
     <section
@@ -121,8 +126,9 @@ export const MboAlignmentContextStrip: React.FC<Props> = ({
               : null
           }
           count={context.mineCount}
-          emptyHint={MBO_COPY.alignmentEmptyHint}
+          emptyHint={emptyMineHint ?? MBO_COPY.alignmentEmptyMineHint}
           onSelect={onSelectSlot}
+          onEmptyAction={!context.mine ? onEmptyMineAction : undefined}
         />
       </div>
     </section>

@@ -1,9 +1,19 @@
 /** MboCycleSettings UI 표시·날짜 입력 변환 (순수 함수) */
-import { calendarDate, type MboCycleSettings } from './mboCycle';
+import { areGoalsLocked, calendarDate, type MboCycleSettings } from './mboCycle';
 
-export function formatLockLabel(settings: MboCycleSettings): string {
+/**
+ * 잠금 토글·달력 마감일을 현재 날짜와 맞춰 표시.
+ * - OFF: 잠금 해제
+ * - ON + 마감 전: 수정 마감일까지
+ * - ON + 잠금 중: 마감일 이후 잠금
+ */
+export function formatLockLabel(settings: MboCycleSettings, onDate: Date = new Date()): string {
   if (!settings.goalLockEnabled) return '목표 잠금 해제됨';
-  return `목표 잠금 중 (${settings.goalLockMonth}/${settings.goalLockDay} 이후)`;
+  const locked = areGoalsLocked(settings, onDate);
+  if (locked) {
+    return `목표 잠금 중 (${settings.goalLockMonth}/${settings.goalLockDay} 이후)`;
+  }
+  return `목표 수정 마감 ${settings.goalLockMonth}/${settings.goalLockDay}까지`;
 }
 
 export function formatReviewLabel(settings: MboCycleSettings): string {

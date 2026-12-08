@@ -399,6 +399,28 @@ export async function ensureLocalAuthSeeds(client?: Queryable): Promise<void> {
       });
     }
 
+    /** 과거 업무 역할이 organization_roles 로 시드된 경우 제거(담당은 feature_permissions) */
+    const legacyDutyRoleNames = ['MBO 승인자', '총무/시설 관리자'];
+    await c.query(
+      `
+      UPDATE core.organization_members
+      SET organization_role_id = NULL
+      WHERE organization_id = $1::uuid
+        AND organization_role_id IN (
+          SELECT id FROM core.organization_roles
+          WHERE tenant_id = $1::uuid AND name = ANY($2::text[])
+        )
+    `,
+      [LOCAL_AUTH_ORG.organizationId, legacyDutyRoleNames],
+    );
+    await c.query(
+      `
+      DELETE FROM core.organization_roles
+      WHERE tenant_id = $1::uuid AND name = ANY($2::text[])
+    `,
+      [LOCAL_AUTH_ORG.organizationId, legacyDutyRoleNames],
+    );
+
     await seedRndDemoPack(c);
 
     await c.query('COMMIT');

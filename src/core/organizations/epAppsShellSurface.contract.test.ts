@@ -105,7 +105,9 @@ assert.match(orgAdminShell, /ORG_ADMIN_ORGANIZATION|org-admin\/organization/);
 assert.match(orgAdminShell, /ORG_ADMIN_ROLES|org-admin\/roles/);
 assert.match(orgAdminShell, /ORG_ADMIN_ACCESS|org-admin\/access/);
 assert.match(orgAdminShell, /OrgAdminIndexRedirect|ORG_ADMIN_MEMBERS/);
-assert.match(orgAdminShell, /ep\.orgAdmin\.navAccess/);
+/** 앱·담당 네비 제거 — access 는 임직원(+모달)로 리다이렉트 */
+assert.match(orgAdminShell, /appAccess/);
+assert.doesNotMatch(orgAdminShell, /to:\s*ORG_ADMIN_ACCESS/);
 assert.doesNotMatch(orgAdminShell, /to:\s*ORG_ADMIN_MY/);
 assert.match(orgAdminShell, /canManageOrgStructure|canManageRoles/);
 assert.match(orgAdminShell, /WorkAppShell/);

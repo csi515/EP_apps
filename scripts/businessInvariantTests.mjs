@@ -167,6 +167,7 @@ export const BUSINESS_INVARIANT_TESTS = [
   { script: 'test:mbo-org-aligned', group: 'capability', kind: 'unit', ci: 'always', order: 642 },
   { script: 'test:mbo-visibility', group: 'capability', kind: 'unit', ci: 'always', order: 670 },
   { script: 'test:mbo-cycle', group: 'capability', kind: 'unit', ci: 'always', order: 671 },
+  { script: 'test:mbo-cycle-display', group: 'capability', kind: 'unit', ci: 'always', order: 6711 },
   { script: 'test:mbo-gantt-visible-range', group: 'capability', kind: 'unit', ci: 'always', order: 672 },
   { script: 'test:mbo-frappe-gantt-view-modes', group: 'capability', kind: 'unit', ci: 'always', order: 673 },
   { script: 'test:mbo-project-portfolio', group: 'capability', kind: 'unit', ci: 'always', order: 674 },

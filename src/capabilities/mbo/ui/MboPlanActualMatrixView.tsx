@@ -117,6 +117,14 @@ export function MboPlanActualMatrixView({
     [pagedMatrixProjects, cells, year, hidePlanRows],
   );
 
+  const progressRateByProjectId = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const p of projects) {
+      map.set(p.id, p.progressRate ?? 0);
+    }
+    return map;
+  }, [projects]);
+
   const yearOptions = useMemo(() => {
     const current = new Date().getFullYear();
     return [current - 1, current, current + 1];
@@ -218,6 +226,7 @@ export function MboPlanActualMatrixView({
         year={year}
         rows={rows}
         canEditProject={(id) => editableProjectIds.has(id)}
+        progressRateByProjectId={progressRateByProjectId}
         onCommitText={(input) => void handleCommitText(input)}
       />
       <Pagination

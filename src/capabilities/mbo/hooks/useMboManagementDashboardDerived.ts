@@ -68,6 +68,8 @@ export function useMboManagementDashboardDerived(
     selectedMemberUserIds,
     ganttCheckinOnly,
     orgMembers,
+    listScope,
+    dashboardView,
   } = state;
   const rawObjectiveRows = obj.rawObjectiveRows;
   const teamBoardBuckets = useMemo(
@@ -144,15 +146,47 @@ export function useMboManagementDashboardDerived(
     [teamObjectivesForManager],
   );
 
-  const managerKpis = useMemo(
-    () =>
-      computeManagerKpis(managerObjectiveRefs, portfolioProjects, {
-        viewerUserId,
-        teamUserIds,
-        missingMonthlyProjectIds,
-      }),
-    [managerObjectiveRefs, portfolioProjects, viewerUserId, teamUserIds, missingMonthlyProjectIds],
-  );
+  /** 팀 운영 보기: 팀 전체 KPI / 내 목표 보기: 현재 listScope(objectives) 기준 */
+  const managerKpis = useMemo(() => {
+    const refs =
+      dashboardView === 'mine' || listScope === 'mine'
+        ? objectives.map((o) => ({
+            id: o.id,
+            ownerId: o.ownerId,
+            ownerName: o.ownerName,
+            title: o.title,
+            status: o.status,
+            weight: o.weight,
+            progressRate: o.progressRate,
+            startDate: o.startDate,
+            targetDate: o.targetDate,
+          }))
+        : managerObjectiveRefs;
+    const scopedTeamIds =
+      dashboardView === 'mine' || listScope === 'mine'
+        ? viewerUserId
+          ? [viewerUserId]
+          : []
+        : teamUserIds;
+    return computeManagerKpis(refs, portfolioProjects, {
+      viewerUserId,
+      teamUserIds: scopedTeamIds,
+      missingMonthlyProjectIds:
+        dashboardView === 'mine' || listScope === 'mine'
+          ? myMissingMonthlyProjectIds
+          : missingMonthlyProjectIds,
+    });
+  }, [
+    dashboardView,
+    listScope,
+    objectives,
+    managerObjectiveRefs,
+    portfolioProjects,
+    viewerUserId,
+    teamUserIds,
+    missingMonthlyProjectIds,
+    myMissingMonthlyProjectIds,
+  ]);
 
   const teamMemberChips = useMemo(
     () =>
@@ -220,8 +254,35 @@ export function useMboManagementDashboardDerived(
     [orgMembers, viewerUserId]
   );
 
-  /** 열람 가능(visible) 전체 — 정렬 스트립·상위 블록용 */
+  /**
+   * 정렬 스트립용 — 현재 listScope와 동일 필터.
+   * 상위 연계(upstream) 안내는 별도로 visible 전체도 유지한다.
+   */
+  const scopedAlignedObjectives = useMemo(() => {
+    const rows = filterObjectivesForViewer(rawObjectiveRows, {
+      scope: listScope,
+      currentUserId: viewerUserId,
+      currentMemberId: viewerMemberId ?? orgScope?.viewerMemberId,
+      isOwnerOrAdmin: isOrgAdmin,
+      managedUserIds: orgScope?.managedUserIds,
+      viewerLeadDepartmentPath: orgScope?.leadDepartmentPaths[0] ?? null,
+      authorDepartmentPathByOwnerId: (ownerId) =>
+        orgMembers.find((m) => m.userId === ownerId)?.departmentPath ?? null,
+      ownerFilterId: null,
+    });
+    return rows.map(toAligned);
+  }, [
+    rawObjectiveRows,
+    listScope,
+    viewerUserId,
+    viewerMemberId,
+    orgScope,
+    isOrgAdmin,
+    orgMembers,
+  ]);
+
   const visibleAlignedObjectives = useMemo(() => {
+    if (listScope === 'visible') return scopedAlignedObjectives;
     const rows = filterObjectivesForViewer(rawObjectiveRows, {
       scope: 'visible',
       currentUserId: viewerUserId,
@@ -235,6 +296,8 @@ export function useMboManagementDashboardDerived(
     });
     return rows.map(toAligned);
   }, [
+    listScope,
+    scopedAlignedObjectives,
     rawObjectiveRows,
     viewerUserId,
     viewerMemberId,
@@ -246,12 +309,12 @@ export function useMboManagementDashboardDerived(
   const alignmentContext = useMemo(
     () =>
       resolveAlignmentContext({
-        visibleObjectives: visibleAlignedObjectives,
+        visibleObjectives: scopedAlignedObjectives,
         viewerUserId,
         viewerDepartmentId: viewerMember?.departmentId ?? null,
         viewerDepartmentName: viewerMember?.departmentName ?? null,
       }),
-    [visibleAlignedObjectives, viewerUserId, viewerMember]
+    [scopedAlignedObjectives, viewerUserId, viewerMember]
   );
 
   const orgAlignedRows = useMemo(

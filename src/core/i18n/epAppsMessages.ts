@@ -13,7 +13,7 @@ export const EP_APPS_MESSAGES_KO: Record<string, string> = {
   'ep.access.denied.notAssignable':
     '이 앱은 개별 배정 대상이 아닙니다. 조직 관리 홈에서 다른 앱·담당을 확인하세요.',
   'ep.access.denied.rnd': '연구소 포털은 권한이 부여된 담당자만 이용할 수 있습니다.',
-  'ep.members.roleAssign.appsCta': '이어서 앱 이용 배정하기',
+  'ep.members.roleAssign.appsCta': '이어서 앱·담당 설정',
 
   // Org admin company app
   'ep.orgAdmin.title': '조직 관리',
@@ -29,7 +29,9 @@ export const EP_APPS_MESSAGES_KO: Record<string, string> = {
   'ep.staffAccess.assign.subtitle':
     '앱별로 이용을 허용합니다. 허용하지 않은 직원은 해당 앱에 들어갈 수 없습니다.',
   'ep.staffAccess.assign.dutyHint':
-    '토글을 끄면 앱 이용(company_app)만 해제됩니다. 담당 직무로 이미 이용 가능한 직원은 「담당 직무로 이용」으로 표시되며 직무 자체는 유지됩니다.',
+    '토글을 끄면 개별 앱 이용만 해제됩니다. 직급·담당으로 이미 이용 가능한 직원은 「직급·담당으로 이용」으로 표시되며 담당 직무 자체는 유지됩니다.',
+  'ep.staffAccess.assign.helpDetails':
+    '직급은 인사 등급(사원·과장 등), 시스템 권한은 대표이사·시스템 관리자 등 계정 전권, 앱 이용은 런처 표시, 담당 직무는 해당 앱의 관리·승인 업무입니다. 대표이사·시스템 관리자·이사(전권)·최고 관리자는 앱을 따로 배정하지 않아도 전체 이용합니다.',
   'ep.staffAccess.navMine': '내 권한',
   'ep.staffAccess.navAssign': '앱별 배정',
   'ep.staffAccess.navDuties': '담당 직무 배정',
@@ -74,7 +76,37 @@ export const EP_APPS_MESSAGES_KO: Record<string, string> = {
   'ep.staffAccess.orgHub.description':
     '조직 관리 앱에서 앱별·담당 직무를 배정합니다.',
   'ep.roles.lastAssignHolderWarn':
-    '직급 부여(roles:assign) 권한을 가진 마지막 계정일 수 있습니다. 회수하면 위임 배정이 막힐 수 있습니다. 계속할까요?',
+    '직급을 다른 사람에게 부여할 수 있는 마지막 계정일 수 있습니다. 회수하면 위임 배정이 막힐 수 있습니다. 계속할까요?',
+  'ep.roles.pageTitle': '직급·권한',
+  'ep.roles.pageSubtitle': '인사 직급의 서열과 기본 권한을 관리합니다. 같은 숫자는 동률입니다.',
+  'ep.roles.helpDetails':
+    '직급은 사원·대리·과장·연구원·G1 등 회사마다 다른 인사 등급입니다. 조직도의 팀장·리더는 직책이며 직급과 다릅니다. MBO 승인자·총무 담당 같은 업무 역할은 「앱·담당 → 담당 직무 배정」에서 관리합니다.',
+  'ep.roles.emptyTitle': '아직 등록된 직급이 없습니다',
+  'ep.roles.emptyBody':
+    '[+ 새 직급 만들기]로 우리 회사의 직급 체계를 추가하세요. (예: 사원·대리·과장, 연구원·선임·책임, G1·G2·G3)',
+  'ep.roles.peerRankBadge': '동률',
+  'ep.roles.peerRankHint':
+    '같은 서열 숫자는 동률입니다(예: 센터장·그룹장). 동률끼리는 ↑↓로 순서를 바꾸지 않습니다.',
+  'ep.roles.peerMoveHint': '동률 직급끼리는 표시 순서를 ↑↓로 바꾸지 않습니다. 서열 숫자를 직접 수정하세요.',
+  'ep.roles.normalizeOrder': '표시 간격 정리',
+  'ep.roles.normalizeDone': '표시 간격을 정리했습니다(동률 유지).',
+  'ep.roles.rankOrderHint':
+    '숫자가 작을수록 위에 표시됩니다. 같은 숫자를 쓰면 동률(예: 센터장·그룹장)입니다.',
+  'ep.roles.moveUp': '위로',
+  'ep.roles.moveDown': '아래로',
+  'ep.roles.deleteWithAssignees':
+    '현재 {{count}}명에게 배정된 직급입니다. 삭제하시겠습니까?',
+  'ep.roles.deleteLastAssignWarn':
+    '조직에 직급 부여(roles:assign) 권한을 가진 계정이 더 이상 없을 수 있습니다. 계속할까요?',
+  'ep.roles.dictTitle': '위임 가능 권한 사전',
+  'ep.roles.dictSubtitle': '직급에 부여할 수 있는 권한 종류입니다. 기술 키는 펼친 뒤 확인하세요.',
+  'ep.roles.dictExpand': '펼치기',
+  'ep.roles.dictCollapse': '접기',
+  'ep.roles.dictModalHint': '아래에서 직급에 부여할 권한을 선택합니다. 권한 설명은 페이지 하단 「위임 가능 권한 사전」을 참고하세요.',
+  'ep.roles.assigneeCount': '배정 {{count}}명',
+  'ep.roles.assigneesDetails': '배정된 직원 보기',
+  'ep.roles.noAssignees': '배정된 직원 없음',
+  'ep.roles.noPermissions': '활성 권한 없음',
 
   // Launcher
   'ep.launcher.appsHeading': '사내 업무 앱 ({{count}})',
@@ -112,7 +144,7 @@ export const EP_APPS_MESSAGES_KO: Record<string, string> = {
     '해당 앱의 관리·승인 업무까지 위임합니다. 앱 이용 권한도 함께 열립니다.',
   'ep.permissions.manager.count': '{{enabled}} / {{total}} 켜짐',
   'ep.permissions.adminNote':
-    '전권 계정(owner·admin·director·super_admin)만 앱 배정 없이 모든 앱을 이용합니다. manager를 포함한 그 외 직원은 앱 이용·담당 직무 배정이 필요합니다.',
+    '대표이사·시스템 관리자·이사(전권)·최고 관리자만 앱 배정 없이 모든 앱을 이용합니다. 운영 매니저를 포함한 그 외 직원은 앱 이용·담당 직무 배정이 필요합니다.',
   'ep.permissions.selfRefreshHint':
     '본인 권한을 변경한 경우 새로고침 후 런처에 반영됩니다.',
   'ep.permissions.selfDutyLocked':
@@ -125,8 +157,10 @@ export const EP_APPS_MESSAGES_KO: Record<string, string> = {
   'ep.permissions.bulkAllRevoked': '모든 앱 이용 권한을 회수했습니다.',
   'ep.permissions.state.granted': '개별 부여',
   'ep.permissions.state.denied': '미허용(레거시 차단)',
-  'ep.permissions.state.role': '담당 직무로 이용',
+  'ep.permissions.state.role': '직급·담당으로 이용',
   'ep.permissions.state.unset': '미허용',
+  'ep.permissions.helpDetails':
+    '직급(인사 등급)과 시스템 권한(대표이사·시스템 관리자 등)은 다릅니다. 앱 이용은 런처 표시, 담당 직무는 관리·승인 업무입니다.',
 
   // Bulk modal
   'ep.members.bulk.title': '앱 이용 권한 일괄 배정',
@@ -164,11 +198,25 @@ export const EP_APPS_MESSAGES_KO: Record<string, string> = {
   // Member list
   'ep.members.title': '임직원·권한',
   'ep.members.count': '총 {{count}}명',
-  'ep.members.subtitle': '계정 발급, 소속 조직, 앱 이용, 직급·권한을 관리합니다.',
+  'ep.members.subtitle': '계정 발급, 소속, 앱 이용, 직급을 관리합니다.',
   'ep.palette.menu.members': '임직원·권한',
   'ep.members.adminAppHint':
-    '전권 계정(owner·admin·director·super_admin)만 앱 배정 없이 전체 이용입니다. manager는 앱·직무를 따로 배정해야 합니다.',
+    '대표이사·시스템 관리자 등 전권 계정만 앱 배정 없이 전체 이용합니다. 그 외는 앱·담당을 배정하세요.',
+  'ep.members.helpDetails':
+    '직급은 사원·과장 같은 인사 등급입니다. 시스템 권한은 대표이사·시스템 관리자처럼 계정 전권입니다. 앱 이용은 런처 표시, 담당 직무는 해당 앱의 관리 업무입니다. 「미배치」는 부서 미지정, 「미배정」은 직급 미지정입니다.',
   'ep.members.bulkOpen': '앱 이용 권한 일괄',
+  'ep.members.emptyTitle': '표시할 임직원이 없습니다',
+  'ep.members.emptyBody': '검색 조건을 바꾸거나, 새 임직원을 등록해 보세요.',
+  'ep.members.emptyCtaProvision': '임직원 등록',
+  'ep.members.loginIdHint':
+    '영문·숫자·. _ - 만 사용(2자 이상). 이메일·@도메인 불필요. 저장 시 소문자로 바뀝니다.',
+  'ep.members.loginIdInvalid': '아이디 형식을 확인해 주세요. (영문·숫자·. _ - , 2자 이상)',
+  'ep.members.copyPasswordOnly': '비밀번호만 복사',
+  'ep.members.copyHandoff': '안내 전문 복사',
+  'ep.members.copyDone': '복사했습니다',
+  'ep.members.deptUnplaced': '미배치',
+  'ep.members.rankUnassigned': '미배정(직급)',
+  'ep.members.openOrgBulk': '조직도에서 부서 배치',
   'ep.members.refresh': '새로고침',
   'ep.members.searchPlaceholder': '이름, 이메일, 사번 또는 직급명으로 검색...',
   'ep.members.col.employee': '직원 정보',
@@ -179,10 +227,29 @@ export const EP_APPS_MESSAGES_KO: Record<string, string> = {
   'ep.members.col.actions': '권한 관리 액션',
   'ep.members.appAccessCount': '{{n}}/{{total}}',
   'ep.members.appAccessAdmin': '전체',
-  'ep.members.action.appPerm': '앱·직무',
+  'ep.members.action.appPerm': '앱·담당 설정',
   'ep.members.action.assignRole': '직급 부여',
   'ep.members.action.changeRole': '직급 변경',
   'ep.members.action.revoke': '권한 회수',
+  'ep.members.action.passwordReset': '비밀번호 재설정',
+  'ep.members.action.more': '추가 작업',
+  'ep.members.appAccessModal.title': '앱 이용·담당 설정',
+  'ep.members.appAccessModal.description': '{{name}} 님의 앱 이용과 노경 담당을 설정합니다.',
+  'ep.members.appAccessModal.tabUsage': '앱 이용',
+  'ep.members.appAccessModal.tabDuty': '담당자 권한',
+  'ep.members.appAccessModal.usage': '앱 이용',
+  'ep.members.appAccessModal.usageOnly': '앱 이용 (별도 담당자 없음)',
+  'ep.members.appAccessModal.usageOffClearsDuty':
+    '이용을 끄면 노경 건의함 담당자 권한도 함께 해제됩니다.',
+  'ep.members.appAccessModal.dutyTabHint':
+    '담당자를 지정하면 해당 앱 이용 권한도 함께 부여됩니다.',
+  'ep.members.appAccessModal.grievanceDuty': '노경 건의함 담당자',
+  'ep.members.appAccessModal.grievanceDutyHint': '건의 열람·답변 등 운영 권한입니다.',
+  'ep.members.appAccessModal.save': '저장',
+  'ep.members.appAccessModal.saved': '앱 이용·담당을 저장했습니다.',
+  'ep.members.appAccessModal.saveFailed': '저장에 실패했습니다.',
+  'ep.members.appAccessModal.omnipotentHint':
+    '전권 계정은 앱을 따로 배정하지 않아도 전체 이용합니다.',
   'ep.members.roleAssign.title': '직급 부여 및 업무 권한 위임',
   'ep.members.roleRevoke.title': '권한 회수 확인',
 
@@ -272,7 +339,7 @@ export const EP_APPS_MESSAGES_EN: Record<string, string> = {
   'ep.access.denied.notAssignable':
     'This app is not individually assignable. Open Org admin to review other apps and duties.',
   'ep.access.denied.rnd': 'R&D portal is limited to authorized staff.',
-  'ep.members.roleAssign.appsCta': 'Continue to app access assignment',
+  'ep.members.roleAssign.appsCta': 'Continue to app & duty settings',
 
   'ep.orgAdmin.title': 'Org admin',
   'ep.orgAdmin.subtitle': 'Manage members, departments, ranks, and app access in one place.',
@@ -286,7 +353,9 @@ export const EP_APPS_MESSAGES_EN: Record<string, string> = {
   'ep.staffAccess.assign.subtitle':
     'Allow app use per member. Staff without allow cannot open that app.',
   'ep.staffAccess.assign.dutyHint':
-    'Turning a toggle off clears company_app access only. Staff who can still enter via duty show “Allowed via duty”; the duty itself stays.',
+    'Turning a toggle off clears individual app access only. Staff who can still enter via rank or duty show “Via rank/duty”; the duty itself stays.',
+  'ep.staffAccess.assign.helpDetails':
+    'Rank is HR grade; system role is account power (CEO, system admin); app access is launcher visibility; duty is manage/approve work. CEO and system admins get all apps without grants.',
   'ep.staffAccess.navMine': 'My access',
   'ep.staffAccess.navAssign': 'Assign by app',
   'ep.staffAccess.navDuties': 'Assign duties',
@@ -334,7 +403,38 @@ export const EP_APPS_MESSAGES_EN: Record<string, string> = {
   'ep.staffAccess.orgHub.description':
     'Assign apps and duties inside the Org admin app.',
   'ep.roles.lastAssignHolderWarn':
-    'This may be the last account with roles:assign. Revoking can block delegated role assignment. Continue?',
+    'This may be the last account that can assign ranks to others. Revoking can block delegated assignment. Continue?',
+  'ep.roles.pageTitle': 'Ranks & permissions',
+  'ep.roles.pageSubtitle': 'Manage HR rank order and base permissions. Same numbers are peers.',
+  'ep.roles.helpDetails':
+    'Ranks are company-specific HR grades. Org-chart leaders are positions, not ranks. App duties (MBO approver, facilities admin, etc.) belong under Access → Duties.',
+  'ep.roles.emptyTitle': 'No ranks yet',
+  'ep.roles.emptyBody':
+    'Use “Create rank” to add your company’s ladder (e.g. staff/manager, researcher grades, G1/G2/G3).',
+  'ep.roles.peerRankBadge': 'Peer',
+  'ep.roles.peerRankHint':
+    'Same order numbers are peers (e.g. Center Head / Group Head). ↑↓ does not reorder within a peer band.',
+  'ep.roles.peerMoveHint': 'Peer ranks cannot be reordered with ↑↓. Edit the order number instead.',
+  'ep.roles.normalizeOrder': 'Normalize spacing',
+  'ep.roles.normalizeDone': 'Display spacing normalized (peers kept).',
+  'ep.roles.rankOrderHint':
+    'Lower numbers appear first. Use the same number for peer ranks (e.g. Center Head / Group Head).',
+  'ep.roles.moveUp': 'Move up',
+  'ep.roles.moveDown': 'Move down',
+  'ep.roles.deleteWithAssignees':
+    'This rank is assigned to {{count}} member(s). Delete it?',
+  'ep.roles.deleteLastAssignWarn':
+    'No other account may retain roles:assign after this. Continue?',
+  'ep.roles.dictTitle': 'Delegatable permissions',
+  'ep.roles.dictSubtitle': 'Permissions you can grant to ranks. Expand for technical keys.',
+  'ep.roles.dictExpand': 'Expand',
+  'ep.roles.dictCollapse': 'Collapse',
+  'ep.roles.dictModalHint':
+    'Select permissions for this rank below. See “Delegatable permissions” at the bottom of the page for descriptions.',
+  'ep.roles.assigneeCount': '{{count}} assigned',
+  'ep.roles.assigneesDetails': 'Show assigned members',
+  'ep.roles.noAssignees': 'No members assigned',
+  'ep.roles.noPermissions': 'No active permissions',
 
   'ep.launcher.appsHeading': 'Company apps ({{count}})',
   'ep.launcher.hubTitle': 'Company apps',
@@ -371,7 +471,7 @@ export const EP_APPS_MESSAGES_EN: Record<string, string> = {
     'Delegates manage/approve duties for the app and also opens app access.',
   'ep.permissions.manager.count': '{{enabled}} / {{total}} on',
   'ep.permissions.adminNote':
-    'Only omnipotent accounts (owner/admin/director/super_admin) get all apps without grants. Managers and staff need app/duty assignment.',
+    'Only CEO, system admin, director, and super-admin get all apps without grants. Operating managers and staff need app/duty assignment.',
   'ep.permissions.selfRefreshHint':
     'If you changed your own permissions, refresh to update the launcher.',
   'ep.permissions.selfDutyLocked':
@@ -384,8 +484,10 @@ export const EP_APPS_MESSAGES_EN: Record<string, string> = {
   'ep.permissions.bulkAllRevoked': 'Revoked access to all apps.',
   'ep.permissions.state.granted': 'Individually granted',
   'ep.permissions.state.denied': 'Not allowed (legacy block)',
-  'ep.permissions.state.role': 'Allowed via duty',
+  'ep.permissions.state.role': 'Via rank/duty',
   'ep.permissions.state.unset': 'Not allowed',
+  'ep.permissions.helpDetails':
+    'Rank (HR grade) differs from system role (CEO, system admin). App access is launcher visibility; duty is manage/approve work.',
 
   'ep.members.bulk.title': 'Bulk app access',
   'ep.members.bulk.description': 'Pick an app, select members, then grant or revoke.',
@@ -421,11 +523,25 @@ export const EP_APPS_MESSAGES_EN: Record<string, string> = {
 
   'ep.members.title': 'People & access',
   'ep.members.count': '{{count}} members',
-  'ep.members.subtitle': 'Provision accounts, org placement, apps, and ranks.',
+  'ep.members.subtitle': 'Provision accounts, placement, apps, and ranks.',
   'ep.palette.menu.members': 'People & access',
   'ep.members.adminAppHint':
-    'Only omnipotent accounts get all apps without grants. Managers need explicit app/duty assignment.',
+    'Only full-power accounts (CEO, system admin) get all apps without grants. Others need app/duty assignment.',
+  'ep.members.helpDetails':
+    'Rank is HR grade. System role is account power. App access is launcher visibility; duty is manage work. “Unplaced” means no department; “Unassigned rank” means no rank template.',
   'ep.members.bulkOpen': 'Bulk app access',
+  'ep.members.emptyTitle': 'No members to show',
+  'ep.members.emptyBody': 'Change search filters or provision a new member.',
+  'ep.members.emptyCtaProvision': 'Provision member',
+  'ep.members.loginIdHint':
+    'Letters, digits, . _ - only (2+). No email/@ domain. Stored lowercase.',
+  'ep.members.loginIdInvalid': 'Invalid login id (letters, digits, . _ -, 2+ chars).',
+  'ep.members.copyPasswordOnly': 'Copy password only',
+  'ep.members.copyHandoff': 'Copy handoff note',
+  'ep.members.copyDone': 'Copied',
+  'ep.members.deptUnplaced': 'Unplaced',
+  'ep.members.rankUnassigned': 'No rank',
+  'ep.members.openOrgBulk': 'Place in org chart',
   'ep.members.refresh': 'Refresh',
   'ep.members.searchPlaceholder': 'Search name, email, ID, or rank…',
   'ep.members.col.employee': 'Employee',
@@ -440,6 +556,25 @@ export const EP_APPS_MESSAGES_EN: Record<string, string> = {
   'ep.members.action.assignRole': 'Assign rank',
   'ep.members.action.changeRole': 'Change rank',
   'ep.members.action.revoke': 'Revoke',
+  'ep.members.action.passwordReset': 'Reset password',
+  'ep.members.action.more': 'More actions',
+  'ep.members.appAccessModal.title': 'App access & duties',
+  'ep.members.appAccessModal.description': 'Set app access and grievance duty for {{name}}.',
+  'ep.members.appAccessModal.tabUsage': 'App access',
+  'ep.members.appAccessModal.tabDuty': 'Duty roles',
+  'ep.members.appAccessModal.usage': 'App access',
+  'ep.members.appAccessModal.usageOnly': 'App access (no separate duty role)',
+  'ep.members.appAccessModal.usageOffClearsDuty':
+    'Turning off access also removes the grievance duty role.',
+  'ep.members.appAccessModal.dutyTabHint':
+    'Assigning a duty holder also grants access to that app.',
+  'ep.members.appAccessModal.grievanceDuty': 'Grievance duty holder',
+  'ep.members.appAccessModal.grievanceDutyHint': 'Operational rights to read and reply to grievances.',
+  'ep.members.appAccessModal.save': 'Save',
+  'ep.members.appAccessModal.saved': 'App access saved.',
+  'ep.members.appAccessModal.saveFailed': 'Failed to save.',
+  'ep.members.appAccessModal.omnipotentHint':
+    'Omnipotent accounts already have all apps without assignment.',
   'ep.members.roleAssign.title': 'Assign rank & delegate',
   'ep.members.roleRevoke.title': 'Confirm revoke',
 

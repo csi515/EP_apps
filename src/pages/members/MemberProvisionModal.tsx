@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Copy, RefreshCw } from 'lucide-react';
+import { useTranslate } from '@refinedev/core';
 import { Modal } from '@/shared/components/ui/Modal';
 import { Button } from '@/shared/components/ui/Button';
 import { FORM_CONTROL_CLASS, FormField } from '@/shared/components/ui';
@@ -10,6 +11,13 @@ import {
 } from '@/core/organizations/services/orgMemberAdminService';
 import type { DynamicRoleRow } from '@/core/organizations/services/dynamicRoleService';
 import type { OrgTreeNode } from '@/core/organizations/services/organizationTreeService';
+import {
+  buildCredentialHandoffText,
+  formatSystemRoleLabel,
+  isValidLoginId,
+  normalizeLoginIdInput,
+} from '@/core/organizations/systemRoleLabels';
+import { filterHrRankRoles } from '@/core/organizations/orgRankRoleGuards';
 
 type Props = {
   open: boolean;
@@ -28,6 +36,7 @@ export function MemberProvisionModal({
   onClose,
   onProvisioned,
 }: Props): React.JSX.Element {
+  const translate = useTranslate();
   const [loginId, setLoginId] = useState('');
   const [fullName, setFullName] = useState('');
   const [password, setPassword] = useState(() => generateInitialPassword());
@@ -50,13 +59,25 @@ export function MemberProvisionModal({
 
   const sortedDepts = useMemo(
     () => [...departments].sort((a, b) => a.path.localeCompare(b.path)),
-    [departments]
+    [departments],
+  );
+
+  const sortedRoles = useMemo(
+    () =>
+      filterHrRankRoles(roles).sort((a, b) => {
+        const ao = a.rank_order ?? Number.MAX_SAFE_INTEGER;
+        const bo = b.rank_order ?? Number.MAX_SAFE_INTEGER;
+        if (ao !== bo) return ao - bo;
+        return a.name.localeCompare(b.name, 'ko');
+      }),
+    [roles],
   );
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!loginId.trim() || loginId.trim().length < 2) {
-      showToast('아이디는 2자 이상이어야 합니다.', 'warning');
+    const normalized = normalizeLoginIdInput(loginId);
+    if (!isValidLoginId(normalized)) {
+      showToast(translate('ep.members.loginIdInvalid'), 'warning');
       return;
     }
     if (password.length < 8) {
@@ -67,9 +88,9 @@ export function MemberProvisionModal({
     try {
       const result = await provisionOrgMember({
         organizationId,
-        loginId: loginId.trim(),
+        loginId: normalized,
         password,
-        fullName: fullName.trim() || loginId.trim(),
+        fullName: fullName.trim() || normalized,
         baseRole,
         organizationRoleId: roleId || null,
         departmentId: departmentId || null,
@@ -84,12 +105,26 @@ export function MemberProvisionModal({
     }
   }
 
-  async function copyCredentials() {
+  async function copyPasswordOnly() {
     if (!issued) return;
-    const text = `아이디: ${issued.loginId}\n초기 비밀번호: ${issued.password}`;
+    try {
+      await navigator.clipboard.writeText(issued.password);
+      showToast(translate('ep.members.copyDone'), 'success');
+    } catch {
+      showToast('복사에 실패했습니다. 화면에 표시된 값을 직접 전달하세요.', 'warning');
+    }
+  }
+
+  async function copyHandoff() {
+    if (!issued) return;
+    const text = buildCredentialHandoffText({
+      loginId: issued.loginId,
+      password: issued.password,
+      appName: 'EP_apps',
+    });
     try {
       await navigator.clipboard.writeText(text);
-      showToast('아이디·초기 비밀번호를 복사했습니다.', 'success');
+      showToast(translate('ep.members.copyDone'), 'success');
     } catch {
       showToast('복사에 실패했습니다. 화면에 표시된 값을 직접 전달하세요.', 'warning');
     }
@@ -105,10 +140,14 @@ export function MemberProvisionModal({
       intent="form"
       footer={
         issued ? (
-          <div className="flex justify-end gap-2">
-            <Button type="button" variant="outline" onClick={() => void copyCredentials()}>
+          <div className="flex flex-wrap justify-end gap-2">
+            <Button type="button" variant="outline" onClick={() => void copyPasswordOnly()}>
               <Copy className="mr-1.5 h-4 w-4" />
-              복사
+              {translate('ep.members.copyPasswordOnly')}
+            </Button>
+            <Button type="button" variant="outline" onClick={() => void copyHandoff()}>
+              <Copy className="mr-1.5 h-4 w-4" />
+              {translate('ep.members.copyHandoff')}
             </Button>
             <Button type="button" onClick={onClose}>
               완료
@@ -136,16 +175,16 @@ export function MemberProvisionModal({
           className="space-y-3 rounded-2xl border border-emerald-200 bg-emerald-50/80 p-4"
           data-testid="member-provision-issued"
         >
-          <p className="text-sm font-bold text-emerald-900">발급 완료 — 이 화면에서만 초기 비밀번호를 확인할 수 있습니다.</p>
+          <p className="text-sm font-bold text-emerald-900">
+            발급 완료 — 이 화면에서만 초기 비밀번호를 확인할 수 있습니다.
+          </p>
           <p className="text-sm text-emerald-900">
             아이디: <span className="font-mono font-bold">{issued.loginId}</span>
           </p>
           <p className="text-sm text-emerald-900">
             초기 비밀번호: <span className="font-mono font-bold">{issued.password}</span>
           </p>
-          <p className="text-xs text-emerald-800">
-            첫 로그인 시 비밀번호 변경이 강제됩니다.
-          </p>
+          <p className="text-xs text-emerald-800">첫 로그인 시 비밀번호 변경이 강제됩니다.</p>
         </div>
       ) : (
         <form
@@ -154,11 +193,12 @@ export function MemberProvisionModal({
           className="space-y-3"
           data-testid="member-provision-form"
         >
-          <FormField label="아이디 *" hint="영문·숫자 등 문자열 (이메일 형식 불필요)">
+          <FormField label="아이디 *" hint={translate('ep.members.loginIdHint')}>
             <input
               className={FORM_CONTROL_CLASS}
               value={loginId}
               onChange={(e) => setLoginId(e.target.value)}
+              onBlur={() => setLoginId((v) => normalizeLoginIdInput(v))}
               required
               minLength={2}
               autoComplete="off"
@@ -194,15 +234,15 @@ export function MemberProvisionModal({
             </div>
           </FormField>
           <div className="grid gap-3 sm:grid-cols-2">
-            <FormField label="기본 역할">
+            <FormField label="시스템 권한">
               <select
                 className={FORM_CONTROL_CLASS}
                 value={baseRole}
                 onChange={(e) => setBaseRole(e.target.value as 'staff' | 'manager' | 'admin')}
               >
-                <option value="staff">일반 직원</option>
-                <option value="manager">매니저</option>
-                <option value="admin">관리자</option>
+                <option value="staff">{formatSystemRoleLabel('staff')}</option>
+                <option value="manager">{formatSystemRoleLabel('manager')}</option>
+                <option value="admin">{formatSystemRoleLabel('admin')}</option>
               </select>
             </FormField>
             <FormField label="배정 직급">
@@ -211,8 +251,8 @@ export function MemberProvisionModal({
                 value={roleId}
                 onChange={(e) => setRoleId(e.target.value)}
               >
-                <option value="">미배정</option>
-                {roles.map((r) => (
+                <option value="">미배정(직급)</option>
+                {sortedRoles.map((r) => (
                   <option key={r.id} value={r.id}>
                     {r.name}
                   </option>

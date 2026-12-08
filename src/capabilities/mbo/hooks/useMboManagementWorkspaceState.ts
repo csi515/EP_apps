@@ -107,8 +107,7 @@ export function useMboManagementWorkspaceState() {
   const [historyGoalId, setHistoryGoalId] = useState<string | null>(null);
   const [reviseGoalId, setReviseGoalId] = useState<string | null>(null);
   const [planApprovalObjectiveId, setPlanApprovalObjectiveId] = useState<string | null>(null);
-  /** 직원 기본: 회사·팀 목표(visible) — 스트립·조직 트리와 동일 데이터 */
-  /** 보기 범위 탭 제거 — 매니저=team, 직원=visible 고정 */
+  /** 보기 범위 SoT — 관리자 dashboardView와 listScope를 동기화해 요약·정렬에 반영 */
   const [listScope, setListScope] = useState<MboListScope>('visible');
   const [dashboardView, setDashboardView] = useState<MboDashboardView>('team_overview');
   const [contentPanel, setContentPanel] = useState<MboContentPanel>('schedule');

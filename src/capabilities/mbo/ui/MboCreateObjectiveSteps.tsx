@@ -18,6 +18,14 @@ import type { ObjectiveNode } from '../domain/mboObjectiveNode';
 
 type DeptOption = { id: string; name: string };
 
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+export function isIsoDateString(value: string): boolean {
+  if (!ISO_DATE_RE.test(value)) return false;
+  const t = Date.parse(value);
+  return Number.isFinite(t);
+}
+
 function ParentGoalSelect({
   id,
   value,
@@ -61,6 +69,60 @@ function ParentGoalSelect({
   );
 }
 
+function LevelSelectField({
+  newLevel,
+  onLevelChange,
+  onParentIdChange,
+  onVisibilityChange,
+  newParentId,
+  creatableLevels,
+  existingGoalRefs,
+}: {
+  newLevel: MboLevel;
+  onLevelChange: (level: MboLevel) => void;
+  onParentIdChange: (id: string) => void;
+  onVisibilityChange: (v: MboVisibilityType) => void;
+  newParentId: string;
+  creatableLevels: MboLevel[];
+  existingGoalRefs: ExistingGoalRef[];
+}) {
+  return (
+    <FormField
+      label={MBO_COPY.levelSelect}
+      htmlFor="mbo-create-level"
+      hint={
+        !hasPrerequisiteGoals(newLevel, existingGoalRefs)
+          ? `${prerequisiteLabel(newLevel)}가 아직 없습니다.`
+          : undefined
+      }
+    >
+      <select
+        id="mbo-create-level"
+        value={newLevel}
+        onChange={(e) => {
+          const next = e.target.value as MboLevel;
+          onLevelChange(next);
+          onVisibilityChange(defaultVisibilityForLevel(next));
+          if (next === 'company') {
+            onParentIdChange('');
+          } else {
+            const parents = listEligibleParentGoals(next, existingGoalRefs);
+            onParentIdChange(parents.some((p) => p.id === newParentId) ? newParentId : '');
+          }
+        }}
+        className={FORM_CONTROL_CLASS}
+        data-testid="mbo-create-objective-level"
+      >
+        {creatableLevels.map((level) => (
+          <option key={level} value={level}>
+            {levelLabelKo(level)}
+          </option>
+        ))}
+      </select>
+    </FormField>
+  );
+}
+
 export type CreateStepSharedProps = {
   newLevel: MboLevel;
   onLevelChange: (level: MboLevel) => void;
@@ -98,8 +160,12 @@ export function CreateStepBasics({
   newWeight,
   onWeightChange,
   newLevel,
+  onLevelChange,
   newParentId,
   onParentIdChange,
+  onVisibilityChange,
+  creatableLevels,
+  existingGoalRefs,
   eligibleParents,
   newStartDate,
   newTargetDate,
@@ -115,8 +181,12 @@ export function CreateStepBasics({
   | 'newWeight'
   | 'onWeightChange'
   | 'newLevel'
+  | 'onLevelChange'
   | 'newParentId'
   | 'onParentIdChange'
+  | 'onVisibilityChange'
+  | 'creatableLevels'
+  | 'existingGoalRefs'
   | 'eligibleParents'
   | 'newStartDate'
   | 'newTargetDate'
@@ -125,15 +195,39 @@ export function CreateStepBasics({
   | 'selectedOwnerMember'
 >) {
   const ownerId = selectedOwnerMember?.userId;
-  const siblingTotal = objectives
-    .filter((o) => !o.deletedAt && (!ownerId || o.ownerId === ownerId))
-    .reduce((sum, o) => sum + (o.weight || 0), 0);
+  const siblingObjectives = objectives.filter((o) => {
+    if (o.deletedAt) return false;
+    if (ownerId && o.ownerId !== ownerId) return false;
+    // 개인 KPI 비중만 대시보드와 동일하게 합산
+    if (newLevel === 'individual') return o.level === 'individual';
+    return o.level === newLevel;
+  });
+  const siblingTotal = siblingObjectives.reduce((sum, o) => sum + (o.weight || 0), 0);
   const projected = siblingTotal + (Number.isFinite(newWeight) ? newWeight : 0);
   const diff = 100 - projected;
-  const weightHint = diff === 0 ? undefined : MBO_COPY.weightInvalid(projected, diff);
+  const weightHints = [
+    MBO_COPY.weightExistingTotal(siblingTotal),
+    MBO_COPY.weightProjectedTotal(projected),
+    diff === 0 ? null : MBO_COPY.weightInvalid(projected, diff),
+    diff === 0 ? null : MBO_COPY.weightAdjustHint,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+
+  const startInvalid = newStartDate.length > 0 && !isIsoDateString(newStartDate);
+  const endInvalid = newTargetDate.length > 0 && !isIsoDateString(newTargetDate);
 
   return (
     <>
+      <LevelSelectField
+        newLevel={newLevel}
+        onLevelChange={onLevelChange}
+        onParentIdChange={onParentIdChange}
+        onVisibilityChange={onVisibilityChange}
+        newParentId={newParentId}
+        creatableLevels={creatableLevels}
+        existingGoalRefs={existingGoalRefs}
+      />
       <FormField
         label="목표 타이틀"
         htmlFor="mbo-create-title"
@@ -164,7 +258,7 @@ export function CreateStepBasics({
           required
         />
       </FormField>
-      <FormField label={MBO_COPY.weightLabel} htmlFor="mbo-create-weight" hint={weightHint}>
+      <FormField label={MBO_COPY.weightLabel} htmlFor="mbo-create-weight" hint={weightHints}>
         <Input
           id="mbo-create-weight"
           type="number"
@@ -186,10 +280,19 @@ export function CreateStepBasics({
         />
       ) : null}
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-        <FormField label="시작일" htmlFor="mbo-create-start" required>
+        <FormField
+          label="시작일"
+          htmlFor="mbo-create-start"
+          required
+          hint={startInvalid ? MBO_COPY.createDateInvalid : MBO_COPY.createDateHint}
+        >
           <input
             id="mbo-create-start"
-            type="date"
+            type="text"
+            inputMode="numeric"
+            autoComplete="off"
+            placeholder="YYYY-MM-DD"
+            pattern="\d{4}-\d{2}-\d{2}"
             className={FORM_CONTROL_CLASS}
             value={newStartDate}
             onChange={(e) =>
@@ -199,10 +302,19 @@ export function CreateStepBasics({
             required
           />
         </FormField>
-        <FormField label="종료일" htmlFor="mbo-create-end" required>
+        <FormField
+          label="종료일"
+          htmlFor="mbo-create-end"
+          required
+          hint={endInvalid ? MBO_COPY.createDateInvalid : MBO_COPY.createDateHint}
+        >
           <input
             id="mbo-create-end"
-            type="date"
+            type="text"
+            inputMode="numeric"
+            autoComplete="off"
+            placeholder="YYYY-MM-DD"
+            pattern="\d{4}-\d{2}-\d{2}"
             className={FORM_CONTROL_CLASS}
             value={newTargetDate}
             onChange={(e) =>
@@ -219,63 +331,33 @@ export function CreateStepBasics({
 
 export function CreateStepHierarchy({
   newLevel,
-  onLevelChange,
   newParentId,
-  onParentIdChange,
   newDepartmentId,
   onDepartmentIdChange,
   departmentOptions,
-  creatableLevels,
-  existingGoalRefs,
   eligibleParents,
   objectives,
-  onVisibilityChange,
 }: CreateStepSharedProps) {
   return (
     <>
-      <FormField
-        label={MBO_COPY.levelSelect}
-        htmlFor="mbo-create-level"
-        hint={
-          !hasPrerequisiteGoals(newLevel, existingGoalRefs)
-            ? `${prerequisiteLabel(newLevel)}가 아직 없습니다.`
-            : undefined
-        }
-      >
-        <select
-          id="mbo-create-level"
-          value={newLevel}
-          onChange={(e) => {
-            const next = e.target.value as MboLevel;
-            onLevelChange(next);
-            onVisibilityChange(defaultVisibilityForLevel(next));
-            if (next === 'company') {
-              onParentIdChange('');
-            } else {
-              const parents = listEligibleParentGoals(next, existingGoalRefs);
-              onParentIdChange(
-                parents.some((p) => p.id === newParentId) ? newParentId : '',
-              );
-            }
-          }}
+      <FormField label={MBO_COPY.levelSelect} htmlFor="mbo-create-level-readonly">
+        <input
+          id="mbo-create-level-readonly"
           className={FORM_CONTROL_CLASS}
-          data-testid="mbo-create-objective-level"
-        >
-          {creatableLevels.map((level) => (
-            <option key={level} value={level}>
-              {levelLabelKo(level)}
-            </option>
-          ))}
-        </select>
+          value={levelLabelKo(newLevel)}
+          readOnly
+          data-testid="mbo-create-objective-level-readonly"
+        />
       </FormField>
 
       {newLevel !== 'company' ? (
         <ParentGoalSelect
           id="mbo-create-parent-hierarchy"
           value={newParentId}
-          onChange={onParentIdChange}
+          onChange={() => undefined}
           parents={eligibleParents}
           objectives={objectives}
+          disabled
         />
       ) : null}
 

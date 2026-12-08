@@ -31,6 +31,8 @@ type Props = {
   onOrgRoleChange: (memberId: string, roleId: string | null) => void | Promise<void>;
   getAssignableRolesForMember: (member: DynamicMemberRow) => DynamicRoleRow[];
   onRequestDelete?: () => void;
+  onOpenUnassigned?: () => void;
+  onOpenMembers?: () => void;
 };
 
 export function OrgDepartmentBoard({
@@ -51,6 +53,8 @@ export function OrgDepartmentBoard({
   onOrgRoleChange,
   getAssignableRolesForMember,
   onRequestDelete,
+  onOpenUnassigned,
+  onOpenMembers,
 }: Props) {
   const children = useMemo(
     () => (node ? nodes.filter((n) => n.parentId === node.id) : []),
@@ -72,10 +76,15 @@ export function OrgDepartmentBoard({
   if (!node) {
     return (
       <div
-        className="flex h-full w-full min-w-0 flex-col items-center justify-center rounded-lg border border-dashed border-slate-200 bg-slate-50 p-6 text-sm text-slate-500"
+        className="flex h-full w-full min-w-0 flex-col items-center justify-center gap-3 rounded-lg border border-dashed border-slate-200 bg-slate-50 p-6 text-center text-sm text-slate-500"
         data-testid="org-department-board-empty"
       >
-        {ORG_CHART_COPY.emptySelection}
+        <p>{ORG_CHART_COPY.emptySelection}</p>
+        {onOpenUnassigned ? (
+          <Button type="button" variant="outline" size="sm" onClick={onOpenUnassigned}>
+            {ORG_CHART_COPY.emptySelectionCta}
+          </Button>
+        ) : null}
       </div>
     );
   }
@@ -153,7 +162,21 @@ export function OrgDepartmentBoard({
           {ORG_CHART_COPY.membersInDept}
         </p>
         {rows.length === 0 ? (
-          <p className="p-4 text-sm text-slate-500">{ORG_CHART_COPY.noMembersInDept}</p>
+          <div className="flex flex-col items-start gap-2 p-4 text-sm text-slate-500">
+            <p>{ORG_CHART_COPY.noMembersInDept}</p>
+            <div className="flex flex-wrap gap-2">
+              {onOpenUnassigned ? (
+                <Button type="button" variant="outline" size="sm" onClick={onOpenUnassigned}>
+                  {ORG_CHART_COPY.noMembersOpenUnassigned}
+                </Button>
+              ) : null}
+              {onOpenMembers ? (
+                <Button type="button" variant="outline" size="sm" onClick={onOpenMembers}>
+                  {ORG_CHART_COPY.noMembersOpenMembers}
+                </Button>
+              ) : null}
+            </div>
+          </div>
         ) : (
           <ul className="m-0 w-full min-w-0 list-none p-0">
             {rows.map(({ member, placement }) => (

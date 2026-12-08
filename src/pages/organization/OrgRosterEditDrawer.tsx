@@ -14,6 +14,7 @@ import { showToast } from '@/shared/feedback/uiFeedback';
 import type { OrgNode } from './useOrganizationTree';
 import type { OrgRosterRow } from './orgRosterEngine';
 import { ORG_CHART_COPY } from './orgChartCopy';
+import { filterHrRankRoles } from '@/core/organizations/orgRankRoleGuards';
 
 type PermSegment = 'on' | 'off';
 
@@ -187,7 +188,7 @@ export function OrgRosterEditDrawer({
             onChange={(e) => setRoleId(e.target.value)}
           >
             <option value="">{ORG_CHART_COPY.roleNone}</option>
-            {roles.map((r) => (
+            {filterHrRankRoles(roles).map((r) => (
               <option key={r.id} value={r.id}>
                 {r.name}
               </option>

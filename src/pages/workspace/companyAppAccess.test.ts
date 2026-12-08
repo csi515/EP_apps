@@ -44,11 +44,11 @@ assert.equal(
 );
 
 assert.equal(
-  canAccessCompanyApp('shuttle', {
+  canAccessCompanyApp('grievances', {
     ...emptyStaff,
     feature_permissions: {
-      [companyAppAccessFeatureKey('shuttle')]: false,
-      'shuttle:manage': true,
+      [companyAppAccessFeatureKey('grievances')]: false,
+      grievances_manage: true,
     },
   }),
   true,
@@ -57,19 +57,19 @@ assert.equal(
 
 assert.equal(
   canAccessCompanyApp('sop_risk', emptyStaff),
-  true,
-  'SOP is openToAllMembers'
+  false,
+  'SOP is hiddenFromLauncher — denied even if openToAllMembers'
 );
 assert.equal(
   canAccessCompanyApp('training', emptyStaff),
-  true,
-  'training is openToAllMembers'
+  false,
+  'training is hiddenFromLauncher — denied even if openToAllMembers'
 );
 
 assert.equal(
   canAccessCompanyApp('shuttle', emptyStaff),
   false,
-  'shuttle requires explicit grant'
+  'shuttle is hiddenFromLauncher'
 );
 
 assert.equal(
@@ -77,8 +77,8 @@ assert.equal(
     ...emptyStaff,
     feature_permissions: { 'shuttle:manage': true },
   }),
-  true,
-  'shuttle:manage duty implies shuttle app access'
+  false,
+  'hidden shuttle denies even with shuttle:manage duty'
 );
 
 assert.equal(
@@ -153,17 +153,26 @@ assert.equal(
 );
 assert.equal(
   canAccessCompanyApp('training', { role: 'staff', customRole: null, feature_permissions: {} }),
-  true,
-  'training is open to all members'
+  false,
+  'training is hiddenFromLauncher'
 );
 assert.equal(
   canAccessCompanyApp('sop_risk', { role: 'staff', customRole: null, feature_permissions: {} }),
-  true,
-  'sop_risk is open to all members'
+  false,
+  'sop_risk is hiddenFromLauncher'
 );
 assert.ok(
   !COMPANY_APP_USAGE_ASSIGNMENT_OPTIONS.some((o) => o.appId === 'training' || o.appId === 'sop_risk'),
-  'openToAllMembers apps are not in assignment options'
+  'hidden/openToAllMembers apps are not in assignment options'
+);
+assert.equal(
+  canAccessCompanyApp('volunteer', { role: 'owner', customRole: null }),
+  false,
+  'volunteer is hiddenFromLauncher — denied for all roles'
+);
+assert.ok(
+  !COMPANY_APP_USAGE_ASSIGNMENT_OPTIONS.some((o) => o.appId === 'volunteer' || o.appId === 'shuttle'),
+  'volunteer/shuttle excluded from usage assignment options'
 );
 
 assert.equal(
@@ -231,8 +240,8 @@ assert.equal(
     ...emptyStaff,
     feature_permissions: { 'shuttle:manage': true },
   }),
-  'role',
-  'duty key → role effective state'
+  'unset',
+  'hidden app → unset even with duty key'
 );
 assert.equal(
   describeAppPermissionEffectiveState('mbo', { role: 'admin', customRole: null }),

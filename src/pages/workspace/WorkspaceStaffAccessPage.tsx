@@ -1,30 +1,19 @@
-import React, { useEffect, useMemo, type ReactNode } from 'react';
+import React, { useMemo, type ReactNode } from 'react';
 import { Navigate, Outlet, useLocation, useNavigate, useOutletContext } from 'react-router-dom';
 import { useTranslate } from '@refinedev/core';
-import { KeyRound, Network, Shield, Users, UsersRound } from 'lucide-react';
+import { KeyRound, Network, Shield, Users } from 'lucide-react';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 import { PageHeader } from '@/shared/components/ui/PageHeader';
 import { Button } from '@/shared/components/ui/Button';
-import { PageListSkeleton } from '@/shared/components/ui/Skeleton';
-import { SegmentedControl } from '@/shared/components/ui/SegmentedControl';
 import { WorkAppShell } from '@/shared/components/layout/WorkAppShell';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { StorageService } from '@/services/storage';
 import { canManageOrgStructure, canManageRoles } from '@/domain/permissions';
-import {
-  buildCompanyAppAccessInputFromStorageUser,
-  listVisibleCompanyAppDutyAssignmentOptions,
-} from '@/pages/workspace/companyAppAccess';
+import { buildCompanyAppAccessInputFromStorageUser } from '@/pages/workspace/companyAppAccess';
 import type { PublishedCompanyAppId } from '@/pages/workspace/publishedCompanyApps';
 import { useOrgMembersDirectory } from '@/pages/members/useOrgMembersDirectory';
-import {
-  summarizeMemberEffectiveAccess,
-  type AdminMemberDirectoryRow,
-} from '@/core/organizations/services/orgMemberAdminService';
-import type { DynamicMemberRow, DynamicRoleRow } from '@/core/organizations/services/dynamicRoleService';
+import type { AdminMemberDirectoryRow } from '@/core/organizations/services/orgMemberAdminService';
 import { StaffAccessMyLauncherView } from './staffAccess/StaffAccessMyLauncherView';
-import { StaffAccessAppHomeView } from './staffAccess/StaffAccessAppHomeView';
-import { StaffAccessMemberSheet } from './staffAccess/StaffAccessMemberSheet';
 import {
   ORG_ADMIN_ACCESS,
   ORG_ADMIN_MEMBERS,
@@ -91,12 +80,7 @@ function OrgAdminAppShell({
           icon: <Shield className="h-4 w-4" />,
           visible: canManage,
         },
-        {
-          to: ORG_ADMIN_ACCESS,
-          label: translate('ep.orgAdmin.navAccess'),
-          icon: <UsersRound className="h-4 w-4" />,
-          visible: canManage,
-        },
+        /** 앱·담당은 임직원 행 모달로 일원화 — 레거시 /access 는 리다이렉트 유지 */
       ]}
     >
       {children}
@@ -106,25 +90,6 @@ function OrgAdminAppShell({
 
 function useStaffAccessOutlet(): StaffAccessOutletContext {
   return useOutletContext<StaffAccessOutletContext>();
-}
-
-/** feature_permissions·organization_role_id 변경 후 실효 앱 요약 재계산 */
-function mapMembersUpdated(
-  prev: AdminMemberDirectoryRow[],
-  updater: (rows: DynamicMemberRow[]) => DynamicMemberRow[],
-  roles: DynamicRoleRow[]
-): AdminMemberDirectoryRow[] {
-  const roleById = new Map(roles.map((r) => [r.id, r]));
-  return updater(prev).map((row) => {
-    const role = row.organization_role_id
-      ? roleById.get(row.organization_role_id)
-      : undefined;
-    return {
-      ...row,
-      roleName: role?.name ?? null,
-      appSummary: summarizeMemberEffectiveAccess(row, role),
-    };
-  });
 }
 
 /** 조직 관리 index — 관리자→임직원, 그 외→내 권한 */
@@ -160,11 +125,6 @@ export const WorkspaceStaffAccessLayoutPage: React.FC = () => {
     orgId,
     enabled: canManage && onManagePath,
   });
-
-  const sheetMember = useMemo(() => {
-    if (!nav.memberId || !canManage || !onAccessPath) return null;
-    return members.find((m) => m.id === nav.memberId) ?? null;
-  }, [members, nav.memberId, canManage, onAccessPath]);
 
   const accessInput = useMemo(
     () => buildCompanyAppAccessInputFromStorageUser(activeUser),
@@ -220,24 +180,6 @@ export const WorkspaceStaffAccessLayoutPage: React.FC = () => {
     );
   }
 
-  useEffect(() => {
-    if (!nav.memberId || loading || !canManage || !onManagePath) return;
-    if (members.some((m) => m.id === nav.memberId)) return;
-    goNav({ memberId: null });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [nav.memberId, members, loading, canManage, onManagePath]);
-
-  function handleMemberUpdated(updated: DynamicMemberRow) {
-    setMembers((prev) =>
-      mapMembersUpdated(
-        prev,
-        (rows) =>
-          rows.map((m) => (m.id === updated.id ? { ...m, ...updated } : m)),
-        roles
-      )
-    );
-  }
-
   if (manageDeniedRedirect) {
     return <Navigate to={manageDeniedRedirect} replace />;
   }
@@ -266,32 +208,15 @@ export const WorkspaceStaffAccessLayoutPage: React.FC = () => {
     goNav,
   };
 
-  const showAccessChrome = onAccessPath || onMyPath;
-
   return (
     <OrgAdminAppShell canManage={canManage} canStructure={canStructure}>
-      {showAccessChrome ? (
-        <WorkPageFrame
-          width="hub"
-          data-testid="workspace-org-admin"
-          progressActive={canManage && onManagePath && loading}
-        >
+      {onMyPath ? (
+        <WorkPageFrame width="hub" data-testid="workspace-org-admin">
           <PageHeader
             icon={<KeyRound className="h-5 w-5" />}
-            title={
-              onMyPath
-                ? translate('ep.staffAccess.navMine')
-                : translate('ep.orgAdmin.navAccess')
-            }
-            description={
-              onMyPath
-                ? translate('ep.staffAccess.mode.mine')
-                : onDutiesPath
-                  ? translate('ep.staffAccess.duties.subtitle')
-                  : translate('ep.staffAccess.assign.subtitle')
-            }
+            title={translate('ep.staffAccess.navMine')}
+            description={translate('ep.staffAccess.mode.mine')}
           />
-
           {error ? (
             <div
               role="alert"
@@ -303,27 +228,9 @@ export const WorkspaceStaffAccessLayoutPage: React.FC = () => {
               </Button>
             </div>
           ) : null}
-
           <div className="mt-4">
             <Outlet context={outletContext} />
           </div>
-
-          {onAccessPath ? (
-            <StaffAccessMemberSheet
-              key={
-                sheetMember
-                  ? `${sheetMember.id}-${onDutiesPath ? 'duties' : 'apps'}`
-                  : 'closed'
-              }
-              member={sheetMember}
-              roles={roles}
-              selfUserId={activeUser?.id ?? null}
-              initialTab={onDutiesPath ? 'duties' : 'apps'}
-              onClose={() => goNav({ memberId: null })}
-              onError={setError}
-              onMemberUpdated={handleMemberUpdated}
-            />
-          ) : null}
         </WorkPageFrame>
       ) : (
         <>
@@ -350,95 +257,17 @@ export const WorkspaceStaffAccessMyPage: React.FC = () => {
   return <StaffAccessMyLauncherView accessInput={accessInput} canManage={canManage} />;
 };
 
-/** 앱·담당 통합 배정 */
+/**
+ * 레거시 `/org-admin/access` → 임직원(+앱 모달 딥링크).
+ * 앱·담당 설정은 MemberList 행 모달로 일원화.
+ */
 export const OrgAdminAccessPage: React.FC = () => {
-  const translate = useTranslate();
-  const { members, setMembers, roles, loading, setError, reload, nav, goNav } =
-    useStaffAccessOutlet();
-  const dutyOptions = useMemo(() => listVisibleCompanyAppDutyAssignmentOptions(), []);
-  const grantMode = nav.grantMode;
-
-  if (loading) {
-    return <PageListSkeleton rows={4} message={translate('ep.members.refresh')} />;
-  }
-
-  return (
-    <>
-      <div className="mb-4">
-        <SegmentedControl
-          fullWidth
-          value={grantMode}
-          onChange={(next) => {
-            goNav({
-              grantMode: next,
-              memberId: null,
-              intent: null,
-              appId: next === 'apps' ? nav.appId : null,
-              dutyKey: next === 'duties' ? nav.dutyKey : null,
-            });
-          }}
-          aria-label={translate('ep.orgAdmin.navAccess')}
-          activeClassName="bg-white text-slate-900 shadow-xs"
-          options={[
-            { value: 'apps', label: translate('ep.staffAccess.navAssign') },
-            { value: 'duties', label: translate('ep.staffAccess.navDuties') },
-          ]}
-        />
-      </div>
-
-      {grantMode === 'apps' ? (
-        <StaffAccessAppHomeView
-          members={members}
-          roles={roles}
-          mode="apps"
-          initialAppId={nav.appId}
-          intentGrant={nav.intent === 'grant'}
-          onError={setError}
-          onMembersUpdated={(updater) =>
-            setMembers((prev) => mapMembersUpdated(prev, updater, roles))
-          }
-          onOpenMember={(memberId, appId) => {
-            goNav({ memberId, appId, grantMode: 'apps' });
-          }}
-          onFeatureKeyChange={(_key, appId) => {
-            goNav({ appId, grantMode: 'apps', memberId: null, intent: null });
-          }}
-          onClearIntent={() => goNav({ intent: null, grantMode: 'apps' })}
-        />
-      ) : (
-        <StaffAccessAppHomeView
-          members={members}
-          mode="duties"
-          options={dutyOptions}
-          initialFeatureKey={nav.dutyKey}
-          intentGrant={nav.intent === 'grant'}
-          onError={setError}
-          onMembersUpdated={(updater) =>
-            setMembers((prev) => mapMembersUpdated(prev, updater, roles))
-          }
-          onOpenMember={(memberId) => {
-            goNav({ memberId, grantMode: 'duties', appId: null });
-          }}
-          onFeatureKeyChange={(key) => {
-            goNav({
-              dutyKey: key,
-              grantMode: 'duties',
-              appId: null,
-              memberId: null,
-              intent: null,
-            });
-          }}
-          onClearIntent={() => goNav({ intent: null, grantMode: 'duties' })}
-        />
-      )}
-
-      <div className="mt-2 flex justify-end">
-        <Button variant="ghost" size="sm" onClick={() => void reload()}>
-          {translate('ep.members.refresh')}
-        </Button>
-      </div>
-    </>
-  );
+  const location = useLocation();
+  const nav = parseStaffAccessSearch(location.search);
+  const params = new URLSearchParams();
+  if (nav.memberId) params.set('appAccess', nav.memberId);
+  const q = params.toString();
+  return <Navigate to={q ? `${ORG_ADMIN_MEMBERS}?${q}` : ORG_ADMIN_MEMBERS} replace />;
 };
 
 /** 구 `/app-access/assign` → `/access?mode=apps` (+기존 쿼리 유지) */

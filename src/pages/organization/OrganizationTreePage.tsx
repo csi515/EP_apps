@@ -16,6 +16,7 @@ import { SegmentedControl } from '@/shared/components/ui/SegmentedControl';
 import { Button } from '@/shared/components/ui/Button';
 import { PageListSkeleton } from '@/shared/components/ui/Skeleton';
 import { ContentFadeIn } from '@/shared/components/ui/ContentFadeIn';
+import { ORG_ADMIN_MEMBERS } from '@/pages/workspace/staffAccess/staffAccessNav';
 
 type WorkspaceTab = 'board' | 'diagram' | 'roster';
 
@@ -256,6 +257,10 @@ export const OrganizationTreePage: React.FC = () => {
                     onRequestDelete={
                       c.canManage && c.selectedNode ? () => c.setDeleteOpen(true) : undefined
                     }
+                    onOpenUnassigned={() => c.setUnassignedOpen(true)}
+                    onOpenMembers={() => {
+                      window.location.assign(ORG_ADMIN_MEMBERS);
+                    }}
                   />
                 ) : (
                   <OrganizationDiagramView

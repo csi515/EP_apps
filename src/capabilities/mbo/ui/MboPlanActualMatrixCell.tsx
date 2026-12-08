@@ -8,6 +8,8 @@ type Props = {
   status: MonthCellStatus;
   outOfRange: boolean;
   onCommitText: (value: string) => void;
+  /** sticky 등 추가 td 클래스 */
+  tdClassName?: string;
 };
 
 function cellTone(status: MonthCellStatus): string {
@@ -22,6 +24,7 @@ export function MboPlanActualMatrixCell({
   status,
   outOfRange,
   onCommitText,
+  tdClassName = '',
 }: Props) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(text ?? '');
@@ -38,7 +41,7 @@ export function MboPlanActualMatrixCell({
   if (outOfRange) {
     return (
       <td
-        className="border border-slate-100 bg-[repeating-linear-gradient(-45deg,#f8fafc,#f8fafc_4px,#f1f5f9_4px,#f1f5f9_8px)] p-0"
+        className={`border border-slate-100 bg-[repeating-linear-gradient(-45deg,#f8fafc,#f8fafc_4px,#f1f5f9_4px,#f1f5f9_8px)] p-0 ${tdClassName}`}
         title={MBO_COPY.matrixOutOfRange}
         aria-label={MBO_COPY.matrixOutOfRange}
       >
@@ -55,7 +58,7 @@ export function MboPlanActualMatrixCell({
   };
 
   return (
-    <td className={`relative border border-slate-100 p-0 align-top ${cellTone(status)}`}>
+    <td className={`relative border border-slate-100 p-0 align-top ${cellTone(status)} ${tdClassName}`}>
       {editing && editable ? (
         <input
           ref={inputRef}

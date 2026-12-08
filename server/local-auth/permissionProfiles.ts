@@ -1,8 +1,7 @@
 /**
  * EP_apps 로컬 검증용 권한 프로파일.
- * - 프리셋 직급(personal_plant_ops.roles)
- * - 직무 기능 권한(MemberList FEATURE_ASSIGNMENT_OPTIONS)
- * - 총무/시설 관리자 템플릿
+ * - 인사 직급(organization_roles) — PRESET_RANKS만
+ * - 담당 직무(feature_permissions) — FEATURE_SPECIALISTS + 업무 역할 계정
  *
  * Vite config가 이 모듈을 로드하므로 @/ alias / src domain 의존을 두지 않는다.
  */
@@ -57,29 +56,6 @@ const EMPTY_ROLE_PERMISSIONS: RolePermissionMap = {
   'office_supply_request:manage': false,
   'rnd_portal:access': false,
 };
-
-const GENERAL_AFFAIRS_ROLE_TEMPLATE = {
-  name: '총무/시설 관리자',
-  permissions: {
-    'members:manage': true,
-    'roles:assign': true,
-    seat_room: true,
-    booking: true,
-    rental_equipment: true,
-    billing_invoices: false,
-    attendance: true,
-    passes: true,
-    policies: false,
-    statistics: false,
-    resources_manage: true,
-    grievances_manage: false,
-    'shuttle:manage': true,
-    'volunteer:manage': true,
-    'meal_survey:manage': true,
-    'office_supply_request:manage': true,
-    'rnd_portal:access': false,
-  },
-} as const;
 
 const SHARED_PASSWORD = 'EpTest123!';
 
@@ -388,60 +364,67 @@ function buildFeatureProfiles(): LocalPermissionProfile[] {
   });
 }
 
-function buildSpecialProfiles(): LocalPermissionProfile[] {
-  const gaPerms = {
-    ...EMPTY_ROLE_PERMISSIONS,
-    ...GENERAL_AFFAIRS_ROLE_TEMPLATE.permissions,
-    members_manage: true,
-    resources_manage: true,
-    'resources:manage': true,
-  } as RolePermissionMap;
-
-  const mboPerms = mapTokensToPermissionMap(['mbo:*', 'approval_workflow:*']);
-
+/**
+ * 업무 역할 데모 계정 — organization_roles 가 아니라 feature_permissions 로만 부여.
+ * (직급 드롭다운에 MBO 승인자·총무 담당이 섞이지 않게 함)
+ */
+function buildDutySpecialistProfiles(): LocalPermissionProfile[] {
   return [
     {
-      slug: 'tmpl-ga',
+      slug: 'duty-ga',
       email: 'ga@ep.local',
-      fullName: `EP ${GENERAL_AFFAIRS_ROLE_TEMPLATE.name}`,
+      fullName: 'EP 총무/시설 담당',
       memberRole: 'admin',
       userId: uid('401'),
       membershipId: mid('401'),
-      orgRoleId: rid('401'),
-      orgRoleName: GENERAL_AFFAIRS_ROLE_TEMPLATE.name,
-      permissions: gaPerms,
+      orgRoleId: null,
+      orgRoleName: null,
+      permissions: { ...EMPTY_ROLE_PERMISSIONS },
       featurePermissions: {
         'resources:manage': true,
+        'company_app:resources': true,
         'shuttle:manage': true,
         'volunteer:manage': true,
         'meal_survey:manage': true,
         'office_supply_request:manage': true,
+        'roles:assign': true,
+        'members:manage': true,
       },
       expectTrue: ['roles:assign', 'resources:manage', 'shuttle:manage'],
       password: SHARED_PASSWORD,
     },
     {
-      slug: 'tmpl-mbo',
+      slug: 'duty-mbo',
       email: 'mbo@ep.local',
-      fullName: 'EP MBO 승인자',
+      fullName: 'EP MBO 담당',
       memberRole: 'manager',
       userId: uid('402'),
       membershipId: mid('402'),
-      orgRoleId: rid('402'),
-      orgRoleName: 'MBO 승인자',
-      permissions: mboPerms,
-      featurePermissions: {},
-      expectTrue: ['roles:assign', 'members:manage'],
+      orgRoleId: null,
+      orgRoleName: null,
+      permissions: { ...EMPTY_ROLE_PERMISSIONS },
+      featurePermissions: {
+        'company_app:mbo': true,
+        'mbo:goals:read': true,
+        'mbo:goals:write': true,
+        'mbo:evaluations:read_all': true,
+        'mbo:evaluations:approve': true,
+      },
+      expectTrue: [
+        'company_app:mbo',
+        'mbo:evaluations:approve',
+        'mbo:evaluations:read_all',
+      ],
       password: SHARED_PASSWORD,
     },
   ];
 }
 
-/** 세부 권한 프로파일(직급·직무·템플릿). MemberRole 기본 계정과 별도. */
+/** 세부 권한 프로파일(인사 직급 + 담당 직무). MemberRole 기본 계정과 별도. */
 export const LOCAL_PERMISSION_PROFILES: readonly LocalPermissionProfile[] = [
   ...buildRankProfiles(),
   ...buildFeatureProfiles(),
-  ...buildSpecialProfiles(),
+  ...buildDutySpecialistProfiles(),
 ];
 
 const RANK_ORDER_BY_NAME: Record<string, number> = Object.fromEntries(

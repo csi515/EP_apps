@@ -2,10 +2,6 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   Target,
-  Bus,
-  ShieldAlert,
-  HeartHandshake,
-  GraduationCap,
   Bell,
   ChevronRight,
   MessageSquareWarning,
@@ -243,6 +239,7 @@ export const CompanyAppLauncherDashboard: React.FC<{
   const appTiles: CompanyAppTile[] = useMemo(() => {
     const iconCls = 'h-5 w-5 text-white drop-shadow-sm';
     // 연구소(research)는 추후 개발 — publishedCompanyApps.hiddenFromLauncher
+    // 노출: MBO · 노경 건의함 · 조직 관리. 그 외는 publishedCompanyApps.hiddenFromLauncher
     const all: CompanyAppTile[] = [
       {
         id: 'mbo',
@@ -253,49 +250,12 @@ export const CompanyAppLauncherDashboard: React.FC<{
         requiredAnyCapability: ['mbo'],
       },
       {
-        id: 'shuttle',
-        to: '/workspace/shuttle/my',
-        label: '통근 셔틀',
-        icon: <Bus className={iconCls} />,
-        gradient: 'from-blue-500 to-indigo-600',
-        requiredAnyCapability: ['shuttle_dispatch'],
-      },
-      // 공용 자원(resources)은 추후 개발 — publishedCompanyApps.hiddenFromLauncher
-      {
-        id: 'sop_risk',
-        to: '/workspace/sop-risk',
-        label: '작업표준·위험성평가',
-        icon: <ShieldAlert className={iconCls} />,
-        gradient: 'from-rose-500 to-red-600',
-        requiredAnyCapability: ['sop_risk_assessment'],
-        badge: sopPendingCount || null,
-        badgeColor: 'bg-rose-500 text-white',
-      },
-      // 설비 점검은 연구소 앱(/rnd/maintenance) 사이드바로만 진입
-      {
         id: 'grievances',
         to: '/workspace/grievances',
         label: '노경 건의함',
         icon: <MessageSquareWarning className={iconCls} />,
         gradient: 'from-indigo-500 to-violet-600',
         requiredAnyCapability: ['whistleblower_grievance'],
-      },
-      {
-        id: 'volunteer',
-        to: '/workspace/volunteer',
-        label: '봉사활동',
-        icon: <HeartHandshake className={iconCls} />,
-        gradient: 'from-pink-500 to-rose-600',
-        requiredAnyCapability: ['volunteer_activity'],
-      },
-      // 소모품 안전재고(supply_restock)·사무용품(office_supply)은 추후 개발 — hiddenFromLauncher
-      {
-        id: 'training',
-        to: '/workspace/training',
-        label: '교육관리',
-        icon: <GraduationCap className={iconCls} />,
-        gradient: 'from-indigo-500 to-blue-700',
-        requiredAnyCapability: ['training_ack'],
       },
       {
         id: 'org_admin',
@@ -326,7 +286,7 @@ export const CompanyAppLauncherDashboard: React.FC<{
         badgeColor: finalBadgeColor,
       };
       });
-  }, [enabledCaps, sopPendingCount, appAccessInput, userFeaturePermissions, translate]);
+  }, [enabledCaps, appAccessInput, userFeaturePermissions, translate]);
 
   const handleTileClick = (tile: CompanyAppTile, e: React.MouseEvent) => {
     if (onSelectApp) {

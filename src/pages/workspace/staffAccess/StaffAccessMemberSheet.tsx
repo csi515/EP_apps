@@ -57,20 +57,6 @@ export function StaffAccessMemberSheet({
   const [bulkBusy, setBulkBusy] = useState(false);
   const [inlineStatus, setInlineStatus] = useState<'idle' | 'saved' | 'error'>('idle');
 
-  const appEnabledCount = useMemo(() => {
-    if (!member) return 0;
-    return COMPANY_APP_USAGE_ASSIGNMENT_OPTIONS.filter((o) =>
-      isFeaturePermissionGranted(member.feature_permissions, o.key)
-    ).length;
-  }, [member]);
-
-  const managerEnabledCount = useMemo(() => {
-    if (!member) return 0;
-    return MANAGER_OPTIONS.filter((o) =>
-      isFeaturePermissionGranted(member.feature_permissions, o.key)
-    ).length;
-  }, [member]);
-
   const accessInput: CompanyAppAccessInput | null = useMemo(() => {
     if (!member) return null;
     const roleRow = roles.find((r) => r.id === member.organization_role_id);
@@ -81,6 +67,21 @@ export function StaffAccessMemberSheet({
       feature_permissions: member.feature_permissions ?? null,
     };
   }, [member, roles]);
+
+  /** 상단 n/N 은 실효 접근(개별·직급·담당) 기준 */
+  const appEnabledCount = useMemo(() => {
+    if (!member || !accessInput) return 0;
+    return COMPANY_APP_USAGE_ASSIGNMENT_OPTIONS.filter(
+      (o) => o.appId && canAccessCompanyApp(o.appId, accessInput),
+    ).length;
+  }, [member, accessInput]);
+
+  const managerEnabledCount = useMemo(() => {
+    if (!member) return 0;
+    return MANAGER_OPTIONS.filter((o) =>
+      isFeaturePermissionGranted(member.feature_permissions, o.key)
+    ).length;
+  }, [member]);
 
   const isSelf = Boolean(member && selfUserId && member.user_id === selfUserId);
 
@@ -361,6 +362,12 @@ export function StaffAccessMemberSheet({
             <UserRound className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" aria-hidden />
             {translate('ep.permissions.adminNote')}
           </p>
+          <details className="rounded-xl border border-slate-200 bg-slate-50/80 px-3 py-2 text-[11px] text-slate-600">
+            <summary className="min-h-11 cursor-pointer list-none font-semibold text-slate-700">
+              자세히 보기
+            </summary>
+            <p className="mt-2 leading-relaxed">{translate('ep.permissions.helpDetails')}</p>
+          </details>
           {isSelf ? (
             <p className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-[11px] text-slate-600">
               {translate('ep.permissions.selfRefreshHint')}

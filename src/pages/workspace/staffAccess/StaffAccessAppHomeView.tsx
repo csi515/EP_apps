@@ -25,6 +25,7 @@ import {
 import type { PublishedCompanyAppId } from '@/pages/workspace/publishedCompanyApps';
 import { memberDisplayName, memberInitial } from '@/pages/members/memberFeaturePermissionShared';
 import { computeStaffAccessFeatureKpis } from './staffAccessKpiEngine';
+import { ORG_ADMIN_MEMBERS } from './staffAccessNav';
 
 type MemberFilter = 'all' | 'without' | 'with';
 
@@ -350,9 +351,17 @@ export function StaffAccessAppHomeView({
       </div>
 
       {mode === 'apps' ? (
-        <p className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[11px] leading-snug text-slate-600">
-          {translate('ep.staffAccess.assign.dutyHint')}
-        </p>
+        <div className="space-y-2">
+          <p className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[11px] leading-snug text-slate-600">
+            {translate('ep.staffAccess.assign.dutyHint')}
+          </p>
+          <details className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-[11px] text-slate-600">
+            <summary className="min-h-11 cursor-pointer list-none font-semibold text-slate-700">
+              자세히 보기
+            </summary>
+            <p className="mt-2 leading-relaxed">{translate('ep.staffAccess.assign.helpDetails')}</p>
+          </details>
+        </div>
       ) : null}
 
       <div>
@@ -456,8 +465,16 @@ export function StaffAccessAppHomeView({
         <ContentFadeIn motionKey={`${featureKey}-${listFilter}`} className="mt-3">
           <ul className="max-h-[min(52vh,480px)] divide-y divide-slate-100 overflow-y-auto rounded-xl border border-slate-200 bg-white">
             {filteredMembers.length === 0 ? (
-              <li className="py-8 text-center text-xs text-slate-500">
-                {translate('ep.members.bulk.emptyList')}
+              <li className="space-y-2 py-8 text-center text-xs text-slate-500">
+                <p>{translate('ep.members.bulk.emptyList')}</p>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => window.location.assign(ORG_ADMIN_MEMBERS)}
+                >
+                  {translate('ep.members.emptyCtaProvision')}
+                </Button>
               </li>
             ) : (
               filteredMembers.map((member) => {

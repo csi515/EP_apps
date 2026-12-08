@@ -4,6 +4,7 @@ import {
   filterMatrixProjects,
   isMonthCellContentEmpty,
   planMonthCellEnsure,
+  summarizeMatrixRowYear,
   type MatrixProjectInput,
   type MboProjectMonthCellModel,
 } from './mboPlanActualMatrixEngine';
@@ -131,5 +132,14 @@ assert.equal(actualOnly[0].kind, 'actual');
 assert.equal(actualOnly[0].showProjectMeta, true);
 assert.equal(actualOnly[0].ownerName, '홍길');
 assert.equal(actualOnly[0].title, 'A 과제');
+
+const planSummary = summarizeMatrixRowYear(dual[0]!);
+assert.equal(planSummary.periodCount, 3); // Jan–Mar
+assert.equal(planSummary.filledCount, 1); // Feb plan text
+assert.equal(planSummary.fillLabel, '1/3');
+
+const actualSummary = summarizeMatrixRowYear(dual[1]!);
+assert.equal(actualSummary.filledCount, 0);
+assert.equal(actualSummary.fillLabel, '0/3');
 
 console.log('mboPlanActualMatrixEngine.test.ts: ok');

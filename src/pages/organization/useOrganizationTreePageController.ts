@@ -177,6 +177,18 @@ export function useOrganizationTreePageController() {
     [sortedNodes],
   );
 
+  /** 보드 첫 진입: 내 부서 → 없으면 루트 부서 자동 선택 */
+  useEffect(() => {
+    if (selectedDeptId) return;
+    if (sortedNodes.length === 0) return;
+    if (myDepartmentId && sortedNodes.some((n) => n.id === myDepartmentId)) {
+      focusDepartment(myDepartmentId);
+      return;
+    }
+    const root = sortedNodes.find((n) => !n.parentId) ?? sortedNodes[0];
+    if (root) focusDepartment(root.id);
+  }, [selectedDeptId, sortedNodes, myDepartmentId, focusDepartment]);
+
   const handleToggleCollapse = useCallback((departmentId: string) => {
     setCollapsedIds((prev) => {
       const next = new Set(prev);

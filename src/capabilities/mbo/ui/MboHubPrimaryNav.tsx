@@ -29,7 +29,12 @@ export function MboHubPrimaryNav({
         {isManager ? (
           <SegmentedControl
             value={dashboardView === 'mine' ? 'mine' : 'team_overview'}
-            onChange={(v) => onDashboardViewChange(v)}
+            onChange={(v) => {
+              const next = v as MboDashboardView;
+              onDashboardViewChange(next);
+              // 관리자 토글도 listScope와 동기화해 요약·정렬·목록이 같은 범위를 본다
+              onListScopeChange(next === 'mine' ? 'mine' : 'team');
+            }}
             activeClassName={segmentActive}
             options={[
               { value: 'team_overview', label: MBO_COPY.tabTeam },
@@ -39,7 +44,7 @@ export function MboHubPrimaryNav({
         ) : (
           <SegmentedControl
             value={listScope === 'visible' ? 'visible' : 'mine'}
-            onChange={(v) => onListScopeChange(v)}
+            onChange={(v) => onListScopeChange(v as MboListScope)}
             activeClassName={segmentActive}
             options={[
               { value: 'visible', label: MBO_COPY.tabShared },

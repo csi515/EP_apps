@@ -98,6 +98,14 @@ export const MboProjectsView: React.FC = () => {
             variant="primary"
             size="lg"
             disabled={createDisabled}
+            title={
+              createDisabled
+                ? MBO_COPY.lockBlockCreate
+                : goalsLocked
+                  ? MBO_COPY.lockCreateManagerHint
+                  : undefined
+            }
+            aria-disabled={createDisabled}
             data-testid="mbo-create-objective-open"
             onClick={openCreateObjectiveModal}
           >
@@ -105,6 +113,12 @@ export const MboProjectsView: React.FC = () => {
           </Button>
         }
       />
+
+      {createDisabled ? (
+        <p className="text-[11px] font-medium text-amber-800">{MBO_COPY.lockBlockCreate}</p>
+      ) : goalsLocked && canManagerCreateWhileLocked ? (
+        <p className="text-[11px] font-medium text-slate-600">{MBO_COPY.lockCreateManagerHint}</p>
+      ) : null}
 
       {ganttCheckinOnly ? (
         <p className="text-xs font-medium text-slate-700">
@@ -155,7 +169,7 @@ export const MboProjectsView: React.FC = () => {
                 onSelectProject={linkProjectToObjective}
                 onOpenProjectSheet={openProjectFromGantt}
                 onCategoriesChanged={() => void reloadProjectCategories()}
-                onOpenCreateObjective={openCreateObjectiveModal}
+                onOpenCreateObjective={createDisabled ? undefined : openCreateObjectiveModal}
                 onOpenObjectiveDetail={(id) => setDetailObjectiveId(id)}
                 onClearFilters={ganttCheckinOnly ? clearFilters : undefined}
               />

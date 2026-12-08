@@ -85,8 +85,12 @@ const rolesUi = readFileSync(
 );
 assert.match(rolesUi, /RolePermissionMatrix/);
 assert.match(rolesUi, /roles:assign|위임/);
-assert.match(rolesUi, /seedMissingRecommendedRanks|roles-seed-recommended/);
-assert.match(rolesUi, /rankOrder|role-rank-order-input/);
+assert.doesNotMatch(rolesUi, /seedMissingRecommendedRanks|roles-seed-recommended|추천 직급 추가/);
+assert.match(rolesUi, /rankOrder|role-rank-order-input|roles-empty-create|\+ 새 직급 만들기/);
+assert.match(rolesUi, /planAdjacentRankMove|peerRankOrderIds|roles-peer-badge/);
+assert.doesNotMatch(rolesUi, /roles-normalize-order|roles-rank-order-conflict|rankOrderConflict|applyRankOrderSequence/);
+assert.doesNotMatch(rolesUi, /assigneesDetails|배정된 직원 보기|listEnabledPermissionLabels/);
+assert.doesNotMatch(rolesUi, /permission-dictionary|dictTitle|위임 가능 권한 사전/);
 assert.doesNotMatch(rolesUi, /OwnershipTransferCard|소유권 이전/);
 assert.doesNotMatch(rolesUi, /settingTab|직원 직급 지정|조직도·부서 관리/);
 
@@ -104,12 +108,13 @@ const roleService = readFileSync(
 assert.match(roleService, /rank_order:\s*input\.rankOrder/);
 
 const memberList = readFileSync(join(root, 'src/pages/members/MemberList.tsx'), 'utf8');
-assert.match(memberList, /buildStaffAccessPath|ORG_ADMIN_ACCESS|appSummary/);
+assert.match(memberList, /MemberAppAccessModal|appSummary/);
 assert.match(memberList, /assign_role|위임|직급|MemberRoleAssignModal|MemberProvisionModal/);
 assert.match(memberList, /ep\.members\.|MemberProvisionModal/);
 assert.match(memberList, /ep\.members\.roleAssign\.appsCta|roleAssignSuccessMemberId/);
 assert.doesNotMatch(memberList, /StaffAccessMemberSheet/);
-assert.doesNotMatch(memberList, /members-hub-org-tab|members-hub-apps-tab|HubTab/);
+assert.doesNotMatch(memberList, /members-bulk-open|members-hub-org-tab|members-hub-apps-tab|HubTab/);
+assert.doesNotMatch(memberList, /members-side-deeplinks|직급 템플릿 편집|openOrgBulk/);
 
 const accessDenied = readFileSync(
   join(root, 'src/pages/workspace/CompanyAppAccessDeniedPage.tsx'),
@@ -127,6 +132,8 @@ const staffAccessPage = readFileSync(
   join(root, 'src/pages/workspace/WorkspaceStaffAccessPage.tsx'),
   'utf8'
 );
-assert.match(staffAccessPage, /summarizeMemberEffectiveAccess/);
+/** 앱·담당은 임직원 모달로 일원화 — /access 는 members 리다이렉트 */
+assert.match(staffAccessPage, /OrgAdminAccessPage|ORG_ADMIN_MEMBERS|appAccess/);
+assert.doesNotMatch(staffAccessPage, /summarizeMemberEffectiveAccess/);
 
 console.log('companyAppFeatures.edge.test.ts: ok');

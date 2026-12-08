@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowDown, ArrowUp } from 'lucide-react';
+import { ArrowDown, ArrowUp, Shield } from 'lucide-react';
+import { useTranslate } from '@refinedev/core';
 import { StorageService } from '@/services/storage';
 import {
   deleteDynamicRole,
@@ -10,11 +10,11 @@ import {
   type DynamicMemberRow,
   type DynamicRoleRow,
 } from '@/core/organizations/services/dynamicRoleService';
-import { seedMissingRecommendedRanks } from '@/core/organizations/services/epRoleSeed';
 import {
-  RANK_VS_POSITION_GUIDE_KO,
-} from '@/core/organizations/poscoOrgTitleRecommendations';
-import { memberDisplayLabel } from '@/core/organizations/orgChartPrimitives';
+  peerRankOrderIds,
+  planAdjacentRankMove,
+  sortRolesByRankOrder,
+} from '@/core/organizations/orgRankOrderEngine';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { useAuthorization } from '@/hooks/useAuthorization';
 import {
@@ -24,19 +24,11 @@ import {
   normalizeRolePermissions,
   type RolePermissionMap,
 } from '@/domain/permissions';
-import {
-  ORG_ADMIN_ACCESS,
-  ORG_ADMIN_MEMBERS,
-  ORG_ADMIN_ORGANIZATION,
-} from '@/pages/workspace/staffAccess/staffAccessNav';
 import { isOmnipotentOrgRole } from '@/core/auth/permissionsRole';
-import {
-  getPermissionDictionaryGroups,
-  listEnabledPermissionLabels,
-} from '@/domain/permissionCatalog';
 import { resolveActiveCapabilityIds } from '@/domain/permissionVisibility';
 import { RolePermissionMatrix } from './RolePermissionMatrix';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
+import { PageHeader } from '@/shared/components/ui/PageHeader';
 import { Modal } from '@/shared/components/ui/Modal';
 import { Button } from '@/shared/components/ui/Button';
 import { Input } from '@/shared/components/ui/Input';
@@ -44,15 +36,6 @@ import { FormField } from '@/shared/components/ui/FormField';
 
 type RoleRow = DynamicRoleRow;
 type MemberRow = DynamicMemberRow;
-
-function sortRolesByRankOrder(rows: readonly RoleRow[]): RoleRow[] {
-  return [...rows].sort((a, b) => {
-    const ao = a.rank_order ?? Number.MAX_SAFE_INTEGER;
-    const bo = b.rank_order ?? Number.MAX_SAFE_INTEGER;
-    if (ao !== bo) return ao - bo;
-    return a.name.localeCompare(b.name, 'ko');
-  });
-}
 
 export function AccessDeniedBanner() {
   return (
@@ -82,6 +65,7 @@ export function FinanceRouteGate({ children }: { children: ReactNode }) {
 }
 
 export function DynamicRoleSettingsPage() {
+  const translate = useTranslate();
   const { currentOrganization, activeCapabilities, hiddenCapabilities } = useOrganization();
   const { role } = useAuthorization();
   const orgId = currentOrganization?.id ?? '';
@@ -95,8 +79,6 @@ export function DynamicRoleSettingsPage() {
   const [success, setSuccess] = useState('');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-  const [seeding, setSeeding] = useState(false);
-  const [dictOpen, setDictOpen] = useState(false);
 
   const activeUser = StorageService.getActiveUser();
   const accessMember = {
@@ -106,10 +88,10 @@ export function DynamicRoleSettingsPage() {
   const canManage = canManageRoles(accessMember);
   const scopedCapIds = useMemo(
     () => resolveActiveCapabilityIds(activeCapabilities, hiddenCapabilities),
-    [activeCapabilities, hiddenCapabilities]
+    [activeCapabilities, hiddenCapabilities],
   );
-  const dictionary = getPermissionDictionaryGroups(scopedCapIds);
   const sortedRoles = useMemo(() => sortRolesByRankOrder(roles), [roles]);
+  const peerIds = useMemo(() => peerRankOrderIds(roles), [roles]);
 
   async function reload() {
     if (!orgId) return;
@@ -166,53 +148,37 @@ export function DynamicRoleSettingsPage() {
     }
   }
 
-  async function moveRole(roleId: string, direction: -1 | 1) {
-    const ordered = sortRolesByRankOrder(roles);
-    const index = ordered.findIndex((r) => r.id === roleId);
-    const swapWith = ordered[index + direction];
-    if (index < 0 || !swapWith) return;
-    const a = ordered[index]!;
-    const orderA = a.rank_order ?? (index + 1) * 100;
-    const orderB = swapWith.rank_order ?? (index + direction + 1) * 100;
-    setError('');
-    try {
+  async function applyPatches(
+    patches: readonly { id: string; rankOrder: number }[],
+  ): Promise<void> {
+    for (const patch of patches) {
+      const row = roles.find((r) => r.id === patch.id);
+      if (!row) continue;
       await saveDynamicRole({
         organizationId: orgId,
-        id: a.id,
-        name: a.name,
-        permissions: a.permissions,
-        rankOrder: orderB,
+        id: row.id,
+        name: row.name,
+        permissions: row.permissions,
+        rankOrder: patch.rankOrder,
       });
-      await saveDynamicRole({
-        organizationId: orgId,
-        id: swapWith.id,
-        name: swapWith.name,
-        permissions: swapWith.permissions,
-        rankOrder: orderA,
-      });
-      await reload();
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : '순서 변경에 실패했습니다.');
     }
   }
 
-  async function seedRecommended() {
-    if (!orgId) return;
-    setSeeding(true);
+  async function moveRole(roleId: string, direction: -1 | 1) {
+    const plan = planAdjacentRankMove(roles, roleId, direction);
+    if (plan.kind === 'noop') {
+      if (plan.reason === 'peer') {
+        setSuccess(translate('ep.roles.peerMoveHint'));
+      }
+      return;
+    }
     setError('');
     setSuccess('');
     try {
-      const result = await seedMissingRecommendedRanks(orgId);
+      await applyPatches(plan.patches);
       await reload();
-      if (result.seeded === 0) {
-        setSuccess('추가할 추천 직급이 없습니다. 이미 모두 등록되어 있습니다.');
-      } else {
-        setSuccess(`추천 직급 ${result.seeded}개를 추가했습니다.`);
-      }
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : '추천 직급 추가에 실패했습니다.');
-    } finally {
-      setSeeding(false);
+      setError(cause instanceof Error ? cause.message : '순서 변경에 실패했습니다.');
     }
   }
 
@@ -221,24 +187,22 @@ export function DynamicRoleSettingsPage() {
     const assigneeCount = members.filter((m) => m.organization_role_id === roleRow.id).length;
     if (assigneeCount > 0) {
       const ok = window.confirm(
-        `이 직급에 배정된 직원이 ${assigneeCount}명 있습니다. 삭제하면 해당 직원의 직급이 해제됩니다. 계속할까요?`
+        translate('ep.roles.deleteWithAssignees', { count: assigneeCount }),
       );
       if (!ok) return;
     }
     if (roleRow.permissions?.['roles:assign'] === true) {
       const otherAssignRoles = roles.filter(
-        (r) => r.id !== roleRow.id && r.permissions?.['roles:assign'] === true
+        (r) => r.id !== roleRow.id && r.permissions?.['roles:assign'] === true,
       );
       const otherHolders = members.filter(
         (m) =>
           isOmnipotentOrgRole(m.role) ||
           (m.organization_role_id &&
-            otherAssignRoles.some((r) => r.id === m.organization_role_id))
+            otherAssignRoles.some((r) => r.id === m.organization_role_id)),
       ).length;
       if (otherHolders === 0) {
-        const ok = window.confirm(
-          '조직에 직급 부여(roles:assign) 권한을 가진 계정이 더 이상 없을 수 있습니다. 계속할까요?'
-        );
+        const ok = window.confirm(translate('ep.roles.deleteLastAssignWarn'));
         if (!ok) return;
       }
     }
@@ -250,48 +214,24 @@ export function DynamicRoleSettingsPage() {
     }
   }
 
+  function canMove(roleId: string, direction: -1 | 1): boolean {
+    return planAdjacentRankMove(roles, roleId, direction).kind === 'patches';
+  }
+
   if (!canManage) return <AccessDeniedBanner />;
 
   return (
     <WorkPageFrame width="hub">
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0 max-w-3xl">
-          <h1 className="text-xl font-black">직급 및 권한 관리</h1>
-          <p className="mt-1 text-sm text-slate-500">
-            직급 템플릿(이름·순서·권한 매트릭스)을 설정한 뒤,{' '}
-            <Link to={ORG_ADMIN_MEMBERS} className="font-semibold text-indigo-700 underline">
-              임직원
-            </Link>
-            ·
-            <Link to={ORG_ADMIN_ORGANIZATION} className="font-semibold text-indigo-700 underline">
-              조직도
-            </Link>
-            에서 사람에게 직급을 배정합니다. 앱·담당 일괄 배정은{' '}
-            <Link to={ORG_ADMIN_ACCESS} className="font-semibold text-indigo-700 underline">
-              앱·담당
-            </Link>
-            에서 합니다.
-          </p>
-          <p className="mt-2 text-xs leading-relaxed text-slate-500" data-testid="rank-vs-position-guide">
-            {RANK_VS_POSITION_GUIDE_KO}
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            isLoading={seeding}
-            onClick={() => void seedRecommended()}
-            data-testid="roles-seed-recommended"
-          >
-            추천 직급 추가
-          </Button>
+      <PageHeader
+        icon={<Shield className="h-5 w-5" />}
+        title={translate('ep.roles.pageTitle')}
+        description={translate('ep.roles.pageSubtitle')}
+        actions={
           <Button type="button" variant="primary" size="sm" onClick={openCreate}>
             + 새 직급 만들기
           </Button>
-        </div>
-      </header>
+        }
+      />
 
       {error ? <p className="mt-3 text-sm text-rose-600">{error}</p> : null}
       {success ? (
@@ -300,138 +240,86 @@ export function DynamicRoleSettingsPage() {
         </p>
       ) : null}
 
-      <section
-        className="mt-4 rounded-2xl border border-slate-200 bg-slate-50/80 p-4"
-        data-testid="permission-dictionary"
-      >
-        <button
-          type="button"
-          className="flex w-full items-center justify-between text-left"
-          onClick={() => setDictOpen((v) => !v)}
+      {sortedRoles.length === 0 ? (
+        <div
+          className="mt-4 rounded-2xl border border-dashed border-slate-200 bg-slate-50 p-6 text-center"
+          data-testid="roles-empty"
         >
-          <div>
-            <h2 className="text-base font-bold text-slate-900">위임 가능 권한 사전</h2>
-            <p className="text-xs text-slate-500">
-              조직에서 직급에 부여할 수 있는 권한 종류와 설명입니다.
-            </p>
+          <p className="text-sm font-semibold text-slate-800">
+            {translate('ep.roles.emptyTitle')}
+          </p>
+          <p className="mt-1 text-xs text-slate-500">{translate('ep.roles.emptyBody')}</p>
+          <div className="mt-3 flex flex-wrap justify-center gap-2">
+            <Button type="button" size="sm" onClick={openCreate} data-testid="roles-empty-create">
+              + 새 직급 만들기
+            </Button>
           </div>
-          <span className="text-xs font-semibold text-slate-600">
-            {dictOpen ? '접기' : '펼치기'}
-          </span>
-        </button>
-        {dictOpen ? (
-          <div className="mt-4 space-y-4">
-            {dictionary.map((group) => (
-              <div key={group.title}>
-                <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
-                  {group.title}
-                </p>
-                <ul className="mt-2 space-y-2">
-                  {group.items.map((item) => (
-                    <li
-                      key={item.key}
-                      className="rounded-xl border border-slate-200 bg-white px-3 py-2"
-                    >
-                      <p className="text-sm font-semibold text-slate-900">{item.label}</p>
-                      <p className="mt-0.5 text-xs text-slate-500">{item.description}</p>
-                      <p className="mt-1 font-mono text-[10px] text-slate-400">{item.key}</p>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-        ) : null}
-      </section>
+        </div>
+      ) : null}
 
-      <ul className="mt-4 space-y-3" data-testid="roles-rank-list">
-        {sortedRoles.map((roleRow, index) => {
-          const assignees = members.filter(
-            (member) => member.organization_role_id === roleRow.id
-          );
-          const enabled = listEnabledPermissionLabels(roleRow.permissions, scopedCapIds);
+      <ul className="mt-3 divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white" data-testid="roles-rank-list">
+        {sortedRoles.map((roleRow) => {
+          const assigneeCount = members.filter(
+            (member) => member.organization_role_id === roleRow.id,
+          ).length;
+          const isPeer = peerIds.has(roleRow.id);
           return (
-            <li key={roleRow.id} className="rounded-2xl border border-slate-200 p-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="min-w-0">
-                  <p className="font-bold text-slate-900">
-                    <span className="mr-2 inline-flex min-w-[2rem] justify-center rounded-md bg-slate-100 px-1.5 py-0.5 text-[11px] font-bold tabular-nums text-slate-600">
-                      {roleRow.rank_order ?? '—'}
-                    </span>
-                    {roleRow.name}
-                  </p>
-                  <p className="text-xs text-slate-500">배정 {assignees.length}명</p>
-                </div>
-                <div className="flex flex-wrap items-center gap-1">
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon-sm"
-                    aria-label="위로"
-                    disabled={index === 0}
-                    onClick={() => void moveRole(roleRow.id, -1)}
+            <li
+              key={roleRow.id}
+              className="flex min-h-12 flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2 sm:flex-nowrap"
+            >
+              <div className="flex min-w-0 flex-1 items-center gap-2">
+                <span className="inline-flex min-w-[2.25rem] shrink-0 justify-center rounded-md bg-slate-100 px-1.5 py-0.5 text-[11px] font-bold tabular-nums text-slate-600">
+                  {roleRow.rank_order ?? '—'}
+                </span>
+                {isPeer ? (
+                  <span
+                    className="shrink-0 rounded-md bg-sky-50 px-1.5 py-0.5 text-[10px] font-semibold text-sky-800"
+                    data-testid="roles-peer-badge"
                   >
-                    <ArrowUp className="h-4 w-4" />
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon-sm"
-                    aria-label="아래로"
-                    disabled={index >= sortedRoles.length - 1}
-                    onClick={() => void moveRole(roleRow.id, 1)}
-                  >
-                    <ArrowDown className="h-4 w-4" />
-                  </Button>
-                  <Button type="button" variant="outline" size="sm" onClick={() => openEdit(roleRow)}>
-                    수정
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    className="text-rose-600"
-                    disabled={roleRow.is_system}
-                    onClick={() => void removeRole(roleRow)}
-                  >
-                    삭제
-                  </Button>
-                </div>
+                    {translate('ep.roles.peerRankBadge')}
+                  </span>
+                ) : null}
+                <span className="truncate text-sm font-semibold text-slate-900">{roleRow.name}</span>
+                <span className="shrink-0 text-xs text-slate-500">
+                  {translate('ep.roles.assigneeCount', { count: assigneeCount })}
+                </span>
               </div>
-              <div className="mt-2 flex flex-wrap gap-1">
-                {enabled.length === 0 ? (
-                  <span className="text-xs text-slate-400">활성 권한 없음</span>
-                ) : (
-                  enabled.map((item) => (
-                    <span
-                      key={item.key}
-                      title={item.key}
-                      className="rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-medium text-indigo-800"
-                    >
-                      {item.label}
-                    </span>
-                  ))
-                )}
+              <div className="ml-auto flex shrink-0 items-center gap-1">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label={translate('ep.roles.moveUp')}
+                  disabled={!canMove(roleRow.id, -1)}
+                  onClick={() => void moveRole(roleRow.id, -1)}
+                >
+                  <ArrowUp className="h-4 w-4" />
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label={translate('ep.roles.moveDown')}
+                  disabled={!canMove(roleRow.id, 1)}
+                  onClick={() => void moveRole(roleRow.id, 1)}
+                >
+                  <ArrowDown className="h-4 w-4" />
+                </Button>
+                <Button type="button" variant="outline" size="sm" onClick={() => openEdit(roleRow)}>
+                  수정
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="text-rose-600"
+                  disabled={roleRow.is_system}
+                  onClick={() => void removeRole(roleRow)}
+                >
+                  삭제
+                </Button>
               </div>
-              {assignees.length > 0 ? (
-                <div className="mt-3 rounded-xl bg-slate-50 px-3 py-2">
-                  <p className="text-[11px] font-bold text-slate-600">배정된 직원</p>
-                  <ul className="mt-1 flex flex-wrap gap-2">
-                    {assignees.map((member) => (
-                      <li
-                        key={member.id}
-                        className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-medium text-slate-800"
-                      >
-                        {memberDisplayLabel(member)}
-                        {member.role === 'owner' ? ' (대표이사)' : ''}
-                        {member.role === 'admin' ? ' (관리자)' : ''}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ) : (
-                <p className="mt-2 text-xs text-slate-400">이 직급에 배정된 직원이 없습니다.</p>
-              )}
             </li>
           );
         })}
@@ -460,7 +348,7 @@ export function DynamicRoleSettingsPage() {
         <FormField
           label="표시 순서"
           className="mt-3"
-          hint="숫자가 작을수록 목록 위에 표시됩니다."
+          hint={translate('ep.roles.rankOrderHint')}
         >
           <Input
             type="number"

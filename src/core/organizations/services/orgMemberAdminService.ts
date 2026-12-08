@@ -14,6 +14,7 @@ import {
 } from '@/core/organizations/services/dynamicRoleService';
 import { loadOrganizationTree } from '@/core/organizations/services/organizationTreeService';
 import {
+  canAccessCompanyApp,
   describeAppPermissionEffectiveState,
   type AppPermissionEffectiveState,
   type CompanyAppAccessInput,
@@ -65,7 +66,8 @@ export function summarizeMemberEffectiveAccess(
     appId: app.id,
     state: describeAppPermissionEffectiveState(app.id, access),
   }));
-  const granted = byApp.filter((row) => row.state === 'granted' || row.state === 'role').length;
+  /** 분자: 실효 접근(canAccessCompanyApp) — 시트·Access KPI 와 동일 */
+  const granted = apps.filter((app) => canAccessCompanyApp(app.id, access)).length;
   return {
     granted,
     total: apps.length,

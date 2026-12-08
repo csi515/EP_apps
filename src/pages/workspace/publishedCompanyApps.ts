@@ -72,6 +72,8 @@ export const PUBLISHED_COMPANY_APPS: readonly PublishedCompanyApp[] = [
       'src/capabilities/shuttle_dispatch/ui/ShuttleRoutesPage.tsx',
       'src/capabilities/shuttle_dispatch/ui/ShuttleRegisterView.tsx',
     ],
+    /** 당분간 런처 비표시 — MBO·조직관리·노경만 노출 */
+    hiddenFromLauncher: true,
   },
   {
     id: 'resources',
@@ -98,6 +100,8 @@ export const PUBLISHED_COMPANY_APPS: readonly PublishedCompanyApp[] = [
       'src/capabilities/sop_risk_assessment/components/ApprovalActionModal.tsx',
     ],
     openToAllMembers: true,
+    /** 당분간 런처 비표시 — MBO·조직관리·노경만 노출 */
+    hiddenFromLauncher: true,
   },
   {
     id: 'grievances',
@@ -119,6 +123,8 @@ export const PUBLISHED_COMPANY_APPS: readonly PublishedCompanyApp[] = [
       'src/capabilities/volunteer_activity/ui/VolunteerListView.tsx',
       'src/capabilities/volunteer_activity/ui/VolunteerManagePage.tsx',
     ],
+    /** 당분간 런처 비표시 — MBO·조직관리·노경만 노출 */
+    hiddenFromLauncher: true,
   },
   {
     id: 'supply_restock',
@@ -155,6 +161,8 @@ export const PUBLISHED_COMPANY_APPS: readonly PublishedCompanyApp[] = [
       'src/capabilities/training_ack/ui/TrainingManagePage.tsx',
     ],
     openToAllMembers: true,
+    /** 당분간 런처 비표시 — MBO·조직관리·노경만 노출 */
+    hiddenFromLauncher: true,
   },
   {
     id: 'org_admin',

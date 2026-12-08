@@ -1,4 +1,5 @@
 import { scopeAllowsResource, type DepartmentScopeType } from '@/core/organizations/departmentScope';
+import { isDutyLikeOrgRoleName } from '@/core/organizations/orgRankRoleGuards';
 import { isOmnipotentOrgRole } from '@/core/auth/permissionsRole';
 
 /** 사업주 및 위임 관리자가 설정한 직급 권한(JSONB boolean) 판정 및 RBAC 위임 관리 로직. */
@@ -77,10 +78,13 @@ export const EMPTY_ROLE_PERMISSIONS: RolePermissionMap = {
   'mbo:evaluations:approve': false,
 };
 
-/** 기업 총무팀 기본 직급 템플릿 (Pre-fill 규격) */
+/**
+ * 총무/시설 담당 권한 묶음 (테스트·위임 판정용).
+ * organization_roles 인사 직급이 아니라, 담당 직무·관리 권한 예시로 사용한다.
+ */
 export const GENERAL_AFFAIRS_ROLE_TEMPLATE = {
   name: '총무/시설 관리자',
-  description: '기업 총무팀 위임 관리자 (좌석/예약/대여 및 직원 직급·권한 위임 관리)',
+  description: '총무·시설 담당 권한 예시 (앱·담당의 담당 직무로 부여)',
   permissions: {
     'members:manage': true,
     'roles:assign': true,
@@ -360,14 +364,18 @@ export function canAssignOrRevokeRole(
  * - 전권: 전부
  * - 위임(roles:assign): 본인 보유 권한 이내 직급만
  */
-export function filterAssignableRolesForCaller<T extends { permissions?: Record<string, boolean> | null }>(
+export function filterAssignableRolesForCaller<
+  T extends { name?: string; permissions?: Record<string, boolean> | null },
+>(
   callerMember: AccessMember,
   targetMember: AccessMember,
   roles: readonly T[]
 ): T[] {
-  return roles.filter((role) =>
-    canAssignOrRevokeRole(callerMember, targetMember, role.permissions ?? null)
-  );
+  return roles.filter((role) => {
+    // 업무 역할(담당 직무) 명칭은 인사 직급 배정 목록에서 제외
+    if (typeof role.name === 'string' && isDutyLikeOrgRoleName(role.name)) return false;
+    return canAssignOrRevokeRole(callerMember, targetMember, role.permissions ?? null);
+  });
 }
 
 /**

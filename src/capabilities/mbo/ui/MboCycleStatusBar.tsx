@@ -86,8 +86,11 @@ export function MboCycleStatusBar({
       <div className="flex flex-col gap-2 px-3 py-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
         <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-semibold text-slate-700">
           <CalendarClock className="h-4 w-4 shrink-0 text-slate-500" aria-hidden />
-          <span>{formatLockLabel(settings)}</span>
+          <span data-testid="mbo-cycle-lock-label">{formatLockLabel(settings, now)}</span>
           <span className={locked ? 'text-amber-800' : 'text-slate-600'}>{lockSummary}</span>
+          <span className="font-medium text-slate-500" data-testid="mbo-cycle-review-label">
+            {formatReviewLabel(settings)}
+          </span>
           {reviewOpen ? <span className="text-slate-600">{MBO_COPY.cycleReviewOpen}</span> : null}
         </div>
         {canToggleLock ? (

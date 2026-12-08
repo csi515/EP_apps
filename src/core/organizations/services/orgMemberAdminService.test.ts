@@ -47,13 +47,13 @@ const afterGrant = summarizeMemberEffectiveAccess(
     ...member,
     feature_permissions: {
       'company_app:mbo': true,
-      'company_app:shuttle': true,
+      'company_app:grievances': true,
     },
   },
   role
 );
 assert.ok(afterGrant.granted > beforeGrant.granted);
-assert.ok(afterGrant.byApp.some((a) => a.appId === 'shuttle' && a.state === 'granted'));
+assert.ok(afterGrant.byApp.some((a) => a.appId === 'grievances' && a.state === 'granted'));
 
 const pwd = generateInitialPassword(12);
 assert.equal(pwd.length, 12);

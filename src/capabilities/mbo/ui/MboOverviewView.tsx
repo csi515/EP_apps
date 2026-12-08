@@ -43,14 +43,22 @@ export const MboOverviewView: React.FC = () => {
   const createDisabled = goalsLocked && !canManagerCreateWhileLocked;
   const hasAnyGoal = objectives.length > 0;
   const showUsageSteps = !hasAnyGoal;
-  const showAlignmentStrip = Boolean(
-    alignmentContext.company || alignmentContext.department || alignmentContext.mine,
-  );
+  const showAlignmentStrip =
+    Boolean(alignmentContext.company || alignmentContext.department || alignmentContext.mine) ||
+    listScope === 'mine' ||
+    dashboardView === 'mine';
+  const scopeMine = isManager ? dashboardView === 'mine' : listScope === 'mine';
   const segmentActive = 'bg-slate-800 text-white shadow-none';
 
   const seeUpstream = () => {
     setListScope('visible');
+    if (isManager) setDashboardView('team_overview');
     navigate('/workspace/mbo/projects');
+  };
+
+  const openCreateFromEmptyMine = () => {
+    if (createDisabled) return;
+    openCreateObjectiveModal();
   };
 
   return (
@@ -64,6 +72,14 @@ export const MboOverviewView: React.FC = () => {
             variant="primary"
             size="lg"
             disabled={createDisabled}
+            title={
+              createDisabled
+                ? MBO_COPY.lockBlockCreate
+                : goalsLocked
+                  ? MBO_COPY.lockCreateManagerHint
+                  : undefined
+            }
+            aria-disabled={createDisabled}
             data-testid="mbo-create-objective-open"
             onClick={openCreateObjectiveModal}
           >
@@ -74,6 +90,8 @@ export const MboOverviewView: React.FC = () => {
 
       {createDisabled ? (
         <p className="text-[11px] font-medium text-amber-800">{MBO_COPY.lockBlockCreate}</p>
+      ) : goalsLocked && canManagerCreateWhileLocked ? (
+        <p className="text-[11px] font-medium text-slate-600">{MBO_COPY.lockCreateManagerHint}</p>
       ) : null}
 
       <MboHubPrimaryNav
@@ -107,12 +125,21 @@ export const MboOverviewView: React.FC = () => {
           context={alignmentContext}
           onSelectSlot={setAlignmentModalSlot}
           onEmptyScopeAction={!isManager ? seeUpstream : undefined}
+          onEmptyMineAction={createDisabled ? undefined : openCreateFromEmptyMine}
+          emptyMineHint={
+            createDisabled ? MBO_COPY.lockBlockCreate : MBO_COPY.alignmentEmptyMineHint
+          }
         />
       ) : null}
 
       <div className="space-y-2.5 border-t border-slate-200 pt-3">
         {isManager ? (
-          <MboManagerKpiStrip kpis={managerKpis} managerMode />
+          <MboManagerKpiStrip
+            kpis={managerKpis}
+            managerMode
+            scopeMine={scopeMine}
+            mineAvg={hubSummary.mineAvg}
+          />
         ) : (
           <MboHubSummaryCards hubSummary={hubSummary} />
         )}

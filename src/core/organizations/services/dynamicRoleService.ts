@@ -42,26 +42,39 @@ export type DynamicMemberRow = {
   department_scope_type?: string | null;
 };
 
+function sortDynamicRolesByRank(rows: DynamicRoleRow[]): DynamicRoleRow[] {
+  return [...rows].sort((a, b) => {
+    const ao = a.rank_order ?? Number.MAX_SAFE_INTEGER;
+    const bo = b.rank_order ?? Number.MAX_SAFE_INTEGER;
+    if (ao !== bo) return ao - bo;
+    return a.name.localeCompare(b.name, 'ko');
+  });
+}
+
 export async function listDynamicRoles(organizationId: string): Promise<DynamicRoleRow[]> {
   if (isLocalAuthEnabled()) {
     const roles = await localListOrgRoles(organizationId);
-    return roles.map((row) => ({
-      id: row.id,
-      name: row.name,
-      description: row.description ?? '',
-      is_system: Boolean(row.is_system),
-      rank_order: row.rank_order,
-      permissions: normalizeRolePermissions(row.permissions) ?? EMPTY_ROLE_PERMISSIONS,
-    }));
+    return sortDynamicRolesByRank(
+      roles.map((row) => ({
+        id: row.id,
+        name: row.name,
+        description: row.description ?? '',
+        is_system: Boolean(row.is_system),
+        rank_order: row.rank_order,
+        permissions: normalizeRolePermissions(row.permissions) ?? EMPTY_ROLE_PERMISSIONS,
+      })),
+    );
   }
 
   const client = getCoreClient();
   const roleRes = await client.from('organization_roles').select('*').eq('tenant_id', organizationId);
   if (roleRes.error) throw new Error(roleRes.error.message);
-  return ((roleRes.data ?? []) as unknown as DynamicRoleRow[]).map((row) => ({
-    ...row,
-    permissions: normalizeRolePermissions(row.permissions) ?? EMPTY_ROLE_PERMISSIONS,
-  }));
+  return sortDynamicRolesByRank(
+    ((roleRes.data ?? []) as unknown as DynamicRoleRow[]).map((row) => ({
+      ...row,
+      permissions: normalizeRolePermissions(row.permissions) ?? EMPTY_ROLE_PERMISSIONS,
+    })),
+  );
 }
 
 export async function listRoleMembers(organizationId: string): Promise<DynamicMemberRow[]> {

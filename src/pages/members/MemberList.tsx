@@ -1,17 +1,19 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { CanAccess, useTranslate } from '@refinedev/core';
 import {
   Users,
-  Shield,
   ShieldCheck,
   ShieldAlert,
-  UserX,
   RefreshCw,
   UserPlus,
-  Network,
-  KeyRound,
 } from 'lucide-react';
+import { MemberListRowActions } from '@/pages/members/MemberListRowActions';
+import { MemberAppAccessModal } from '@/pages/members/MemberAppAccessModal';
+import {
+  summarizeMemberEffectiveAccess,
+  type AdminMemberDirectoryRow,
+} from '@/core/organizations/services/orgMemberAdminService';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { useAuthorization } from '@/hooks/useAuthorization';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
@@ -31,23 +33,17 @@ import {
   assertCanAssignOrRevokeRole,
   buildAccessMemberFromActiveUser,
   canApproveMemberJoins,
-  canManageOrgStructure,
   canManageRoles,
   filterAssignableRolesForCaller,
 } from '@/domain/permissions';
 import { isOmnipotentOrgRole } from '@/core/auth/permissionsRole';
+import { formatSystemRoleLabel } from '@/core/organizations/systemRoleLabels';
 import { resolveActiveCapabilityIds } from '@/domain/permissionVisibility';
 import { MemberRoleAssignModal } from '@/pages/members/MemberRoleAssignModal';
 import { MemberRoleRevokeConfirmModal } from '@/pages/members/MemberRoleRevokeConfirmModal';
 import { MemberProvisionModal } from '@/pages/members/MemberProvisionModal';
 import { MemberPasswordResetModal } from '@/pages/members/MemberPasswordResetModal';
 import { useOrgMembersDirectory } from '@/pages/members/useOrgMembersDirectory';
-import {
-  ORG_ADMIN_ACCESS,
-  ORG_ADMIN_ORGANIZATION,
-  ORG_ADMIN_ROLES,
-  buildStaffAccessPath,
-} from '@/pages/workspace/staffAccess/staffAccessNav';
 import { useOrganizationTree } from '@/pages/organization/useOrganizationTree';
 
 function formatAuditAction(action: string): string {
@@ -86,14 +82,14 @@ export function MemberList(): React.JSX.Element {
   };
   const canManage = canManageRoles(accessMember);
   const canProvision = canApproveMemberJoins(accessMember) || canManage;
-  const canStructure = canManageOrgStructure(accessMember);
   const canViewRoleAudit = callerRole === 'owner' || canManage;
 
-  const { members, roles, loading, error, setError, reload } = useOrgMembersDirectory({
+  const { members, setMembers, roles, loading, error, setError, reload } = useOrgMembersDirectory({
     orgId,
     enabled: Boolean(orgId),
   });
   const tree = useOrganizationTree(orgId || null);
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const [search, setSearch] = useState('');
   const [provisionOpen, setProvisionOpen] = useState(false);
@@ -108,6 +104,20 @@ export function MemberList(): React.JSX.Element {
   const [submitting, setSubmitting] = useState(false);
   const [revokeTarget, setRevokeTarget] = useState<DynamicMemberRow | null>(null);
   const [passwordResetTarget, setPasswordResetTarget] = useState<DynamicMemberRow | null>(null);
+  const [appAccessTarget, setAppAccessTarget] = useState<AdminMemberDirectoryRow | null>(null);
+  /** 행 액션 ⋯ 메뉴 — 한 행만 열림 */
+  const [actionsMenuMemberId, setActionsMenuMemberId] = useState<string | null>(null);
+
+  /** `/members?appAccess=` 또는 레거시 access 리다이렉트 딥링크 */
+  useEffect(() => {
+    const id = searchParams.get('appAccess')?.trim();
+    if (!id || members.length === 0) return;
+    const found = members.find((m) => m.id === id);
+    if (found) setAppAccessTarget(found);
+    const next = new URLSearchParams(searchParams);
+    next.delete('appAccess');
+    setSearchParams(next, { replace: true });
+  }, [members, searchParams, setSearchParams]);
 
   useEffect(() => {
     if (!orgId || !canViewRoleAudit) {
@@ -227,7 +237,7 @@ export function MemberList(): React.JSX.Element {
                 data-testid="member-provision-open"
               >
                 <UserPlus className="mr-1.5 h-4 w-4" />
-                임직원 등록
+                {translate('ep.members.emptyCtaProvision')}
               </Button>
             ) : null}
             <Button type="button" variant="outline" onClick={() => void reload()} disabled={loading}>
@@ -238,27 +248,14 @@ export function MemberList(): React.JSX.Element {
         }
       />
       <p className="mt-1 text-[11px] text-slate-500">{translate('ep.members.adminAppHint')}</p>
-      <p className="mt-1 text-xs font-semibold text-slate-600">
+      <details className="mt-2 rounded-xl border border-slate-200 bg-slate-50/80 px-3 py-2 text-xs text-slate-600">
+        <summary className="min-h-11 cursor-pointer list-none font-semibold text-slate-700 marker:content-none">
+          자세히 보기 · 직급·시스템 권한·앱·담당
+        </summary>
+        <p className="mt-2 leading-relaxed">{translate('ep.members.helpDetails')}</p>
+      </details>
+      <p className="mt-2 text-xs font-semibold text-slate-600">
         {translate('ep.members.count', { count: members.length })}
-      </p>
-
-      <p className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-600" data-testid="members-side-deeplinks">
-        <Link to={ORG_ADMIN_ORGANIZATION} className="inline-flex min-h-11 items-center gap-1 font-semibold text-indigo-700 underline-offset-2 hover:underline">
-          <Network className="h-3.5 w-3.5" />
-          {canStructure ? '조직도에서 부서·배치 편집' : '조직도 보기'}
-        </Link>
-        {canManage ? (
-          <>
-            <Link to={ORG_ADMIN_ACCESS} className="inline-flex min-h-11 items-center gap-1 font-semibold text-indigo-700 underline-offset-2 hover:underline">
-              <KeyRound className="h-3.5 w-3.5" />
-              앱·담당 일괄 배정
-            </Link>
-            <Link to={ORG_ADMIN_ROLES} className="inline-flex min-h-11 items-center gap-1 font-semibold text-indigo-700 underline-offset-2 hover:underline">
-              <Shield className="h-3.5 w-3.5" />
-              직급 템플릿 편집
-            </Link>
-          </>
-        ) : null}
       </p>
 
       {error ? (
@@ -280,15 +277,16 @@ export function MemberList(): React.JSX.Element {
         >
           <span>{successMessage}</span>
           {roleAssignSuccessMemberId ? (
-            <Link
-              to={buildStaffAccessPath({
-                grantMode: 'apps',
-                memberId: roleAssignSuccessMemberId,
-              })}
+            <button
+              type="button"
               className="ml-3 inline-flex min-h-11 items-center font-semibold text-indigo-800 underline-offset-2 hover:underline"
+              onClick={() => {
+                const found = members.find((m) => m.id === roleAssignSuccessMemberId);
+                if (found) setAppAccessTarget(found);
+              }}
             >
               {translate('ep.members.roleAssign.appsCta')}
-            </Link>
+            </button>
           ) : null}
           <Button
             variant="ghost"
@@ -323,14 +321,30 @@ export function MemberList(): React.JSX.Element {
                           <th className="px-4 py-3">{translate('ep.members.col.assignedRole')}</th>
                           <th className="px-4 py-3">{translate('ep.members.col.appAccess')}</th>
                           <th className="px-4 py-3">{translate('ep.members.col.status')}</th>
-                          <th className="px-4 py-3 text-right">{translate('ep.members.col.actions')}</th>
+                          <th className="w-[9.5rem] min-w-[9.5rem] px-3 py-3 text-right">
+                            {translate('ep.members.col.actions')}
+                          </th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100">
                         {filteredMembers.length === 0 ? (
                           <tr>
-                            <td colSpan={6} className="py-12 text-center text-slate-400">
-                              검색 결과가 없습니다.
+                            <td colSpan={6} className="px-4 py-12 text-center">
+                              <p className="text-sm font-semibold text-slate-700">
+                                {translate('ep.members.emptyTitle')}
+                              </p>
+                              <p className="mt-1 text-xs text-slate-500">
+                                {translate('ep.members.emptyBody')}
+                              </p>
+                              {canProvision ? (
+                                <Button
+                                  type="button"
+                                  className="mt-4"
+                                  onClick={() => setProvisionOpen(true)}
+                                >
+                                  {translate('ep.members.emptyCtaProvision')}
+                                </Button>
+                              ) : null}
                             </td>
                           </tr>
                         ) : (
@@ -348,7 +362,9 @@ export function MemberList(): React.JSX.Element {
                                 </td>
                                 <td className="px-4 py-3 text-xs font-semibold text-slate-700">
                                   {member.department_name || (
-                                    <span className="text-slate-400">미배치</span>
+                                    <span className="text-slate-400">
+                                      {translate('ep.members.deptUnplaced')}
+                                    </span>
                                   )}
                                   {member.department_scope_type === 'DESCENDANTS' ? (
                                     <span className="mt-0.5 block text-[10px] font-bold text-indigo-600">
@@ -363,16 +379,12 @@ export function MemberList(): React.JSX.Element {
                                       {member.roleName}
                                     </span>
                                   ) : (
-                                    <span className="text-xs text-slate-400">미배정</span>
+                                    <span className="text-xs text-slate-400">
+                                      {translate('ep.members.rankUnassigned')}
+                                    </span>
                                   )}
                                   <p className="mt-0.5 text-[10px] text-slate-500">
-                                    {isOwner
-                                      ? '대표이사'
-                                      : member.role === 'admin'
-                                        ? '관리자'
-                                        : member.role === 'manager'
-                                          ? '매니저'
-                                          : '일반 직원'}
+                                    {formatSystemRoleLabel(member.role)}
                                   </p>
                                 </td>
                                 <td className="px-4 py-3">
@@ -402,7 +414,7 @@ export function MemberList(): React.JSX.Element {
                                     </span>
                                   )}
                                 </td>
-                                <td className="px-4 py-3 text-right">
+                                <td className="w-[9.5rem] min-w-[9.5rem] px-3 py-3 text-right">
                                   <CanAccess
                                     resource="members"
                                     action="assign_role"
@@ -416,56 +428,39 @@ export function MemberList(): React.JSX.Element {
                                         보호
                                       </span>
                                     ) : (
-                                      <div className="flex items-center justify-end gap-2">
-                                        {canManage ? (
-                                          <Button
-                                            type="button"
-                                            size="sm"
-                                            variant="outline"
-                                            onClick={() => setPasswordResetTarget(member)}
-                                            data-testid="member-password-reset-open"
-                                            aria-label={`${memberDisplayLabel(member)} 비밀번호 재설정`}
-                                          >
-                                            <KeyRound className="mr-1 h-3.5 w-3.5" />
-                                            비밀번호
-                                          </Button>
-                                        ) : null}
-                                        {canManage ? (
-                                          <Link
-                                            to={buildStaffAccessPath({
-                                              grantMode: 'apps',
-                                              memberId: member.id,
-                                            })}
-                                            className="inline-flex min-h-9 items-center justify-center gap-1 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:border-slate-300 hover:bg-slate-50"
-                                          >
-                                            <Shield className="h-3.5 w-3.5" />
-                                            {translate('ep.members.action.appPerm')}
-                                          </Link>
-                                        ) : null}
-                                        <Button
-                                          type="button"
-                                          size="sm"
-                                          onClick={() => {
-                                            setAssignTarget(member);
-                                            setSelectedRoleId(member.organization_role_id ?? '');
-                                            setAssignReason('');
-                                          }}
-                                        >
-                                          {member.organization_role_id
+                                      <MemberListRowActions
+                                        member={member}
+                                        canManage={canManage}
+                                        menuOpen={actionsMenuMemberId === member.id}
+                                        onToggleMenu={() =>
+                                          setActionsMenuMemberId((prev) =>
+                                            prev === member.id ? null : member.id,
+                                          )
+                                        }
+                                        onCloseMenu={() => setActionsMenuMemberId(null)}
+                                        onAssign={() => {
+                                          setActionsMenuMemberId(null);
+                                          setAssignTarget(member);
+                                          setSelectedRoleId(member.organization_role_id ?? '');
+                                          setAssignReason('');
+                                        }}
+                                        onOpenAppAccess={() => {
+                                          setAppAccessTarget(member);
+                                        }}
+                                        onPasswordReset={() => setPasswordResetTarget(member)}
+                                        onRevoke={() => setRevokeTarget(member)}
+                                        assignLabel={
+                                          member.organization_role_id
                                             ? translate('ep.members.action.changeRole')
-                                            : translate('ep.members.action.assignRole')}
-                                        </Button>
-                                        {member.organization_role_id ? (
-                                          <Button
-                                            type="button"
-                                            size="sm"
-                                            variant="outline"
-                                            onClick={() => setRevokeTarget(member)}
-                                          >
-                                            <UserX className="h-3.5 w-3.5 text-rose-600" />
-                                          </Button>
-                                        ) : null}
-                                      </div>
+                                            : translate('ep.members.action.assignRole')
+                                        }
+                                        appPermLabel={translate('ep.members.action.appPerm')}
+                                        revokeLabel={translate('ep.members.action.revoke')}
+                                        passwordResetLabel={translate(
+                                          'ep.members.action.passwordReset',
+                                        )}
+                                        moreActionsLabel={translate('ep.members.action.more')}
+                                      />
                                     )}
                                   </CanAccess>
                                 </td>
@@ -567,6 +562,29 @@ export function MemberList(): React.JSX.Element {
               ? `${memberDisplayLabel(passwordResetTarget)} 님의 임시 비밀번호가 설정되었습니다.`
               : '임시 비밀번호가 설정되었습니다.'
           );
+        }}
+      />
+
+      <MemberAppAccessModal
+        member={appAccessTarget}
+        onClose={() => setAppAccessTarget(null)}
+        onSaved={(updated) => {
+          const role = updated.organization_role_id
+            ? roles.find((r) => r.id === updated.organization_role_id)
+            : undefined;
+          setMembers((prev) =>
+            prev.map((row) =>
+              row.id === updated.id
+                ? {
+                    ...row,
+                    ...updated,
+                    roleName: role?.name ?? row.roleName,
+                    appSummary: summarizeMemberEffectiveAccess(updated, role),
+                  }
+                : row,
+            ),
+          );
+          setRoleAssignSuccessMemberId(null);
         }}
       />
     </WorkPageFrame>
