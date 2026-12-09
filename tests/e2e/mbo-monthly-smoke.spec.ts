@@ -49,8 +49,10 @@ test.describe('mbo-monthly-smoke', () => {
       await page.getByTestId('mbo-create-objective-criteria').fill('e2e KPI');
 
       // 3단계 마법사: 기본 → 계층 → 공개범위 → 등록
+      // '다음' 버튼은 모달 안으로 한정 — 배경 과제 표 페이지네이션에도 '다음'이 있어 strict 위반이 난다
+      const createDialog = page.getByRole('dialog', { name: '새 목표 등록' });
       for (let i = 0; i < 2; i += 1) {
-        const nextBtn = page.getByRole('button', { name: /^다음$/ });
+        const nextBtn = createDialog.getByRole('button', { name: /^다음$/ });
         if (!(await nextBtn.isVisible().catch(() => false))) break;
         await nextBtn.click();
       }
