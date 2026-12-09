@@ -1,6 +1,7 @@
 ﻿import type { FC } from 'react';
 import { PageHeader, FilterBar, SearchField } from '@/shared/components';
 import { Card } from '@/shared/components/ui/Card';
+import { Button } from '@/shared/components/ui/Button';
 import { FilterTabs } from '@/shared/components/ui';
 import { Megaphone, Plus } from 'lucide-react';
 import { useParentNoticeState } from './hooks/useParentNoticeState';
@@ -21,14 +22,14 @@ export const ParentNoticeView: FC = () => {
         description={NOTICE_COPY.pageDescription(state.labels.contact.singular)}
         actions={
           state.canWriteNotices ? (
-          <button
+          <Button
             type="button"
             onClick={state.openCreate}
-            className={`inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl ${state.accent.btn} ${state.accent.btnHover} text-white text-xs font-bold`}
+            variant="solid" accent={state.accentTone}
           >
             <Plus className="w-4 h-4" />
             작성
-          </button>
+          </Button>
           ) : undefined
         }
       />
@@ -56,9 +57,7 @@ export const ParentNoticeView: FC = () => {
         <NoticeList
           items={state.filtered}
           softClass={state.tone.soft}
-          editClass={state.tone.edit}
-          btnClass={state.accent.btn}
-          btnHoverClass={state.accent.btnHover}
+          accent={state.accentTone}
           targetLabel={state.targetLabel}
           onCreate={state.openCreate}
           onEdit={state.openEdit}
@@ -76,6 +75,7 @@ export const ParentNoticeView: FC = () => {
         setForm={state.setForm}
         labels={state.labels}
         accent={state.accent}
+        accentTone={state.accentTone}
         activeClassName={state.tone.active}
         softHoverClass={state.tone.softHover}
         templates={state.templates}

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type FC, type ReactNode } from 'react';
 import { Settings } from 'lucide-react';
 import { useWorkUi as useApp } from '@/shared/navigation/useWorkUi';
 import type { NavTab } from '@/shared/navigation/navigationTypes';
+import { SelectableCard } from '@/shared/components/ui/SelectableCard';
 import { PageHeader, SegmentedControl } from '@/shared/components';
 import { WorkplaceSettingsView } from './WorkplaceSettingsView';
 import { TeacherManagementView } from '@/core/staff/components/TeacherManagementView';
@@ -72,14 +73,14 @@ export const SettingsHubView: FC<{
     body = (
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         {extras.map((item) => (
-          <button
+          <SelectableCard
             key={item.tab}
             type="button"
             onClick={() => setActiveTab(item.tab)}
-            className="text-left px-4 py-3.5 min-h-[44px] rounded-2xl border border-slate-200 bg-white hover:border-indigo-200 hover:bg-indigo-50/40 transition-colors"
+            padding="none" className="px-4 py-3.5"
           >
             <span className="text-sm font-bold text-slate-900">{item.label}</span>
-          </button>
+          </SelectableCard>
         ))}
       </div>
     );

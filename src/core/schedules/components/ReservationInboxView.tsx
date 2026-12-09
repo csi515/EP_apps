@@ -4,6 +4,7 @@ import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { reservationService } from '@/core/schedules';
 import { Modal } from '@/shared/components/ui/Modal';
 import { Button } from '@/shared/components/ui/Button';
+import { SelectableCard } from '@/shared/components/ui/SelectableCard';
 import { ToggleButton } from '@/shared/components/ui/ToggleButton';
 import type { ReservationDetail, ReservationStatus } from '@/types';
 import { 
@@ -205,42 +206,30 @@ export const ReservationInboxView: React.FC<{
 
       {/* Stats */}
       <div className="grid grid-cols-3 gap-2 sm:gap-3">
-        <button
+        <SelectableCard
           type="button"
           onClick={() => setStatusFilter('requested')}
-          className={`p-3 sm:p-3.5 rounded-2xl border shadow-xs transition-all min-h-[44px] text-left ${
-            statusFilter === 'requested'
-              ? 'border-amber-300 bg-amber-50'
-              : 'border-slate-200 bg-white hover:border-slate-300'
-          }`}
+          selected={statusFilter === 'requested'} tone="warning" className="shadow-xs sm:p-3.5"
         >
           <p className="text-[11px] sm:text-xs text-amber-700 font-semibold">신청 대기</p>
           <p className="text-lg sm:text-xl font-black text-amber-900 mt-0.5">{requestedCount}</p>
-        </button>
-        <button
+        </SelectableCard>
+        <SelectableCard
           type="button"
           onClick={() => setStatusFilter('confirmed')}
-          className={`p-3 sm:p-3.5 rounded-2xl border shadow-xs transition-all min-h-[44px] text-left ${
-            statusFilter === 'confirmed'
-              ? 'border-emerald-300 bg-emerald-50'
-              : 'border-slate-200 bg-white hover:border-slate-300'
-          }`}
+          selected={statusFilter === 'confirmed'} tone="success" className="shadow-xs sm:p-3.5"
         >
           <p className="text-[11px] sm:text-xs text-emerald-700 font-semibold">확정됨</p>
           <p className="text-lg sm:text-xl font-black text-emerald-900 mt-0.5">{confirmedCount}</p>
-        </button>
-        <button
+        </SelectableCard>
+        <SelectableCard
           type="button"
           onClick={() => setStatusFilter('cancelled')}
-          className={`p-3 sm:p-3.5 rounded-2xl border shadow-xs transition-all min-h-[44px] text-left ${
-            statusFilter === 'cancelled'
-              ? 'border-slate-400 bg-slate-50'
-              : 'border-slate-200 bg-white hover:border-slate-300'
-          }`}
+          selected={statusFilter === 'cancelled'} tone="neutral" className="shadow-xs sm:p-3.5"
         >
           <p className="text-[11px] sm:text-xs text-slate-500">취소됨</p>
           <p className="text-lg sm:text-xl font-black text-slate-900 mt-0.5">{cancelledCount}</p>
-        </button>
+        </SelectableCard>
       </div>
 
       {/* Filter */}

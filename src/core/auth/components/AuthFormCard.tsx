@@ -1,11 +1,11 @@
 import React, { useState, type FormEvent } from 'react';
-import { Eye, EyeOff, Loader2, Lock, User } from 'lucide-react';
+import { Loader2, Lock, User } from 'lucide-react';
 import { LegalModal } from '@/core/legal';
 import type { AuthMode } from '../hooks/useAuthForm';
 import { Button } from '@/shared/components/ui/Button';
 import { Checkbox } from '@/shared/components/ui/Checkbox';
 import { Input } from '@/shared/components/ui/Input';
-import { IconButton } from '@/shared/components/ui/IconButton';
+import { PasswordInput } from '@/shared/components/ui/PasswordInput';
 
 interface AuthFormCardProps {
   mode: AuthMode;
@@ -132,23 +132,18 @@ export function AuthFormCard({
                 <span className="text-[11px] text-slate-400">영문·숫자 포함 6자 이상</span>
               ) : null}
             </div>
-            <div className="relative">
-              <Lock className="w-5 h-5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
-                type={showPassword ? 'text' : 'password'}
-                required
-                value={password}
-                onChange={(e) => onPasswordChange(e.target.value)}
-                placeholder={mode === 'signup' ? '6자 이상 입력' : '••••••••'}
-                minLength={6}
-                className="w-full pl-10 pr-12 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all text-sm"
-              />
-              <IconButton
-                type="button"
-                onClick={onShowPasswordToggle}
-                size="xs" className="absolute right-3 top-1/2 -translate-y-1/2" icon={showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                aria-label={showPassword ? '비밀번호 숨기기' : '비밀번호 보기'} />
-            </div>
+            <PasswordInput
+              required
+              value={password}
+              onChange={(e) => onPasswordChange(e.target.value)}
+              placeholder={mode === 'signup' ? '6자 이상 입력' : '••••••••'}
+              minLength={6}
+              aria-label="비밀번호"
+              inputSize="lg"
+              leftIcon={<Lock className="w-5 h-5" />}
+              visible={showPassword}
+              onVisibleChange={() => onShowPasswordToggle()}
+            />
             {mode === 'login' ? (
               <div className="mt-1.5 flex justify-end">
                 <Button

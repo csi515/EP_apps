@@ -1,5 +1,6 @@
 import type { NavTab } from '@/shared/navigation/navigationTypes';
 import type { ModuleTheme } from '@/shared/components/layout/moduleTheme';
+import type { ModuleAccent } from '@/shared/components/ui/uiTone';
 import { isBlankIndustryInput, normalizeIndustryType, type IndustryType } from './types';
 import { getIndustryPlugin, getInstalledIndustryPlugin } from './registry';
 import { PLUGIN_FLAG_DEFAULTS, getPluginFlag, type PluginFlagName, type PluginFlagValue } from './pluginFlagDefaults';
@@ -137,6 +138,11 @@ export function getCustomerListTab(industry: IndustryType | string | null | unde
 
 export function getModuleTheme(industry: IndustryType | string | null | undefined): ModuleTheme {
   return getIndustryPlugin(industry).theme;
+}
+
+/** 업종 액센트의 모듈 액센트 이름 (Button accent) */
+export function getIndustryAccentTone(industry: IndustryType | string | null | undefined): ModuleAccent {
+  return getIndustryPlugin(industry).accent.tone ?? 'slate';
 }
 
 export function getIndustryAccent(industry: IndustryType | string | null | undefined): IndustryAccent {

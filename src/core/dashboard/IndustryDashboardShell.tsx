@@ -1,7 +1,10 @@
+import type { ModuleAccent } from '@/shared/components/ui/uiTone';
 ﻿import type { ReactNode } from 'react';
 import type { Student } from '@/types';
 import { Card } from '@/shared/components/ui/Card';
 import { PageHeader, SummaryMetricCard, EmptyState } from '@/shared/components';
+import { SelectableCard } from '@/shared/components/ui/SelectableCard';
+import { Button } from '@/shared/components/ui/Button';
 import { formatKoreanDateLocal } from '@/shared/utils/localDate';
 import { CheckSquare, UserPlus, Users } from 'lucide-react';
 
@@ -33,9 +36,8 @@ interface IndustryDashboardShellProps {
   attendanceActions?: ReactNode;
   recentJoinDatePrefix?: string;
   accentClassName: string;
-  accentBorderClassName: string;
-  accentHoverClassName: string;
-  accentButtonClassName: string;
+  /** 버튼·학생 카드 모듈 액센트 */
+  accent?: ModuleAccent;
   onOpenStudents: () => void;
   onSelectStudent: (studentId: string) => void;
   onOpenAttendance: () => void;
@@ -61,9 +63,7 @@ export function IndustryDashboardShell({
   attendanceActions,
   recentJoinDatePrefix = '등록',
   accentClassName,
-  accentBorderClassName,
-  accentHoverClassName,
-  accentButtonClassName,
+  accent = 'slate',
   onOpenStudents,
   onSelectStudent,
   onOpenAttendance,
@@ -103,13 +103,13 @@ export function IndustryDashboardShell({
             <Users className={`w-4 h-4 ${accentClassName}`} />
             {recentSectionTitle}
           </h3>
-          <button
+          <Button
             type="button"
             onClick={onOpenStudents}
-            className={`text-xs font-bold hover:underline min-h-[44px] px-2 ${accentClassName}`}
+            variant="link" accent={accent} size="sm" className="min-h-[44px]"
           >
             전체 보기
-          </button>
+          </Button>
         </div>
         {students.length === 0 ? (
           <EmptyState
@@ -117,31 +117,31 @@ export function IndustryDashboardShell({
             title={`등록된 ${customerSingular}이 없습니다`}
             description={recentEmptyDescription}
             action={
-              <button
+              <Button
                 type="button"
                 onClick={onOpenStudents}
-                className={`inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl text-white text-xs font-bold ${accentButtonClassName}`}
+                variant="solid" accent={accent}
               >
                 <UserPlus className="w-4 h-4" />
                 {customerAddLabel}
-              </button>
+              </Button>
             }
             className="p-4 border-0 shadow-none bg-slate-50/50 rounded-xl"
           />
         ) : (
           <div className="space-y-1.5">
             {recentStudents.map((student) => (
-              <button
+              <SelectableCard
                 key={student.id}
                 type="button"
                 onClick={() => onSelectStudent(student.id)}
-                className={`w-full text-left px-2.5 py-2 rounded-xl bg-slate-50 border border-slate-100 transition-colors min-h-[44px] ${accentHoverClassName}`}
+                accent={accent} padding="sm"
               >
                 <p className="font-bold text-slate-900 text-sm">{student.name}</p>
                 <p className="text-[11px] text-slate-500">
                   {student.level} · {recentJoinDatePrefix} {student.joinDate.slice(0, 10)}
                 </p>
-              </button>
+              </SelectableCard>
             ))}
           </div>
         )}
@@ -153,13 +153,13 @@ export function IndustryDashboardShell({
           {attendanceCheckedInLabel} {checkedInToday}명 · 재적 {students.length}명
         </p>
         {attendanceActions ?? (
-          <button
+          <Button
             type="button"
             onClick={onOpenAttendance}
-            className={`px-3 py-2 min-h-[44px] rounded-xl border text-xs font-bold transition-colors ${accentBorderClassName}`}
+            variant="outline" accent={accent} size="sm" className="min-h-[44px]"
           >
             {attendanceButtonLabel}
-          </button>
+          </Button>
         )}
       </div>
     </div>

@@ -41,6 +41,7 @@ export function buildGenericPluginManifest(definition: IndustryDefinition): Indu
     },
     theme: 'indigo',
     accent: {
+      tone: 'slate',
       btn: 'bg-slate-700',
       btnHover: 'hover:bg-slate-800',
       icon: 'text-slate-600',

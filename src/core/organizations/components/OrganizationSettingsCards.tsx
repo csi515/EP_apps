@@ -1,3 +1,4 @@
+import type { ModuleAccent } from '@/shared/components/ui/uiTone';
 import { useRef, useState, type ChangeEvent, type FC } from 'react';
 import { useWorkUi as useApp } from '@/shared/navigation/useWorkUi';
 import { usePermissions } from '@/core/auth/usePermissions';
@@ -144,6 +145,8 @@ export interface OrganizationBackupCardProps {
   feeLabel?: string;
   accentIcon?: string;
   accentHover?: string;
+  /** 내보내기·가져오기 버튼 모듈 액센트 (없으면 기본 outline) */
+  accent?: ModuleAccent;
 }
 
 /**
@@ -154,7 +157,8 @@ export const OrganizationBackupCard: FC<OrganizationBackupCardProps> = ({
   customerLabel = '고객',
   feeLabel = '이용료',
   accentIcon = 'text-indigo-600',
-  accentHover = 'hover:bg-indigo-50/60',
+  accentHover: _accentHover = 'hover:bg-indigo-50/60',
+  accent,
 }) => {
   const { showToast, openConfirmDialog } = useApp();
   const [isImporting, setIsImporting] = useState(false);
@@ -236,21 +240,21 @@ export const OrganizationBackupCard: FC<OrganizationBackupCardProps> = ({
       </p>
 
       <div className="space-y-2 pt-2">
-        <button
+        <Button
           type="button"
           onClick={handleExportData}
           disabled={isImporting}
-          className={`w-full py-3 min-h-[44px] bg-slate-50 ${accentHover} border border-slate-200 text-slate-800 text-xs font-bold rounded-2xl transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60`}
+          variant="outline" accent={accent} className="w-full"
         >
           <Download className={`w-4 h-4 ${accentIcon}`} />
           전체 데이터 백업 (JSON 다운로드)
-        </button>
+        </Button>
 
-        <button
+        <Button
           type="button"
           disabled={isImporting}
           onClick={() => importInputRef.current?.click()}
-          className={`w-full py-3 min-h-[44px] bg-slate-50 ${accentHover} border border-slate-200 text-slate-800 text-xs font-bold rounded-2xl transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60`}
+          variant="outline" accent={accent} className="w-full"
         >
           {isImporting ? (
             <Loader2 className={`w-4 h-4 animate-spin ${accentIcon}`} />
@@ -258,7 +262,7 @@ export const OrganizationBackupCard: FC<OrganizationBackupCardProps> = ({
             <Upload className={`w-4 h-4 ${accentIcon}`} />
           )}
           {isImporting ? '복원 중…' : '백업 파일 복원 (JSON 업로드)'}
-        </button>
+        </Button>
         <input
           ref={importInputRef}
           type="file"

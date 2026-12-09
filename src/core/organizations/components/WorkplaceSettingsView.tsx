@@ -30,7 +30,7 @@ import {
   SlidersHorizontal,
   Shield,
 } from 'lucide-react';
-import { getIndustryAccent, getCustomerLabel, getPlaceLabel, getFeeLabel, getBankAccountPlaceholder, supportsDeposit as industrySupportsDeposit, showsTextbooksLink as industryShowsTextbooksLink, getRoomConfig } from '@/core/industry/industryUi';
+import { getIndustryAccent, getIndustryAccentTone, getCustomerLabel, getPlaceLabel, getFeeLabel, getBankAccountPlaceholder, supportsDeposit as industrySupportsDeposit, showsTextbooksLink as industryShowsTextbooksLink, getRoomConfig } from '@/core/industry/industryUi';
 import { normalizeIndustryType } from '@/core/industry/types';
 import { renderStaffHoursFields } from '@/core/staff/staffUi';
 import { useModuleLabels } from '@/core/labels';
@@ -66,7 +66,7 @@ export const WorkplaceSettingsView: FC = () => {
   const showAcademyFacilityBlocks = !isPlantOps && (depositSupported || textbooksLinkVisible || Boolean(roomCfg));
 
   const accent = getIndustryAccent(industry);
-  const accentBtn = `${accent.btn} ${accent.btnHover}`;
+  const accentTone = getIndustryAccentTone(industry);
   const accentIcon = accent.icon;
   const accentHover = accent.hoverBg;
 
@@ -260,14 +260,14 @@ export const WorkplaceSettingsView: FC = () => {
                       <DoorOpen className={`w-4 h-4 ${accentIcon}`} />
                       <p className="text-sm font-bold text-slate-800">{roomCfg.sectionTitle}</p>
                     </div>
-                    <button
+                    <Button
                       type="button"
                       onClick={addRoom}
-                      className={`inline-flex items-center gap-1 px-3 py-2 min-h-[44px] text-xs font-bold rounded-xl ${accent.hoverBg} ${accentIcon}`}
+                      variant="ghost" accent={accentTone} size="sm" className="min-h-[44px]"
                     >
                       <Plus className="w-4 h-4" />
                       추가
-                    </button>
+                    </Button>
                   </div>
                   <p className="text-xs text-slate-500 leading-relaxed">
                     {roomCfg.sectionDescription}
@@ -331,14 +331,14 @@ export const WorkplaceSettingsView: FC = () => {
             ) : null}
 
             <div className="flex justify-end pt-4">
-              <button
+              <Button
                 type="submit"
                 disabled={isSaving}
-                className={`px-6 py-2.5 min-h-[44px] ${accentBtn} disabled:opacity-60 text-white font-bold text-xs sm:text-sm rounded-xl transition-all shadow-md flex items-center gap-2 cursor-pointer`}
+                variant="solid" accent={accentTone}
               >
                 {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
                 {isSaving ? '저장 중…' : '설정 정보 저장'}
-              </button>
+              </Button>
             </div>
           </form>
         </SettingsCard>
@@ -394,6 +394,7 @@ export const WorkplaceSettingsView: FC = () => {
             feeLabel={feeLabel}
             accentIcon={accentIcon}
             accentHover={accentHover}
+            accent={accentTone}
           />
         </div>
       </div>

@@ -1,3 +1,4 @@
+import type { ModuleAccent } from '@/shared/components/ui/uiTone';
 import type { NavTab } from '@/shared/navigation/navigationTypes';
 import type { ModuleTheme } from '@/shared/components/layout/moduleTheme';
 import type { IndustryOption, IndustryType } from './types';
@@ -117,6 +118,8 @@ export interface IndustryAttendanceCopy {
 }
 
 export interface IndustryAccent {
+  /** 버튼·선택 카드 모듈 액센트 (Button accent / tone="module"). 없으면 slate */
+  tone?: ModuleAccent;
   btn: string;
   btnHover: string;
   icon: string;
