@@ -21,6 +21,7 @@ import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 import { PageHeader } from '@/shared/components/ui/PageHeader';
 import { SearchField } from '@/shared/components/ui/SearchField';
 import { Button } from '@/shared/components/ui/Button';
+import { Badge } from '@/shared/components/ui/Badge';
 import { Pagination } from '@/shared/components/ui/Pagination';
 import { PageListSkeleton } from '@/shared/components/ui/Skeleton';
 import {
@@ -63,7 +64,6 @@ import {
 } from '@/pages/organization/orgRosterEngine';
 import { exportOrgRosterXlsx } from '@/pages/organization/exportOrgRosterXlsx';
 import { showToast } from '@/shared/feedback/uiFeedback';
-import { Badge } from '@/shared/components/ui/Badge';
 
 function toMemberExportRows(members: readonly AdminMemberDirectoryRow[]): OrgRosterRow[] {
   return members.map((member) => ({
