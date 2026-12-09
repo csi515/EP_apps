@@ -27,17 +27,41 @@ test.describe('org-position-smoke', () => {
     await expect(page).toHaveURL(/\/workspace\/org-admin\/members/);
     await expect(page.getByTestId('member-list-page')).toBeVisible({ timeout: 45000 });
 
-    const setPosition = page.getByTestId('member-set-position');
-    const count = await setPosition.count();
-    if (!count) {
-      test.skip(true, stackOk ? 'No placed members with position action' : 'Position action unavailable');
+    // 직책 지정은 행의 ⋯(추가 작업) 메뉴 안에서만 렌더된다 → 메뉴를 열어야 항목이 DOM에 생긴다.
+    // 부서에 배치되지 않은 멤버는 모달에 저장 버튼/직책 select가 없으므로, 배치된 멤버를 찾을 때까지 순회한다.
+    const moreButtons = page.getByRole('button', { name: /^(추가 작업|More actions)$/ });
+    await expect(moreButtons.first()).toBeVisible({ timeout: 45000 });
+    const moreCount = await moreButtons.count();
+    const modal = page.getByTestId('member-position-modal');
+    const select = page.getByTestId('member-position-select');
+    let placedFound = false;
+    try {
+      for (let i = 0; i < moreCount; i += 1) {
+        await moreButtons.nth(i).click({ timeout: 10000 });
+        await page.getByTestId('member-set-position').click({ timeout: 10000 });
+        await expect(modal).toBeVisible({ timeout: 10000 });
+        if (await select.isVisible().catch(() => false)) {
+          placedFound = true;
+          break;
+        }
+        await page.keyboard.press('Escape');
+        await expect(modal).toBeHidden({ timeout: 10000 });
+      }
+    } catch (err) {
+      if (stackOk) throw err;
+      test.skip(true, 'Member position flow unavailable (UI or PostgREST)');
       return;
+    }
+    if (!placedFound) {
+      // dev 시드에는 부서에 배치된 멤버(박그룹장 등)가 있으므로 healthy 스택에서는 실패가 맞다.
+      if (!stackOk) {
+        test.skip(true, 'Position action unavailable');
+        return;
+      }
+      throw new Error('Healthy stack but no placed member with position action (seed regression?)');
     }
 
     try {
-      await setPosition.first().click({ timeout: 10000 });
-      await expect(page.getByTestId('member-position-modal')).toBeVisible({ timeout: 10000 });
-      const select = page.getByTestId('member-position-select');
       await expect(select).toBeVisible({ timeout: 10000 });
       const values = await select.locator('option').evaluateAll((els) =>
         els.map((el) => (el as HTMLOptionElement).value),
@@ -46,7 +70,7 @@ test.describe('org-position-smoke', () => {
       const pick = values.includes('팀장') ? '팀장' : values[0]!;
       await select.selectOption(pick);
       await page.getByTestId('member-position-save').click();
-      await expect(page.getByTestId('member-position-modal')).toBeHidden({ timeout: 20000 });
+      await expect(modal).toBeHidden({ timeout: 20000 });
     } catch (err) {
       if (stackOk) throw err;
       test.skip(true, 'Member position flow unavailable (UI or PostgREST)');
