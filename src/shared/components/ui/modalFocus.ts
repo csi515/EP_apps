@@ -139,3 +139,22 @@ export function handleMenuKeydown(
     }
   }
 }
+
+/**
+ * 오버레이(Modal·Drawer) 공용 레이어 카운터.
+ * 중첩 시 가장 위 레이어만 Escape/Tab 트랩을 처리한다.
+ */
+let overlayLayerDepth = 0;
+
+export function pushOverlayLayer(): number {
+  overlayLayerDepth += 1;
+  return overlayLayerDepth;
+}
+
+export function popOverlayLayer(): void {
+  overlayLayerDepth = Math.max(0, overlayLayerDepth - 1);
+}
+
+export function isTopOverlayLayer(layer: number): boolean {
+  return layer === overlayLayerDepth;
+}

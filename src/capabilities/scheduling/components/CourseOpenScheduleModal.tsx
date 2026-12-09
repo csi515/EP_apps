@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import {
-  X,
   Calendar,
   Clock,
   DoorOpen,
@@ -10,6 +9,7 @@ import {
   AlertTriangle,
   CheckCircle2,
 } from 'lucide-react';
+import { Modal } from '@/shared/components/ui/Modal';
 
 export interface CultureCourseSchedule {
   id: string;
@@ -147,29 +147,9 @@ export const CourseOpenScheduleModal: React.FC<CourseOpenScheduleModalProps> = (
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-      <div className="bg-white rounded-2xl shadow-2xl max-w-xl w-full border border-slate-200 overflow-hidden my-6">
-        {/* 모달 헤더 */}
-        <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold">
-              <Calendar className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="font-bold text-slate-900 text-lg">문화센터 정규 강좌 개설</h3>
-              <p className="text-xs text-slate-500">강의실 점유, 담당 강사 배정 및 12주 시간표를 스케줄링합니다.</p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-2 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-200/50"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
+    <Modal isOpen onClose={onClose} title="문화센터 정규 강좌 개설" description="강의실 점유, 담당 강사 배정 및 12주 시간표를 스케줄링합니다." maxWidth="xl" closeOnBackdrop={false}>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-4 text-xs">
+        <form onSubmit={handleSubmit} className="space-y-4 text-xs">
           {hasConflict && (
             <div className="p-3 bg-amber-50 border border-amber-200 text-amber-800 rounded-xl flex items-center gap-2">
               <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
@@ -375,7 +355,6 @@ export const CourseOpenScheduleModal: React.FC<CourseOpenScheduleModalProps> = (
             </button>
           </div>
         </form>
-      </div>
-    </div>
+      </Modal>
   );
 };

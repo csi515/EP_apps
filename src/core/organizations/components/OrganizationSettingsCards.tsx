@@ -22,6 +22,7 @@ import {
   type OrganizationAddressValue,
 } from '@/core/address';
 import { getDangerZoneSessionLabel } from '@/core/industry/industryUi';
+import { Modal } from '@/shared/components/ui/Modal';
 
 export interface OrganizationBasicProfile {
   name: string;
@@ -361,19 +362,15 @@ export const OrganizationDangerZoneCard: FC<OrganizationDangerZoneCardProps> = (
       </SettingsCard>
 
       {showDeleteModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-          <div className="bg-white rounded-3xl shadow-2xl border border-slate-100 w-full max-w-md overflow-hidden">
-            <div className="px-6 py-4 border-b border-rose-100 bg-rose-50 flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-rose-100 flex items-center justify-center">
-                <AlertTriangle className="w-5 h-5 text-rose-600" />
-              </div>
-              <div>
-                <h2 className="font-bold text-slate-900">조직 영구 삭제</h2>
-                <p className="text-xs text-rose-600">이 작업은 되돌릴 수 없습니다</p>
-              </div>
-            </div>
+        <Modal
+          isOpen
+          onClose={() => {
+            setShowDeleteModal(false);
+            setDeleteConfirmName('');
+          }}
+          title="조직 영구 삭제" description="이 작업은 되돌릴 수 없습니다" maxWidth="md" closeOnBackdrop={false}>
 
-            <div className="p-6 space-y-4">
+            <div className="space-y-4">
               <div className="space-y-2">
                 <p className="text-sm text-slate-700 leading-relaxed">
                   <strong className="text-rose-700">{org.currentOrganization.name}</strong> 조직과 관련된
@@ -439,8 +436,7 @@ export const OrganizationDangerZoneCard: FC<OrganizationDangerZoneCardProps> = (
                 </button>
               </div>
             </div>
-          </div>
-        </div>
+          </Modal>
       )}
     </>
   );

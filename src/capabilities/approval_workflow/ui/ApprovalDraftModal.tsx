@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import type { ApprovalMemberOption, SavedApprovalLine } from '../services/approvalWorkflowService';
 import { readRejectionHistory } from '../domain/approvalLine';
 import { ApprovalLinePicker } from './ApprovalLinePicker';
+import { Modal } from '@/shared/components/ui/Modal';
 
 type Props = {
   open: boolean;
@@ -70,11 +71,7 @@ export const ApprovalDraftModal: React.FC<Props> = ({
   const history = readRejectionHistory(content ?? undefined);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end bg-black/40 p-0 sm:items-center sm:justify-center sm:p-4">
-      <div className="max-h-[92vh] w-full overflow-y-auto rounded-t-2xl bg-white p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-xl sm:max-w-lg sm:rounded-2xl">
-        <h2 className="text-lg font-bold text-slate-900">
-          {mode === 'resubmit' ? '반려 문서 수정·재상신' : '신규 전자결재 기안'}
-        </h2>
+    <Modal isOpen onClose={onClose} title={mode === 'resubmit' ? '반려 문서 수정·재상신' : '신규 전자결재 기안'} maxWidth="lg" closeOnBackdrop={false}>
         {history.length > 0 ? (
           <ol className="mt-3 space-y-2">
             {history.map((note) => (
@@ -206,7 +203,6 @@ export const ApprovalDraftModal: React.FC<Props> = ({
             </button>
           </div>
         </form>
-      </div>
-    </div>
+      </Modal>
   );
 };

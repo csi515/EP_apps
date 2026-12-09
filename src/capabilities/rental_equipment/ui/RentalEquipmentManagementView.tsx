@@ -7,7 +7,6 @@ import {
   CheckCircle2,
   AlertTriangle,
   RotateCcw,
-  X,
   User,
   ArrowRightLeft,
   Wrench,
@@ -22,6 +21,7 @@ import {
   type RentalAction,
 } from '../domain/rentalEquipmentEngine';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
+import { Modal } from '@/shared/components/ui/Modal';
 
 type RentalRow = {
   id: string;
@@ -342,10 +342,7 @@ const RentActionModal: React.FC<{
   const [dueDays, setDueDays] = useState('1');
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-      <div className="bg-white rounded-3xl max-w-sm w-full p-6 space-y-4 shadow-2xl border border-slate-100">
-        <h3 className="text-base font-extrabold text-slate-900">비품 대여 처리</h3>
-        <p className="text-xs text-slate-500 font-medium">대여 품목: {item.name}</p>
+    <Modal isOpen onClose={onClose} title="비품 대여 처리" description={`대여 품목: ${item.name}`} maxWidth="sm" closeOnBackdrop={false}><div className="space-y-4">
 
         <div className="space-y-3">
           <div>
@@ -393,8 +390,7 @@ const RentActionModal: React.FC<{
             대여 확정
           </button>
         </div>
-      </div>
-    </div>
+      </div></Modal>
   );
 };
 
@@ -419,9 +415,7 @@ const NewEquipmentModal: React.FC<{
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-      <div className="bg-white rounded-3xl max-w-sm w-full p-6 space-y-4 shadow-2xl border border-slate-100">
-        <h3 className="text-base font-extrabold text-slate-900">신규 대여 비품 등록</h3>
+    <Modal isOpen onClose={onClose} title="신규 대여 비품 등록" maxWidth="sm" closeOnBackdrop={false}><div className="space-y-4">
         <form onSubmit={handleSubmit} className="space-y-3">
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1">비품 / 장비명</label>
@@ -453,7 +447,6 @@ const NewEquipmentModal: React.FC<{
             </button>
           </div>
         </form>
-      </div>
-    </div>
+      </div></Modal>
   );
 };

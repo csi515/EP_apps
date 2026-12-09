@@ -5,6 +5,7 @@ import {
   type TenantAnnouncement,
   type AudienceType,
 } from '../domain/announcementEngine';
+import { Modal } from '@/shared/components/ui/Modal';
 
 interface AnnouncementBannerViewProps {
   announcements: TenantAnnouncement[];
@@ -94,20 +95,7 @@ export const AnnouncementBannerView: React.FC<AnnouncementBannerViewProps> = ({
 
       {/* 2. 첫 진입 팝업 모달 (우선순위 높은 팝업부터 노출) */}
       {popupList.length > 0 && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border space-y-4">
-            <div className="flex items-center justify-between border-b pb-3">
-              <div className="flex items-center gap-2">
-                <Bell className="w-5 h-5 text-indigo-600" />
-                <h3 className="font-bold text-slate-900 text-base">사업장 주요 공지</h3>
-              </div>
-              <button
-                onClick={() => handleDismissPopup(popupList[0].id)}
-                className="text-slate-400 hover:text-slate-600"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
+        <Modal isOpen onClose={() => handleDismissPopup(popupList[0].id)} title="사업장 주요 공지" maxWidth="md" closeOnBackdrop={false}>
 
             <div>
               <div className="font-bold text-slate-900 text-lg mb-1">{popupList[0].title}</div>
@@ -125,8 +113,7 @@ export const AnnouncementBannerView: React.FC<AnnouncementBannerViewProps> = ({
                 확인 (닫기)
               </button>
             </div>
-          </div>
-        </div>
+          </Modal>
       )}
     </>
   );

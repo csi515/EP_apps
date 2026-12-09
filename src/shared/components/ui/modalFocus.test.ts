@@ -9,6 +9,9 @@ import {
   getMenuItems,
   handleListboxKeydown,
   handleMenuKeydown,
+  isTopOverlayLayer,
+  popOverlayLayer,
+  pushOverlayLayer,
   trapTabKey,
 } from './modalFocus';
 
@@ -166,3 +169,18 @@ function run() {
 }
 
 run();
+
+// Modal·Drawer 공용 오버레이 레이어: 가장 위 레이어만 키 처리
+{
+  const modalLayer = pushOverlayLayer();
+  assert.equal(isTopOverlayLayer(modalLayer), true);
+  const drawerLayer = pushOverlayLayer();
+  assert.equal(isTopOverlayLayer(drawerLayer), true);
+  assert.equal(isTopOverlayLayer(modalLayer), false, 'stacked drawer must own Escape/Tab');
+  popOverlayLayer();
+  assert.equal(isTopOverlayLayer(modalLayer), true);
+  popOverlayLayer();
+  popOverlayLayer();
+  assert.equal(pushOverlayLayer(), 1, 'depth never goes negative');
+  popOverlayLayer();
+}
