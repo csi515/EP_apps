@@ -16,6 +16,7 @@ import {
 } from "@/pages/auth/loginLandingCopy";
 import { Button } from '@/shared/components/ui/Button';
 import { Checkbox } from '@/shared/components/ui/Checkbox';
+import { Input } from '@/shared/components/ui/Input';
 import { ToggleButton } from '@/shared/components/ui/ToggleButton';
 
 export interface LoginFormProps {
@@ -125,10 +126,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
             {copy.emailLabel}
           </label>
           <div className="relative">
-            <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-              <User className="w-4 h-4" />
-            </div>
-            <input
+            <Input
               id="login-email"
               data-testid="input-email"
               type="text"
@@ -137,7 +135,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder={copy.emailPlaceholder}
-              className="w-full min-h-11 pl-10 pr-4 rounded-xl border border-slate-200 text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:border-transparent transition-all bg-slate-50/50 focus:bg-white"
+              leftIcon={<User className="w-4 h-4" />}
             />
           </div>
         </div>
@@ -150,10 +148,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
             {copy.passwordLabel}
           </label>
           <div className="relative">
-            <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-              <Lock className="w-4 h-4" />
-            </div>
-            <input
+            <Input
               id="login-password"
               data-testid="input-password"
               type="password"
@@ -162,7 +157,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
-              className="w-full min-h-11 pl-10 pr-4 rounded-xl border border-slate-200 text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:border-transparent transition-all bg-slate-50/50 focus:bg-white"
+              leftIcon={<Lock className="w-4 h-4" />}
             />
           </div>
           <div className="mt-1.5 flex justify-end">

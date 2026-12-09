@@ -91,13 +91,13 @@ export function PublicOrgLanding({ code, mode = 'default' }: PublicOrgLandingPro
     <div className="min-h-screen bg-gradient-to-b from-indigo-50 via-white to-slate-50">
       <header className="bg-white border-b border-slate-200 sticky top-0 z-10">
         <div className="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
-          <button
+          <Button
             onClick={() => navigate(isConsultationMode ? `/c/${code}` : '/')}
-            className="flex items-center gap-2 text-slate-600 hover:text-slate-900 transition-colors min-h-[44px]"
+            variant="link" tone="neutral" size="inline" className="min-h-[44px]"
           >
             <ArrowLeft className="w-5 h-5" />
             <span className="hidden sm:inline">뒤로 가기</span>
-          </button>
+          </Button>
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center">
               <Building2 className="w-5 h-5 text-white" />
@@ -268,13 +268,13 @@ export function PublicOrgLanding({ code, mode = 'default' }: PublicOrgLandingPro
         {!isConsultationMode && (
           <section className="bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-8">
             <div className="text-center">
-              <button
+              <Button
                 onClick={() => setShowQR(!showQR)}
-                className="inline-flex items-center gap-2 text-indigo-600 hover:text-indigo-700 font-medium min-h-[44px]"
+                variant="link" tone="brand" size="inline" className="min-h-[44px]"
               >
                 <QrCode className="w-5 h-5" />
                 {showQR ? 'QR 코드 숨기기' : 'QR 코드 보기'}
-              </button>
+              </Button>
               
               {showQR && (
                 <div className="mt-6 inline-block p-4 bg-white rounded-2xl border-2 border-slate-200">
@@ -288,13 +288,13 @@ export function PublicOrgLanding({ code, mode = 'default' }: PublicOrgLandingPro
 
         {isConsultationMode && (
           <section className="text-center">
-            <button
+            <Button
               type="button"
               onClick={() => navigate(`/c/${code}`)}
-              className="text-sm font-bold text-slate-500 hover:text-indigo-600 min-h-[44px]"
+              variant="link" tone="neutral" size="inline" className="text-sm min-h-[44px]"
             >
               {placeLabel} 소개 페이지로 이동
-            </button>
+            </Button>
           </section>
         )}
 

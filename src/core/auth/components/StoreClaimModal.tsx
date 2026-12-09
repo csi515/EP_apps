@@ -5,6 +5,7 @@ import { supabase, getCoreClient, isSupabaseConfigured } from '@/lib/supabase';
 import { appBrand } from '@/core/brand';
 import { shareLink } from '@/core/utils/shareLink';
 import { Modal } from '@/shared/components/ui/Modal';
+import { Button } from '@/shared/components/ui/Button';
 
 export interface StoreClaimModalProps {
   isOpen: boolean;
@@ -208,25 +209,25 @@ export const StoreClaimModal: React.FC<StoreClaimModalProps> = ({
 
               {/* Action Buttons */}
               <div className="w-full grid grid-cols-2 gap-3">
-                <button
+                <Button
                   type="button"
                   onClick={handleShare}
                   disabled={loading || remainingSeconds === 0}
-                  className="h-12 flex items-center justify-center space-x-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-semibold transition disabled:opacity-50"
+                  variant="secondary" size="lg"
                 >
                   <Share2 className="w-4 h-4" />
                   <span>원격 링크 전송</span>
-                </button>
+                </Button>
 
-                <button
+                <Button
                   type="button"
                   onClick={generateClaimToken}
                   disabled={loading}
-                  className="h-12 flex items-center justify-center space-x-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition disabled:opacity-50 shadow-md shadow-indigo-100"
+                  variant="primary" size="lg"
                 >
                   <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
                   <span>QR 새로고침</span>
-                </button>
+                </Button>
               </div>
             </>
           )}

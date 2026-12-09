@@ -5,7 +5,6 @@ import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { StorageService } from '@/services/storage';
 import {
   FormField,
-  FORM_CONTROL_CLASS,
   SettingsCard,
 } from '@/shared/components/ui';
 import { Input } from '@/shared/components/ui/Input';
@@ -68,43 +67,43 @@ export const OrganizationProfileFields: FC<OrganizationProfileFieldsProps> = ({
     <>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <FormField label={`${placeLabel}명`} required>
-          <input
+          <Input
             type="text"
             required
             value={name}
             onChange={(e) => onProfileChange({ name: e.target.value })}
-            className={`${FORM_CONTROL_CLASS} font-bold`}
+            className="font-bold"
           />
         </FormField>
 
         <FormField label={`${ownerLabel}님 성명`} required>
-          <input
+          <Input
             type="text"
             required
             value={directorName}
             onChange={(e) => onProfileChange({ directorName: e.target.value })}
-            className={`${FORM_CONTROL_CLASS} font-bold`}
+            className="font-bold"
           />
         </FormField>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <FormField label={`${placeLabel} 대표 전화번호`} required>
-          <input
+          <Input
             type="tel"
             required
             value={phone}
             onChange={(e) => onProfileChange({ phone: e.target.value })}
-            className={`${FORM_CONTROL_CLASS} font-mono`}
+            className="font-mono"
           />
         </FormField>
 
         <FormField label="사업자 등록번호 (선택)">
-          <input
+          <Input
             type="text"
             value={businessNumber}
             onChange={(e) => onProfileChange({ businessNumber: e.target.value })}
-            className={`${FORM_CONTROL_CLASS} font-mono`}
+            className="font-mono"
           />
         </FormField>
       </div>

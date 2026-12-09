@@ -24,6 +24,8 @@ import {
   clearRecentItems,
   type RecentItem,
 } from '../services/coreRecentStore';
+import { Button } from '@/shared/components/ui/Button';
+import { IconButton } from '@/shared/components/ui/IconButton';
 
 export interface OmniSearchModalProps {
   isOpen?: boolean;
@@ -190,9 +192,7 @@ export const OmniSearchModal: React.FC<OmniSearchModalProps> = ({
             className="flex-1 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"
           />
           {query && (
-            <button onClick={() => setQuery('')} className="text-slate-400 hover:text-slate-600">
-              <X className="w-4 h-4" />
-            </button>
+            <IconButton aria-label="검색어 지우기" onClick={() => setQuery('')} size="sm" icon={<X className="w-4 h-4" />} />
           )}
           <kbd className="hidden sm:inline-flex items-center gap-0.5 px-2 py-0.5 text-[10px] font-mono text-slate-400 bg-slate-100 rounded border border-slate-200">
             ESC
@@ -214,13 +214,13 @@ export const OmniSearchModal: React.FC<OmniSearchModalProps> = ({
                     <Clock className="w-3.5 h-3.5" />
                     최근 열람한 항목
                   </span>
-                  <button
+                  <Button
                     onClick={handleClearRecents}
-                    className="flex items-center gap-1 text-slate-400 hover:text-rose-500 transition-colors"
+                    variant="ghost" tone="danger" size="md"
                   >
                     <Trash2 className="w-3 h-3" />
                     기록 삭제
-                  </button>
+                  </Button>
                 </div>
                 {recentList.map((item, idx) => {
                   const isSelected = idx === selectedIndex;

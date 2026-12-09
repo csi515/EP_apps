@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useTenantTerms } from '@/core/i18n';
+import { Button } from '@/shared/components/ui/Button';
 
 type Props = { memberCount: number };
 
@@ -32,21 +33,21 @@ export function OnboardingQuestCard({ memberCount }: Props) {
             <span className="text-sm font-medium">{step.title}</span>
             <span className="flex gap-2 shrink-0">
               {'hint' in step && step.hint ? (
-                <button
+                <Button
                   type="button"
-                  className="min-h-12 text-xs text-indigo-700 hover:underline"
+                  variant="link" tone="brand" size="inline" className="min-h-12 text-xs"
                   onClick={() => setHint(hint === step.hint ? null : step.hint!)}
                 >
                   안내
-                </button>
+                </Button>
               ) : null}
-              <button
+              <Button
                 type="button"
-                className="min-h-12 text-sm font-bold text-indigo-900"
+                variant="link" tone="brand" size="inline" className="min-h-12 text-sm"
                 onClick={() => setDone((prev) => ({ ...prev, [step.id]: !prev[step.id] }))}
               >
                 {done[step.id] ? '완료' : '확인'}
-              </button>
+              </Button>
             </span>
           </li>
         ))}

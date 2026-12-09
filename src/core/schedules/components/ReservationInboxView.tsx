@@ -363,12 +363,12 @@ export const ReservationInboxView: React.FC<{
                 )}
 
                 {reservation.status !== 'requested' && (
-                  <button
+                  <Button
                     onClick={() => handleViewDetail(reservation)}
-                    className="text-sm text-indigo-600 hover:text-indigo-700 font-semibold"
+                    variant="link" tone="brand" size="inline" className="text-sm"
                   >
                     상세보기
-                  </button>
+                  </Button>
                 )}
               </div>
             </div>
