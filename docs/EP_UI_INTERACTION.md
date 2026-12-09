@@ -32,15 +32,18 @@
 | 조회·필터·모달 열기·부가 | `Button` `outline` (화이트 + slate 테두리) |
 | 취소 · 텍스트 보조 | `outline` \| `ghost` |
 | 행 안 보조 액션 (연한 색) | `Button` `soft` + `tone` (`brand`·`neutral`·`success`·`warning`·`danger`·`info`) |
+| 행 안 삭제 아이콘 · 호버 때만 위험 색 | `IconButton` / `Button` `ghost` + `tone="danger"` (tone 없는 ghost 는 기본 회색) |
 | 의미 색 테두리 (예: 반려·주의 보조) | `Button` `outline` + `tone` (tone 없는 outline 은 기본 slate) |
+| 다크 CTA · 의미 색 단색 (예: 경고 확정) | `Button` `solid` + `tone` (`neutral` = slate-900 다크, `warning` = amber 단색 …; brand 는 `primary` 와 동일) |
+| 문장 안 텍스트 액션 (전체 선택·약관·다시 쓰기) | `Button` `link` + `tone` + `size="inline"` (높이·패딩 없음 — 필요하면 `className`으로 `min-h-[44px]`) |
 | 삭제 · 반려 · 위험 확정 | `destructive` |
 | 상태 표시 (`마감됨` 등) | `Badge` — 클릭 가능 버튼과 구분. 상태용 rose/amber raw chip 금지 |
 | 페이지 헤더 | `PageHeader` (`WorkspacePageHeader` 별칭) — 좌 제목+설명 / 우 `actions` |
 | 아이콘만 | `IconButton` (`aria-label` 필수, `size` md 44px 기본 · sm 36px · xs 28px 표·툴바 밀집) |
-| 텍스트 입력 | `Input` + `FormField` |
+| 텍스트 입력 | `Input` + `FormField` (`inputSize` xs 28px 표·행 안 숫자 · sm · md · lg, 아이콘은 `leftIcon`, 레이아웃은 `wrapperClassName` · 고정 폭이면 `fullWidth={false}`) |
 | select | `Select` (스타일드 native select, `selectSize` sm/md/lg = Input 높이) + `FormField` |
 | 체크박스 · 라디오 | `Checkbox` \| `Radio` \| `RadioGroup` (`label`·`description`, 라벨 없으면 `aria-label`) |
-| 탭 / 모드 | `SegmentedControl` \| `FilterTabs` (고정 옵션) · `ToggleButton` + `ToggleGroup` (아이콘·개수 등 자유 내용, `selected` → aria-pressed / role=tab 이면 aria-selected) · 앱 구간은 `WorkAppShell` 사이드 메뉴 |
+| 탭 / 모드 | `SegmentedControl` \| `FilterTabs` (고정 옵션) · `ToggleButton` + `ToggleGroup` (아이콘·개수 등 자유 내용, `selected` → aria-pressed / role=tab 이면 aria-selected; `appearance` chip·segment·pill(회색 트랙 위 흰 알약)·underline(밑줄 탭)) · 앱 구간은 `WorkAppShell` 사이드 메뉴 |
 | 검색 | `SearchField` |
 | 최초 로딩 | `PageListSkeleton` \| `Skeleton` |
 | refetch | `InlineBusy` |
@@ -76,6 +79,8 @@ import {
 <Checkbox label="로그인 유지" checked={keep} onChange={(e) => setKeep(e.target.checked)} />
 <IconButton aria-label="삭제" icon={<Trash2 className="w-4 h-4" />} size="sm" />
 <Button variant="soft" tone="danger" size="sm">파손</Button>
+<Button variant="solid" tone="neutral" size="sm">확인</Button>
+<Button variant="link" size="inline" className="text-xs">전체 선택</Button>
 <ToggleGroup role="tablist" aria-label="보기">
   <ToggleButton role="tab" appearance="segment" selected={mode === 'table'} onClick={() => setMode('table')}>표</ToggleButton>
 </ToggleGroup>
@@ -118,6 +123,8 @@ import {
 ## 4. 예외
 
 간트·캘린더 드래그 핸들, 서명 패드, 지도 등 도메인 특화 인터랙션은 예외. **주변 크롬**(툴바·모달 푸터·검색)만 이 문서를 따른다.
+
+남겨 두기로 한 raw 패턴(§4 셀, 메뉴 역할 버튼, 외부 브랜드 색, 사용자 데이터 색, 다크 콘솔 등)은 `scripts/ui-consistency-exceptions.json` 에 파일·규칙·사유별 개수로 기록한다. `check:ui-consistency` 가 "의도된 예외"와 "남은 부채"를 나눠 출력하며, 예외가 실제보다 많으면 실패한다.
 
 ---
 
