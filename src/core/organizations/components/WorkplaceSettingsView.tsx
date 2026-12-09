@@ -347,7 +347,7 @@ export const WorkplaceSettingsView: FC = () => {
 
         <div className="space-y-6">
           {/* 사이드바 메뉴 표시 관리 바로가기 카드 */}
-          <div className="p-5 rounded-2xl bg-gradient-to-r from-indigo-50 to-purple-50 border border-indigo-100/80 shadow-xs space-y-3">
+          <div className="p-5 rounded-2xl bg-gradient-to-r from-indigo-50 to-brand-50 border border-indigo-100/80 shadow-xs space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
                 <div className="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-xs shadow-xs">
@@ -369,10 +369,10 @@ export const WorkplaceSettingsView: FC = () => {
           </div>
 
           {/* 직급 및 권한 설정 바로가기 카드 */}
-          <div className="p-5 rounded-2xl bg-gradient-to-r from-purple-50 to-indigo-50 border border-purple-100/80 shadow-xs space-y-3">
+          <div className="p-5 rounded-2xl bg-gradient-to-r from-brand-50 to-indigo-50 border border-brand-100/80 shadow-xs space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-purple-600 text-white flex items-center justify-center font-bold text-xs shadow-xs">
+                <div className="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center font-bold text-xs shadow-xs">
                   <Shield className="w-5 h-5" />
                 </div>
                 <div>
@@ -383,7 +383,7 @@ export const WorkplaceSettingsView: FC = () => {
               <button
                 type="button"
                 onClick={() => navigate('/workspace/org-admin/roles')}
-                className="px-3.5 py-2 bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs rounded-xl transition-all shadow-xs"
+                className="px-3.5 py-2 bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs rounded-xl transition-all shadow-xs"
               >
                 직급 관리 열기
               </button>

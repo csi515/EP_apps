@@ -242,7 +242,7 @@ export const CompanyAppLauncherDashboard: React.FC<{
         to: '/workspace/grievances',
         label: '노경 건의함',
         icon: <MessageSquareWarning className={iconCls} />,
-        gradient: 'from-indigo-500 to-violet-600',
+        gradient: 'from-indigo-500 to-brand-600',
         requiredAnyCapability: ['whistleblower_grievance'],
       },
       {

@@ -20,12 +20,12 @@ export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
 }
 
 const BADGE_VARIANTS: Record<BadgeVariant, string> = {
-  brand: 'bg-indigo-50 text-indigo-700 border-indigo-200/80',
+  brand: 'bg-brand-50 text-brand-700 border-brand-200/80',
   neutral: 'bg-slate-100 text-slate-700 border-slate-200/80',
-  success: 'bg-emerald-50 text-emerald-700 border-emerald-200/80',
-  warning: 'bg-amber-50 text-amber-700 border-amber-200/80',
-  danger: 'bg-rose-50 text-rose-700 border-rose-200/80',
-  info: 'bg-blue-50 text-blue-700 border-blue-200/80',
+  success: 'bg-success-50 text-success-700 border-success-200/80',
+  warning: 'bg-warning-50 text-warning-700 border-warning-200/80',
+  danger: 'bg-danger-50 text-danger-700 border-danger-200/80',
+  info: 'bg-info-50 text-info-700 border-info-200/80',
   outline: 'bg-white text-slate-600 border-slate-200',
 };
 
