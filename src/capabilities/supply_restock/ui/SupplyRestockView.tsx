@@ -359,14 +359,14 @@ export const SupplyRestockView: React.FC = () => {
               </button>
             )}
             {activeTab === 'pr_quotes' && (
-              <button
+              <Button
                 type="button"
                 onClick={() => setIsPrModalOpen(true)}
-                className="inline-flex items-center gap-1.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow-xs transition-colors"
+                variant="primary" size="sm"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>신규 PR 기안</span>
-              </button>
+              </Button>
             )}
           </div>
         }
@@ -449,7 +449,7 @@ export const SupplyRestockView: React.FC = () => {
           )}
 
           {/* 전체 품목 테이블 */}
-          <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+          <Card>
             <div className="p-4 border-b border-slate-100 flex justify-between items-center">
               <h2 className="text-xs font-bold text-slate-800">전체 소모품 품목 ({items.length}개)</h2>
             </div>
@@ -461,7 +461,7 @@ export const SupplyRestockView: React.FC = () => {
               framed={false}
               emptyState={<p className="text-slate-400">등록된 소모품 품목이 없습니다.</p>}
             />
-          </div>
+          </Card>
         </div>
       )}
 
@@ -516,14 +516,14 @@ export const SupplyRestockView: React.FC = () => {
                         </div>
 
                         <div className="flex items-center gap-2">
-                          <button
+                          <Button
                             type="button"
                             onClick={() => handleLinkToApproval(pr)}
-                            className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold flex items-center gap-1 shadow-xs"
+                            variant="primary" size="sm"
                           >
                             <FileCheck className="w-3.5 h-3.5" />
                             <span>전자결재 상신</span>
-                          </button>
+                          </Button>
                         </div>
                       </div>
 

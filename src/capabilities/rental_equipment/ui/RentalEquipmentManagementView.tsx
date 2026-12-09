@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Card } from '@/shared/components/ui/Card';
+import { ResponsiveTable, type ResponsiveColumn } from '@/shared/components/ui/ResponsiveTable';
 import {
   Package,
   Plus,
@@ -109,6 +110,118 @@ export const RentalEquipmentManagementView: React.FC = () => {
     };
   }, [items]);
 
+  const equipmentColumns: ResponsiveColumn<(typeof filteredItems)[number]>[] = [
+    {
+      key: 'assetTag',
+      header: '관리 번호',
+      cellClassName: 'font-mono font-bold text-slate-700 whitespace-nowrap',
+      render: (item) => item.assetTag,
+    },
+    {
+      key: 'name',
+      header: '비품 / 장비명',
+      cellClassName: 'font-extrabold text-slate-900',
+      render: (item) => (
+        <>
+          {item.name}
+          {item.damageNote && (
+            <p className="text-[11px] font-normal text-rose-500 mt-0.5">
+              ⚠️ {item.damageNote}
+            </p>
+          )}
+        </>
+      ),
+    },
+    {
+      key: 'status',
+      header: '상태',
+      render: (item) => (
+        <span
+          className={`inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold ${
+            item.status === 'AVAILABLE'
+              ? 'bg-emerald-50 text-emerald-700'
+              : item.status === 'RENTED'
+              ? 'bg-cyan-50 text-cyan-700'
+              : 'bg-rose-50 text-rose-700'
+          }`}
+        >
+          {item.status === 'AVAILABLE'
+            ? '대여 가능'
+            : item.status === 'RENTED'
+            ? '대여 중'
+            : item.status === 'DAMAGED'
+            ? '파손 / 수리 중'
+            : '분실'}
+        </span>
+      ),
+    },
+    {
+      key: 'renter',
+      header: '대여자 / 반납 예정',
+      render: (item) =>
+        item.status === 'RENTED' ? (
+          <div className="space-y-0.5">
+            <span className="font-bold text-slate-800 block">{item.currentRenterId}</span>
+            {item.dueAt && (
+              <span className="text-[11px] text-slate-400">
+                반납 예정: {new Date(item.dueAt).toLocaleDateString('ko-KR')}
+              </span>
+            )}
+          </div>
+        ) : (
+          <span className="text-slate-400">-</span>
+        ),
+    },
+    {
+      key: 'actions',
+      header: '대여 관리 액션',
+      align: 'right',
+      render: (item) => (
+        <div className="inline-flex items-center gap-1.5">
+          {item.status === 'AVAILABLE' && (
+            <button
+              type="button"
+              onClick={() => setRentModalItem(item)}
+              className="px-2.5 py-1.5 rounded-lg bg-cyan-50 hover:bg-cyan-100 text-cyan-700 font-bold transition-colors"
+            >
+              대여 등록
+            </button>
+          )}
+
+          {item.status === 'RENTED' && (
+            <>
+              <button
+                type="button"
+                onClick={() => handleAction(item, 'RETURN')}
+                className="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold transition-colors"
+              >
+                반납 완료
+              </button>
+              <button
+                type="button"
+                onClick={() => setDamageItem(item)}
+                className="px-2 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold transition-colors"
+              >
+                파손
+              </button>
+            </>
+          )}
+
+          {item.status === 'DAMAGED' && (
+            <Button
+              type="button"
+              onClick={() => handleAction(item, 'REPAIR_OR_RESTOCK')}
+              variant="secondary" size="sm"
+            >
+              <Wrench className="w-3 h-3" />
+              수리 완료 (입고)
+            </Button>
+          )}
+        </div>
+      ),
+    },
+  ];
+
   return (
     <WorkPageFrame width="hub">
       {/* 헤더 */}
@@ -184,114 +297,12 @@ export const RentalEquipmentManagementView: React.FC = () => {
       </div>
 
       {/* 비품 목록 테이블 */}
-      <Card>
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs text-slate-600">
-            <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold">
-              <tr>
-                <th className="px-5 py-3.5">관리 번호</th>
-                <th className="px-5 py-3.5">비품 / 장비명</th>
-                <th className="px-5 py-3.5">상태</th>
-                <th className="px-5 py-3.5">대여자 / 반납 예정</th>
-                <th className="px-5 py-3.5 text-right">대여 관리 액션</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {filteredItems.map((item) => (
-                <tr key={item.id} className="hover:bg-slate-50/80 transition-colors">
-                  <td className="px-5 py-4 font-mono font-bold text-slate-700 whitespace-nowrap">
-                    {item.assetTag}
-                  </td>
-                  <td className="px-5 py-4 font-extrabold text-slate-900">
-                    {item.name}
-                    {item.damageNote && (
-                      <p className="text-[11px] font-normal text-rose-500 mt-0.5">
-                        ⚠️ {item.damageNote}
-                      </p>
-                    )}
-                  </td>
-                  <td className="px-5 py-4">
-                    <span
-                      className={`inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold ${
-                        item.status === 'AVAILABLE'
-                          ? 'bg-emerald-50 text-emerald-700'
-                          : item.status === 'RENTED'
-                          ? 'bg-cyan-50 text-cyan-700'
-                          : 'bg-rose-50 text-rose-700'
-                      }`}
-                    >
-                      {item.status === 'AVAILABLE'
-                        ? '대여 가능'
-                        : item.status === 'RENTED'
-                        ? '대여 중'
-                        : item.status === 'DAMAGED'
-                        ? '파손 / 수리 중'
-                        : '분실'}
-                    </span>
-                  </td>
-                  <td className="px-5 py-4">
-                    {item.status === 'RENTED' ? (
-                      <div className="space-y-0.5">
-                        <span className="font-bold text-slate-800 block">{item.currentRenterId}</span>
-                        {item.dueAt && (
-                          <span className="text-[11px] text-slate-400">
-                            반납 예정: {new Date(item.dueAt).toLocaleDateString('ko-KR')}
-                          </span>
-                        )}
-                      </div>
-                    ) : (
-                      <span className="text-slate-400">-</span>
-                    )}
-                  </td>
-                  <td className="px-5 py-4 text-right">
-                    <div className="inline-flex items-center gap-1.5">
-                      {item.status === 'AVAILABLE' && (
-                        <button
-                          type="button"
-                          onClick={() => setRentModalItem(item)}
-                          className="px-2.5 py-1.5 rounded-lg bg-cyan-50 hover:bg-cyan-100 text-cyan-700 font-bold transition-colors"
-                        >
-                          대여 등록
-                        </button>
-                      )}
-
-                      {item.status === 'RENTED' && (
-                        <>
-                          <button
-                            type="button"
-                            onClick={() => handleAction(item, 'RETURN')}
-                            className="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold transition-colors"
-                          >
-                            반납 완료
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setDamageItem(item)}
-                            className="px-2 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold transition-colors"
-                          >
-                            파손
-                          </button>
-                        </>
-                      )}
-
-                      {item.status === 'DAMAGED' && (
-                        <button
-                          type="button"
-                          onClick={() => handleAction(item, 'REPAIR_OR_RESTOCK')}
-                          className="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold transition-colors flex items-center gap-1"
-                        >
-                          <Wrench className="w-3 h-3" />
-                          수리 완료 (입고)
-                        </button>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </Card>
+      <ResponsiveTable
+        data={filteredItems}
+        columns={equipmentColumns}
+        keyExtractor={(item) => item.id}
+        density="compact"
+      />
 
       {/* 대여 모달 */}
       {rentModalItem && (
@@ -357,12 +368,12 @@ const RentActionModal: React.FC<{
         <div className="space-y-3">
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1">대여자 성명 / 회원명</label>
-            <input
+            <Input
               type="text"
               value={renterName}
               onChange={(e) => setRenterName(e.target.value)}
               placeholder="예: 홍길동"
-              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800"
+              inputSize="sm"
               autoFocus
             />
           </div>
@@ -468,23 +479,23 @@ const NewEquipmentModal: React.FC<{
         <form onSubmit={handleSubmit} className="space-y-3">
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1">비품 / 장비명</label>
-            <input
+            <Input
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="예: 니콘 D850 바디 단품"
-              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800"
+              inputSize="sm"
               required
             />
           </div>
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1">관리번호 (자산태그)</label>
-            <input
+            <Input
               type="text"
               value={assetTag}
               onChange={(e) => setAssetTag(e.target.value)}
               placeholder="예: CAM-BODY-01 (비워두면 자동 생성)"
-              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800"
+              inputSize="sm"
             />
           </div>
           <div className="flex justify-end gap-2 pt-2">
