@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { confirmAction } from '@/shared/feedback/uiFeedback';
 import { Link } from 'react-router-dom';
 import { Eye, History, Plus, Printer, Send, Trash2 } from 'lucide-react';
 import { DocumentApprovalStepper } from './DocumentApprovalStepper';
@@ -405,9 +406,14 @@ export const DesktopSopRiskMatrixView: React.FC = () => {
                     leftIcon={<Trash2 className="h-4 w-4" />}
                     disabled={workspace.busy}
                     onClick={() => {
-                      if (window.confirm(SOP_RISK_UI_COPY.deleteDraftConfirm)) {
-                        void workspace.deleteDraft();
-                      }
+                      void confirmAction({
+                        title: SOP_RISK_UI_COPY.deleteDraft,
+                        message: SOP_RISK_UI_COPY.deleteDraftConfirm,
+                        confirmText: '삭제',
+                        isDestructive: true,
+                      }).then((ok) => {
+                        if (ok) void workspace.deleteDraft();
+                      });
                     }}
                   >
                     {SOP_RISK_UI_COPY.deleteDraft}

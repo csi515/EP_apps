@@ -62,7 +62,7 @@ import {
   type OrgRosterRow,
 } from '@/pages/organization/orgRosterEngine';
 import { exportOrgRosterXlsx } from '@/pages/organization/exportOrgRosterXlsx';
-import { showToast } from '@/shared/feedback/uiFeedback';
+import { confirmAction, showToast } from '@/shared/feedback/uiFeedback';
 
 function toMemberExportRows(members: readonly AdminMemberDirectoryRow[]): OrgRosterRow[] {
   return members.map((member) => ({
@@ -280,9 +280,11 @@ export function MemberList(): React.JSX.Element {
       if (revokeRole?.permissions?.['roles:assign'] === true) {
         const holders = countRolesAssignHolders(members, roles);
         if (holders <= 1) {
-          const ok = window.confirm(
-            translate('ep.roles.lastAssignHolderWarn')
-          );
+          const ok = await confirmAction({
+            title: translate('ep.members.action.revoke'),
+            message: translate('ep.roles.lastAssignHolderWarn'),
+            isDestructive: true,
+          });
           if (!ok) {
             setSubmitting(false);
             return;

@@ -17,7 +17,7 @@ import {
 } from '../domain/grievanceEngine';
 import { exportGrievancesXlsx } from '../exportGrievancesXlsx';
 import { grievanceStatusLabel, toGrievanceExportRows } from '../grievanceExportRows';
-import { showErrorToast, showToast } from '@/shared/feedback/uiFeedback';
+import { confirmAction, showErrorToast, showToast } from '@/shared/feedback/uiFeedback';
 import { buildAccessMemberFromActiveUser, canReadAllFeedbacks } from '@/domain/permissions';
 import { useActiveUser } from '@/shared/session/useActiveUser';
 import { useAuth } from '@/core/auth/AuthProvider';
@@ -279,7 +279,7 @@ export const GrievanceListPage: React.FC<GrievanceListPageProps> = ({ mode = 'mi
     }
   };
 
-  const handleDeleteOwn = (record: AnonymousGrievanceRecord) => {
+  const handleDeleteOwn = async (record: AnonymousGrievanceRecord) => {
     if (
       !canAuthorMutateGrievance({
         record,
@@ -289,7 +289,13 @@ export const GrievanceListPage: React.FC<GrievanceListPageProps> = ({ mode = 'mi
       showErrorToast('접수 대기 상태의 본인 기명 건의만 삭제할 수 있습니다.');
       return;
     }
-    if (!window.confirm(`[${record.ticket_code}] 건의를 삭제하시겠습니까?`)) return;
+    const ok = await confirmAction({
+      title: '건의 삭제',
+      message: `[${record.ticket_code}] 건의를 삭제하시겠습니까?`,
+      confirmText: '삭제',
+      isDestructive: true,
+    });
+    if (!ok) return;
 
     deleteRecord(
       {
@@ -513,7 +519,7 @@ export const GrievanceListPage: React.FC<GrievanceListPageProps> = ({ mode = 'mi
                               variant="destructive"
                               size="icon-md"
                               aria-label="건의 삭제"
-                              onClick={() => handleDeleteOwn(r)}
+                              onClick={() => void handleDeleteOwn(r)}
                             >
                               <Trash2 className="h-4 w-4" aria-hidden />
                             </Button>

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { showErrorToast, showToast } from '@/shared/feedback/uiFeedback';
+import { confirmAction, showErrorToast, showToast } from '@/shared/feedback/uiFeedback';
 import { Button } from '@/shared/components/ui/Button';
 import { EmptyState } from '@/shared/components/ui/EmptyState';
 import { FORM_CONTROL_CLASS, FormField } from '@/shared/components/ui/FormField';
@@ -309,7 +309,13 @@ export const TrainingSessionsPanel: React.FC<Props> = ({
 
   const handleDelete = async () => {
     if (!organizationId || !selected) return;
-    if (!window.confirm(TRAINING_COPY.sessionDeleteConfirm)) return;
+    const ok = await confirmAction({
+      title: '교육 세션 삭제',
+      message: TRAINING_COPY.sessionDeleteConfirm,
+      confirmText: '삭제',
+      isDestructive: true,
+    });
+    if (!ok) return;
     setBusy(true);
     try {
       await deleteTrainingSession(organizationId, selected.id);

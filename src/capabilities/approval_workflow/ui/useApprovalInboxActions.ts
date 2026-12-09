@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { useInvalidate } from '@refinedev/core';
-import { showToast } from '@/shared/feedback/uiFeedback';
+import { confirmAction, showToast } from '@/shared/feedback/uiFeedback';
 import { canRequesterCancelApproval, canUserProcessStep } from '../domain/approvalEngine';
 import { validateChosenApprovers } from '../domain/approvalLine';
 import {
@@ -196,7 +196,13 @@ export function useApprovalInboxActions(input: {
       showToast('회수할 수 없는 결재입니다.', 'error');
       return;
     }
-    if (!window.confirm(`[${req.title}] 결재를 회수하시겠습니까?`)) return;
+    const ok = await confirmAction({
+      title: '결재 회수',
+      message: `[${req.title}] 결재를 회수하시겠습니까?`,
+      confirmText: '회수',
+      isDestructive: true,
+    });
+    if (!ok) return;
     setProcessingId(req.id);
     const result = await cancelApprovalRequestByRequester(req.id);
     setProcessingId(null);

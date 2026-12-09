@@ -1,4 +1,5 @@
 import { FormEvent, useState } from 'react';
+import { showErrorToast } from '@/shared/feedback/uiFeedback';
 import { CheckCircle2 } from 'lucide-react';
 import type { ConsultationSubmission } from '@/types';
 import { publicOrgService } from './services/publicOrgService';
@@ -50,7 +51,7 @@ export function ConsultationForm({
       });
       setStudentName('');
     } catch (err) {
-      alert(err instanceof Error ? err.message : '상담 신청에 실패했습니다');
+      showErrorToast(err, '상담 신청에 실패했습니다');
     }
   };
 

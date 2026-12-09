@@ -29,7 +29,7 @@ import { dataProvider } from "./providers/dataProvider";
 import { notificationProvider } from "./providers/notificationProvider";
 import { createI18nProvider } from "./providers/i18nProvider";
 import { liveProvider } from "./providers/liveProvider";
-import { ToastContainer, ConfirmDialog, AppErrorBoundary } from "@/shared/components";
+import { ToastContainer, AppErrorBoundary } from "@/shared/components";
 import { LoadingScreen } from "@/shared/components/LoadingScreen";
 
 import { DynamicRoleSettingsPage } from "@/pages/settings/DynamicRoleSettingsPage";
@@ -268,7 +268,7 @@ const RefineApp: React.FC = () => {
                       </Suspense>
                     </Layout>
                   </div>
-                  <ConfirmDialog />
+                  {/* ConfirmDialog는 Layout이 마운트한다 — 여기서 중복 마운트하면 확인창이 두 겹으로 뜬다 */}
                   <ToastContainer />
                 </div>
               </AppErrorBoundary>
