@@ -10,7 +10,6 @@ import {
   RotateCcw,
   PauseCircle,
   PlayCircle,
-  X,
   Search,
   Filter,
   Package,
@@ -39,6 +38,7 @@ import {
   shouldTrustTaskPipelineServerOrders,
 } from '../domain/taskPipelineLocalPersistence';
 import { EmptyState } from '@/shared/components/ui/EmptyState';
+import { Modal } from '@/shared/components/ui/Modal';
 
 const STORAGE_KEY_PIPELINES = 'moa_task_pipeline_orders';
 
@@ -751,17 +751,7 @@ const NewTaskOrderModal: React.FC<NewModalProps> = ({ defaultOrderType, onClose,
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-      <div className="bg-white rounded-3xl max-w-md w-full p-6 space-y-5 shadow-2xl border border-slate-100">
-        <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-          <div className="flex items-center gap-2">
-            <Workflow className="w-5 h-5 text-blue-600" />
-            <h3 className="text-base font-extrabold text-slate-900">신규 작업 의뢰 접수</h3>
-          </div>
-          <button type="button" onClick={onClose} className="p-1 rounded-lg text-slate-400 hover:bg-slate-100">
-            <X className="w-5 h-5" />
-          </button>
-        </div>
+    <Modal isOpen onClose={onClose} title="신규 작업 의뢰 접수" maxWidth="md" closeOnBackdrop={false}><div className="space-y-5">
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
@@ -819,7 +809,6 @@ const NewTaskOrderModal: React.FC<NewModalProps> = ({ defaultOrderType, onClose,
             </button>
           </div>
         </form>
-      </div>
-    </div>
+      </div></Modal>
   );
 };

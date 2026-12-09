@@ -1,6 +1,12 @@
 import React, { ReactNode, useCallback, useEffect, useId, useRef } from 'react';
 import { X } from 'lucide-react';
-import { focusInitialElement, trapTabKey } from './modalFocus';
+import {
+  focusInitialElement,
+  isTopOverlayLayer,
+  popOverlayLayer,
+  pushOverlayLayer,
+  trapTabKey,
+} from './modalFocus';
 
 export type ModalIntent = 'view' | 'form';
 
@@ -23,6 +29,8 @@ interface ModalProps {
   confirmClose?: (proceed: () => void) => void;
   /** 스크롤 콘텐츠 밖에 고정되는 액션 영역 */
   footer?: ReactNode;
+  /** false면 배경 클릭으로 닫지 않는다(X·Escape는 유지). 입력 중 실수 닫힘 방지용. */
+  closeOnBackdrop?: boolean;
 }
 
 const MAX_WIDTH_CLASS = {
@@ -34,8 +42,7 @@ const MAX_WIDTH_CLASS = {
   '4xl': 'max-w-4xl',
 } as const;
 
-/** 중첩 Modal(ConfirmDialog)이 아래 Modal의 focus/Escape를 가로채지 않게 한다. */
-let openModalLayer = 0;
+/** 중첩 Modal(ConfirmDialog)·Drawer가 아래 레이어의 focus/Escape를 가로채지 않게 한다 — modalFocus 공용 카운터. */
 
 export const Modal: React.FC<ModalProps> = ({
   isOpen,
@@ -49,6 +56,7 @@ export const Modal: React.FC<ModalProps> = ({
   dirty = false,
   confirmClose,
   footer,
+  closeOnBackdrop = true,
 }) => {
   const titleId = useId();
   const descriptionId = useId();
@@ -74,8 +82,7 @@ export const Modal: React.FC<ModalProps> = ({
 
   useEffect(() => {
     if (!isOpen) return;
-    openModalLayer += 1;
-    const layer = openModalLayer;
+    const layer = pushOverlayLayer();
     const active = document.activeElement;
     triggerRef.current = active instanceof HTMLElement ? active : null;
     const root = dialogRef.current;
@@ -84,7 +91,7 @@ export const Modal: React.FC<ModalProps> = ({
     }
 
     const onKeyDown = (event: KeyboardEvent) => {
-      if (layer !== openModalLayer) return;
+      if (!isTopOverlayLayer(layer)) return;
       if (event.defaultPrevented) return;
       if (event.key === 'Escape') {
         event.preventDefault();
@@ -96,7 +103,7 @@ export const Modal: React.FC<ModalProps> = ({
     document.addEventListener('keydown', onKeyDown);
     return () => {
       document.removeEventListener('keydown', onKeyDown);
-      openModalLayer = Math.max(0, openModalLayer - 1);
+      popOverlayLayer();
       triggerRef.current?.focus?.();
     };
   }, [isOpen, requestClose]);
@@ -106,7 +113,7 @@ export const Modal: React.FC<ModalProps> = ({
   return (
     <div
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200"
-      onClick={requestClose}
+      onClick={closeOnBackdrop ? requestClose : undefined}
       role="presentation"
     >
       <div

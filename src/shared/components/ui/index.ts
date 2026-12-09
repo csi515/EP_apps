@@ -12,6 +12,7 @@ export {
 export { Input, type InputProps } from './Input';
 export { FilterBar } from './FilterBar';
 export { Modal } from './Modal';
+export { Drawer, type DrawerProps, type DrawerSide, type DrawerWidth } from './Drawer';
 export { PageHeader } from './PageHeader';/** 워크스페이스 페이지 헤더 표준 별칭 */
 export { PageHeader as WorkspacePageHeader } from './PageHeader';
 export {

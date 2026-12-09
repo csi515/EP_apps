@@ -49,6 +49,7 @@ import {
 import { mapInventoryItemFromApi, mapStockLotFromApi } from '../domain/inventoryItemMapper';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 import { Badge } from '@/shared/components/ui/Badge';
+import { Modal } from '@/shared/components/ui/Modal';
 
 const STORAGE_KEY_ITEMS = 'ep_inventory_items';
 const STORAGE_KEY_LOTS = 'ep_inventory_lots';
@@ -969,15 +970,7 @@ const FefoStockOutModal: React.FC<FefoStockOutModalProps> = ({ item, lots, onClo
   }, [lots, requestQty]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-      <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4 animate-in fade-in zoom-in-95">
-        <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-          <div>
-            <span className="text-[11px] font-bold text-blue-600">FEFO (First Expired, First Out)</span>
-            <h3 className="text-base font-bold text-slate-900">{item.name} 선입선출 출고</h3>
-          </div>
-          <button type="button" onClick={onClose} className="text-slate-400 hover:text-slate-600">✕</button>
-        </div>
+    <Modal isOpen onClose={onClose} title={`${item.name} 선입선출 출고`} description="FEFO (First Expired, First Out)" maxWidth="lg" closeOnBackdrop={false}><div className="space-y-4">
 
         <div>
           <label className="block text-xs font-semibold text-slate-700 mb-1">
@@ -1021,8 +1014,7 @@ const FefoStockOutModal: React.FC<FefoStockOutModalProps> = ({ item, lots, onClo
             권고 로트로 즉시 출고 확정
           </button>
         </div>
-      </div>
-    </div>
+      </div></Modal>
   );
 };
 
@@ -1074,12 +1066,7 @@ const StockInLotModal: React.FC<StockInLotModalProps> = ({ items, onClose, onCre
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-      <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4 animate-in fade-in zoom-in-95">
-        <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-          <h3 className="text-base font-bold text-slate-900">신규 로트 정밀 입고</h3>
-          <button type="button" onClick={onClose} className="text-slate-400 hover:text-slate-600">✕</button>
-        </div>
+    <Modal isOpen onClose={onClose} title="신규 로트 정밀 입고" maxWidth="md" closeOnBackdrop={false}><div className="space-y-4">
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
@@ -1145,7 +1132,6 @@ const StockInLotModal: React.FC<StockInLotModalProps> = ({ items, onClose, onCre
             </button>
           </div>
         </form>
-      </div>
-    </div>
+      </div></Modal>
   );
 };

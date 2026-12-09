@@ -33,6 +33,7 @@ import { usePermissions } from '@/core/auth/usePermissions';
 import { usePatentWorkspace } from '../hooks/usePatentWorkspace';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 import { InlineBusy } from '@/shared/components/ui/Skeleton';
+import { Modal } from '@/shared/components/ui/Modal';
 
 export const PatentAssetManagementView: React.FC = () => {
   const { currentOrganization } = useOrganization();
@@ -449,18 +450,7 @@ export const PatentAssetManagementView: React.FC = () => {
 
       {/* 발명 신고 모달 */}
       {isDeclarationModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4 overflow-y-auto">
-          <div className="bg-white rounded-2xl shadow-xl max-w-2xl w-full p-6 space-y-5 animate-in fade-in zoom-in-95 my-8">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h2 className="text-base font-bold text-slate-900">신규 발명 신고서 접수</h2>
-              <button
-                type="button"
-                onClick={() => setIsDeclarationModalOpen(false)}
-                className="text-slate-400 hover:text-slate-600"
-              >
-                닫기
-              </button>
-            </div>
+        <Modal isOpen onClose={() => setIsDeclarationModalOpen(false)} title="신규 발명 신고서 접수" maxWidth="2xl" closeOnBackdrop={false}><div className="space-y-5">
 
             {declarationError && (
               <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl flex items-center gap-2">
@@ -596,17 +586,12 @@ export const PatentAssetManagementView: React.FC = () => {
                 </button>
               </div>
             </form>
-          </div>
-        </div>
+          </div></Modal>
       )}
 
       {/* 심의 모달 */}
       {reviewingPatent && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="bg-white rounded-2xl shadow-xl max-w-md w-full p-6 space-y-4">
-            <h3 className="text-sm font-bold text-slate-900">
-              특허 심의위원회 심의 ({reviewingPatent.inventionTitle})
-            </h3>
+        <Modal isOpen onClose={() => setReviewingPatent(null)} title={`특허 심의위원회 심의 (${reviewingPatent.inventionTitle})`} maxWidth="md" closeOnBackdrop={false}><div className="space-y-4">
 
             <div className="space-y-3">
               <div>
@@ -666,17 +651,12 @@ export const PatentAssetManagementView: React.FC = () => {
                 심의 확정
               </button>
             </div>
-          </div>
-        </div>
+          </div></Modal>
       )}
 
       {/* 보상금 지급 모달 */}
       {rewardingPatent && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="bg-white rounded-2xl shadow-xl max-w-md w-full p-6 space-y-4">
-            <h3 className="text-sm font-bold text-slate-900">
-              직무발명 보상금 지급 ({rewardingPatent.type === 'application' ? '출원' : '등록'} 보상)
-            </h3>
+        <Modal isOpen onClose={() => setRewardingPatent(null)} title={`직무발명 보상금 지급 (${rewardingPatent.type === 'application' ? '출원' : '등록'} 보상)`} maxWidth="md" closeOnBackdrop={false}><div className="space-y-4">
 
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1">총 지급 보상금 (원)</label>
@@ -716,8 +696,7 @@ export const PatentAssetManagementView: React.FC = () => {
                 지급 확정
               </button>
             </div>
-          </div>
-        </div>
+          </div></Modal>
       )}
     </WorkPageFrame>
   );

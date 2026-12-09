@@ -9,7 +9,6 @@ import {
   RotateCcw,
   Clock,
   ShieldAlert,
-  X,
   Sliders,
   Printer,
   Wrench,
@@ -38,6 +37,7 @@ import { useBusinessRule } from '@/app/presets/presetBusinessRules';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
+import { Modal } from '@/shared/components/ui/Modal';
 
 type MaintenanceRow = {
   id: string;
@@ -458,20 +458,7 @@ export const MaintenanceChecklistManagementView: React.FC = () => {
 
       {/* CAPA 티켓 확인 모달 */}
       {selectedCapaTicket && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4 animate-in fade-in zoom-in-95">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-              <div className="flex items-center gap-2">
-                <span className="p-1.5 bg-rose-100 text-rose-700 rounded-xl">
-                  <ShieldAlert className="w-5 h-5" />
-                </span>
-                <div>
-                  <span className="text-[11px] font-mono font-bold text-rose-600">{selectedCapaTicket.ticketNumber}</span>
-                  <h3 className="text-base font-bold text-slate-900">시정조치(CAPA) 긴급 발행 티켓</h3>
-                </div>
-              </div>
-              <button type="button" onClick={() => setSelectedCapaTicket(null)} className="text-slate-400 hover:text-slate-600">✕</button>
-            </div>
+        <Modal isOpen onClose={() => setSelectedCapaTicket(null)} title="시정조치(CAPA) 긴급 발행 티켓" description={selectedCapaTicket.ticketNumber} maxWidth="md" closeOnBackdrop={false}><div className="space-y-4">
 
             <div className="space-y-2 text-xs">
               <div className="p-3 bg-slate-50 rounded-xl space-y-1">
@@ -515,8 +502,7 @@ export const MaintenanceChecklistManagementView: React.FC = () => {
                 {isCapaPersisting ? MAINTENANCE_CAPA_UI_COPY.confirming : MAINTENANCE_CAPA_UI_COPY.confirmRegister}
               </button>
             </div>
-          </div>
-        </div>
+          </div></Modal>
       )}
 
       {/* 신규 항목 등록 모달 */}
@@ -575,9 +561,7 @@ const NewChecklistItemModal: React.FC<{
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-      <div className="bg-white rounded-3xl max-w-sm w-full p-6 space-y-4 shadow-2xl border border-slate-100">
-        <h3 className="text-base font-extrabold text-slate-900">신규 점검 항목 추가</h3>
+    <Modal isOpen onClose={onClose} title="신규 점검 항목 추가" maxWidth="sm" closeOnBackdrop={false}><div className="space-y-4">
         <form onSubmit={handleSubmit} className="space-y-3.5">
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1">점검 항목명</label>
@@ -647,7 +631,6 @@ const NewChecklistItemModal: React.FC<{
             </button>
           </div>
         </form>
-      </div>
-    </div>
+      </div></Modal>
   );
 };

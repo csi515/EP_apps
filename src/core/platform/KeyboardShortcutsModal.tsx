@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Keyboard, X } from 'lucide-react';
+import { Keyboard } from 'lucide-react';
+import { Modal } from '@/shared/components/ui/Modal';
 
 interface ShortcutRow {
   keys: string[];
@@ -50,31 +51,9 @@ export const KeyboardShortcutsModal: React.FC = () => {
   if (!isOpen) return null;
 
   return (
-    <div
-      role="dialog"
-      aria-label="키보드 단축키 안내"
-      className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-100"
-    >
-      <div className="w-full max-w-lg bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden animate-in zoom-in-95 duration-100">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
-              <Keyboard className="w-4 h-4" />
-            </div>
-            <div>
-              <h2 className="text-sm font-bold text-slate-800">카운터 데스크 키보드 단축키</h2>
-              <p className="text-[11px] text-slate-500">빠른 현장 응대를 위해 단축키를 활용하세요.</p>
-            </div>
-          </div>
-          <button
-            onClick={() => setIsOpen(false)}
-            className="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-100 transition-colors"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
+    <Modal isOpen onClose={() => setIsOpen(false)} title="카운터 데스크 키보드 단축키" description="빠른 현장 응대를 위해 단축키를 활용하세요." maxWidth="lg" closeOnBackdrop={false}>
 
-        <div className="p-4 space-y-4 max-h-[70vh] overflow-y-auto divide-y divide-slate-100">
+        <div className="space-y-4 divide-y divide-slate-100">
           {(['탐색', '입력/작업', '공통'] as const).map((cat) => {
             const items = SHORTCUTS.filter((s) => s.category === cat);
             return (
@@ -110,7 +89,6 @@ export const KeyboardShortcutsModal: React.FC = () => {
         <div className="px-5 py-3 bg-slate-50 border-t border-slate-100 text-center text-xs text-slate-500">
           <kbd className="px-1.5 py-0.5 font-bold bg-white border rounded text-[10px]">ESC</kbd> 키를 누르면 닫힙니다.
         </div>
-      </div>
-    </div>
+      </Modal>
   );
 };

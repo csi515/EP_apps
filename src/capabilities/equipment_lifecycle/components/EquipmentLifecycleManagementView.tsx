@@ -18,6 +18,7 @@ import {
   reportEquipmentBreakdown,
 } from '../domain/equipmentLifecycleEngine';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
+import { Modal } from '@/shared/components/ui/Modal';
 
 type LifecycleRow = {
   id: string;
@@ -276,21 +277,7 @@ export function EquipmentLifecycleManagementView() {
 
       {/* 고장 신고 모달 */}
       {reportingAsset && (
-        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="font-extrabold text-slate-800 text-sm flex items-center gap-2">
-                <AlertTriangle className="w-4 h-4 text-rose-600" />
-                기구 파손 및 고장 핫라인 신고
-              </h3>
-              <button
-                type="button"
-                onClick={() => setReportingAsset(null)}
-                className="text-slate-400 hover:text-slate-600 text-sm font-bold"
-              >
-                ✕
-              </button>
-            </div>
+        <Modal isOpen onClose={() => setReportingAsset(null)} title="기구 파손 및 고장 핫라인 신고" maxWidth="md" closeOnBackdrop={false}><div className="space-y-4">
 
             <div className="text-xs text-slate-600">
               신고 대상 기구: <strong className="text-slate-800">{reportingAsset.name}</strong>
@@ -324,8 +311,7 @@ export function EquipmentLifecycleManagementView() {
                 고장 등록 (사용 중지)
               </button>
             </div>
-          </div>
-        </div>
+          </div></Modal>
       )}
     </WorkPageFrame>
   );

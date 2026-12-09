@@ -8,7 +8,6 @@ import {
   AlertTriangle,
   RotateCcw,
   Eye,
-  X,
   Calendar,
   User,
   Hash,
@@ -27,6 +26,7 @@ import {
 import { SAFETY_CONSENT_DEFAULT_TEMPLATES } from './safetyConsentTemplates';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 import { Badge } from '@/shared/components/ui/Badge';
+import { Modal } from '@/shared/components/ui/Modal';
 
 export const SafetyConsentManagementView: React.FC = () => {
   const { currentOrganization } = useOrganization();
@@ -209,23 +209,9 @@ export const SafetyConsentManagementView: React.FC = () => {
 
       {/* 감사 증명 상세 미리보기 모달 */}
       {previewRecord && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 space-y-5 shadow-2xl border border-slate-100">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <div className="flex items-center gap-2">
-                <ShieldCheck className="w-5 h-5 text-emerald-600" />
-                <h3 className="text-base font-extrabold text-slate-900">서약서 감사 증명서</h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setPreviewRecord(null)}
-                className="p-1 rounded-lg text-slate-400 hover:bg-slate-100"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
+        <Modal isOpen onClose={() => setPreviewRecord(null)} title="서약서 감사 증명서" maxWidth="lg" closeOnBackdrop={false}><div className="space-y-5">
 
-            <div className="bg-slate-50 rounded-2xl p-4 space-y-3 font-mono text-xs text-slate-700">
+            <div className="bg-slate-50 rounded-2xl space-y-3 font-mono text-xs text-slate-700">
               <div className="flex justify-between">
                 <span className="text-slate-400">서명자:</span>
                 <span className="font-bold text-slate-900">{previewRecord.signerName} ({previewRecord.signerPhone})</span>
@@ -259,8 +245,7 @@ export const SafetyConsentManagementView: React.FC = () => {
                 닫기
               </button>
             </div>
-          </div>
-        </div>
+          </div></Modal>
       )}
     </WorkPageFrame>
   );
@@ -424,17 +409,7 @@ const SafetyConsentSigningModal: React.FC<SigningModalProps> = ({ templates, onC
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs overflow-y-auto">
-      <div className="bg-white rounded-3xl max-w-xl w-full p-6 my-8 space-y-6 shadow-2xl border border-slate-100">
-        <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-          <div className="flex items-center gap-2">
-            <ShieldCheck className="w-5 h-5 text-amber-600" />
-            <h3 className="text-base font-extrabold text-slate-900">신규 전자 서약 및 동의서 작성</h3>
-          </div>
-          <button type="button" onClick={onClose} className="p-1 rounded-lg text-slate-400 hover:bg-slate-100">
-            <X className="w-5 h-5" />
-          </button>
-        </div>
+    <Modal isOpen onClose={onClose} title="신규 전자 서약 및 동의서 작성" maxWidth="xl" closeOnBackdrop={false}><div className="space-y-6">
 
         <form onSubmit={handleSubmit} className="space-y-5">
           {/* 템플릿 선택 */}
@@ -558,7 +533,6 @@ const SafetyConsentSigningModal: React.FC<SigningModalProps> = ({ templates, onC
             </button>
           </div>
         </form>
-      </div>
-    </div>
+      </div></Modal>
   );
 };
