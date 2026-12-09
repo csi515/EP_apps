@@ -1,5 +1,5 @@
 /**
- * 공용 컨트롤 계약 — Select / Checkbox / Radio / RadioGroup / IconButton / ToggleButton / Button tone
+ * 공용 컨트롤 계약 — Select / Checkbox / Radio / RadioGroup / IconButton / ToggleButton / Button tone (soft·outline·solid·link)
  * 실행: npm run test:ui-controls
  */
 import assert from 'node:assert/strict';
@@ -10,7 +10,7 @@ import { IconButton } from './IconButton';
 import { ToggleButton, ToggleGroup } from './ToggleButton';
 import { Select } from './Select';
 import { Checkbox, Radio, RadioGroup } from './Checkbox';
-import { OUTLINE_TONE_CLASSES, SOFT_TONE_CLASSES, UI_TONES } from './uiTone';
+import { LINK_TONE_CLASSES, OUTLINE_TONE_CLASSES, SOFT_TONE_CLASSES, SOLID_TONE_CLASSES, UI_TONES } from './uiTone';
 
 const h = React.createElement;
 const html = (el: React.ReactElement) => renderToStaticMarkup(el);
@@ -28,6 +28,19 @@ for (const tone of UI_TONES) {
 }
 assert.ok(!html(h(Button, { variant: 'soft', tone: 'success' }, 'x')).includes('tone='), 'tone not forwarded to DOM');
 assert.match(BUTTON_SIZE_CLASSES['icon-xs'], /w-7 h-7/);
+// solid / link + tone, inline size
+assert.equal(buttonVariantClass('solid', 'neutral'), SOLID_TONE_CLASSES.neutral, 'solid neutral = dark');
+assert.match(SOLID_TONE_CLASSES.neutral, /bg-slate-900/);
+assert.equal(buttonVariantClass('solid'), SOLID_TONE_CLASSES.brand, 'solid defaults to brand');
+assert.equal(buttonVariantClass('link', 'danger'), LINK_TONE_CLASSES.danger, 'link tone');
+for (const tone of UI_TONES) {
+  assert.ok(SOLID_TONE_CLASSES[tone] && LINK_TONE_CLASSES[tone], `solid/link classes for ${tone}`);
+  assert.ok(!/\bbg-/.test(LINK_TONE_CLASSES[tone]), `link ${tone} has no background`);
+}
+assert.ok(!/\bh-\d/.test(BUTTON_SIZE_CLASSES.inline), 'inline size has no fixed height');
+const linkHtml = html(h(Button, { variant: 'link', size: 'inline', tone: 'neutral' }, '더보기'));
+assert.match(linkHtml, /type="button"/);
+assert.match(linkHtml, /text-slate-500/);
 
 // --- IconButton: aria-label 필수, 아이콘 aria-hidden ---
 const icon = html(h(IconButton, { 'aria-label': '삭제', icon: h('svg'), size: 'sm' }));

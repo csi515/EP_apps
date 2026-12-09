@@ -33,6 +33,8 @@
 | 취소 · 텍스트 보조 | `outline` \| `ghost` |
 | 행 안 보조 액션 (연한 색) | `Button` `soft` + `tone` (`brand`·`neutral`·`success`·`warning`·`danger`·`info`) |
 | 의미 색 테두리 (예: 반려·주의 보조) | `Button` `outline` + `tone` (tone 없는 outline 은 기본 slate) |
+| 다크 CTA · 의미 색 단색 (예: 경고 확정) | `Button` `solid` + `tone` (`neutral` = slate-900 다크, `warning` = amber 단색 …; brand 는 `primary` 와 동일) |
+| 문장 안 텍스트 액션 (전체 선택·약관·다시 쓰기) | `Button` `link` + `tone` + `size="inline"` (높이·패딩 없음 — 필요하면 `className`으로 `min-h-[44px]`) |
 | 삭제 · 반려 · 위험 확정 | `destructive` |
 | 상태 표시 (`마감됨` 등) | `Badge` — 클릭 가능 버튼과 구분. 상태용 rose/amber raw chip 금지 |
 | 페이지 헤더 | `PageHeader` (`WorkspacePageHeader` 별칭) — 좌 제목+설명 / 우 `actions` |
@@ -76,6 +78,8 @@ import {
 <Checkbox label="로그인 유지" checked={keep} onChange={(e) => setKeep(e.target.checked)} />
 <IconButton aria-label="삭제" icon={<Trash2 className="w-4 h-4" />} size="sm" />
 <Button variant="soft" tone="danger" size="sm">파손</Button>
+<Button variant="solid" tone="neutral" size="sm">확인</Button>
+<Button variant="link" size="inline" className="text-xs">전체 선택</Button>
 <ToggleGroup role="tablist" aria-label="보기">
   <ToggleButton role="tab" appearance="segment" selected={mode === 'table'} onClick={() => setMode('table')}>표</ToggleButton>
 </ToggleGroup>

@@ -26,6 +26,26 @@ export const OUTLINE_TONE_CLASSES: Record<UiTone, string> = {
   info: 'border border-info-200 bg-white text-info-700 hover:bg-info-50 hover:border-info-300 active:bg-info-100 shadow-2xs focus-visible:ring-info-500',
 };
 
+/** 진한 단색(solid) 버튼 — neutral 은 slate-900 (다크 CTA) */
+export const SOLID_TONE_CLASSES: Record<UiTone, string> = {
+  brand: 'bg-brand-600 hover:bg-brand-700 active:bg-brand-800 text-white shadow-xs focus-visible:ring-brand-600',
+  neutral: 'bg-slate-900 hover:bg-slate-800 active:bg-slate-700 text-white shadow-xs focus-visible:ring-slate-500',
+  success: 'bg-success-600 hover:bg-success-700 active:bg-success-800 text-white shadow-xs focus-visible:ring-success-600',
+  warning: 'bg-warning-600 hover:bg-warning-700 active:bg-warning-800 text-white shadow-xs focus-visible:ring-warning-600',
+  danger: 'bg-danger-600 hover:bg-danger-700 active:bg-danger-800 text-white shadow-xs focus-visible:ring-danger-600',
+  info: 'bg-info-600 hover:bg-info-700 active:bg-info-800 text-white shadow-xs focus-visible:ring-info-600',
+};
+
+/** 텍스트 링크형(link) 버튼 — 배경 없음 */
+export const LINK_TONE_CLASSES: Record<UiTone, string> = {
+  brand: 'text-brand-600 hover:text-brand-800 hover:underline focus-visible:ring-brand-500',
+  neutral: 'text-slate-500 hover:text-slate-800 hover:underline focus-visible:ring-slate-400',
+  success: 'text-success-700 hover:text-success-800 hover:underline focus-visible:ring-success-500',
+  warning: 'text-warning-800 hover:text-warning-900 hover:underline focus-visible:ring-warning-500',
+  danger: 'text-danger-600 hover:text-danger-800 hover:underline focus-visible:ring-danger-500',
+  info: 'text-info-600 hover:text-info-800 hover:underline focus-visible:ring-info-500',
+};
+
 /** 선택된 토글/칩 */
 export const SELECTED_TONE_CLASSES: Record<UiTone, string> = {
   brand: 'bg-brand-600 text-white shadow-xs',
