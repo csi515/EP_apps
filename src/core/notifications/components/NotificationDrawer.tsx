@@ -2,6 +2,8 @@ import React from 'react';
 import { Bell, X, Check, Clock, Sparkles, Inbox } from 'lucide-react';
 import { appBrand } from '@/core/brand';
 import { useCustomerNotifications, type CustomerNotificationItem } from '../useCustomerNotifications';
+import { Badge } from '@/shared/components/ui/Badge';
+import { PageListSkeleton } from '@/shared/components/ui/Skeleton';
 
 export interface NotificationDrawerProps {
   isOpen: boolean;
@@ -54,9 +56,8 @@ export const NotificationDrawer: React.FC<NotificationDrawerProps> = ({
           {/* List Content */}
           <div className="flex-1 overflow-y-auto divide-y divide-slate-100 p-2">
             {isLoading ? (
-              <div className="p-12 text-center text-slate-400 text-xs">
-                <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-indigo-600 border-t-transparent mb-2" />
-                <p>알림을 불러오는 중...</p>
+              <div className="p-2">
+                <PageListSkeleton rows={3} message="알림을 불러오는 중..." />
               </div>
             ) : notifications.length === 0 ? (
               <div className="py-20 text-center px-6">
@@ -104,9 +105,9 @@ export const NotificationDrawer: React.FC<NotificationDrawerProps> = ({
                   </p>
 
                   <div className="flex items-center justify-between pl-3.5 text-[11px]">
-                    <span className="inline-block px-2 py-0.5 rounded-md bg-slate-100 text-slate-500 font-semibold text-[10px]">
+                    <Badge variant="neutral">
                       {item.category || '공지'}
-                    </span>
+                    </Badge>
                     {!item.isRead && (
                       <span className="text-indigo-600 font-bold text-[11px] hover:underline">
                         읽음 표시

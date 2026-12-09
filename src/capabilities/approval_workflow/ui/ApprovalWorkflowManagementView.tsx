@@ -21,6 +21,7 @@ import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 import { Modal } from '@/shared/components/ui/Modal';
 import { Button } from '@/shared/components/ui/Button';
 import { APPROVAL_WORKFLOW_COPY } from './approvalWorkflowCopy';
+import { PageListSkeleton } from '@/shared/components/ui/Skeleton';
 
 type Identity = { id?: string; name?: string };
 
@@ -182,7 +183,7 @@ export const ApprovalWorkflowManagementView: React.FC<Props> = ({
   }, [steps, filteredRequests]);
 
   if (isLoading) {
-    return <div className="p-6 text-slate-500">전자결재 문서를 불러오는 중...</div>;
+    return <div className="p-6"><PageListSkeleton message="전자결재 문서를 불러오는 중..." /></div>;
   }
 
   return (

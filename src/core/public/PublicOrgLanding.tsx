@@ -18,6 +18,7 @@ import { usePublicOrganization } from './usePublicOrganization';
 import { ConsultationForm } from './ConsultationForm';
 import { PublicBookingSection } from './PublicBookingSection';
 import { AdSlotPlaceholder } from '@/components/ads/AdSlotPlaceholder';
+import { LoadingScreen } from '@/shared/components/LoadingScreen';
 
 interface PublicOrgLandingProps {
   code: string;
@@ -59,12 +60,7 @@ export function PublicOrgLanding({ code, mode = 'default' }: PublicOrgLandingPro
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-indigo-50 to-white flex items-center justify-center">
-        <div className="text-center">
-          <div className="inline-block w-12 h-12 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin" />
-          <p className="mt-4 text-slate-600">조직 정보를 불러오는 중...</p>
-        </div>
-      </div>
+      <LoadingScreen message="조직 정보를 불러오는 중..." />
     );
   }
 

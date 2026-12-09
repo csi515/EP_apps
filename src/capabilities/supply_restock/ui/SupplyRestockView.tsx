@@ -36,6 +36,7 @@ import { Modal } from '@/shared/components/ui/Modal';
 import { Button } from '@/shared/components/ui/Button';
 import { Input } from '@/shared/components/ui/Input';
 import { FORM_CONTROL_CLASS, FormField } from '@/shared/components/ui/FormField';
+import { EmptyState } from '@/shared/components/ui/EmptyState';
 
 type Identity = { id?: string; name?: string };
 
@@ -481,9 +482,7 @@ export const SupplyRestockView: React.FC = () => {
 
             <div className="divide-y divide-slate-100">
               {prList.length === 0 ? (
-                <div className="p-8 text-center text-xs text-slate-400">
-                  생성된 구매 요청서가 없습니다. '신규 PR 기안'을 통해 새 구매 요청서를 등록하세요.
-                </div>
+                <EmptyState title="생성된 구매 요청서가 없습니다." description="'신규 PR 기안'을 통해 새 구매 요청서를 등록하세요." className="border-0 rounded-none" />
               ) : (
                 prList.map((pr: any) => {
                   const prQuotes: VendorQuoteItem[] = quotesList

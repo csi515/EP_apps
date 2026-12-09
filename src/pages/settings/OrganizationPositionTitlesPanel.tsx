@@ -11,6 +11,7 @@ import { Modal } from '@/shared/components/ui/Modal';
 import { Input } from '@/shared/components/ui/Input';
 import { FormField } from '@/shared/components/ui/FormField';
 import { PageListSkeleton } from '@/shared/components/ui/Skeleton';
+import { Badge } from '@/shared/components/ui/Badge';
 
 type Props = {
   organizationId: string;
@@ -124,13 +125,13 @@ export function OrganizationPositionTitlesPanel({ organizationId }: Props): Reac
               </span>
               <span className="truncate text-sm font-semibold text-slate-900">{row.name}</span>
               {row.is_org_leader || row.scope_hint === 'DESCENDANTS' ? (
-                <span className="rounded-md bg-indigo-50 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-800">
+                <Badge variant="brand">
                   {translate('ep.positions.leaderBadge')}
-                </span>
+                </Badge>
               ) : row.scope_hint === 'GLOBAL' ? (
-                <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600">
+                <Badge variant="neutral">
                   {translate('ep.positions.globalBadge')}
-                </span>
+                </Badge>
               ) : null}
               <div className="ml-auto flex shrink-0 items-center gap-1">
                 <Button type="button" variant="outline" size="sm" onClick={() => openEdit(row)}>

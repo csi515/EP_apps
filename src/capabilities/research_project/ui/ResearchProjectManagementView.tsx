@@ -34,6 +34,7 @@ import {
   listApprovalOrgMembers,
   type ApprovalMemberOption,
 } from '@/capabilities/approval_workflow/services/approvalWorkflowService';
+import { Badge } from '@/shared/components/ui/Badge';
 
 type Identity = { id?: string; name?: string };
 
@@ -331,9 +332,9 @@ export const ResearchProjectManagementView: React.FC = () => {
                           : ''}
                       </div>
                     </div>
-                    <span className="shrink-0 rounded-md bg-slate-100 px-2 py-1 text-xs text-slate-600">
+                    <Badge variant="neutral" className="shrink-0">
                       {RESEARCH_STATUS_LABELS[p.status]}
-                    </span>
+                    </Badge>
                   </div>
                   <div className="mt-3 flex flex-wrap gap-3 text-xs text-slate-500">
                     <span>

@@ -7,6 +7,8 @@ import { listResources, setResourceActive, upsertBookableResource } from '../res
 import type { Resource } from '../types';
 import { showToast } from '@/shared/feedback/uiFeedback';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
+import { InlineBusy } from '@/shared/components/ui/Skeleton';
+import { EmptyState } from '@/shared/components/ui/EmptyState';
 
 export const VEHICLE_RESOURCE_KIND = 'vehicle';
 
@@ -148,11 +150,9 @@ export function SharedVehicleCatalogView() {
       ) : null}
 
       {loading ? (
-        <p className="text-sm text-slate-500">불러오는 중…</p>
+        <InlineBusy label="불러오는 중…" />
       ) : rows.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500">
-          등록된 공용차량이 없습니다.
-        </p>
+        <EmptyState title="등록된 공용차량이 없습니다." />
       ) : (
         <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
           {rows.map((row) => (

@@ -13,6 +13,7 @@ import { Button } from '@/shared/components/ui/Button';
 import { FormField } from '@/shared/components/ui/FormField';
 import { Input } from '@/shared/components/ui/Input';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
+import { InlineBusy } from '@/shared/components/ui/Skeleton';
 
 const CatalogInner: React.FC = () => {
   const { currentOrganization } = useOrganization();
@@ -111,7 +112,7 @@ const CatalogInner: React.FC = () => {
       </form>
 
       {loading ? (
-        <p className="text-sm text-slate-500">불러오는 중…</p>
+        <InlineBusy label="불러오는 중…" />
       ) : (
         <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
           {rows.map((row) => {

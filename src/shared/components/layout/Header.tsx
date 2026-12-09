@@ -9,6 +9,7 @@ import { useOptionalOrganization } from '@/core/organizations/OrganizationProvid
 import { HeaderLocationControl } from '@/core/locations/HeaderLocationControl';
 import { useStorageRefresh } from '@/hooks/useStorageRefresh';
 import { Layers, Users } from 'lucide-react';
+import { Badge } from '@/shared/components/ui/Badge';
 
 export const Header: React.FC = () => {
   const { setActiveTab } = useApp();
@@ -88,9 +89,9 @@ export const Header: React.FC = () => {
               </div>
             )}
             {portalLabel && (
-              <span className="self-start sm:self-center text-[10px] font-bold px-2 py-1 rounded-lg bg-violet-50 text-violet-700 border border-violet-200">
+              <Badge variant="brand" className="self-start sm:self-center">
                 {portalLabel}
-              </span>
+              </Badge>
             )}
           </div>
         </div>

@@ -22,6 +22,8 @@ import { useAuth } from '../auth/AuthProvider';
 import { useWorkUi as useApp } from '@/shared/navigation/useWorkUi';
 import { switchErrorMessage } from './roleContextHelpers';
 import { StaffInviteAcceptModal } from '../staff/components/StaffInviteAcceptModal';
+import { Badge } from '@/shared/components/ui/Badge';
+import { LoadingScreen } from '@/shared/components/LoadingScreen';
 
 export const OrganizationSelector: React.FC = () => {
   const {
@@ -73,16 +75,8 @@ export const OrganizationSelector: React.FC = () => {
 
   if (loading || signingOut || retrying) {
     return (
-      <div
-        className="min-h-screen flex items-center justify-center bg-slate-50"
-        data-testid="organization-selector-loading"
-      >
-        <div className="text-center">
-          <Loader2 className="w-8 h-8 text-indigo-600 animate-spin mx-auto" />
-          <p className="mt-3 text-xs font-semibold text-slate-500">
-            {signingOut ? '로그아웃 중...' : '사업장 정보를 불러오는 중...'}
-          </p>
-        </div>
+      <div data-testid="organization-selector-loading">
+        <LoadingScreen message={signingOut ? '로그아웃 중...' : '사업장 정보를 불러오는 중...'} />
       </div>
     );
   }
@@ -238,9 +232,9 @@ export const OrganizationSelector: React.FC = () => {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-1.5">
                       <h3 className="text-base font-bold text-slate-900">고객으로 시작</h3>
-                      <span className="text-xs px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">
+                      <Badge variant="success" pill>
                         수강생 · 회원
-                      </span>
+                      </Badge>
                     </div>
                     <p className="text-xs text-slate-500 mt-1 leading-relaxed">
                       다니시는 학원이나 매장을 검색하여 회원으로 연결을 신청합니다

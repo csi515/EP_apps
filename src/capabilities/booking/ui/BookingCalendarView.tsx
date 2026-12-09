@@ -35,6 +35,7 @@ import { executeBookingCreate } from './executeBookingCreate';
 import { mergeScopedBookingsWithInbox, useBookingFilters } from './useBookingFilters';
 import { useBookingForm } from './useBookingForm';
 import { enqueueTurnaroundAfterBookingEnd } from '@/capabilities/booking/domain/bookingTurnaroundBridge';
+import { Badge } from '@/shared/components/ui/Badge';
 
 export const BookingCalendarView: React.FC = () => {
   const { industry, isOwner, isAdmin, isStaff } = usePermissions();
@@ -1092,17 +1093,17 @@ export const BookingCalendarView: React.FC = () => {
                     )}
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    <span className="text-xs font-bold px-2 py-1 rounded-lg bg-slate-100 text-slate-700">
+                    <Badge variant="neutral">
                       {b.waitlist
                         ? '대기'
                         : b.requestedBy === 'customer' && b.status === 'scheduled'
                           ? '신청'
                           : BOOKING_STATUS_LABEL[b.status]}
-                    </span>
+                    </Badge>
                     {appointment && b.status === 'no_show' && b.depositStatus === 'confirmed' && (
-                      <span className="text-xs font-bold px-2 py-1 rounded-lg bg-amber-50 text-amber-800">
+                      <Badge variant="warning">
                         예약금 미반환
-                      </span>
+                      </Badge>
                     )}
                     {appointment && b.depositStatus && b.depositStatus !== 'confirmed' && (
                       <button
@@ -1240,9 +1241,9 @@ export const BookingCalendarView: React.FC = () => {
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  <span className="text-xs font-bold px-2 py-1 rounded-lg bg-slate-100 text-slate-700">
+                  <Badge variant="neutral">
                     {BOOKING_STATUS_LABEL[b.status]}
-                  </span>
+                  </Badge>
                   {b.status === 'scheduled' && (
                     <button
                       type="button"
@@ -1346,9 +1347,9 @@ export const BookingCalendarView: React.FC = () => {
             )}
 
             <div className="flex items-center gap-2 pt-2 border-t border-slate-100 flex-wrap">
-              <span className="text-xs font-bold px-2 py-1 rounded-lg bg-slate-100 text-slate-700">
+              <Badge variant="neutral">
                 {BOOKING_STATUS_LABEL[selectedBookingForDetail.status]}
-              </span>
+              </Badge>
 
               {appointment && selectedBookingForDetail.depositStatus && selectedBookingForDetail.depositStatus !== 'confirmed' && (
                 <button

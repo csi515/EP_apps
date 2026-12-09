@@ -3,7 +3,7 @@ import { GripVertical, Trash2 } from 'lucide-react';
 import { generateHazardDocNo, type StepHazardBlock } from '../domain/sopNumberingAndAuditEngine';
 import { HAZARD_CATEGORIES, moveStep, moveStepByOffset, removeStep, updateStep } from '../domain/sopStepDocument';
 import { SopStepPpeField } from './SopStepPpeField';
-import { Button } from '@/shared/components/ui';
+import { Badge, Button } from '@/shared/components/ui';
 import { FORM_CONTROL_CLASS } from '@/shared/components/ui/FormField';
 
 type Props = {
@@ -233,17 +233,17 @@ export const SopStepMatrixTable: React.FC<Props> = ({ docNo, steps, editable, on
                   ) : (
                     <div className="flex flex-wrap gap-1">
                       {step.requiredPPE.map((item) => (
-                        <span key={item} className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold">
+                        <Badge key={item} variant="neutral">
                           {item}
-                        </span>
+                        </Badge>
                       ))}
                     </div>
                   )}
                 </td>
                 <td className="px-3 py-4 text-center">
-                  <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-black text-emerald-800">
+                  <Badge variant="success" pill>
                     {step.residualScore}점 ({step.residualLevel.toUpperCase()})
-                  </span>
+                  </Badge>
                   {editable ? (
                     <div className="mt-2 grid grid-cols-2 gap-1">
                       <input

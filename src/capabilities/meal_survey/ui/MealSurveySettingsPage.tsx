@@ -19,6 +19,7 @@ import {
 import { MealSurveyManageGate } from './MealSurveyAccessGate';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 import { MealSurveyMonthCalendar } from './MealSurveyMonthCalendar';
+import { InlineBusy } from '@/shared/components/ui/Skeleton';
 
 const WEEKDAY_ORDER: WeekdayIndex[] = [1, 2, 3, 4, 5, 6, 0];
 
@@ -77,7 +78,7 @@ const MealSurveySettingsInner: React.FC = () => {
       </header>
 
       {loading ? (
-        <p className="text-sm text-slate-500">불러오는 중…</p>
+        <InlineBusy label="불러오는 중…" />
       ) : (
         <>
           <fieldset className="space-y-3 rounded-2xl border border-slate-200 p-4">

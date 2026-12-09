@@ -1,6 +1,7 @@
 import React, { Suspense, lazy } from 'react';
 import { Bus, LogOut } from 'lucide-react';
 import { useAuth } from '@/core/auth/AuthProvider';
+import { PageListSkeleton } from '@/shared/components/ui/Skeleton';
 
 const ShuttleRoutesPage = lazy(() =>
   import('@/capabilities/shuttle_dispatch/ui/ShuttleRoutesPage').then((m) => ({
@@ -37,7 +38,7 @@ export function DriverDedicatedShell() {
         </button>
       </header>
       <main className="flex-1 overflow-auto bg-white text-slate-900">
-        <Suspense fallback={<div className="p-6 text-sm text-slate-500">셔틀 노선을 불러오는 중…</div>}>
+        <Suspense fallback={<div className="p-6"><PageListSkeleton message="셔틀 노선을 불러오는 중…" /></div>}>
           <ShuttleRoutesPage />
         </Suspense>
       </main>

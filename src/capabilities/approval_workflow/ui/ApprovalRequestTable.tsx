@@ -9,6 +9,7 @@ import {
   type ApprovalRequestRow,
   type ApprovalStepRow,
 } from '../services/approvalWorkflowService';
+import { EmptyState } from '@/shared/components/ui/EmptyState';
 
 type Props = {
   requests: ApprovalRequestRow[];
@@ -47,7 +48,7 @@ export const ApprovalRequestTable: React.FC<Props> = ({
 
   if (requests.length === 0) {
     return (
-      <div className="py-12 text-center text-sm text-slate-400">등록된 전자결재 문서가 없습니다.</div>
+      <EmptyState title="등록된 전자결재 문서가 없습니다." />
     );
   }
 

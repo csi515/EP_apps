@@ -36,6 +36,7 @@ import {
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 import { ContentFadeIn } from '@/shared/components/ui/ContentFadeIn';
 import { MealSurveyMonthCalendar } from './MealSurveyMonthCalendar';
+import { Badge } from '@/shared/components/ui/Badge';
 
 function statusChipClass(status: MealCellStatus): string {
   if (status === 'eating') return 'bg-emerald-500';
@@ -362,9 +363,9 @@ export const MealSurveyMyView: React.FC = () => {
                   {selectedDate.slice(5).replace('-', '/')} ({WEEKDAY_LABELS[selectedWeekday]})
                 </h2>
                 {selectedClosed ? (
-                  <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">
+                  <Badge variant="neutral" pill>
                     식당 휴무
-                  </span>
+                  </Badge>
                 ) : (
                   <span className="text-xs text-slate-500">탭하여 끼니별 상태 변경</span>
                 )}

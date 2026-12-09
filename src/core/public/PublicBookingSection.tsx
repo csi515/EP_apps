@@ -3,6 +3,8 @@ import { Calendar, ChevronRight, Clock, Users } from 'lucide-react';
 import type { BookableSchedule } from '@/types';
 import { coreScheduleService } from '@/core/schedules';
 import { ReservationModal } from './ReservationModal';
+import { PageListSkeleton } from '@/shared/components/ui/Skeleton';
+import { EmptyState } from '@/shared/components/ui/EmptyState';
 
 interface PublicBookingSectionProps {
   organizationId: string;
@@ -115,14 +117,9 @@ export function PublicBookingSection({
         </p>
 
         {loadingSchedules ? (
-          <div className="text-center py-8">
-            <div className="inline-block w-6 h-6 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin" />
-            <p className="mt-2 text-sm text-slate-600">일정을 불러오는 중...</p>
-          </div>
+          <PageListSkeleton rows={2} message="일정을 불러오는 중..." />
         ) : bookableSchedules.length === 0 ? (
-          <p className="text-sm text-slate-500 text-center py-4">
-            현재 예약 가능한 시간이 없습니다. 아래 문의 양식을 이용해 주세요.
-          </p>
+          <EmptyState title="현재 예약 가능한 시간이 없습니다." description="아래 문의 양식을 이용해 주세요." />
         ) : isConsultationMode ? (
           <div className="space-y-4">
             <div>

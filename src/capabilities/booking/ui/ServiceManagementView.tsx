@@ -9,6 +9,7 @@ import { EmptyState, Modal, PageHeader } from '@/shared/components';
 import { formatCurrency } from '@/utils/formatters';
 import { Calendar, Dumbbell, Sparkles, Trash2 } from 'lucide-react';
 import { resolveBookingUi } from './bookingIndustryAdapter';
+import { Badge } from '@/shared/components/ui/Badge';
 
 export const ServiceManagementView: React.FC = () => {
   const { industry } = usePermissions();
@@ -115,9 +116,9 @@ export const ServiceManagementView: React.FC = () => {
             <div key={o.id} className="bg-white rounded-2xl border border-slate-200 p-4">
               <div className="flex justify-between items-start">
                 <div>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-purple-100 text-purple-700">
+                  <Badge variant="brand">
                     {categoryLabel[o.category]}
-                  </span>
+                  </Badge>
                   <p className="font-bold text-slate-900 mt-2">{o.name}</p>
                   <p className="text-sm text-slate-500 mt-1">
                     {o.durationMinutes}분 · 정원 {o.maxCapacity}명 · {formatCurrency(o.price)}

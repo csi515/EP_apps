@@ -13,6 +13,7 @@ import {
   type AvailabilityTimeWindow,
 } from './types';
 import { getIntervalMinutes, getOverrideWindows } from './windows';
+import { PageListSkeleton } from '@/shared/components/ui/Skeleton';
 
 const WEEKDAYS: AvailabilityDayOfWeek[] = [1, 2, 3, 4, 5, 6, 0];
 const WEEKDAYS_MON_FRI: AvailabilityDayOfWeek[] = [1, 2, 3, 4, 5];
@@ -263,9 +264,7 @@ export const AvailabilitySettingsView: FC<AvailabilitySettingsViewProps> = ({
 
   if (loading) {
     return (
-      <div className="py-16 flex justify-center">
-        <Loader2 className="w-7 h-7 text-indigo-600 animate-spin" />
-      </div>
+      <PageListSkeleton rows={3} />
     );
   }
 

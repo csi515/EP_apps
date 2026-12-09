@@ -32,6 +32,7 @@ import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { usePermissions } from '@/core/auth/usePermissions';
 import { usePatentWorkspace } from '../hooks/usePatentWorkspace';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
+import { InlineBusy } from '@/shared/components/ui/Skeleton';
 
 export const PatentAssetManagementView: React.FC = () => {
   const { currentOrganization } = useOrganization();
@@ -176,7 +177,7 @@ export const PatentAssetManagementView: React.FC = () => {
 
   return (
     <WorkPageFrame width="hub">
-      {isLoading ? <p className="text-sm text-slate-500">특허 목록을 불러오는 중…</p> : null}
+      {isLoading ? <InlineBusy label="특허 목록을 불러오는 중…" /> : null}
       {/* 상단 헤더 */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-slate-900 text-white p-5 rounded-2xl shadow-xs">
         <div className="flex items-center gap-3">

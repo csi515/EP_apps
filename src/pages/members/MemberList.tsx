@@ -63,6 +63,7 @@ import {
 } from '@/pages/organization/orgRosterEngine';
 import { exportOrgRosterXlsx } from '@/pages/organization/exportOrgRosterXlsx';
 import { showToast } from '@/shared/feedback/uiFeedback';
+import { Badge } from '@/shared/components/ui/Badge';
 
 function toMemberExportRows(members: readonly AdminMemberDirectoryRow[]): OrgRosterRow[] {
   return members.map((member) => ({
@@ -520,10 +521,9 @@ export function MemberList(): React.JSX.Element {
                                 </td>
                                 <td className="px-4 py-3">
                                   {member.roleName ? (
-                                    <span className="inline-flex items-center gap-1 rounded-full bg-indigo-100 px-2.5 py-0.5 text-xs font-bold text-indigo-800">
-                                      <ShieldCheck className="h-3 w-3" />
+                                    <Badge variant="brand" pill icon={<ShieldCheck className="h-3 w-3" />}>
                                       {member.roleName}
-                                    </span>
+                                    </Badge>
                                   ) : (
                                     <span className="text-xs text-slate-400">
                                       {translate('ep.members.rankUnassigned')}
@@ -667,9 +667,9 @@ export function MemberList(): React.JSX.Element {
                         return (
                           <li key={log.id} className="py-2.5 text-sm">
                             <div className="flex flex-wrap items-center gap-2">
-                              <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-700">
+                              <Badge variant="neutral" pill>
                                 {formatAuditAction(log.action)}
-                              </span>
+                              </Badge>
                               <span className="font-semibold text-slate-900">
                                 {targetMember ? memberDisplayLabel(targetMember) : '대상 미상'}
                               </span>

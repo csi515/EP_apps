@@ -26,6 +26,7 @@ import {
   BookOpen,
   CalendarDays
 } from 'lucide-react';
+import { Badge } from '@/shared/components/ui/Badge';
 
 const DAYS_OF_WEEK: DayOfWeek[] = ['월', '화', '수', '목', '금', '토'];
 
@@ -254,9 +255,9 @@ export const ClassManagementView: React.FC = () => {
                     />
                     <h3 className="font-bold text-base text-slate-900">{cls.name}</h3>
                   </div>
-                  <span className="text-xs font-semibold px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700">
+                  <Badge variant="neutral">
                     {cls.room}
-                  </span>
+                  </Badge>
                 </div>
 
                 <div className="mt-3 space-y-2 text-xs">

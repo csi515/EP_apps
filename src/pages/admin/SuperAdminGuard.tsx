@@ -1,8 +1,9 @@
 import React from 'react';
 import { Navigate } from 'react-router-dom';
-import { ShieldX, ArrowLeft, Loader2 } from 'lucide-react';
+import { ShieldX, ArrowLeft } from 'lucide-react';
 import { useAuth } from '@/core/auth/AuthProvider';
 import { isSuperAdmin } from '@/core/auth/superAdminAuth';
+import { LoadingScreen } from '@/shared/components/LoadingScreen';
 
 interface SuperAdminGuardProps {
   children: React.ReactNode;
@@ -13,12 +14,7 @@ export const SuperAdminGuard: React.FC<SuperAdminGuardProps> = ({ children }) =>
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50">
-        <div className="flex flex-col items-center gap-3">
-          <Loader2 className="w-8 h-8 animate-spin text-indigo-600" />
-          <p className="text-sm font-medium text-slate-500">관리자 인증 권한 확인 중...</p>
-        </div>
-      </div>
+      <LoadingScreen message="관리자 인증 권한 확인 중..." />
     );
   }
 

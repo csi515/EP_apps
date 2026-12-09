@@ -16,6 +16,8 @@ import {
   recordActivity,
   type ActivityItem,
 } from '../services/activityService';
+import { InlineBusy } from '@/shared/components/ui/Skeleton';
+import { EmptyState } from '@/shared/components/ui/EmptyState';
 
 export interface UniversalActivityTimelineViewProps {
   targetType: string;
@@ -128,9 +130,9 @@ export const UniversalActivityTimelineView: React.FC<UniversalActivityTimelineVi
 
       {/* 타임라인 피드 */}
       {isLoading ? (
-        <div className="py-6 text-center text-xs text-slate-400">이력을 불러오는 중...</div>
+        <div className="py-6 text-center"><InlineBusy label="이력을 불러오는 중..." /></div>
       ) : activities.length === 0 ? (
-        <div className="py-8 text-center text-xs text-slate-400">기록된 활동 이력이 없습니다.</div>
+        <EmptyState title="기록된 활동 이력이 없습니다." />
       ) : (
         <div className="relative pl-6 space-y-4 before:absolute before:left-2.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-slate-200">
           {activities.map((item) => (

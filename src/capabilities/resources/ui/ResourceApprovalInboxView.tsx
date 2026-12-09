@@ -11,7 +11,6 @@ import {
   FileText,
   RotateCcw,
   ShieldCheck,
-  Loader2,
 } from 'lucide-react';
 import type { Resource, ResourceReservation } from '../types';
 import {
@@ -23,6 +22,8 @@ import { EmptyState } from '@/shared/components/ui/EmptyState';
 import { Modal } from '@/shared/components/ui/Modal';
 import { Button } from '@/shared/components/ui/Button';
 import { FORM_CONTROL_CLASS, FormField } from '@/shared/components/ui/FormField';
+import { Badge } from '@/shared/components/ui/Badge';
+import { PageListSkeleton } from '@/shared/components/ui/Skeleton';
 
 interface ResourceApprovalInboxViewProps {
   organizationId: string;
@@ -165,10 +166,7 @@ export const ResourceApprovalInboxView: React.FC<ResourceApprovalInboxViewProps>
 
       {/* 목록 컨텐츠 */}
       {loading ? (
-        <div className="py-12 text-center text-slate-400">
-          <Loader2 className="w-6 h-6 animate-spin mx-auto mb-2 text-indigo-500" />
-          결재 대기 목록을 불러오는 중...
-        </div>
+        <PageListSkeleton message="결재 대기 목록을 불러오는 중..." />
       ) : myActionableList.length === 0 ? (
         <EmptyState
           icon={<CheckCircle2 className="w-8 h-8" />}
@@ -193,7 +191,7 @@ export const ResourceApprovalInboxView: React.FC<ResourceApprovalInboxViewProps>
                 <div>
                   <div className="flex items-center justify-between mb-2">
                     <div className="flex items-center gap-1.5">
-                      <span className="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 text-[11px] font-bold">
+                      <Badge variant="brand">
                         {metadata.category === 'vehicle'
                           ? '차량'
                           : metadata.category === 'meeting_room'
@@ -201,14 +199,14 @@ export const ResourceApprovalInboxView: React.FC<ResourceApprovalInboxViewProps>
                           : metadata.category === 'health_room'
                           ? '보건실'
                           : '공용자원'}
-                      </span>
+                      </Badge>
                       <h4 className="font-bold text-sm text-slate-900">
                         {item.resourceName || res?.name || '자원'}
                       </h4>
                     </div>
-                    <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">
+                    <Badge variant="warning" pill>
                       승인 대기
-                    </span>
+                    </Badge>
                   </div>
 
                   {/* 시간 및 목적 정보 */}

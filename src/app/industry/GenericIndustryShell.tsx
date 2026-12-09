@@ -123,6 +123,7 @@ import {
   getTabMetadata,
   isTabAllowedForCapabilities,
 } from './genericIndustryTabs';
+import { PageListSkeleton } from '@/shared/components/ui/Skeleton';
 
 export {
   shouldUseGenericShell,
@@ -452,27 +453,27 @@ export const GenericIndustryShell: FC<{ viewMap?: Record<string, () => ReactNode
   const defaultViewMap: Record<string, () => ReactNode> = {
     dashboard: () => <GenericDashboardView onNavigate={setActiveTab} enabledCaps={enabledCaps} />,
     'intranet-hub': () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">사내 허브를 불러오는 중…</div>}>
+      <Suspense fallback={<div className="p-6"><PageListSkeleton message="사내 허브를 불러오는 중…" /></div>}>
         <WorkspaceIntranetHubPage enabledCapabilityIds={enabledCaps} />
       </Suspense>
     ),
     'approval-workflow': () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">전자 결재를 불러오는 중…</div>}>
+      <Suspense fallback={<div className="p-6"><PageListSkeleton message="전자 결재를 불러오는 중…" /></div>}>
         <ApprovalWorkflowWithLinkedSync />
       </Suspense>
     ),
     approvals: () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">전자 결재를 불러오는 중…</div>}>
+      <Suspense fallback={<div className="p-6"><PageListSkeleton message="전자 결재를 불러오는 중…" /></div>}>
         <ApprovalWorkflowWithLinkedSync />
       </Suspense>
     ),
     bookings: () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">예약 화면을 불러오는 중…</div>}>
+      <Suspense fallback={<div className="p-6"><PageListSkeleton message="예약 화면을 불러오는 중…" /></div>}>
         <BookingView />
       </Suspense>
     ),
     fleet: () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">공용자원 예약을 불러오는 중…</div>}>
+      <Suspense fallback={<div className="p-6"><PageListSkeleton message="공용자원 예약을 불러오는 중…" /></div>}>
         <UniversalResourceCalendarView
           compact
           hideApprovalInbox
@@ -483,87 +484,87 @@ export const GenericIndustryShell: FC<{ viewMap?: Record<string, () => ReactNode
       </Suspense>
     ),
     grievances: () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">노경 건의함을 불러오는 중…</div>}>
+      <Suspense fallback={<div className="p-6"><PageListSkeleton message="노경 건의함을 불러오는 중…" /></div>}>
         <GrievanceListPage />
       </Suspense>
     ),
     'seat-rooms': () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">공간·좌석 현황을 불러오는 중…</div>}>
+      <Suspense fallback={<div className="p-6"><PageListSkeleton message="공간·좌석 현황을 불러오는 중…" /></div>}>
         <SeatRoomView />
       </Suspense>
     ),
     'billing-invoices': () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">청구서 관리를 불러오는 중…</div>}>
+      <Suspense fallback={<div className="p-6"><PageListSkeleton message="청구서 관리를 불러오는 중…" /></div>}>
         {financeViewEntries.finance()}
       </Suspense>
     ),
     inventory: () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">재고 화면을 불러오는 중…</div>}>
+      <Suspense fallback={<div className="p-6"><PageListSkeleton message="재고 화면을 불러오는 중…" /></div>}>
         <InventoryView />
       </Suspense>
     ),
     consents: () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">안전 동의서 화면을 불러오는 중…</div>}>
+      <Suspense fallback={<div className="p-6"><PageListSkeleton message="안전 동의서 화면을 불러오는 중…" /></div>}>
         <SafetyConsentView />
       </Suspense>
     ),
     pipelines: () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">작업 파이프라인 화면을 불러오는 중…</div>}>
+      <Suspense fallback={<div className="p-6"><PageListSkeleton message="작업 파이프라인 화면을 불러오는 중…" /></div>}>
         <TaskPipelineView />
       </Suspense>
     ),
     'recipe-bom': () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">레시피 BOM 화면을 불러오는 중…</div>}>
+      <Suspense fallback={<div className="p-6"><PageListSkeleton message="레시피 BOM 화면을 불러오는 중…" /></div>}>
         <RecipeBomView />
       </Suspense>
     ),
     'equipment-lifecycle': () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">장비 수명 주기 화면을 불러오는 중…</div>}>
+      <Suspense fallback={<div className="p-6"><PageListSkeleton message="장비 수명 주기 화면을 불러오는 중…" /></div>}>
         <EquipmentLifecycleView />
       </Suspense>
     ),
     'sop-risk': () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">작업표준 화면을 불러오는 중…</div>}>
+      <Suspense fallback={<div className="p-6"><PageListSkeleton message="작업표준 화면을 불러오는 중…" /></div>}>
         <DesktopSopRiskMatrixView />
       </Suspense>
     ),
     'risk-approvals': () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">결재 대기함을 불러오는 중…</div>}>
+      <Suspense fallback={<div className="p-6"><PageListSkeleton message="결재 대기함을 불러오는 중…" /></div>}>
         <RiskApprovalInboxView />
       </Suspense>
     ),
     'supply-restock': () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">소모품 안전재고를 불러오는 중…</div>}>
+      <Suspense fallback={<div className="p-6"><PageListSkeleton message="소모품 안전재고를 불러오는 중…" /></div>}>
         <SupplyRestockView />
       </Suspense>
     ),
     mbo: () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">목표관리(MBO) 화면을 불러오는 중…</div>}>
+      <Suspense fallback={<div className="p-6"><PageListSkeleton message="목표관리(MBO) 화면을 불러오는 중…" /></div>}>
         <MboManagementView />
       </Suspense>
     ),
     'lab-projects': () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">연구과제 화면을 불러오는 중…</div>}>
+      <Suspense fallback={<div className="p-6"><PageListSkeleton message="연구과제 화면을 불러오는 중…" /></div>}>
         <ResearchProjectManagementView />
       </Suspense>
     ),
     'research-projects': () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">연구과제 화면을 불러오는 중…</div>}>
+      <Suspense fallback={<div className="p-6"><PageListSkeleton message="연구과제 화면을 불러오는 중…" /></div>}>
         <ResearchProjectManagementView />
       </Suspense>
     ),
     'patent-ip-asset': () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">특허 및 직무발명 관리 화면을 불러오는 중…</div>}>
+      <Suspense fallback={<div className="p-6"><PageListSkeleton message="특허 및 직무발명 관리 화면을 불러오는 중…" /></div>}>
         <PatentAssetManagementView />
       </Suspense>
     ),
     capabilities: () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">사이드바 메뉴 표시 설정을 불러오는 중…</div>}>
+      <Suspense fallback={<div className="p-6"><PageListSkeleton message="사이드바 메뉴 표시 설정을 불러오는 중…" /></div>}>
         <CapabilitySwitchboardView />
       </Suspense>
     ),
     'menu-visibility': () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">사이드바 메뉴 표시 설정을 불러오는 중…</div>}>
+      <Suspense fallback={<div className="p-6"><PageListSkeleton message="사이드바 메뉴 표시 설정을 불러오는 중…" /></div>}>
         <CapabilitySwitchboardView />
       </Suspense>
     ),
@@ -571,7 +572,7 @@ export const GenericIndustryShell: FC<{ viewMap?: Record<string, () => ReactNode
       Object.entries(CAPABILITY_LIST_VIEWS).map(([tab, { View }]) => [
         tab,
         () => (
-          <Suspense fallback={<div className="p-8 text-center text-slate-400">화면을 불러오는 중…</div>}>
+          <Suspense fallback={<div className="p-6"><PageListSkeleton message="화면을 불러오는 중…" /></div>}>
             <View />
           </Suspense>
         ),
@@ -579,7 +580,7 @@ export const GenericIndustryShell: FC<{ viewMap?: Record<string, () => ReactNode
     ),
     ...financeViewEntries,
     settings: () => (
-      <Suspense fallback={<div className="p-8 text-center text-slate-400">설정 화면을 불러오는 중…</div>}>
+      <Suspense fallback={<div className="p-6"><PageListSkeleton message="설정 화면을 불러오는 중…" /></div>}>
         <WorkplaceSettingsView />
       </Suspense>
     ),
