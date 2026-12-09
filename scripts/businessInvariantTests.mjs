@@ -155,6 +155,7 @@ export const BUSINESS_INVARIANT_TESTS = [
   { script: 'test:org-position', group: 'organization', kind: 'unit', ci: 'always', order: 581 },
   { script: 'test:published-company-apps', group: 'capability', kind: 'contract', ci: 'always', order: 59 },
   { script: 'test:work-page-frame', group: 'platform', kind: 'contract', ci: 'always', order: 60 },
+  { script: 'test:ui-controls', group: 'platform', kind: 'contract', ci: 'always', order: 6800 },
   { script: 'test:mbo-team-board', group: 'capability', kind: 'unit', ci: 'always', order: 61 },
   { script: 'test:mbo-gantt', group: 'capability', kind: 'unit', ci: 'always', order: 62 },
   { script: 'test:mbo-gantt-hierarchy', group: 'capability', kind: 'unit', ci: 'always', order: 645 },

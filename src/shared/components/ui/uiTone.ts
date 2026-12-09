@@ -1,0 +1,37 @@
+/**
+ * 의미 색 톤(src/index.css `@theme inline` 토큰)별 정적 클래스.
+ * Tailwind 스캔을 위해 클래스 문자열을 조합하지 않고 그대로 적는다.
+ */
+export type UiTone = 'brand' | 'neutral' | 'success' | 'warning' | 'danger' | 'info';
+
+export const UI_TONES: UiTone[] = ['brand', 'neutral', 'success', 'warning', 'danger', 'info'];
+
+/** 연한 배경(soft/tinted) 버튼 */
+export const SOFT_TONE_CLASSES: Record<UiTone, string> = {
+  brand: 'bg-brand-50 text-brand-700 hover:bg-brand-100 active:bg-brand-200 focus-visible:ring-brand-500',
+  neutral: 'bg-slate-100 text-slate-700 hover:bg-slate-200 active:bg-slate-300 focus-visible:ring-slate-400',
+  success: 'bg-success-50 text-success-700 hover:bg-success-100 active:bg-success-200 focus-visible:ring-success-500',
+  warning: 'bg-warning-50 text-warning-800 hover:bg-warning-100 active:bg-warning-200 focus-visible:ring-warning-500',
+  danger: 'bg-danger-50 text-danger-700 hover:bg-danger-100 active:bg-danger-200 focus-visible:ring-danger-500',
+  info: 'bg-info-50 text-info-700 hover:bg-info-100 active:bg-info-200 focus-visible:ring-info-500',
+};
+
+/** 색 테두리(outline) 버튼 — tone 미지정 outline 은 기존 slate outline 그대로 */
+export const OUTLINE_TONE_CLASSES: Record<UiTone, string> = {
+  brand: 'border border-brand-200 bg-white text-brand-700 hover:bg-brand-50 hover:border-brand-300 active:bg-brand-100 shadow-2xs focus-visible:ring-brand-500',
+  neutral: 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:border-slate-300 active:bg-slate-100 shadow-2xs focus-visible:ring-brand-500',
+  success: 'border border-success-200 bg-white text-success-700 hover:bg-success-50 hover:border-success-300 active:bg-success-100 shadow-2xs focus-visible:ring-success-500',
+  warning: 'border border-warning-200 bg-white text-warning-800 hover:bg-warning-50 hover:border-warning-300 active:bg-warning-100 shadow-2xs focus-visible:ring-warning-500',
+  danger: 'border border-danger-200 bg-white text-danger-700 hover:bg-danger-50 hover:border-danger-300 active:bg-danger-100 shadow-2xs focus-visible:ring-danger-500',
+  info: 'border border-info-200 bg-white text-info-700 hover:bg-info-50 hover:border-info-300 active:bg-info-100 shadow-2xs focus-visible:ring-info-500',
+};
+
+/** 선택된 토글/칩 */
+export const SELECTED_TONE_CLASSES: Record<UiTone, string> = {
+  brand: 'bg-brand-600 text-white shadow-xs',
+  neutral: 'bg-slate-900 text-white shadow-xs',
+  success: 'bg-success-600 text-white shadow-xs',
+  warning: 'bg-warning-500 text-white shadow-xs',
+  danger: 'bg-danger-600 text-white shadow-xs',
+  info: 'bg-info-600 text-white shadow-xs',
+};

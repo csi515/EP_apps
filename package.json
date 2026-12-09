@@ -190,6 +190,7 @@
     "test:ep-shell-surface": "tsx src/core/organizations/epAppsShellSurface.contract.test.ts",
     "test:login-desktop-surface": "tsx src/pages/auth/loginDesktopSurface.contract.test.ts",
     "test:work-page-frame": "tsx src/shared/components/ui/workPageFrame.contract.test.ts",
+    "test:ui-controls": "tsx src/shared/components/ui/uiControls.contract.test.ts",
     "test:plant-ops-surface-edge": "tsx src/app/presets/personalPlantOps.surface.edge.test.ts",
     "test:ep-surface-suite": "npm run test:org-bootstrap-edge && npm run test:org-blocked-edge && npm run test:app-portal-mode-edge && npm run test:role-labels-edge && npm run test:ep-shell-surface && npm run test:login-desktop-surface && npm run test:plant-ops-surface-edge && npm run test:org-context-resolve && npm run test:org-selection && npm run test:org-onboarding"
   },

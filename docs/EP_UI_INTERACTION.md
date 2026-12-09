@@ -31,13 +31,16 @@
 | 승인·재개 등 긍정 확정 | `Button` `success` + `isLoading` |
 | 조회·필터·모달 열기·부가 | `Button` `outline` (화이트 + slate 테두리) |
 | 취소 · 텍스트 보조 | `outline` \| `ghost` |
+| 행 안 보조 액션 (연한 색) | `Button` `soft` + `tone` (`brand`·`neutral`·`success`·`warning`·`danger`·`info`) |
+| 의미 색 테두리 (예: 반려·주의 보조) | `Button` `outline` + `tone` (tone 없는 outline 은 기본 slate) |
 | 삭제 · 반려 · 위험 확정 | `destructive` |
 | 상태 표시 (`마감됨` 등) | `Badge` — 클릭 가능 버튼과 구분. 상태용 rose/amber raw chip 금지 |
 | 페이지 헤더 | `PageHeader` (`WorkspacePageHeader` 별칭) — 좌 제목+설명 / 우 `actions` |
-| 아이콘만 | `size="icon-md"` (터치 44px) |
+| 아이콘만 | `IconButton` (`aria-label` 필수, `size` md 44px 기본 · sm 36px · xs 28px 표·툴바 밀집) |
 | 텍스트 입력 | `Input` + `FormField` |
-| select | native `<select className={FORM_CONTROL_CLASS}>` + `FormField` |
-| 탭 / 모드 | `SegmentedControl` \| `FilterTabs` (앱 구간은 `WorkAppShell` 사이드 메뉴) |
+| select | `Select` (스타일드 native select, `selectSize` sm/md/lg = Input 높이) + `FormField` |
+| 체크박스 · 라디오 | `Checkbox` \| `Radio` \| `RadioGroup` (`label`·`description`, 라벨 없으면 `aria-label`) |
+| 탭 / 모드 | `SegmentedControl` \| `FilterTabs` (고정 옵션) · `ToggleButton` + `ToggleGroup` (아이콘·개수 등 자유 내용, `selected` → aria-pressed / role=tab 이면 aria-selected) · 앱 구간은 `WorkAppShell` 사이드 메뉴 |
 | 검색 | `SearchField` |
 | 최초 로딩 | `PageListSkeleton` \| `Skeleton` |
 | refetch | `InlineBusy` |
@@ -51,9 +54,13 @@
 ```tsx
 import {
   Button,
+  Checkbox,
   FormField,
-  FORM_CONTROL_CLASS,
+  IconButton,
   Input,
+  Select,
+  ToggleButton,
+  ToggleGroup,
   ContentFadeIn,
   PageProgressBar,
 } from '@/shared/components/ui';
@@ -61,10 +68,17 @@ import {
 <Button variant="primary" isLoading={busy} type="submit">저장</Button>
 
 <FormField label="공개범위" htmlFor="vis">
-  <select id="vis" className={FORM_CONTROL_CLASS} value={v} onChange={...}>
+  <Select id="vis" value={v} onChange={...}>
     <option value="PRIVATE">비공개</option>
-  </select>
+  </Select>
 </FormField>
+
+<Checkbox label="로그인 유지" checked={keep} onChange={(e) => setKeep(e.target.checked)} />
+<IconButton aria-label="삭제" icon={<Trash2 className="w-4 h-4" />} size="sm" />
+<Button variant="soft" tone="danger" size="sm">파손</Button>
+<ToggleGroup role="tablist" aria-label="보기">
+  <ToggleButton role="tab" appearance="segment" selected={mode === 'table'} onClick={() => setMode('table')}>표</ToggleButton>
+</ToggleGroup>
 
 <PageProgressBar active={isFetching} />
 <ContentFadeIn motionKey={panel}>{children}</ContentFadeIn>
@@ -111,5 +125,5 @@ import {
 
 1. 신규 TSX: raw `<button>` / 스타일드 `<input>` 추가 금지.
 2. 기존 파일 수정 시: 닿는 컨트롤부터 프리미티브로 교체.
-3. Select 라이브러리 신규 도입 없음 — native + `FORM_CONTROL_CLASS`.
-4. **CI 가드**: `npm run check:ui-consistency`(CI quality 잡 / `check:all`)가 `src/shared/components/ui` 밖에서 raw `<button>`, 텍스트형 `<input>`, `fixed inset-0`, `alert`/`confirm`/`prompt`, `.tsx` 인라인 hex가 **파일별 기준치**(`scripts/ui-consistency-baseline.json`)보다 늘어나면 실패한다. 줄였다면 `npm run check:ui-consistency -- --update`로 기준치를 낮춘다.
+3. Select 라이브러리 신규 도입 없음 — native 기반 공용 `Select`.
+4. **CI 가드**: `npm run check:ui-consistency`(CI quality 잡 / `check:all`)가 `src/shared/components/ui` 밖에서 raw `<button>`, 텍스트형 `<input>`, `fixed inset-0`, `alert`/`confirm`/`prompt`, `.tsx` 인라인 hex, raw `<select>`, checkbox/radio `<input>`이 **파일별 기준치**(`scripts/ui-consistency-baseline.json`)보다 늘어나면 실패한다. 줄였다면 `npm run check:ui-consistency -- --update`로 기준치를 낮춘다.

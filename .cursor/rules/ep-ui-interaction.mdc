@@ -11,7 +11,7 @@ alwaysApply: false
 ## 필수
 
 - **데스크탑 우선**: ≥1024px 기본. 사이드 내비 + 테이블/멀티컬럼. 모바일 카드·BottomNav를 주 UI로 쓰지 않는다.
-- 신규/수정 UI는 `@/shared/components/ui` 우선 (`Button`, `Input`, `FormField`, `FORM_CONTROL_CLASS`, `SegmentedControl`, `FilterTabs`, `SearchField`, `Modal`, `ResponsiveTable`, `WorkPageFrame`, `PageHeader`, `Skeleton`/`PageListSkeleton`/`InlineBusy`, `EmptyState`, `ContentFadeIn`, `PageProgressBar`).
+- 신규/수정 UI는 `@/shared/components/ui` 우선 (`Button`(soft/outline + `tone`), `IconButton`, `ToggleButton`/`ToggleGroup`, `Input`, `Select`, `Checkbox`/`Radio`/`RadioGroup`, `FormField`, `FORM_CONTROL_CLASS`, `SegmentedControl`, `FilterTabs`, `SearchField`, `Modal`, `ResponsiveTable`, `WorkPageFrame`, `PageHeader`, `Skeleton`/`PageListSkeleton`/`InlineBusy`, `EmptyState`, `ContentFadeIn`, `PageProgressBar`).
 - 업무 거터는 `WORK_PAGE_*`만. raw `<button>` / 장식용 styled `<input>` / 커스텀 `fixed inset-0` / `@/components/common/ResponsiveTable` 신규 금지. 기존 파일은 수정하는 컨트롤부터 교체한다.
 - placeholder는 짧은 안내만. 예문·규칙은 `FormField` hint.
 - 모션은 문서 허용 표만. glow·펄스 CTA·행 stagger·커스텀 keyframes 금지. `prefers-reduced-motion` 존중.
@@ -23,7 +23,7 @@ alwaysApply: false
 - 승인·재개 → success · 취소 → outline/ghost · 삭제/반려 → destructive
 - 상태 표시 → `Badge` (버튼과 구분)
 - 페이지 헤더 → `PageHeader` / `WorkspacePageHeader`
-- select → `FORM_CONTROL_CLASS`
+- select → `Select` · checkbox/radio → `Checkbox`/`Radio`/`RadioGroup` · 아이콘만 → `IconButton`(aria-label 필수) · 탭/필터 토글 → `ToggleButton`
 - 목록 → `ResponsiveTable` (`@/shared/components/ui`)
 - 앱 구간 전환 → `WorkAppShell` 사이드 메뉴 (풀폭 가로 탭 금지)
 - 탭 전환 본문 → `ContentFadeIn`
