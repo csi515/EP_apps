@@ -57,13 +57,13 @@ assert.equal(
 
 assert.equal(
   canAccessCompanyApp('sop_risk', emptyStaff),
-  false,
-  'SOP is hiddenFromLauncher — denied even if openToAllMembers'
+  true,
+  'SOP openToAllMembers allows route access even when launcher-hidden'
 );
 assert.equal(
   canAccessCompanyApp('training', emptyStaff),
-  false,
-  'training is hiddenFromLauncher — denied even if openToAllMembers'
+  true,
+  'training openToAllMembers allows route access even when launcher-hidden'
 );
 
 assert.equal(
@@ -153,13 +153,13 @@ assert.equal(
 );
 assert.equal(
   canAccessCompanyApp('training', { role: 'staff', customRole: null, feature_permissions: {} }),
-  false,
-  'training is hiddenFromLauncher'
+  true,
+  'training is openToAllMembers (launcher-hidden still allows route access)'
 );
 assert.equal(
   canAccessCompanyApp('sop_risk', { role: 'staff', customRole: null, feature_permissions: {} }),
-  false,
-  'sop_risk is hiddenFromLauncher'
+  true,
+  'sop_risk is openToAllMembers (launcher-hidden still allows route access)'
 );
 assert.ok(
   !COMPANY_APP_USAGE_ASSIGNMENT_OPTIONS.some((o) => o.appId === 'training' || o.appId === 'sop_risk'),

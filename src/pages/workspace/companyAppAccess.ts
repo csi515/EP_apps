@@ -272,6 +272,7 @@ export function describeAppPermissionEffectiveState(
  * 사내 게시 앱 런처·라우트 진입 가능 여부.
  * - owner/director/admin/super_admin: 전 앱(숨김 앱 제외)
  * - org_admin·openToAllMembers(training/sop_risk): 조직 멤버면 허용
+ *   (런처 비표시여도 딥링크·게이트는 통과 — 서버 can_access_company_app 과 정합)
  * - 그 외: company_app:* 명시 부여, 또는 해당 앱 담당 직무 키
  * - 미설정·레거시 false 후 담당 직무가 없으면 진입 불가
  */
@@ -280,9 +281,9 @@ export function canAccessCompanyApp(
   input: CompanyAppAccessInput | null | undefined
 ): boolean {
   if (!input) return false;
-  if (isPublishedCompanyAppHiddenFromLauncher(appId)) return false;
   if (appId === 'org_admin') return true;
   if (isPublishedCompanyAppOpenToAllMembers(appId)) return true;
+  if (isPublishedCompanyAppHiddenFromLauncher(appId)) return false;
   if (isOmnipotentOrgRole(input.role)) return true;
 
   const primary = getMemberFeatureTriState(

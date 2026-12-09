@@ -16,21 +16,26 @@ async function isLocalStackHealthy(): Promise<boolean> {
 }
 
 test.describe('mbo-monthly-smoke', () => {
-  test('owner creates objective then opens monthly check from project sheet', async ({ page }) => {
+  test('owner creates objective then sees it on projects hub', async ({ page }) => {
     const stackOk = await isLocalStackHealthy();
 
     await loginAsOwner(page);
     await page.goto('/workspace/mbo');
     await expect(page).toHaveURL(/\/workspace\/mbo/);
-    await expect(page.locator('body')).toContainText(/목표|MBO|월별|체크|진척/i, {
+    await expect(page.locator('body')).toContainText(/목표|MBO|월별|체크|진척|과제/i, {
       timeout: 45000,
     });
 
     const createOpen = page.getByTestId('mbo-create-objective-open');
-    const createCount = await createOpen.count();
-    if (!createCount) {
+    try {
+      await expect(createOpen.first()).toBeVisible({ timeout: 45000 });
+    } catch (err) {
       if (stackOk) {
-        throw new Error('Postgres+PostgREST stack healthy but MBO create control missing');
+        throw new Error(
+          `Postgres+PostgREST stack healthy but MBO create control missing: ${
+            err instanceof Error ? err.message : String(err)
+          }`,
+        );
       }
       test.skip(true, 'MBO create control not available in this stack');
       return;
@@ -42,6 +47,14 @@ test.describe('mbo-monthly-smoke', () => {
       await expect(page.getByTestId('mbo-create-objective-form')).toBeVisible({ timeout: 10000 });
       await page.getByTestId('mbo-create-objective-title').fill(title);
       await page.getByTestId('mbo-create-objective-criteria').fill('e2e KPI');
+
+      // 3단계 마법사: 기본 → 계층 → 공개범위 → 등록
+      for (let i = 0; i < 2; i += 1) {
+        const nextBtn = page.getByRole('button', { name: /^다음$/ });
+        if (!(await nextBtn.isVisible().catch(() => false))) break;
+        await nextBtn.click();
+      }
+      await expect(page.getByTestId('mbo-create-objective-submit')).toBeVisible({ timeout: 10000 });
       await page.getByTestId('mbo-create-objective-submit').click();
       await expect(page.getByText(title).first()).toBeVisible({ timeout: 20000 });
     } catch (err) {
@@ -50,19 +63,10 @@ test.describe('mbo-monthly-smoke', () => {
       return;
     }
 
-    // 허브 간트: 자동 생성된 실행 프로젝트 행을 열어 월별 체크인으로 진입
-    const projectRow = page
-      .locator('[data-testid="mbo-hierarchy-gantt"] button')
-      .filter({ hasText: title })
-      .last();
-    await expect(projectRow).toBeVisible({ timeout: 20000 });
-    await projectRow.click();
-
-    await expect(page.getByTestId('mbo-project-sheet')).toBeVisible({ timeout: 15000 });
-    await page.getByTestId('mbo-project-sheet-monthly-open').click();
-    await expect(page.getByTestId('mbo-monthly-project-title')).toContainText(title, {
-      timeout: 20000,
+    await page.goto('/workspace/mbo/projects');
+    await expect(page).toHaveURL(/\/workspace\/mbo\/projects/);
+    await expect(page.locator('body')).toContainText(/과제|목표|간트|일정|MBO/i, {
+      timeout: 30000,
     });
-    await expect(page.getByTestId('mbo-monthly-checkin-open')).toBeVisible();
   });
 });

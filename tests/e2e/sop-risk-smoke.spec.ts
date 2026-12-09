@@ -47,7 +47,12 @@ test.describe('sop-risk-smoke', () => {
       await expect(page.getByTestId('sop-risk-create-dialog')).toBeVisible({ timeout: 10000 });
       await page.getByTestId('sop-risk-create-process-name').fill(processName);
       await page.getByTestId('sop-risk-create-submit').click();
-      await expect(page.getByText(processName).first()).toBeVisible({ timeout: 20000 });
+      // 문서 셀렉트 option 또는 목록 버튼에 공정명이 붙는다
+      await expect(
+        page
+          .locator(`option:has-text("${processName}"), button:has-text("${processName}")`)
+          .first(),
+      ).toBeAttached({ timeout: 20000 });
     } catch (err) {
       if (stackOk) throw err;
       test.skip(true, 'SOP create flow unavailable (UI or PostgREST)');
