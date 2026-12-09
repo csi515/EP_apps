@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { useWorkUi as useApp } from '@/shared/navigation/useWorkUi';
 import { Button } from '@/shared/components/ui/Button';
+import { SelectableCard } from '@/shared/components/ui/SelectableCard';
 import { Input } from '@/shared/components/ui/Input';
 import { getIndustryLabel } from '@/core/industry/types';
 import * as joinRequestService from '../services/joinRequestService';
@@ -191,11 +192,11 @@ export const TeacherJoinFlow: React.FC<TeacherJoinFlowProps> = ({ onBack }) => {
                           : 'border-slate-200 bg-white hover:border-slate-300'
                       }`}
                     >
-                      <button
+                      <SelectableCard
                         type="button"
                         onClick={() => setSelectedOrg(isSelected ? null : org.id)}
                         disabled={hasPendingRequest}
-                        className="w-full p-4 text-left flex items-center justify-between gap-3 min-h-[44px]"
+                        appearance="plain" selected={isSelected} padding="none" className="p-4 flex items-center justify-between gap-3 min-h-[44px]"
                       >
                         <div className="flex-1 min-w-0">
                           <p className="text-sm font-bold text-slate-900 truncate">{org.name}</p>
@@ -209,7 +210,7 @@ export const TeacherJoinFlow: React.FC<TeacherJoinFlowProps> = ({ onBack }) => {
                             신청중
                           </span>
                         )}
-                      </button>
+                      </SelectableCard>
 
                       {isSelected && !hasPendingRequest && (
                         <div className="px-4 pb-4 space-y-3">

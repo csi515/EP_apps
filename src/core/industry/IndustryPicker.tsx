@@ -12,6 +12,8 @@ import {
 } from './types';
 import { CATEGORY_ICONS, DEFAULT_INDUSTRY_ICON, INDUSTRY_ICONS } from './industryIcons';
 import { Button } from '@/shared/components/ui/Button';
+import { SelectableCard } from '@/shared/components/ui/SelectableCard';
+import { SelectableCardGroup } from '@/shared/components/ui/SelectableCard';
 
 interface IndustryPickerProps {
   value: IndustryType;
@@ -20,9 +22,6 @@ interface IndustryPickerProps {
   variant?: 'default' | 'compact';
 }
 
-const selectedBtn =
-  'border-indigo-500 bg-indigo-50 text-indigo-900';
-const idleBtn = 'border-slate-200 hover:border-slate-300';
 
 /**
  * Category → Industry 2단계 업종 선택.
@@ -90,23 +89,21 @@ export function IndustryPicker({ value, onChange, variant = 'default' }: Industr
             const Icon = CATEGORY_ICONS[opt.id];
             const selected = selectedCategory === opt.id;
             return (
-              <button
+              <SelectableCard
                 key={opt.id}
                 type="button"
                 onClick={() => {
                   setCategory(opt.id);
                   setStep('industry');
                 }}
-                className={`flex items-center gap-3 ${pad} rounded-xl border text-left min-h-[44px] transition-colors ${
-                  selected ? selectedBtn : idleBtn
-                }`}
+                selectionMode="radio" selected={selected} padding="none" className={`flex items-center gap-3 ${pad}`}
               >
                 <Icon className="w-5 h-5 shrink-0 text-slate-500" />
                 <div className="min-w-0">
                   <span className="text-sm font-bold block">{opt.label}</span>
                   <span className="text-[11px] text-slate-500 line-clamp-1">{opt.description}</span>
                 </div>
-              </button>
+              </SelectableCard>
             );
           })}
         </div>
@@ -137,20 +134,18 @@ export function IndustryPicker({ value, onChange, variant = 'default' }: Industr
           const Icon = INDUSTRY_ICONS[opt.id] ?? DEFAULT_INDUSTRY_ICON;
           const selected = value === opt.id;
           return (
-            <button
+            <SelectableCard
               key={opt.id}
               type="button"
               onClick={() => onChange(opt.id)}
-              className={`flex items-center gap-3 ${pad} rounded-xl border text-left min-h-[44px] transition-colors ${
-                selected ? selectedBtn : idleBtn
-              }`}
+              selectionMode="radio" selected={selected} padding="none" className={`flex items-center gap-3 ${pad}`}
             >
               <Icon className="w-5 h-5 shrink-0" />
               <div className="min-w-0">
                 <span className="text-sm font-bold block">{opt.label}</span>
                 <span className="text-[11px] text-slate-500 line-clamp-1">{opt.description}</span>
               </div>
-            </button>
+            </SelectableCard>
           );
         })}
       </div>

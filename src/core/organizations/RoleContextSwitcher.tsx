@@ -18,6 +18,7 @@ import { StorageService } from '@/services/storage';
 import { useStorageRefresh } from '@/hooks/useStorageRefresh';
 import { LOCATION_SCOPE_LABELS } from '@/core/locations/locationLabels';
 import { focusInitialElement, handleMenuKeydown } from '@/shared/components/ui/modalFocus';
+import { SelectableCard } from '@/shared/components/ui/SelectableCard';
 import {
   isManagerLikeRole,
   isStaffLikeRole,
@@ -140,7 +141,7 @@ export const RoleContextSwitcher: React.FC = () => {
 
   return (
     <div className="relative">
-      <button
+      <SelectableCard
         ref={triggerRef}
         type="button"
         onClick={() => (open ? closeMenu() : setOpen(true))}
@@ -148,7 +149,7 @@ export const RoleContextSwitcher: React.FC = () => {
         aria-haspopup="menu"
         aria-controls="role-context-menu"
         aria-label={`역할: ${currentRoleLabel || '선택'}`}
-        className="flex items-center gap-2 pl-2 pr-3 py-1.5 min-h-[44px] rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 transition-colors cursor-pointer text-left max-w-[180px] sm:max-w-none"
+        selectionMode="none" selected padding="none" fullWidth={false} className="flex items-center gap-2 pl-2 pr-3 py-1.5 max-w-[180px] sm:max-w-none"
       >
         <div className="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0">
           <Briefcase className="w-4 h-4" />
@@ -160,7 +161,7 @@ export const RoleContextSwitcher: React.FC = () => {
           </p>
         </div>
         <ChevronDown className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
-      </button>
+      </SelectableCard>
 
       {open && (
         <>

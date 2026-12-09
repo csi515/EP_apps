@@ -1,7 +1,9 @@
+import type { ModuleAccent } from '@/shared/components/ui/uiTone';
 import type { Dispatch, FC, FormEvent, SetStateAction } from 'react';
 import { Modal } from '@/shared/components';
 import { FormField, FORM_CONTROL_CLASS, SegmentedControl } from '@/shared/components/ui';
 import { Select } from '@/shared/components/ui/Select';
+import { SelectableCard } from '@/shared/components/ui/SelectableCard';
 import { Input } from '@/shared/components/ui/Input';
 import { Button } from '@/shared/components/ui/Button';
 import { FileText, Save, CheckCircle2 } from 'lucide-react';
@@ -29,6 +31,8 @@ interface NoticeFormModalProps {
   accent: IndustryAccent;
   activeClassName: string;
   softHoverClass: string;
+  /** 게시 버튼 모듈 액센트 */
+  accentTone?: ModuleAccent;
   templates: NoticeTemplate[];
   students: Student[];
   classes: ClassItem[];
@@ -48,7 +52,8 @@ export const NoticeFormModal: FC<NoticeFormModalProps> = ({
   labels,
   accent,
   activeClassName,
-  softHoverClass,
+  softHoverClass: _softHoverClass,
+  accentTone = 'slate',
   templates,
   students,
   classes,
@@ -85,17 +90,16 @@ export const NoticeFormModal: FC<NoticeFormModalProps> = ({
         <p className="text-xs font-semibold text-slate-700 mb-2">빠른 템플릿</p>
         <div className="grid grid-cols-2 gap-2">
           {templates.map((t) => (
-            <button
+            <SelectableCard
               key={t.id}
               type="button"
               onClick={() => onApplyTemplate(t.id)}
-              className={`text-left p-3 min-h-[44px] rounded-xl border border-slate-200 transition-colors ${softHoverClass}`}
             >
               <p className="text-xs font-bold text-slate-800 flex items-center gap-1">
                 <FileText className={`w-3.5 h-3.5 ${accent.icon}`} />
                 {t.label}
               </p>
-            </button>
+            </SelectableCard>
           ))}
         </div>
       </div>
@@ -191,13 +195,13 @@ export const NoticeFormModal: FC<NoticeFormModalProps> = ({
           <Save className="w-4 h-4" />
           임시저장
         </Button>
-        <button
+        <Button
           type="submit"
-          className={`inline-flex items-center gap-2 px-5 py-2.5 min-h-[44px] rounded-xl ${accent.btn} ${accent.btnHover} text-white text-xs font-bold`}
+          variant="solid" accent={accentTone}
         >
           <CheckCircle2 className="w-4 h-4" />
           포털에 게시
-        </button>
+        </Button>
       </div>
     </form>
   </Modal>

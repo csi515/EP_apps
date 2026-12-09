@@ -4,7 +4,7 @@ import { usePermissions } from '@/core/auth/usePermissions';
 import { useStaffGrants, useStaffScope, useStorageRefresh } from '@/hooks';
 import { StorageService } from '@/services/storage';
 import { useModuleLabels } from '@/core/labels';
-import { getIndustryAccent, usesClassBasedSchedule } from '@/core/industry/industryUi';
+import { getIndustryAccent, getIndustryAccentTone, usesClassBasedSchedule } from '@/core/industry/industryUi';
 import type { AppNotification } from '@/types';
 import { encodeNoticeTarget, parseNoticeTarget } from '../noticeTarget';
 import { getNoticeTargetModeLabel, noticeAccentClasses } from '../noticeUi';
@@ -20,6 +20,7 @@ export function useParentNoticeState() {
   const { industry } = usePermissions();
   const labels = useModuleLabels();
   const accent = getIndustryAccent(industry);
+  const accentTone = getIndustryAccentTone(industry);
   const tone = noticeAccentClasses(accent.icon);
   const classBased = usesClassBasedSchedule(industry);
   const { isStaff, scopeStudents, scopeClasses, getMyStudentIds } = useStaffScope();
@@ -264,6 +265,7 @@ export function useParentNoticeState() {
   return {
     labels,
     accent,
+    accentTone,
     tone,
     students,
     classes,

@@ -5,6 +5,7 @@ import {
   stopImpersonation,
   type ImpersonationState,
 } from '@/core/auth/impersonationCoordinator';
+import { Button } from '@/shared/components/ui/Button';
 
 export const ImpersonationFloatingBanner: React.FC = () => {
   const [state, setState] = useState<ImpersonationState>({
@@ -45,13 +46,13 @@ export const ImpersonationFloatingBanner: React.FC = () => {
         </span>
       </div>
 
-      <button
+      <Button
         onClick={handleReturn}
-        className="inline-flex items-center gap-1.5 px-3 py-1 bg-white text-slate-900 rounded-lg font-bold text-xs hover:bg-amber-50 active:scale-95 transition-all shadow-sm shrink-0"
+        variant="inverse" size="xs" className="shrink-0"
       >
         <ArrowLeft className="w-3.5 h-3.5" />
         관리자 콘솔로 복귀
-      </button>
+      </Button>
     </div>
   );
 };

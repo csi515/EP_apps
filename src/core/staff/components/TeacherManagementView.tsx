@@ -20,6 +20,7 @@ import { JoinRequestsPanel } from '@/core/organizations/components/JoinRequestsP
 import { PageHeader } from '@/shared/components';
 import { PageListSkeleton } from '@/shared/components/ui/Skeleton';
 import { Button } from '@/shared/components/ui/Button';
+import { ColorSwatch } from '@/shared/components/ui/ColorSwatch';
 import { IconButton } from '@/shared/components/ui/IconButton';
 import { Input } from '@/shared/components/ui/Input';
 import { Teacher } from '@/types';
@@ -565,15 +566,19 @@ export const TeacherManagementView: React.FC = () => {
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">대표 색상</label>
                 <div className="flex gap-2">
-                  {['#4f46e5', '#8b5cf6', '#ec4899', '#f59e0b', '#10b981', '#06b6d4'].map((c) => (
-                    <button
+                  {([
+                    ['#4f46e5', '인디고'],
+                    ['#8b5cf6', '보라'],
+                    ['#ec4899', '분홍'],
+                    ['#f59e0b', '주황'],
+                    ['#10b981', '초록'],
+                    ['#06b6d4', '청록'],
+                  ] as const).map(([c, colorName]) => (
+                    <ColorSwatch
                       type="button"
                       key={c}
                       onClick={() => setFormData({ ...formData, color: c })}
-                      className={`w-7 h-7 rounded-xl border-2 transition-transform cursor-pointer ${
-                        formData.color === c ? 'scale-110 border-slate-900' : 'border-transparent'
-                      }`}
-                      style={{ backgroundColor: c }}
+                      color={c} selected={formData.color === c} aria-label={colorName}
                     />
                   ))}
                 </div>

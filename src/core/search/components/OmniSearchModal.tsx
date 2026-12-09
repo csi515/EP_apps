@@ -26,6 +26,7 @@ import {
 } from '../services/coreRecentStore';
 import { Button } from '@/shared/components/ui/Button';
 import { IconButton } from '@/shared/components/ui/IconButton';
+import { SelectableCard } from '@/shared/components/ui/SelectableCard';
 
 export interface OmniSearchModalProps {
   isOpen?: boolean;
@@ -225,14 +226,10 @@ export const OmniSearchModal: React.FC<OmniSearchModalProps> = ({
                 {recentList.map((item, idx) => {
                   const isSelected = idx === selectedIndex;
                   return (
-                    <button
+                    <SelectableCard
                       key={item.id}
                       onClick={() => handleSelect(item)}
-                      className={`w-full text-left px-3.5 py-2.5 rounded-xl flex items-center justify-between transition-colors ${
-                        isSelected
-                          ? 'bg-indigo-50/80 border border-indigo-200'
-                          : 'hover:bg-slate-50 border border-transparent'
-                      }`}
+                      appearance="row" selectionMode="none" selected={isSelected} padding="none" className="flex items-center justify-between px-3.5 py-2.5"
                     >
                       <div className="space-y-0.5">
                         <div className="flex items-center gap-2">
@@ -242,7 +239,7 @@ export const OmniSearchModal: React.FC<OmniSearchModalProps> = ({
                         <div className="text-[11px] text-slate-500 pl-0.5">{item.subtitle}</div>
                       </div>
                       <ArrowRight className={`w-3.5 h-3.5 transition-transform ${isSelected ? 'text-indigo-600 translate-x-0.5' : 'text-slate-300'}`} />
-                    </button>
+                    </SelectableCard>
                   );
                 })}
               </div>
@@ -260,14 +257,10 @@ export const OmniSearchModal: React.FC<OmniSearchModalProps> = ({
               {results.map((item, idx) => {
                 const isSelected = idx === selectedIndex;
                 return (
-                  <button
+                  <SelectableCard
                     key={item.id}
                     onClick={() => handleSelect(item)}
-                    className={`w-full text-left px-3.5 py-2.5 rounded-xl flex items-center justify-between transition-colors ${
-                      isSelected
-                        ? 'bg-indigo-50/80 border border-indigo-200'
-                        : 'hover:bg-slate-50 border border-transparent'
-                    }`}
+                    appearance="row" selectionMode="none" selected={isSelected} padding="none" className="flex items-center justify-between px-3.5 py-2.5"
                   >
                     <div className="space-y-0.5">
                       <div className="flex items-center gap-2">
@@ -277,7 +270,7 @@ export const OmniSearchModal: React.FC<OmniSearchModalProps> = ({
                       <div className="text-[11px] text-slate-500 pl-0.5">{item.subtitle}</div>
                     </div>
                     <ArrowRight className={`w-3.5 h-3.5 transition-transform ${isSelected ? 'text-indigo-600 translate-x-0.5' : 'text-slate-300'}`} />
-                  </button>
+                  </SelectableCard>
                 );
               })}
             </div>

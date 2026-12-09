@@ -64,21 +64,12 @@
       "rawButton": 1,
       "inlineHex": 3
     },
-    "src/components/counter/CounterSearchPanel.tsx": {
-      "rawButton": 1
-    },
     "src/components/layout/Header.tsx": {
-      "rawButton": 1
-    },
-    "src/components/layout/ImpersonationFloatingBanner.tsx": {
       "rawButton": 1
     },
     "src/core/address/components/AddressSearchModal.tsx": {
       "rawButton": 2,
       "inlineHex": 4
-    },
-    "src/core/auth/components/AuthFormCard.tsx": {
-      "rawTextInput": 1
     },
     "src/core/auth/components/KakaoAuthButton.tsx": {
       "rawButton": 1,
@@ -88,60 +79,19 @@
       "rawButton": 1,
       "inlineHex": 3
     },
-    "src/core/dashboard/IndustryDashboardShell.tsx": {
-      "rawButton": 4
-    },
-    "src/core/industry/IndustryPicker.tsx": {
-      "rawButton": 2
-    },
     "src/core/locations/HeaderLocationControl.tsx": {
       "rawButton": 2,
       "fixedInset": 1
     },
-    "src/core/notices/components/NoticeFormModal.tsx": {
-      "rawButton": 2
-    },
-    "src/core/notices/components/NoticeList.tsx": {
-      "rawButton": 2
-    },
-    "src/core/notices/ParentNoticeView.tsx": {
-      "rawButton": 1
-    },
-    "src/core/organizations/components/OrganizationSettingsCards.tsx": {
-      "rawButton": 2
-    },
-    "src/core/organizations/components/SettingsHubView.tsx": {
-      "rawButton": 1
-    },
-    "src/core/organizations/components/TeacherJoinFlow.tsx": {
-      "rawButton": 1
-    },
-    "src/core/organizations/components/WorkplaceSettingsView.tsx": {
-      "rawButton": 2
-    },
-    "src/core/organizations/OrganizationSelector.tsx": {
-      "rawButton": 6
-    },
     "src/core/organizations/RoleContextSwitcher.tsx": {
-      "rawButton": 6,
+      "rawButton": 5,
       "fixedInset": 1
     },
-    "src/core/platform/GlobalNetworkStatusBar.tsx": {
-      "rawButton": 1
-    },
-    "src/core/public/PublicOrgLanding.tsx": {
-      "rawButton": 3
-    },
-    "src/core/schedules/components/ReservationInboxView.tsx": {
-      "rawButton": 3
-    },
     "src/core/search/components/OmniSearchModal.tsx": {
-      "rawButton": 2,
       "rawTextInput": 1,
       "fixedInset": 1
     },
     "src/core/staff/components/TeacherManagementView.tsx": {
-      "rawButton": 1,
       "inlineHex": 10
     },
     "src/pages/admin/components/ManualPaymentModal.tsx": {

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Input } from '@/shared/components/ui/Input';
 import { Button } from '@/shared/components/ui/Button';
+import { SelectableCard } from '@/shared/components/ui/SelectableCard';
 import { customerNameFilter } from '@/core/customers/chosungSearch';
 import { VirtualRows } from './VirtualRows';
 
@@ -43,9 +44,9 @@ export function CounterSearchPanel({ visitors, directory, onToggle }: Props) {
         items={matched}
         estimate={48}
         render={(person) => (
-          <button type="button" className="min-h-12 w-full text-left" onClick={() => onToggle(person.id)}>
+          <SelectableCard type="button" appearance="row" padding="none" className="px-2" onClick={() => onToggle(person.id)}>
             {person.name}
-          </button>
+          </SelectableCard>
         )}
       />
     </section>
