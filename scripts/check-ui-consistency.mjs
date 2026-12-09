@@ -7,6 +7,8 @@
  *   fixedInset     : fixed inset-0      → Modal / Drawer 사용
  *   nativeDialog   : alert/confirm/prompt → showToast / useConfirmDialog / Modal 사용
  *   inlineHex      : .tsx 안의 hex 색  → Tailwind 클래스 / 의미 토큰 사용
+ *   rawSelect      : <select>          → Select 사용
+ *   rawChoice      : checkbox/radio <input> → Checkbox / Radio / RadioGroup 사용
  *
  * 기준치: scripts/ui-consistency-baseline.json (현재 남은 부채의 파일별 개수).
  * 줄이는 것은 언제나 허용되며, 줄인 뒤 `--update`로 기준치를 낮춘다.
@@ -25,7 +27,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(here, '..');
 const baselinePath = path.join(here, 'ui-consistency-baseline.json');
 
-export const RULES = ['rawButton', 'rawTextInput', 'fixedInset', 'nativeDialog', 'inlineHex'];
+export const RULES = ['rawButton', 'rawTextInput', 'fixedInset', 'nativeDialog', 'inlineHex', 'rawSelect', 'rawChoice'];
 const EXEMPT_DIRS = ['src/shared/components/ui/'];
 const TEXT_INPUT_TYPES = new Set(['text', 'email', 'number', 'search', 'tel', 'password', 'url']);
 
@@ -83,6 +85,7 @@ export function countRaw(text, rel) {
 
   if (isTsx) {
     counts.rawButton = (src.match(/<button\b/g) || []).length;
+    counts.rawSelect = (src.match(/<select\b/g) || []).length;
 
     const inputRe = /<input\b/g;
     let m;
@@ -91,6 +94,7 @@ export function countRaw(text, rel) {
       const typeMatch = tag.match(/\btype=["']([a-z-]+)["']/);
       const dynamicType = /\btype=\{/.test(tag);
       if (dynamicType || !typeMatch || TEXT_INPUT_TYPES.has(typeMatch[1])) counts.rawTextInput += 1;
+      else if (typeMatch[1] === 'checkbox' || typeMatch[1] === 'radio') counts.rawChoice += 1;
     }
 
     const stringRe = /(["'`])((?:\\.|(?!\1)[^\\])*)\1/g;
@@ -165,6 +169,8 @@ function writeBaseline(files) {
       fixedInset: 'fixed inset-0 오버레이 대신 Modal / Drawer',
       nativeDialog: 'alert/confirm/prompt 대신 showToast / useConfirmDialog / Modal',
       inlineHex: 'hex 색 대신 Tailwind 클래스(의미 토큰 brand/success/warning/danger/info)',
+      rawSelect: '<select> 대신 @/shared/components/ui/Select',
+      rawChoice: 'checkbox/radio <input> 대신 Checkbox / Radio / RadioGroup',
     },
     files,
   };
@@ -197,6 +203,11 @@ function selfTest() {
   assert(c('className="bg-[#123456]"').inlineHex === 1, 'arbitrary hex');
   assert(c('<a href="#section">').inlineHex === 0, 'anchor not hex');
   assert(c("const s = '#dc2626';", 'src/x.ts').inlineHex === 0, '.ts files not counted for hex');
+  assert(c('<select value={v} onChange={(e) => s(e.target.value)}><option /></select>').rawSelect === 1, 'raw select');
+  assert(c('<Select value={v}><option /></Select>').rawSelect === 0, 'shared Select not counted');
+  assert(c('<input type="checkbox" checked={a} />').rawChoice === 1, 'raw checkbox');
+  assert(c('<input type="radio" name="x" />').rawChoice === 1, 'raw radio');
+  assert(c('<Checkbox label="x" /><input type="date" />').rawChoice === 0, 'shared Checkbox / date not counted');
 
   const { regressions, improvements } = compare(
     { 'a.tsx': { rawButton: 3 }, 'new.tsx': { fixedInset: 1 } },
