@@ -48,6 +48,7 @@ import {
 } from '../domain/inventoryLocalDemo';
 import { mapInventoryItemFromApi, mapStockLotFromApi } from '../domain/inventoryItemMapper';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
+import { Badge } from '@/shared/components/ui/Badge';
 
 const STORAGE_KEY_ITEMS = 'ep_inventory_items';
 const STORAGE_KEY_LOTS = 'ep_inventory_lots';
@@ -619,14 +620,14 @@ export const InventoryManagementView: React.FC<InventoryManagementViewProps> = (
                           <div className="flex items-center gap-1.5 flex-wrap">
                             <span>{it.name}</span>
                             {it.itemType === 'textbook' && (
-                              <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 font-semibold">
+                              <Badge variant="brand">
                                 {it.metadata?.level ? String(it.metadata.level) : '교재'}
-                              </span>
+                              </Badge>
                             )}
                             {it.itemType === 'consumable' && (
-                              <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-amber-50 text-amber-700 font-semibold">
+                              <Badge variant="warning">
                                 소모품
-                              </span>
+                              </Badge>
                             )}
                           </div>
                         </td>
@@ -847,19 +848,19 @@ export const InventoryManagementView: React.FC<InventoryManagementViewProps> = (
                       </td>
                       <td className="px-4 py-3">
                         {d.status === 'MATCH' && (
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">
+                          <Badge variant="neutral" pill>
                             일치
-                          </span>
+                          </Badge>
                         )}
                         {d.status === 'SHORTAGE' && (
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800">
+                          <Badge variant="danger" pill>
                             감모손실
-                          </span>
+                          </Badge>
                         )}
                         {d.status === 'SURPLUS' && (
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800">
+                          <Badge variant="info" pill>
                             재고잉여
-                          </span>
+                          </Badge>
                         )}
                       </td>
                     </tr>

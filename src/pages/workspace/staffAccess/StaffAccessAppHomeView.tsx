@@ -27,6 +27,7 @@ import type { PublishedCompanyAppId } from '@/pages/workspace/publishedCompanyAp
 import { memberDisplayName, memberInitial } from '@/pages/members/memberFeaturePermissionShared';
 import { computeStaffAccessFeatureKpis } from './staffAccessKpiEngine';
 import { ORG_ADMIN_MEMBERS } from './staffAccessNav';
+import { Badge } from '@/shared/components/ui/Badge';
 
 type MemberFilter = 'all' | 'without' | 'with';
 
@@ -332,12 +333,12 @@ export function StaffAccessAppHomeView({
       data-testid={mode === 'duties' ? 'staff-access-duties-home' : 'staff-access-admin-home'}
     >
       <div className="flex flex-wrap items-center gap-2">
-        <span className="rounded-lg bg-indigo-50 px-2.5 py-1.5 text-[11px] font-bold text-indigo-800">
+        <Badge variant="brand">
           {translate('ep.staffAccess.home.kpiGranted', { n: kpis.granted })}
-        </span>
-        <span className="rounded-lg bg-slate-100 px-2.5 py-1.5 text-[11px] font-bold text-slate-700">
+        </Badge>
+        <Badge variant="neutral">
           {translate('ep.staffAccess.home.kpiWithout', { n: kpis.without })}
-        </span>
+        </Badge>
         <div className="ml-auto">
           <Button
             variant="secondary"
@@ -532,9 +533,9 @@ export function StaffAccessAppHomeView({
                           {translate('ep.staffAccess.row.viaRoleDuty')}
                         </span>
                       ) : badge === 'omnipotent' ? (
-                        <span className="shrink-0 rounded-md bg-indigo-50 px-1.5 py-0.5 text-[10px] font-bold text-indigo-800">
+                        <Badge variant="brand" className="shrink-0">
                           {translate('ep.staffAccess.my.dutyOmnipotent')}
-                        </span>
+                        </Badge>
                       ) : null}
                     </Button>
                     <ToggleSwitch

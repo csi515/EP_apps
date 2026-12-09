@@ -4,6 +4,7 @@ import { readOpsRuntimeSettings } from '@/core/capabilities/opsRuntimeSettings';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { useTenantTerms } from '@/core/i18n';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
+import { InlineBusy } from '@/shared/components/ui/Skeleton';
 
 type SeatRoomRow = {
   id: string;
@@ -46,7 +47,7 @@ export const SeatRoomManagementView: React.FC<SeatRoomManagementViewProps> = ({
         <h1 className="text-xl font-bold text-slate-900 truncate">{resolvedTitle}</h1>
         <p className="text-sm text-slate-500">{resolvedSubtitle}</p>
       </header>
-      {loading ? <p className="text-sm text-slate-500">불러오는 중…</p> : null}
+      {loading ? <InlineBusy label="불러오는 중…" /> : null}
       {error ? <p className="text-sm text-rose-600">{error}</p> : null}
       <form
         className="flex flex-col gap-2 sm:flex-row"

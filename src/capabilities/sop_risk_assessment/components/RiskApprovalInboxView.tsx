@@ -19,6 +19,7 @@ import { Badge, Button, EmptyState, PageHeader } from '@/shared/components/ui';
 import { Pagination } from '@/shared/components/ui/Pagination';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 import { useClientPagination } from '@/shared/hooks/useClientPagination';
+import { InlineBusy } from '@/shared/components/ui/Skeleton';
 
 type Identity = { id?: string };
 
@@ -92,7 +93,7 @@ export const RiskApprovalInboxView: React.FC = () => {
         description="사업주·관리감독자가 검토/승인해야 할 작업표준·위험성평가 문서를 모았습니다."
       />
 
-      {loading ? <p className="text-sm text-slate-500">불러오는 중…</p> : null}
+      {loading ? <InlineBusy label="불러오는 중…" /> : null}
       {error ? <p className="text-sm text-rose-600">{error}</p> : null}
 
       {pending.length === 0 && !loading ? (

@@ -21,6 +21,8 @@ import { isCorporateChromePreset } from "@/app/industry/resolveModuleIndustry";
 import { StaffInviteQrModal } from "@/components/staff/StaffInviteQrModal";
 import { getZeroConfigRoleTemplates } from "@/core/authorization/roleMatrix";
 import { WorkPageFrame } from "@/shared/components/ui/WorkPageFrame";
+import { Badge } from '@/shared/components/ui/Badge';
+import { PageListSkeleton } from '@/shared/components/ui/Skeleton';
 
 export interface TenantRoleRecord {
   id: string;
@@ -394,7 +396,7 @@ export const RolesPage: React.FC = () => {
         </div>
 
         {isLoading ? (
-          <div className="p-16 text-center text-slate-400">직급 목록을 불러오는 중...</div>
+          <div className="p-6"><PageListSkeleton message="직급 목록을 불러오는 중..." /></div>
         ) : roles.length === 0 ? (
           <div className="p-16 text-center text-slate-500 space-y-4">
             <Users className="w-12 h-12 text-slate-300 mx-auto" />
@@ -448,9 +450,9 @@ export const RolesPage: React.FC = () => {
                       {perms.length === 0 ? (
                         <span className="text-xs text-slate-400">부여된 권한 없음</span>
                       ) : perms.includes("*") ? (
-                        <span className="px-2.5 py-0.5 rounded-md bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-semibold">
+                        <Badge variant="brand">
                           모든 권한 허용 (*)
-                        </span>
+                        </Badge>
                       ) : (
                         perms.map((p) => (
                           <span

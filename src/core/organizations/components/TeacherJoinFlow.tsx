@@ -13,6 +13,7 @@ import {
 import { useWorkUi as useApp } from '@/shared/navigation/useWorkUi';
 import { getIndustryLabel } from '@/core/industry/types';
 import * as joinRequestService from '../services/joinRequestService';
+import { PageListSkeleton } from '@/shared/components/ui/Skeleton';
 
 interface TeacherJoinFlowProps {
   onBack?: () => void;
@@ -85,9 +86,7 @@ export const TeacherJoinFlow: React.FC<TeacherJoinFlowProps> = ({ onBack }) => {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-12">
-        <Loader2 className="w-8 h-8 text-indigo-600 animate-spin" />
-      </div>
+      <PageListSkeleton rows={3} />
     );
   }
 

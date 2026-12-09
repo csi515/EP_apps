@@ -3,6 +3,7 @@ import { Loader2 } from 'lucide-react';
 import { useTranslate } from '@refinedev/core';
 import type { CompanyAppFeatureAssignmentOption } from '@/pages/workspace/companyAppAccess';
 import type { AppPermissionEffectiveState } from '@/pages/workspace/companyAppAccess';
+import { Badge } from '@/shared/components/ui/Badge';
 
 export function memberDisplayName(
   member: { name?: string; email?: string; user_id: string },
@@ -123,9 +124,9 @@ export function FeaturePermissionSection({
           <h4 className="text-xs font-bold uppercase tracking-wide text-slate-500">{title}</h4>
           <p className="mt-0.5 text-[11px] text-slate-500">{hint}</p>
         </div>
-        <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600">
+        <Badge variant="neutral" pill>
           {countLabel}
-        </span>
+        </Badge>
       </div>
       <div className="space-y-2">{children}</div>
     </section>

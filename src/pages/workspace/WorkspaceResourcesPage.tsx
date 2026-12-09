@@ -17,6 +17,7 @@ import { Badge, Button, Card, EmptyState, PageHeader } from '@/shared/components
 import { Input } from '@/shared/components/ui/Input';
 import { FORM_CONTROL_CLASS, FormField } from '@/shared/components/ui/FormField';
 import { useWorkspaceMemberScope } from './useWorkspaceMemberScope';
+import { InlineBusy } from '@/shared/components/ui/Skeleton';
 
 type ResourceTypeRow = {
   id: string;
@@ -478,7 +479,7 @@ const ResourcesView: React.FC<ResourcesViewProps> = ({ tab }) => {
             </p>
           ) : null}
 
-          {loadingInstances ? <p className="text-sm text-slate-500">불러오는 중…</p> : null}
+          {loadingInstances ? <InlineBusy label="불러오는 중…" /> : null}
           <ul className="divide-y rounded-2xl border border-slate-200 bg-white">
             {instances.map((row) => (
               <li key={row.id} className="p-4">

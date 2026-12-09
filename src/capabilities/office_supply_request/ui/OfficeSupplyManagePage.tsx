@@ -23,6 +23,7 @@ import { Button } from '@/shared/components/ui/Button';
 import { FormField } from '@/shared/components/ui/FormField';
 import { Input } from '@/shared/components/ui/Input';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
+import { InlineBusy } from '@/shared/components/ui/Skeleton';
 
 function toLocalDatetimeValue(iso: string): string {
   const d = new Date(iso);
@@ -237,7 +238,7 @@ const ManageInner: React.FC = () => {
       <section className="space-y-3">
         <h2 className="text-sm font-semibold text-slate-800">캠페인 목록</h2>
         {loading ? (
-          <p className="text-sm text-slate-500">불러오는 중…</p>
+          <InlineBusy label="불러오는 중…" />
         ) : campaigns.length === 0 ? (
           <p className="text-sm text-slate-500">아직 캠페인이 없습니다.</p>
         ) : (
@@ -314,7 +315,7 @@ const ManageInner: React.FC = () => {
           </Button>
         </div>
         {aggLoading ? (
-          <p className="text-sm text-slate-500">취합 불러오는 중…</p>
+          <InlineBusy label="취합 불러오는 중…" />
         ) : !selectedId ? (
           <p className="text-sm text-slate-500">캠페인을 선택하세요.</p>
         ) : !aggregate || aggregate.byDepartment.length === 0 ? (

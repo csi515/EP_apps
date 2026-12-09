@@ -16,6 +16,7 @@ import {
   Mail,
   MessageSquare,
 } from 'lucide-react';
+import { PageListSkeleton } from '@/shared/components/ui/Skeleton';
 
 export const JoinRequestsPanel: React.FC = () => {
   const { showToast, openConfirmDialog } = useApp();
@@ -86,11 +87,7 @@ export const JoinRequestsPanel: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="bg-white rounded-2xl border border-slate-200 p-6">
-        <div className="flex items-center justify-center">
-          <Loader2 className="w-6 h-6 text-indigo-600 animate-spin" />
-        </div>
-      </div>
+      <PageListSkeleton rows={2} />
     );
   }
 

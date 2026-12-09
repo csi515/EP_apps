@@ -28,6 +28,8 @@ import {
 import { MealSurveyManageGate } from './MealSurveyAccessGate';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 import { MealSurveyMonthCalendar } from './MealSurveyMonthCalendar';
+import { Badge } from '@/shared/components/ui/Badge';
+import { InlineBusy } from '@/shared/components/ui/Skeleton';
 
 function overviewToSettings(
   overview: MealSurveyOverview | null,
@@ -164,7 +166,7 @@ const MealSurveyManageInner: React.FC = () => {
       </div>
 
       {loading && !overview ? (
-        <p className="text-sm text-slate-500">불러오는 중…</p>
+        <InlineBusy label="불러오는 중…" />
       ) : (
         <>
           <MealSurveyMonthCalendar
@@ -191,9 +193,9 @@ const MealSurveyManageInner: React.FC = () => {
                 {selectedDate} ({WEEKDAY_LABELS[selectedWeekday]})
               </h2>
               {selectedClosed ? (
-                <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs text-slate-600">
+                <Badge variant="neutral" pill>
                   휴무
-                </span>
+                </Badge>
               ) : null}
             </div>
             {selectedClosed ? (

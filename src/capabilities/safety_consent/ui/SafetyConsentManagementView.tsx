@@ -26,6 +26,7 @@ import {
 } from '../domain/safetyConsentEngine';
 import { SAFETY_CONSENT_DEFAULT_TEMPLATES } from './safetyConsentTemplates';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
+import { Badge } from '@/shared/components/ui/Badge';
 
 export const SafetyConsentManagementView: React.FC = () => {
   const { currentOrganization } = useOrganization();
@@ -168,9 +169,9 @@ export const SafetyConsentManagementView: React.FC = () => {
                     <td className="px-5 py-4 font-bold text-slate-800">{r.signerName}</td>
                     <td className="px-5 py-4 text-slate-600 font-mono">{r.signerPhone}</td>
                     <td className="px-5 py-4">
-                      <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 text-[11px] font-semibold">
+                      <Badge variant="warning">
                         {r.templateId} (v{r.templateVersion})
-                      </span>
+                      </Badge>
                     </td>
                     <td className="px-5 py-4 font-mono text-[11px] text-slate-500 max-w-[140px] truncate">
                       {r.signatureProofHash}

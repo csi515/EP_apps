@@ -24,6 +24,7 @@ import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 import { Modal } from '@/shared/components/ui/Modal';
 import { Button } from '@/shared/components/ui/Button';
 import { ContentFadeIn } from '@/shared/components/ui/ContentFadeIn';
+import { Badge } from '@/shared/components/ui/Badge';
 
 export interface CompanyAppTile {
   id: string;
@@ -421,9 +422,9 @@ export const CompanyAppLauncherDashboard: React.FC<{
               className="rounded-2xl border border-slate-200 bg-slate-50/60 p-3.5 transition-colors hover:bg-slate-100"
             >
               <div className="flex items-start justify-between gap-2">
-                <span className="inline-block rounded-md bg-indigo-100 px-2 py-0.5 text-[11px] font-bold text-indigo-700">
+                <Badge variant="brand">
                   {item.domainLabel}
-                </span>
+                </Badge>
                 <span className="text-[11px] text-slate-400">{item.timeAgo}</span>
               </div>
               <p className="mt-1.5 text-sm font-semibold text-slate-900">{item.title}</p>

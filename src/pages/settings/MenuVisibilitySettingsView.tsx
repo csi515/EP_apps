@@ -18,6 +18,8 @@ import {
   toggleCapabilityVisibility,
 } from './menuVisibilityEngine';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
+import { Badge } from '@/shared/components/ui/Badge';
+import { EmptyState } from '@/shared/components/ui/EmptyState';
 
 export const MenuVisibilitySettingsView: React.FC = () => {
   const { currentOrganization, hiddenCapabilities, updateHiddenCapabilities } = useOrganization();
@@ -128,9 +130,9 @@ export const MenuVisibilitySettingsView: React.FC = () => {
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700">
+              <Badge variant="brand" pill>
                 현재 적용 업종
-              </span>
+              </Badge>
               <h2 className="text-base font-bold text-slate-900">{presetName}</h2>
             </div>
             <p className="text-sm text-slate-600 mt-1">
@@ -158,9 +160,9 @@ export const MenuVisibilitySettingsView: React.FC = () => {
         <div className="flex items-center gap-2 mb-4">
           <ShieldCheck className="w-5 h-5 text-emerald-600" />
           <h3 className="text-base font-bold text-slate-900">핵심 필수 기능 (항상 표시)</h3>
-          <span className="text-xs font-medium px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200">
+          <Badge variant="success">
             시스템 보호
-          </span>
+          </Badge>
         </div>
         <p className="text-xs text-slate-500 mb-5">
           해당 업종 운영의 뼈대가 되는 필수 기능으로, 시스템 안정성을 위해 항상 사이드바에 표시됩니다.
@@ -216,9 +218,7 @@ export const MenuVisibilitySettingsView: React.FC = () => {
         </p>
 
         {optionalItems.length === 0 ? (
-          <div className="p-8 text-center text-slate-400 text-sm bg-slate-50 rounded-xl">
-            해당 업종 프리셋에는 추가 선택 메뉴가 없습니다.
-          </div>
+          <EmptyState title="해당 업종 프리셋에는 추가 선택 메뉴가 없습니다." />
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {optionalItems.map((item) => (

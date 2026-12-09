@@ -38,6 +38,7 @@ import {
   isTaskPipelineServerDataPathActive,
   shouldTrustTaskPipelineServerOrders,
 } from '../domain/taskPipelineLocalPersistence';
+import { EmptyState } from '@/shared/components/ui/EmptyState';
 
 const STORAGE_KEY_PIPELINES = 'moa_task_pipeline_orders';
 
@@ -360,9 +361,7 @@ export const TaskPipelineKanbanView: React.FC<TaskPipelineKanbanViewProps> = ({
       </div>
 
       {!ordersLoading && orders.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-4 py-6 text-center text-sm text-slate-600">
-          등록된 작업이 없습니다. 「새 작업 등록」으로 첫 공정 주문을 추가하세요.
-        </div>
+        <EmptyState title="등록된 작업이 없습니다." description="「새 작업 등록」으로 첫 공정 주문을 추가하세요." />
       ) : null}
 
       {/* 뷰 모드 분기 (칸반 vs 간트 타임라인) */}
