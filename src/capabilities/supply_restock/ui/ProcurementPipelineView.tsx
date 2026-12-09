@@ -243,14 +243,14 @@ export const ProcurementPipelineView: React.FC = () => {
             </Button>
           )}
 
-          <button
+          <Button
             type="button"
             onClick={() => setIsPrModalOpen(true)}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-slate-900 hover:bg-black rounded-xl shadow-xs transition"
+            variant="solid" tone="neutral" size="sm"
           >
             <Plus className="w-4 h-4 text-amber-400" />
             신규 구매 요청(PR) 기안
-          </button>
+          </Button>
         </div>
       </Card>
 

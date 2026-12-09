@@ -143,9 +143,8 @@ export const MboReviseGoalModal: React.FC<Props> = ({
     >
       <div className="space-y-3">
         <FormField label={MBO_COPY.reviseTargetLabel} htmlFor="mbo-revise-target">
-          <input
+          <Input
             id="mbo-revise-target"
-            className={FORM_CONTROL_CLASS}
             type="text"
             value={targetValue}
             onChange={(event) => setTargetValue(event.target.value)}

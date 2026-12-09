@@ -41,7 +41,7 @@ export function MboPlanActualMatrixCell({
   if (outOfRange) {
     return (
       <td
-        className={`border border-slate-100 bg-[repeating-linear-gradient(-45deg,#f8fafc,#f8fafc_4px,#f1f5f9_4px,#f1f5f9_8px)] p-0 ${tdClassName}`}
+        className={`border border-slate-100 bg-[repeating-linear-gradient(-45deg,var(--color-slate-50),var(--color-slate-50)_4px,var(--color-slate-100)_4px,var(--color-slate-100)_8px)] p-0 ${tdClassName}`}
         title={MBO_COPY.matrixOutOfRange}
         aria-label={MBO_COPY.matrixOutOfRange}
       >

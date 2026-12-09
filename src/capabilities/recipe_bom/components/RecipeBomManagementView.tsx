@@ -34,6 +34,7 @@ import {
 } from '../domain/recipeBomEngine';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 import { Button } from '@/shared/components/ui/Button';
+import { Input } from '@/shared/components/ui/Input';
 import { PageHeader } from '@/shared/components/ui/PageHeader';
 
 const DEFAULT_RECIPES: RecipeItem[] = [
@@ -323,13 +324,12 @@ export const RecipeBomManagementView: React.FC = () => {
         {/* 좌측: 메뉴 목록 */}
         <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3">
           <div className="relative">
-            <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" />
-            <input
+            <Input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="메뉴명 검색..."
-              className="w-full pl-9 pr-3 py-1.5 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              inputSize="sm" leftIcon={<Search className="w-4 h-4" />}
             />
           </div>
 
@@ -470,13 +470,13 @@ export const RecipeBomManagementView: React.FC = () => {
                   />
                   <span className="text-[11px] text-amber-700">%</span>
                   {Object.keys(updatedPrices).length > 0 && (
-                    <button
+                    <Button
                       type="button"
                       onClick={handleResetPrices}
-                      className="ml-2 text-[10px] text-amber-800 underline hover:text-amber-950"
+                      variant="link" tone="warning" size="inline" className="ml-2 text-[10px] underline"
                     >
                       단가 초기화
-                    </button>
+                    </Button>
                   )}
                 </div>
               </div>
@@ -531,13 +531,13 @@ export const RecipeBomManagementView: React.FC = () => {
                 <div className="flex items-center gap-3">
                   <div className="flex items-center gap-1.5">
                     <span className="text-xs text-slate-500">주문량:</span>
-                    <input
+                    <Input
                       type="number"
                       min={1}
                       max={500}
                       value={simulatedQuantity}
                       onChange={(e) => setSimulatedQuantity(Number(e.target.value) || 1)}
-                      className="w-16 px-2 py-1 text-xs border rounded bg-white font-bold text-center"
+                      inputSize="xs" fullWidth={false} wrapperClassName="w-16" className="font-bold text-center"
                     />
                     <span className="text-xs text-slate-500">잔</span>
                   </div>

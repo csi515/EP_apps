@@ -2,7 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { AlertTriangle, ArrowLeft, CheckCircle2, Send } from 'lucide-react';
 import { Button } from '@/shared/components/ui/Button';
 import { Modal } from '@/shared/components/ui/Modal';
-import { FormField, FORM_CONTROL_CLASS } from '@/shared/components/ui/FormField';
+import { FormField } from '@/shared/components/ui/FormField';
+import { Select } from '@/shared/components/ui/Select';
 import { Input } from '@/shared/components/ui/Input';
 import type { MboStatus } from '../domain/mboEngine';
 import type { MboVisibilityType } from '../domain/mboVisibilityEngine';
@@ -156,8 +157,9 @@ export const MboObjectiveDetailModal: React.FC<MboObjectiveDetailModalProps> = (
             </p>
             <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
               {onChangeVisibility ? (
-                <select
-                  className={`${FORM_CONTROL_CLASS} min-h-11 w-full text-[11px] font-semibold sm:max-w-[11rem] sm:flex-none`}
+                <Select
+                  wrapperClassName="sm:max-w-[11rem] sm:flex-none"
+                  className="text-[11px] font-semibold"
                   value={objective.visibilityType || 'PRIVATE'}
                   aria-label="공개범위"
                   onChange={(e) =>
@@ -167,7 +169,7 @@ export const MboObjectiveDetailModal: React.FC<MboObjectiveDetailModalProps> = (
                   <option value="PRIVATE">비공개</option>
                   <option value="PUBLIC">전체 공개</option>
                   <option value="PARTIAL">선택 공개</option>
-                </select>
+                </Select>
               ) : null}
               <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
                 {lockView.isStrictLocked && onRequestGoalChange ? (

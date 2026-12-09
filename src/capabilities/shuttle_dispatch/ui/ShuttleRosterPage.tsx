@@ -150,13 +150,13 @@ export const ShuttleRosterPage: React.FC = () => {
                 >
                   명단 CSV 다운로드
                 </Button>
-                <button
+                <Button
                   type="button"
-                  className="min-h-11 rounded-xl bg-slate-900 px-4 text-sm font-bold text-white"
+                  variant="solid" tone="neutral" size="md"
                   onClick={() => window.print()}
                 >
                   기사용 명부 인쇄
-                </button>
+                </Button>
               </div>
             }
           />

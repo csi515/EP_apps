@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { Modal } from '@/shared/components';
 import { Checkbox } from '@/shared/components/ui/Checkbox';
+import { Input } from '@/shared/components/ui/Input';
 import { Button } from '@/shared/components/ui/Button';
 import {
   type InventoryItem,
@@ -304,14 +305,14 @@ export const InventoryScannerModal: React.FC<InventoryScannerModalProps> = ({
         {/* 상단 툴바: 사운드 및 모드 설정 */}
         <div className="flex items-center justify-between text-xs text-slate-600 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
           <div className="flex items-center gap-2">
-            <button
+            <Button
               type="button"
               onClick={() => setSoundEnabled(!soundEnabled)}
-              className="p-1.5 rounded-lg hover:bg-slate-200 text-slate-700 flex items-center gap-1 font-bold"
+              variant="ghost" size="md"
             >
               {soundEnabled ? <Volume2 className="w-4 h-4 text-teal-600" /> : <VolumeX className="w-4 h-4 text-slate-400" />}
               <span>{soundEnabled ? '비프음 ON' : '무음'}</span>
-            </button>
+            </Button>
           </div>
 
           <label className="inline-flex items-center gap-1.5 cursor-pointer font-bold">
@@ -450,21 +451,20 @@ export const InventoryScannerModal: React.FC<InventoryScannerModalProps> = ({
         {/* 수동 바코드/SKU 입력 폼 (PC 및 키보드 바코드건 호환) */}
         <form onSubmit={handleManualSubmit} className="pt-2 flex items-center gap-2">
           <div className="relative flex-1">
-            <input
+            <Input
               type="text"
               placeholder="바코드 또는 SKU 직접 입력 (Enter)"
               value={manualCode}
               onChange={(e) => setManualCode(e.target.value)}
-              className="w-full pl-9 pr-3 py-2 text-xs border border-slate-300 rounded-xl bg-white min-h-[44px]"
+              leftIcon={<Keyboard className="w-4 h-4" />}
             />
-            <Keyboard className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
           </div>
-          <button
+          <Button
             type="submit"
-            className="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold rounded-xl min-h-[44px] cursor-pointer"
+            variant="solid" tone="neutral" size="md"
           >
             검색
-          </button>
+          </Button>
         </form>
       </div>
     </Modal>

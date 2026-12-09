@@ -7,6 +7,7 @@ import { ScheduleService } from '@/core/services/scheduleService';
 import type { ServiceOffering } from '@/core/types/schedule';
 import { EmptyState, Modal, PageHeader } from '@/shared/components';
 import { Input } from '@/shared/components/ui/Input';
+import { IconButton } from '@/shared/components/ui/IconButton';
 import { Select } from '@/shared/components/ui/Select';
 import { formatCurrency } from '@/utils/formatters';
 import { Calendar, Dumbbell, Sparkles, Trash2 } from 'lucide-react';
@@ -128,7 +129,7 @@ export const ServiceManagementView: React.FC = () => {
                 </div>
                 <div className="flex gap-1">
                   <button onClick={() => openEdit(o)} className="text-xs font-bold text-teal-600 px-2 py-1">수정</button>
-                  <button onClick={() => handleDelete(o)} className="p-1.5 text-slate-400 hover:text-rose-600"><Trash2 className="w-4 h-4" /></button>
+                  <IconButton aria-label="삭제" onClick={() => handleDelete(o)} variant="ghost" tone="danger" size="xs" icon={<Trash2 className="w-4 h-4" />} />
                 </div>
               </div>
             </div>

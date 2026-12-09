@@ -264,13 +264,12 @@ export const RentalEquipmentManagementView: React.FC = () => {
       {/* 필터 및 검색 바 */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-white p-3.5 rounded-2xl border border-slate-200 shadow-xs">
         <div className="relative flex-1 max-w-sm w-full">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-          <input
+          <Input
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="비품명, 관리번호(바코드), 대여자 검색"
-            className="w-full pl-9 pr-4 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+            inputSize="sm" leftIcon={<Search className="w-4 h-4" />}
           />
         </div>
 
@@ -392,9 +391,9 @@ const RentActionModal: React.FC<{
         </div>
 
         <div className="flex justify-end gap-2 pt-2">
-          <button type="button" onClick={onClose} className="px-3 py-2 text-xs font-semibold text-slate-500">
+          <Button type="button" onClick={onClose} variant="ghost" size="sm">
             취소
-          </button>
+          </Button>
           <button
             type="button"
             onClick={() => {
@@ -497,9 +496,9 @@ const NewEquipmentModal: React.FC<{
             />
           </div>
           <div className="flex justify-end gap-2 pt-2">
-            <button type="button" onClick={onClose} className="px-3 py-2 text-xs font-semibold text-slate-500">
+            <Button type="button" onClick={onClose} variant="ghost" size="sm">
               취소
-            </button>
+            </Button>
             <button type="submit" className="px-4 py-2 bg-cyan-600 text-white font-bold rounded-xl text-xs hover:bg-cyan-700">
               비품 등록
             </button>

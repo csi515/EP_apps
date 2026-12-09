@@ -5,6 +5,8 @@ import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { useTenantTerms } from '@/core/i18n';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 import { InlineBusy } from '@/shared/components/ui/Skeleton';
+import { Button } from '@/shared/components/ui/Button';
+import { Input } from '@/shared/components/ui/Input';
 import { PageHeader } from '@/shared/components/ui/PageHeader';
 
 type SeatRoomRow = {
@@ -65,23 +67,23 @@ export const SeatRoomManagementView: React.FC<SeatRoomManagementViewProps> = ({
           });
         }}
       >
-        <input
-          className="min-h-11 min-w-[200px] flex-1 rounded-lg border px-3 text-sm"
+        <Input
+          wrapperClassName="min-w-[200px] flex-1"
           placeholder={`${resolvedRoomLabel} 이름`}
           value={name}
           onChange={(event) => setName(event.target.value)}
         />
-        <input
-          className="min-h-11 w-24 rounded-lg border px-3 text-sm"
+        <Input
+          fullWidth={false} wrapperClassName="w-24"
           type="number"
           min={1}
           value={capacity}
           onChange={(event) => setCapacity(event.target.value)}
           aria-label="정원"
         />
-        <button type="submit" className="min-h-11 min-w-[70px] rounded-lg bg-slate-900 px-4 text-sm text-white">
+        <Button type="submit" variant="solid" tone="neutral" size="md">
           추가
-        </button>
+        </Button>
       </form>
       <ul className="space-y-2">
         {rows.map((row) => (

@@ -4,6 +4,7 @@ import { X } from 'lucide-react';
 import { Button } from '@/shared/components/ui/Button';
 import { FORM_CONTROL_CLASS, FormField } from '@/shared/components/ui/FormField';
 import { Select } from '@/shared/components/ui/Select';
+import { Input } from '@/shared/components/ui/Input';
 import { IconButton } from '@/shared/components/ui/IconButton';
 import { Modal } from '@/shared/components/ui/Modal';
 import { OrgTreeMemberPickerModal } from '@/shared/components/org/OrgTreeMemberPickerModal';
@@ -213,8 +214,7 @@ export const TrainingSessionFormModal: React.FC<Props> = ({
           <p className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-800">{formError}</p>
         ) : null}
         <FormField label={TRAINING_COPY.sessionTitleLabel}>
-          <input
-            className={FORM_CONTROL_CLASS}
+          <Input
             value={title}
             onChange={(e) => {
               markDirty();
@@ -252,8 +252,7 @@ export const TrainingSessionFormModal: React.FC<Props> = ({
             </Select>
           </FormField>
           <FormField label={TRAINING_COPY.sessionInstructorNameLabel}>
-            <input
-              className={FORM_CONTROL_CLASS}
+            <Input
               value={instructorName}
               onChange={(e) => {
                 markDirty();
@@ -263,8 +262,7 @@ export const TrainingSessionFormModal: React.FC<Props> = ({
           </FormField>
         </div>
         <FormField label={TRAINING_COPY.sessionLocationLabel}>
-          <input
-            className={FORM_CONTROL_CLASS}
+          <Input
             value={location}
             onChange={(e) => {
               markDirty();
