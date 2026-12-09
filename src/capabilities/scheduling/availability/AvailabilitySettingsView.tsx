@@ -377,7 +377,7 @@ export const AvailabilitySettingsView: FC<AvailabilitySettingsViewProps> = ({
                         )}
                       </div>
                     ))}
-                    <button
+                    <Button
                       type="button"
                       onClick={() =>
                         updateDay(day, {
@@ -387,11 +387,11 @@ export const AvailabilitySettingsView: FC<AvailabilitySettingsViewProps> = ({
                           ],
                         })
                       }
-                      className="text-xs font-bold text-indigo-600 inline-flex items-center gap-1 min-h-[36px]"
+                      variant="link" tone="brand" size="inline" className="text-xs min-h-[36px]"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       시간 추가
-                    </button>
+                    </Button>
                   </div>
                 )}
               </div>
@@ -507,7 +507,7 @@ export const AvailabilitySettingsView: FC<AvailabilitySettingsViewProps> = ({
                 )}
               </div>
             ))}
-            <button
+            <Button
               type="button"
               onClick={() =>
                 setOverrideWindows((prev) => [
@@ -515,11 +515,11 @@ export const AvailabilitySettingsView: FC<AvailabilitySettingsViewProps> = ({
                   { start_time: '09:00', end_time: '12:00' },
                 ])
               }
-              className="text-xs font-bold text-indigo-600 inline-flex items-center gap-1 min-h-[36px]"
+              variant="link" tone="brand" size="inline" className="text-xs min-h-[36px]"
             >
               <Plus className="w-3.5 h-3.5" />
               시간 추가
-            </button>
+            </Button>
           </div>
         )}
 

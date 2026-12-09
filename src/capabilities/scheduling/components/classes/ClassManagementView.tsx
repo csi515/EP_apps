@@ -213,13 +213,13 @@ export const ClassManagementView: React.FC = () => {
         title={labels.service.management}
         description={`등록된 ${serviceLabel} ${classes.length}개 · 요일·시간에 맞춰 오늘 일정에 자동 표시됩니다`}
         actions={
-          <button
+          <Button
             onClick={handleOpenCreate}
-            className="px-4 py-2.5 min-h-[44px] bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold rounded-xl transition-all shadow-md flex items-center gap-2 cursor-pointer"
+            variant="primary" size="md" className="sm:text-sm"
           >
             <Plus className="w-4 h-4" />
             {serviceLabel} 추가
-          </button>
+          </Button>
         }
       />
 
@@ -231,13 +231,13 @@ export const ClassManagementView: React.FC = () => {
           <p className="text-sm text-slate-500 mb-4">
             예: 월·수 16:00 — 학생을 배정하면 해당 요일에 오늘 일정에 나타납니다
           </p>
-          <button
+          <Button
             onClick={handleOpenCreate}
-            className="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold rounded-xl transition-all flex items-center gap-2 mx-auto min-h-[44px]"
+            variant="primary" size="md" className="mx-auto"
           >
             <Plus className="w-4 h-4" />
             {serviceLabel} 추가
-          </button>
+          </Button>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -307,34 +307,34 @@ export const ClassManagementView: React.FC = () => {
                 {enrolled.length > 0 && (
                   <div className="mt-3 flex flex-wrap gap-1.5">
                     {enrolled.map((st) => (
-                      <button
+                      <Button
                         key={st.id}
                         onClick={() => {
                           setSelectedStudentId(st.id);
                           setActiveTab('students');
                         }}
-                        className="px-2 py-0.5 text-[11px] font-semibold bg-slate-100 hover:bg-indigo-100 text-slate-700 hover:text-indigo-800 rounded-lg transition-colors cursor-pointer"
+                        variant="secondary" size="sm"
                       >
                         {st.name}
-                      </button>
+                      </Button>
                     ))}
                   </div>
                 )}
               </div>
 
               <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
-                <button
+                <Button
                   onClick={() => handleOpenEdit(cls)}
-                  className="px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl transition-colors flex items-center gap-1 cursor-pointer"
+                  variant="ghost" size="sm"
                 >
                   <Edit className="w-3.5 h-3.5" /> 수정
-                </button>
-                <button
+                </Button>
+                <Button
                   onClick={() => handleDelete(cls)}
-                  className="px-3 py-1.5 text-xs font-semibold text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors flex items-center gap-1 cursor-pointer"
+                  variant="ghost" tone="danger" size="sm"
                 >
                   <Trash2 className="w-3.5 h-3.5" /> 삭제
-                </button>
+                </Button>
               </div>
             </div>
           );
@@ -426,16 +426,16 @@ export const ClassManagementView: React.FC = () => {
                       <p className="text-xs text-amber-700 bg-amber-50 border border-amber-100 rounded-xl px-3 py-2">
                         등록된 공간이 없습니다. {placeLabel} 설정에서 {spaceTerm}을(를) 먼저 등록해 주세요.
                       </p>
-                      <button
+                      <Button
                         type="button"
                         onClick={() => {
                           setIsModalOpen(false);
                           setActiveTab('settings');
                         }}
-                        className="text-xs font-bold text-indigo-600 min-h-[44px]"
+                        variant="link" tone="brand" size="inline" className="text-xs min-h-[44px]"
                       >
                         {placeLabel} 설정으로 이동
-                      </button>
+                      </Button>
                       <Input
                         type="text"
                         value={formData.room}

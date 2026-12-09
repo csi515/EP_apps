@@ -5,6 +5,7 @@ import { useStaffScope, useIsDesktop, useStorageRefresh } from '@/hooks';
 import { StorageService } from '@/services/storage';
 import { PageHeader, UnifiedScheduleCalendar, type CalendarEventItem } from '@/shared/components';
 import { Button } from '@/shared/components/ui/Button';
+import { ToggleButton } from '@/shared/components/ui/ToggleButton';
 import { Select } from '@/shared/components/ui/Select';
 import { ClassItem, DayOfWeek } from '@/types';
 import {
@@ -206,24 +207,20 @@ export const WeeklyTimetableView: React.FC<WeeklyTimetableViewProps> = ({
 
   const viewToggle = (
     <div className="bg-slate-100 p-1 rounded-xl hidden md:flex items-center gap-1 text-xs font-bold text-slate-600 no-print">
-      <button
+      <ToggleButton
         type="button"
         onClick={() => setViewMode('daily')}
-        className={`px-3 py-1.5 min-h-[44px] rounded-lg transition-all cursor-pointer ${
-          showDailyView ? 'bg-white text-indigo-600 shadow-2xs' : 'hover:text-slate-900'
-        }`}
+        selected={showDailyView} appearance="pill"
       >
         일간 목록
-      </button>
-      <button
+      </ToggleButton>
+      <ToggleButton
         type="button"
         onClick={() => setViewMode('weekly')}
-        className={`px-3 py-1.5 min-h-[44px] rounded-lg transition-all cursor-pointer ${
-          showWeeklyView ? 'bg-white text-indigo-600 shadow-2xs' : 'hover:text-slate-900'
-        }`}
+        selected={showWeeklyView} appearance="pill"
       >
         주간 그리드
-      </button>
+      </ToggleButton>
     </div>
   );
 
@@ -253,24 +250,20 @@ export const WeeklyTimetableView: React.FC<WeeklyTimetableViewProps> = ({
       {embedded && (
         <div className="flex items-center justify-between gap-2 flex-wrap no-print">
           <div className="bg-slate-100 p-1 rounded-xl flex items-center gap-1 text-xs font-bold text-slate-600">
-            <button
+            <ToggleButton
               type="button"
               onClick={() => setViewMode('daily')}
-              className={`px-3 py-1.5 min-h-[44px] rounded-lg transition-all cursor-pointer ${
-                showDailyView ? 'bg-white text-indigo-600 shadow-2xs' : 'hover:text-slate-900'
-              }`}
+              selected={showDailyView} appearance="pill"
             >
               일간
-            </button>
-            <button
+            </ToggleButton>
+            <ToggleButton
               type="button"
               onClick={() => setViewMode('weekly')}
-              className={`px-3 py-1.5 min-h-[44px] rounded-lg transition-all cursor-pointer ${
-                showWeeklyView ? 'bg-white text-indigo-600 shadow-2xs' : 'hover:text-slate-900'
-              }`}
+              selected={showWeeklyView} appearance="pill"
             >
               주간
-            </button>
+            </ToggleButton>
           </div>
           <Button
             type="button"
@@ -344,15 +337,11 @@ export const WeeklyTimetableView: React.FC<WeeklyTimetableViewProps> = ({
             const isSelected = selectedDay === day;
 
             return (
-              <button
+              <ToggleButton
                 key={day}
                 type="button"
                 onClick={() => setSelectedDay(day)}
-                className={`px-2.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all shrink-0 cursor-pointer flex items-center gap-1.5 min-h-[44px] ${
-                  isSelected
-                    ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/20'
-                    : 'bg-white text-slate-700 border border-slate-200 hover:border-slate-300 hover:bg-slate-50'
-                }`}
+                selected={isSelected} className="sm:px-4 sm:text-sm shrink-0"
               >
                 <span>{day}요일</span>
                 {isToday && (
@@ -371,7 +360,7 @@ export const WeeklyTimetableView: React.FC<WeeklyTimetableViewProps> = ({
                 >
                   {count}
                 </span>
-              </button>
+              </ToggleButton>
             );
           })}
         </div>
@@ -397,16 +386,16 @@ export const WeeklyTimetableView: React.FC<WeeklyTimetableViewProps> = ({
               }
               emptyAction={
                 (teacherFilter !== 'ALL' || roomFilter !== 'ALL') && (
-                  <button
+                  <Button
                     type="button"
                     onClick={() => {
                       setTeacherFilter('ALL');
                       setRoomFilter('ALL');
                     }}
-                    className="px-4 py-2.5 min-h-[44px] bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold rounded-xl transition-all"
+                    variant="secondary" size="md" className="sm:text-sm"
                   >
                     필터 초기화
-                  </button>
+                  </Button>
                 )
               }
               onSelect={setSelectedClass}

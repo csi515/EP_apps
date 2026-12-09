@@ -5,6 +5,7 @@ import { Button, PageHeader, SegmentedControl } from '@/shared/components/ui';
 import { EmptyState } from '@/shared/components/ui/EmptyState';
 import { FORM_CONTROL_CLASS, FormField } from '@/shared/components/ui/FormField';
 import { Pagination } from '@/shared/components/ui/Pagination';
+import { Input } from '@/shared/components/ui/Input';
 import { InlineBusy } from '@/shared/components/ui/Skeleton';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 import { useClientPagination } from '@/shared/hooks/useClientPagination';
@@ -294,8 +295,7 @@ export const TrainingManagePage: React.FC = () => {
           ) : (
             <>
               <FormField label={TRAINING_COPY.titleLabel}>
-                <input
-                  className={FORM_CONTROL_CLASS}
+                <Input
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder={TRAINING_COPY.titlePlaceholder}

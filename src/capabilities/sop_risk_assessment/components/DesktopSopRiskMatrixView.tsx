@@ -223,12 +223,12 @@ export const DesktopSopRiskMatrixView: React.FC = () => {
       <section className="space-y-2 rounded-2xl border border-slate-200 bg-white p-3 print:hidden">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-sm font-bold text-slate-800">문서 목록</h2>
-          <input
+          <Input
             type="search"
             value={docQuery}
             onChange={(e) => setDocQuery(e.target.value)}
             placeholder="문서번호·공정명 검색"
-            className="h-11 min-w-[12rem] flex-1 rounded-xl border border-slate-300 px-3 text-sm"
+            wrapperClassName="min-w-[12rem] flex-1"
             aria-label="문서 검색"
           />
         </div>

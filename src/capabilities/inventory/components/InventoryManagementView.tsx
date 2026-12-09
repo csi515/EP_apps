@@ -26,6 +26,7 @@ import { showToast } from '@/shared/feedback/uiFeedback';
 import { getTenantStorageKey } from '@/shared/utils/tenantStorage';
 import { Input } from '@/shared/components/ui/Input';
 import { Button } from '@/shared/components/ui/Button';
+import { ToggleButton } from '@/shared/components/ui/ToggleButton';
 import { Select } from '@/shared/components/ui/Select';
 import {
   applyStockMovement,
@@ -651,39 +652,27 @@ export const InventoryManagementView: React.FC<InventoryManagementViewProps> = (
       {/* 탭 네비게이션 */}
       <div className="flex items-center justify-between border-b border-slate-200">
         <div className="flex items-center gap-4">
-          <button
+          <ToggleButton
             type="button"
             onClick={() => setActiveTab('items')}
-            className={`pb-3 text-xs font-bold transition-all relative ${
-              activeTab === 'items'
-                ? 'text-blue-600 border-b-2 border-blue-600'
-                : 'text-slate-500 hover:text-slate-900'
-            }`}
+            selected={activeTab === 'items'} appearance="underline" size="sm" tone="info" className="relative"
           >
             <span>품목 및 창고 랙/빈 위치 ({items.length})</span>
-          </button>
-          <button
+          </ToggleButton>
+          <ToggleButton
             type="button"
             onClick={() => setActiveTab('lots')}
-            className={`pb-3 text-xs font-bold transition-all relative ${
-              activeTab === 'lots'
-                ? 'text-blue-600 border-b-2 border-blue-600'
-                : 'text-slate-500 hover:text-slate-900'
-            }`}
+            selected={activeTab === 'lots'} appearance="underline" size="sm" tone="info" className="relative"
           >
             <span>로트 번호 및 유효기간 관제 (FEFO) ({lots.length})</span>
-          </button>
-          <button
+          </ToggleButton>
+          <ToggleButton
             type="button"
             onClick={() => setActiveTab('audit')}
-            className={`pb-3 text-xs font-bold transition-all relative ${
-              activeTab === 'audit'
-                ? 'text-blue-600 border-b-2 border-blue-600'
-                : 'text-slate-500 hover:text-slate-900'
-            }`}
+            selected={activeTab === 'audit'} appearance="underline" size="sm" tone="info" className="relative"
           >
             <span>정기 재고 실사 대사표 (Stock Audit)</span>
-          </button>
+          </ToggleButton>
         </div>
       </div>
 
@@ -693,13 +682,12 @@ export const InventoryManagementView: React.FC<InventoryManagementViewProps> = (
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-white p-3.5 rounded-2xl border border-slate-200 shadow-xs">
             <div className="flex flex-wrap items-center gap-2 flex-1">
               <div className="relative flex-1 min-w-[200px] max-w-sm">
-                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                <input
+                <Input
                   type="text"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   placeholder={`${itemTypeLabel}, ${skuColumnLabel}, 바코드 검색`}
-                  className="w-full pl-9 pr-4 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  inputSize="sm" leftIcon={<Search className="w-4 h-4" />}
                 />
               </div>
               {showItemTypeFilter && (
@@ -715,18 +703,14 @@ export const InventoryManagementView: React.FC<InventoryManagementViewProps> = (
                           : '소모품';
                     const isSelected = itemTypeFilter === typeKey;
                     return (
-                      <button
+                      <ToggleButton
                         key={typeKey}
                         type="button"
                         onClick={() => setItemTypeFilter(typeKey)}
-                        className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
-                          isSelected
-                            ? 'bg-white text-blue-700 shadow-2xs'
-                            : 'text-slate-600 hover:text-slate-900'
-                        }`}
+                        selected={isSelected} appearance="pill" size="sm" tone="info"
                       >
                         {label}
-                      </button>
+                      </ToggleButton>
                     );
                   })}
                 </div>
@@ -763,13 +747,12 @@ export const InventoryManagementView: React.FC<InventoryManagementViewProps> = (
         <div className="space-y-4">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white p-3.5 rounded-2xl border border-slate-200 shadow-xs">
             <div className="relative flex-1 w-full max-w-sm">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
+              <Input
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="로트 번호 검색"
-                className="w-full pl-9 pr-4 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                inputSize="sm" leftIcon={<Search className="w-4 h-4" />}
               />
             </div>
 
@@ -863,14 +846,14 @@ export const InventoryManagementView: React.FC<InventoryManagementViewProps> = (
                       </td>
                       <td className="px-4 py-3 font-bold text-slate-700">{d.bookQuantity}개</td>
                       <td className="px-4 py-3">
-                        <input
+                        <Input
                           type="number"
                           value={auditQuantities[d.itemId] !== undefined ? auditQuantities[d.itemId] : d.bookQuantity}
                           onChange={(e) => {
                             const val = Number(e.target.value) || 0;
                             setAuditQuantities((prev) => ({ ...prev, [d.itemId]: val }));
                           }}
-                          className="w-20 px-2 py-1 text-xs font-bold border border-slate-300 rounded-lg text-right font-mono focus:ring-2 focus:ring-blue-500"
+                          inputSize="xs" fullWidth={false} wrapperClassName="w-20" className="font-bold text-right font-mono"
                         />
                       </td>
                       <td className="px-4 py-3 font-bold font-mono">
@@ -1041,9 +1024,9 @@ const FefoStockOutModal: React.FC<FefoStockOutModalProps> = ({ item, lots, onClo
         </div>
 
         <div className="flex items-center justify-end gap-2 pt-2">
-          <button type="button" onClick={onClose} className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">
+          <Button type="button" onClick={onClose} variant="ghost" size="sm">
             취소
-          </button>
+          </Button>
           <Button
             type="button"
             disabled={!fefoResult.isFullyAllocated}
@@ -1160,9 +1143,9 @@ const StockInLotModal: React.FC<StockInLotModalProps> = ({ items, onClose, onCre
           </div>
 
           <div className="flex items-center justify-end gap-2 pt-2">
-            <button type="button" onClick={onClose} className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">
+            <Button type="button" onClick={onClose} variant="ghost" size="sm">
               취소
-            </button>
+            </Button>
             <Button
               type="submit"
               variant="primary" size="sm"

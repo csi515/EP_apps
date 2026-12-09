@@ -57,14 +57,14 @@ export const ApprovalLinePicker: React.FC<Props> = ({
         ))}
       </Select>
       {selectedId && onDelete ? (
-        <button
+        <Button
           type="button"
           disabled={busy}
           onClick={() => void onDelete(selectedId)}
-          className="h-9 text-xs font-semibold text-rose-700"
+          variant="link" tone="danger" size="inline" className="h-9 text-xs"
         >
           선택한 결재선 삭제
-        </button>
+        </Button>
       ) : null}
 
       {saveOpen ? (

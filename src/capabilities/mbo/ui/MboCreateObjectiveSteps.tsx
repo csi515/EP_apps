@@ -10,7 +10,7 @@ import {
 } from '../domain/mboGoalHierarchy';
 import type { MboPickerMember } from '../services/mboOrgScopeService';
 import { Button } from '@/shared/components/ui/Button';
-import { FormField, FORM_CONTROL_CLASS } from '@/shared/components/ui/FormField';
+import { FormField } from '@/shared/components/ui/FormField';
 import { Select } from '@/shared/components/ui/Select';
 import { Input } from '@/shared/components/ui/Input';
 import { MBO_COPY } from './mboUiCopy';
@@ -284,14 +284,13 @@ export function CreateStepBasics({
           required
           hint={startInvalid ? MBO_COPY.createDateInvalid : MBO_COPY.createDateHint}
         >
-          <input
+          <Input
             id="mbo-create-start"
             type="text"
             inputMode="numeric"
             autoComplete="off"
             placeholder="YYYY-MM-DD"
             pattern="\d{4}-\d{2}-\d{2}"
-            className={FORM_CONTROL_CLASS}
             value={newStartDate}
             onChange={(e) =>
               onScheduleChange({ startDate: e.target.value, targetDate: newTargetDate })
@@ -306,14 +305,13 @@ export function CreateStepBasics({
           required
           hint={endInvalid ? MBO_COPY.createDateInvalid : MBO_COPY.createDateHint}
         >
-          <input
+          <Input
             id="mbo-create-end"
             type="text"
             inputMode="numeric"
             autoComplete="off"
             placeholder="YYYY-MM-DD"
             pattern="\d{4}-\d{2}-\d{2}"
-            className={FORM_CONTROL_CLASS}
             value={newTargetDate}
             onChange={(e) =>
               onScheduleChange({ startDate: newStartDate, targetDate: e.target.value })
@@ -339,9 +337,8 @@ export function CreateStepHierarchy({
   return (
     <>
       <FormField label={MBO_COPY.levelSelect} htmlFor="mbo-create-level-readonly">
-        <input
+        <Input
           id="mbo-create-level-readonly"
-          className={FORM_CONTROL_CLASS}
           value={levelLabelKo(newLevel)}
           readOnly
           data-testid="mbo-create-objective-level-readonly"

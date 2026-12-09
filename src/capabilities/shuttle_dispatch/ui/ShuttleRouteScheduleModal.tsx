@@ -187,8 +187,7 @@ export const ShuttleRouteScheduleModal: React.FC<ShuttleRouteScheduleModalProps>
                       />
                     </td>
                     <td className="p-2">
-                      <input
-                        className={FORM_CONTROL_CLASS}
+                      <Input
                         value={stop.stop_name}
                         onChange={(e) => updateStop(index, { stop_name: e.target.value })}
                         placeholder="정류장명 (방면·승하차 안내 포함)"
@@ -196,8 +195,7 @@ export const ShuttleRouteScheduleModal: React.FC<ShuttleRouteScheduleModalProps>
                       />
                     </td>
                     <td className="p-2">
-                      <input
-                        className={FORM_CONTROL_CLASS}
+                      <Input
                         value={stop.remark}
                         onChange={(e) => updateStop(index, { remark: e.target.value })}
                         placeholder="예: 사람 안탐"

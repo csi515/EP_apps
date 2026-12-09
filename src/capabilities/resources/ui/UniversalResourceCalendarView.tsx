@@ -41,6 +41,7 @@ import { ResourceMasterSettingsModal } from './ResourceMasterSettingsModal';
 import { ResourceReservationRequestModal } from './ResourceReservationRequestModal';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 import { Modal } from '@/shared/components/ui/Modal';
+import { ToggleButton } from '@/shared/components/ui/ToggleButton';
 import { IconButton } from '@/shared/components/ui/IconButton';
 import { Button } from '@/shared/components/ui/Button';
 import { ResourceApprovalInboxView } from './ResourceApprovalInboxView';
@@ -304,25 +305,17 @@ export const UniversalResourceCalendarView: React.FC<UniversalResourceCalendarVi
         <div className="flex items-center gap-2">
           {!hideApprovalInbox ? (
             <div className="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
-              <button
+              <ToggleButton
                 type="button"
                 onClick={() => setActiveTab('calendar')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                  activeTab === 'calendar'
-                    ? 'bg-white text-indigo-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
+                selected={activeTab === 'calendar'} appearance="pill" size="sm"
               >
                 예약 달력
-              </button>
-              <button
+              </ToggleButton>
+              <ToggleButton
                 type="button"
                 onClick={() => setActiveTab('inbox')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all relative ${
-                  activeTab === 'inbox'
-                    ? 'bg-white text-indigo-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
+                selected={activeTab === 'inbox'} appearance="pill" size="sm" className="relative"
               >
                 승인 대기함
                 {pendingCount > 0 && (
@@ -330,7 +323,7 @@ export const UniversalResourceCalendarView: React.FC<UniversalResourceCalendarVi
                     {pendingCount}
                   </span>
                 )}
-              </button>
+              </ToggleButton>
             </div>
           ) : null}
 
@@ -370,22 +363,18 @@ export const UniversalResourceCalendarView: React.FC<UniversalResourceCalendarVi
                 const isSelected = selectedCategory === tab.id;
                 const count = categoryCountMap[tab.id] ?? 0;
                 return (
-                  <button
+                  <Button
                     key={tab.id}
                     type="button"
                     onClick={() => setSelectedCategory(tab.id)}
-                    className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border transition-all shrink-0 cursor-pointer ${
-                      isSelected
-                        ? 'border-indigo-600 bg-indigo-50/70 text-indigo-900 shadow-2xs'
-                        : 'border-slate-200 hover:border-slate-300 text-slate-600 bg-white'
-                    }`}
+                    variant="outline" tone={isSelected ? 'brand' : undefined} size="sm" className="shrink-0"
                   >
                     <Icon className={`w-4 h-4 ${isSelected ? 'text-indigo-600' : 'text-slate-400'}`} />
                     <span>{tab.label}</span>
                     <span className={`text-[11px] px-1.5 py-0.2 rounded-full ${isSelected ? 'bg-indigo-200 text-indigo-900' : 'bg-slate-100 text-slate-500'}`}>
                       {count}
                     </span>
-                  </button>
+                  </Button>
                 );
               })}
             </div>
@@ -416,36 +405,24 @@ export const UniversalResourceCalendarView: React.FC<UniversalResourceCalendarVi
 
             {/* 3-Way 뷰 모드 토글 */}
             <div className="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
-              <button
+              <ToggleButton
                 onClick={() => setViewMode('month')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                  viewMode === 'month'
-                    ? 'bg-white text-indigo-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
+                selected={viewMode === 'month'} appearance="pill" size="sm"
               >
                 월간 (Month)
-              </button>
-              <button
+              </ToggleButton>
+              <ToggleButton
                 onClick={() => setViewMode('week')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                  viewMode === 'week'
-                    ? 'bg-white text-indigo-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
+                selected={viewMode === 'week'} appearance="pill" size="sm"
               >
                 주간 (Week)
-              </button>
-              <button
+              </ToggleButton>
+              <ToggleButton
                 onClick={() => setViewMode('day')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                  viewMode === 'day'
-                    ? 'bg-white text-indigo-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
+                selected={viewMode === 'day'} appearance="pill" size="sm"
               >
                 일간 (Day)
-              </button>
+              </ToggleButton>
             </div>
           </Card>
 
