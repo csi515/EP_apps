@@ -541,8 +541,8 @@ export function StaffAccessAppHomeView({
                       enabled={explicitGranted}
                       disabled={rowBusy || toggleLocked}
                       ariaLabel={
-                        toggleLocked && badge === 'duty'
-                          ? translate('ep.staffAccess.row.toggleLockedHint')
+                        toggleLocked
+                          ? translate('ep.staffAccess.my.dutyOmnipotent')
                           : translate('ep.staffAccess.row.allowToggle', {
                               name: memberDisplayName(member),
                               label: selectedLabel,

@@ -43,10 +43,10 @@ export function MboProjectsPanelChrome({
   );
 
   return (
-    <div className="space-y-2 border border-slate-200 bg-white p-2.5">
-      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
-        <div className="flex flex-col gap-1" data-testid="mbo-schedule-view-mode">
-          <span className="text-[11px] font-semibold text-slate-500">{MBO_COPY.viewModeLabel}</span>
+    <div className="space-y-1 border border-slate-200 bg-white p-1.5">
+      <div className="flex flex-col gap-1 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between sm:gap-1.5">
+        <div className="flex flex-col gap-0.5" data-testid="mbo-schedule-view-mode">
+          <span className="text-[10px] font-semibold text-slate-500">{MBO_COPY.viewModeLabel}</span>
           <SegmentedControl
             value={scheduleViewMode}
             onChange={onScheduleViewModeChange}
@@ -57,8 +57,8 @@ export function MboProjectsPanelChrome({
             ]}
           />
         </div>
-        <div className="flex flex-col gap-1" data-testid="mbo-project-completion-filter">
-          <span className="text-[11px] font-semibold text-slate-500">
+        <div className="flex flex-col gap-0.5" data-testid="mbo-project-completion-filter">
+          <span className="text-[10px] font-semibold text-slate-500">
             {MBO_COPY.projectCompletionFilterLabel}
           </span>
           <SegmentedControl
@@ -72,14 +72,13 @@ export function MboProjectsPanelChrome({
             ]}
           />
         </div>
-        <div className="flex min-w-[200px] flex-1 flex-col gap-1">
-          <span className="text-[11px] font-semibold text-slate-500">{MBO_COPY.searchMember}</span>
+        <div className="flex min-w-[180px] flex-1 flex-col gap-0.5">
+          <span className="text-[10px] font-semibold text-slate-500">{MBO_COPY.searchMember}</span>
           <SearchField
             value={personQuery}
             onChange={onPersonQueryChange}
             placeholder={MBO_COPY.searchMemberPlaceholder}
           />
-          <p className="text-[10px] font-medium text-slate-400">{MBO_COPY.personSearchHint}</p>
         </div>
       </div>
       <MboTeamMemberChips

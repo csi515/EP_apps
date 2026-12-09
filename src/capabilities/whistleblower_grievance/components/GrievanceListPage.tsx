@@ -1,21 +1,28 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useList, useCreate, useUpdate, useDelete } from '@refinedev/core';
-import { HelpCircle, Plus, ShieldCheck, MessageSquare, Search, Pencil, Trash2 } from 'lucide-react';
+import {
+  Download,
+  HelpCircle,
+  Plus,
+  MessageSquare,
+  Search,
+  Pencil,
+  Trash2,
+} from 'lucide-react';
 import {
   canAuthorMutateGrievance,
-  hashAccessPin,
   validateGrievanceSubmission,
-  generateBlindReceiptToken,
-  sanitizeGrievanceSubmission,
   type AnonymousGrievanceRecord,
   type GrievanceCategory,
-  type GrievanceVisibility,
 } from '../domain/grievanceEngine';
+import { exportGrievancesXlsx } from '../exportGrievancesXlsx';
+import { grievanceStatusLabel, toGrievanceExportRows } from '../grievanceExportRows';
 import { showErrorToast, showToast } from '@/shared/feedback/uiFeedback';
 import { buildAccessMemberFromActiveUser, canReadAllFeedbacks } from '@/domain/permissions';
 import { useActiveUser } from '@/shared/session/useActiveUser';
 import { useAuth } from '@/core/auth/AuthProvider';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
+import { listRoleMembers } from '@/core/organizations/services/dynamicRoleService';
 import { Pagination } from '@/shared/components/ui/Pagination';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 import { ContentFadeIn } from '@/shared/components/ui/ContentFadeIn';
@@ -39,17 +46,6 @@ export function useCanManageGrievances(): boolean {
   }
 }
 
-function resolveDefaultGrievanceVisibility(
-  settings: Record<string, unknown> | null,
-  industryType: string | null | undefined,
-): GrievanceVisibility {
-  if (settings?.grievances_named_default === true) return 'named';
-  if (settings?.grievances_named_default === false) return 'anonymous';
-
-
-  return 'named';
-}
-
 type GrievanceListPageProps = {
   /** mine=내 건의, manage=담당 접수함 */
   mode?: GrievanceListMode;
@@ -58,39 +54,30 @@ type GrievanceListPageProps = {
 export const GrievanceListPage: React.FC<GrievanceListPageProps> = ({ mode = 'mine' }) => {
   const { user } = useAuth();
   const { currentOrganization } = useOrganization();
-  const settings = (currentOrganization?.settings ?? null) as Record<string, unknown> | null;
-  const defaultVisibility = useMemo(
-    () => resolveDefaultGrievanceVisibility(settings, currentOrganization?.industry_type),
-    [settings, currentOrganization?.industry_type],
-  );
   const canManage = useCanManageGrievances();
   const isHandler = mode === 'manage';
   const manageDenied = mode === 'manage' && !canManage;
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingRecord, setEditingRecord] = useState<AnonymousGrievanceRecord | null>(null);
-  const [visibility, setVisibility] = useState<GrievanceVisibility>(defaultVisibility);
-
-  useEffect(() => {
-    if (!isModalOpen) setVisibility(defaultVisibility);
-  }, [defaultVisibility, isModalOpen]);
   const [category, setCategory] = useState<GrievanceCategory>('GENERAL_GRIEVANCE');
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
-  const [pin, setPin] = useState('');
 
   const [replyModalOpen, setReplyModalOpen] = useState(false);
   const [selectedTicket, setSelectedTicket] = useState<AnonymousGrievanceRecord | null>(null);
   const [feedbackText, setFeedbackText] = useState('');
 
-  const [issuedReceipt, setIssuedReceipt] = useState<{ ticketCode: string; token: string } | null>(null);
   const [inquiryModalOpen, setInquiryModalOpen] = useState(false);
   const [inquiryTicketCode, setInquiryTicketCode] = useState('');
-  const [inquiryPin, setInquiryPin] = useState('');
   const [inquiryResult, setInquiryResult] = useState<AnonymousGrievanceRecord | null>(null);
   const [inquiryError, setInquiryError] = useState('');
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(20);
+  const [exporting, setExporting] = useState(false);
+  const [authorNameByUserId, setAuthorNameByUserId] = useState<Map<string, string>>(
+    () => new Map()
+  );
 
   const { query } = useList<AnonymousGrievanceRecord>({
     resource: 'anonymous_grievances',
@@ -108,13 +95,37 @@ export const GrievanceListPage: React.FC<GrievanceListPageProps> = ({ mode = 'mi
   const { mutate: updateRecord } = useUpdate();
   const { mutate: deleteRecord } = useDelete();
 
+  useEffect(() => {
+    const orgId = currentOrganization?.id;
+    if (!orgId) {
+      setAuthorNameByUserId(new Map());
+      return;
+    }
+    let cancelled = false;
+    void listRoleMembers(orgId)
+      .then((members) => {
+        if (cancelled) return;
+        const next = new Map<string, string>();
+        for (const m of members) {
+          const label =
+            m.name?.trim() || m.login_id?.trim() || m.email?.trim() || m.user_id.slice(0, 8);
+          next.set(m.user_id, label);
+        }
+        setAuthorNameByUserId(next);
+      })
+      .catch(() => {
+        if (!cancelled) setAuthorNameByUserId(new Map());
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [currentOrganization?.id]);
+
   const resetComposeForm = () => {
     setEditingRecord(null);
     setTitle('');
     setContent('');
-    setPin('');
     setCategory('GENERAL_GRIEVANCE');
-    setVisibility(defaultVisibility);
   };
 
   const openCreateModal = () => {
@@ -124,12 +135,15 @@ export const GrievanceListPage: React.FC<GrievanceListPageProps> = ({ mode = 'mi
 
   const openEditModal = (record: AnonymousGrievanceRecord) => {
     setEditingRecord(record);
-    setVisibility(record.visibility);
     setCategory(record.category);
     setTitle(record.subject_title);
     setContent(record.incident_content);
-    setPin('');
     setIsModalOpen(true);
+  };
+
+  const resolveAuthorName = (userId: string | null | undefined): string => {
+    if (!userId) return '작성자 미상';
+    return authorNameByUserId.get(userId) ?? `임직원 (${userId.slice(0, 8)})`;
   };
 
   const visibleRecords = useMemo(() => {
@@ -139,6 +153,26 @@ export const GrievanceListPage: React.FC<GrievanceListPageProps> = ({ mode = 'mi
       (r) => r.visibility !== 'anonymous' && r.author_user_id && uid && r.author_user_id === uid
     );
   }, [records, isHandler, user?.id]);
+
+  async function handleExportExcel() {
+    if (!currentOrganization?.id) return;
+    if (visibleRecords.length === 0) {
+      showToast('내보낼 건의가 없습니다.', 'info');
+      return;
+    }
+    setExporting(true);
+    try {
+      await exportGrievancesXlsx({
+        organizationId: currentOrganization.id,
+        rows: toGrievanceExportRows(visibleRecords, authorNameByUserId),
+      });
+      showToast('엑셀로 내보냈습니다.', 'success');
+    } catch (err) {
+      showErrorToast(err instanceof Error ? err.message : '엑셀 내보내기에 실패했습니다.');
+    } finally {
+      setExporting(false);
+    }
+  }
 
   const pagedRecords = useMemo(() => {
     const start = (page - 1) * pageSize;
@@ -152,14 +186,17 @@ export const GrievanceListPage: React.FC<GrievanceListPageProps> = ({ mode = 'mi
 
   const handleComposeSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const composeVisibility = editingRecord ? editingRecord.visibility : visibility;
-    const val = validateGrievanceSubmission(title, content, pin, composeVisibility);
+    const val = validateGrievanceSubmission(title, content, '', 'named');
     if (!val.isValid) {
       showErrorToast(val.error || '입력 오류');
       return;
     }
     if (!currentOrganization?.id) {
       showErrorToast('사업장이 선택되지 않았습니다.');
+      return;
+    }
+    if (!user?.id) {
+      showErrorToast('로그인 정보를 확인할 수 없습니다.');
       return;
     }
 
@@ -170,7 +207,7 @@ export const GrievanceListPage: React.FC<GrievanceListPageProps> = ({ mode = 'mi
           viewerUserId: user?.id,
         })
       ) {
-        showErrorToast('접수 대기 상태의 본인 기명 건의만 수정할 수 있습니다.');
+        showErrorToast('접수 대기 상태의 본인 건의만 수정할 수 있습니다.');
         return;
       }
       updateRecord(
@@ -218,37 +255,17 @@ export const GrievanceListPage: React.FC<GrievanceListPageProps> = ({ mode = 'mi
         evidence_attached: false,
         status: 'SUBMITTED',
         submitted_at: new Date().toISOString(),
-        visibility,
+        visibility: 'named',
+        author_user_id: user.id,
+        access_pin_hash: null,
       };
 
-      if (visibility === 'named') {
-        values.author_user_id = user?.id ?? null;
-        values.access_pin_hash = null;
-      } else {
-        values.author_user_id = null;
-        values.access_pin_hash = await hashAccessPin(pin.trim());
-      }
-
-      const sanitizedValues = sanitizeGrievanceSubmission(values);
-      const receiptToken =
-        visibility === 'anonymous'
-          ? await generateBlindReceiptToken(ticketCode, pin.trim())
-          : '';
-
       createRecord(
-        { resource: 'anonymous_grievances', values: sanitizedValues, meta: { schema: 'core' } },
+        { resource: 'anonymous_grievances', values, meta: { schema: 'core' } },
         {
           onSuccess: () => {
-            showToast(
-              visibility === 'named'
-                ? `건의가 접수되었습니다. (접수코드: ${ticketCode})`
-                : `익명 제보가 접수되었습니다. (접수코드: ${ticketCode})`,
-              'success'
-            );
+            showToast(`건의가 접수되었습니다. (접수코드: ${ticketCode})`, 'success');
             setIsModalOpen(false);
-            if (visibility === 'anonymous') {
-              setIssuedReceipt({ ticketCode, token: receiptToken });
-            }
             resetComposeForm();
             refetch();
           },
@@ -305,7 +322,7 @@ export const GrievanceListPage: React.FC<GrievanceListPageProps> = ({ mode = 'mi
       const { data, error } = await client.rpc('inquire_anonymous_grievance' as never, {
         p_organization_id: currentOrganization.id,
         p_ticket_code: inquiryTicketCode.trim(),
-        p_pin: inquiryPin.trim() || null,
+        p_pin: null,
       } as never);
       if (error) {
         setInquiryError(error.message);
@@ -374,28 +391,42 @@ export const GrievanceListPage: React.FC<GrievanceListPageProps> = ({ mode = 'mi
         title={isHandler ? '노경 건의 접수함' : '내 건의함'}
         description={
           isHandler
-            ? '기명·익명 건의를 조회하고 조치 회신을 등록합니다. 급여·승진과 연결되지 않습니다.'
-            : '본인이 접수한 기명 건의를 작성·수정·삭제할 수 있습니다. (접수 대기 상태만)'
+            ? '기명 건의를 조회하고 조치 회신을 등록합니다. 급여·승진과 연결되지 않습니다.'
+            : '본인이 접수한 건의를 작성·수정·삭제할 수 있습니다. (접수 대기 상태만)'
         }
         actions={
-          isHandler ? undefined : (
-            <div className="flex flex-wrap gap-2">
-              <Button
-                variant="outline"
-                leftIcon={<Search className="h-4 w-4" />}
-                onClick={() => {
-                  setInquiryModalOpen(true);
-                  setInquiryError('');
-                  setInquiryResult(null);
-                }}
-              >
-                접수 조회
-              </Button>
-              <Button variant="primary" leftIcon={<Plus className="h-4 w-4" />} onClick={openCreateModal}>
-                새 건의
-              </Button>
-            </div>
-          )
+          <div className="flex flex-wrap gap-2">
+            <Button
+              variant="outline"
+              leftIcon={<Download className="h-4 w-4" />}
+              isLoading={exporting}
+              onClick={() => void handleExportExcel()}
+            >
+              엑셀 내보내기
+            </Button>
+            {isHandler ? null : (
+              <>
+                <Button
+                  variant="outline"
+                  leftIcon={<Search className="h-4 w-4" />}
+                  onClick={() => {
+                    setInquiryModalOpen(true);
+                    setInquiryError('');
+                    setInquiryResult(null);
+                  }}
+                >
+                  접수 조회
+                </Button>
+                <Button
+                  variant="primary"
+                  leftIcon={<Plus className="h-4 w-4" />}
+                  onClick={openCreateModal}
+                >
+                  새 건의
+                </Button>
+              </>
+            )}
+          </div>
         }
       />
 
@@ -405,7 +436,7 @@ export const GrievanceListPage: React.FC<GrievanceListPageProps> = ({ mode = 'mi
             <thead className="border-b bg-slate-50 font-semibold text-slate-600">
               <tr>
                 <th className="p-3">접수 번호</th>
-                <th className="p-3">유형</th>
+                {isHandler ? <th className="p-3">작성자</th> : null}
                 <th className="p-3">제목</th>
                 <th className="p-3">접수일</th>
                 <th className="p-3">상태</th>
@@ -415,13 +446,13 @@ export const GrievanceListPage: React.FC<GrievanceListPageProps> = ({ mode = 'mi
             <tbody className="divide-y divide-slate-200">
               {isLoading ? (
                 <tr>
-                  <td colSpan={6} className="p-8 text-center">
+                  <td colSpan={isHandler ? 6 : 5} className="p-8 text-center">
                     <InlineBusy label="불러오는 중" />
                   </td>
                 </tr>
               ) : visibleRecords.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="p-6">
+                  <td colSpan={isHandler ? 6 : 5} className="p-6">
                     <EmptyState
                       title={isHandler ? '접수된 건의가 없습니다.' : '작성한 건의가 없습니다.'}
                     />
@@ -436,29 +467,32 @@ export const GrievanceListPage: React.FC<GrievanceListPageProps> = ({ mode = 'mi
                   return (
                   <tr key={r.id} className="hover:bg-slate-50">
                     <td className="p-3 font-mono font-semibold text-slate-800">{r.ticket_code}</td>
-                    <td className="p-3 text-xs">{r.visibility === 'anonymous' ? '익명' : '기명'}</td>
+                    {isHandler ? (
+                      <td className="p-3 text-sm font-medium text-slate-800">
+                        {resolveAuthorName(r.author_user_id)}
+                      </td>
+                    ) : null}
                     <td className="max-w-sm truncate p-3 font-medium">{r.subject_title}</td>
                     <td className="p-3 text-slate-500">
                       {new Date(r.submitted_at).toLocaleDateString('ko-KR')}
                     </td>
                     <td className="p-3">
-                      {r.status === 'SUBMITTED' && (
-                        <Badge variant="warning" size="sm">
-                          접수 대기
-                        </Badge>
-                      )}
-                      {r.status === 'UNDER_INVESTIGATION' && (
-                        <Badge variant="brand" size="sm">
-                          조사 진행중
-                        </Badge>
-                      )}
-                      {r.status === 'RESOLVED' && (
-                        <Badge variant="success" size="sm">
-                          조치 완료
-                        </Badge>
-                      )}
-                      {r.investigation_feedback && !isHandler ? (
-                        <p className="mt-1 text-xs text-slate-500">{r.investigation_feedback}</p>
+                      <Badge
+                        variant={
+                          r.status === 'RESOLVED'
+                            ? 'success'
+                            : r.status === 'UNDER_INVESTIGATION'
+                              ? 'brand'
+                              : 'warning'
+                        }
+                        size="sm"
+                      >
+                        {grievanceStatusLabel(r.status)}
+                      </Badge>
+                      {r.investigation_feedback ? (
+                        <p className="mt-1 line-clamp-2 text-xs text-slate-500">
+                          회신: {r.investigation_feedback}
+                        </p>
                       ) : null}
                     </td>
                     <td className="p-3 text-right">
@@ -573,7 +607,7 @@ export const GrievanceListPage: React.FC<GrievanceListPageProps> = ({ mode = 'mi
         title={editingRecord ? `건의 수정 (${editingRecord.ticket_code})` : '새 건의 작성'}
         maxWidth="md"
         intent="form"
-        dirty={title.trim().length > 0 || content.trim().length > 0 || pin.trim().length > 0}
+        dirty={title.trim().length > 0 || content.trim().length > 0}
         footer={
           <div className="flex justify-end gap-2">
             <Button
@@ -593,35 +627,15 @@ export const GrievanceListPage: React.FC<GrievanceListPageProps> = ({ mode = 'mi
         }
       >
         <form id="grievance-compose-form" onSubmit={(e) => void handleComposeSubmit(e)} className="space-y-4">
-              {!editingRecord ? (
-                <fieldset>
-                  <legend className="mb-1 text-xs font-semibold text-slate-600">접수 방식 *</legend>
-                  <div className="flex gap-3">
-                    <label className="flex min-h-11 items-center gap-2 text-sm">
-                      <input
-                        type="radio"
-                        name="visibility"
-                        checked={visibility === 'named'}
-                        onChange={() => setVisibility('named')}
-                      />
-                      기명 (본인만·담당자 조회)
-                    </label>
-                    <label className="flex min-h-11 items-center gap-2 text-sm">
-                      <input
-                        type="radio"
-                        name="visibility"
-                        checked={visibility === 'anonymous'}
-                        onChange={() => setVisibility('anonymous')}
-                      />
-                      익명 (PIN)
-                    </label>
-                  </div>
-                </fieldset>
-              ) : (
-                <p className="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">
-                  기명 건의 · 접수 대기 상태에서만 수정할 수 있습니다.
-                </p>
-              )}
+          {editingRecord ? (
+            <p className="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">
+              접수 대기 상태에서만 수정할 수 있습니다. 작성자 정보는 담당자에게 공개됩니다.
+            </p>
+          ) : (
+            <p className="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">
+              모든 건의는 기명으로 접수되며, 담당자가 작성자를 확인할 수 있습니다.
+            </p>
+          )}
           <FormField label="제목" htmlFor="grievance-title" required>
             <Input
               id="grievance-title"
@@ -641,41 +655,7 @@ export const GrievanceListPage: React.FC<GrievanceListPageProps> = ({ mode = 'mi
               required
             />
           </FormField>
-          {!editingRecord && visibility === 'anonymous' ? (
-            <FormField label="사후 조회용 PIN (4자리 이상)" htmlFor="grievance-pin" required>
-              <Input
-                id="grievance-pin"
-                type="password"
-                value={pin}
-                onChange={(e) => setPin(e.target.value)}
-                className="font-mono tracking-widest"
-                required
-              />
-            </FormField>
-          ) : null}
         </form>
-      </Modal>
-
-      <Modal
-        isOpen={Boolean(issuedReceipt)}
-        onClose={() => setIssuedReceipt(null)}
-        title="익명 제보 접수증"
-        description="접수코드와 PIN을 안전한 곳에 보관하세요. 진행 상황은 «접수 조회»에서 확인할 수 있습니다."
-        footer={
-          <Button variant="primary" onClick={() => setIssuedReceipt(null)}>
-            확인
-          </Button>
-        }
-      >
-        {issuedReceipt ? (
-          <div className="space-y-2 rounded-lg bg-slate-50 p-3 text-sm">
-            <p>
-              접수코드:{' '}
-              <span className="font-mono font-bold text-rose-700">{issuedReceipt.ticketCode}</span>
-            </p>
-            <p className="break-all text-xs text-slate-500">영수증 토큰: {issuedReceipt.token}</p>
-          </div>
-        ) : null}
       </Modal>
 
       <Modal
@@ -702,20 +682,13 @@ export const GrievanceListPage: React.FC<GrievanceListPageProps> = ({ mode = 'mi
               required
             />
           </FormField>
-          <FormField label="익명 PIN (익명 제보 시)" htmlFor="grievance-inquiry-pin">
-            <Input
-              id="grievance-inquiry-pin"
-              type="password"
-              value={inquiryPin}
-              onChange={(e) => setInquiryPin(e.target.value)}
-              className="font-mono tracking-widest"
-            />
-          </FormField>
           {inquiryError ? <p className="text-sm text-rose-600">{inquiryError}</p> : null}
           {inquiryResult ? (
             <div className="space-y-1 rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm">
               <p className="font-semibold text-slate-800">{inquiryResult.subject_title}</p>
-              <p className="text-xs text-slate-500">상태: {inquiryResult.status}</p>
+              <p className="text-xs text-slate-500">
+                상태: {grievanceStatusLabel(inquiryResult.status)}
+              </p>
               <p className="whitespace-pre-wrap text-slate-600">{inquiryResult.incident_content}</p>
               {inquiryResult.investigation_feedback ? (
                 <p className="mt-2 text-xs text-emerald-700">

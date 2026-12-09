@@ -46,6 +46,7 @@ import {
 } from '../domain/mboManagerDashboardEngine';
 
 import { buildHierarchyGanttRows } from '../domain/mboGanttHierarchyEngine';
+import type { AlignmentSlot } from '../domain/mboOrgAlignedTreeEngine';
 
 /** @deprecated 목표 목록 패널 제거 — 실행 과제만 사용. 호환용 타입 유지 */
 export type MboContentPanel = 'schedule' | 'goals';
@@ -107,8 +108,8 @@ export function useMboManagementWorkspaceState() {
   const [historyGoalId, setHistoryGoalId] = useState<string | null>(null);
   const [reviseGoalId, setReviseGoalId] = useState<string | null>(null);
   const [planApprovalObjectiveId, setPlanApprovalObjectiveId] = useState<string | null>(null);
-  /** 보기 범위 SoT — 관리자 dashboardView와 listScope를 동기화해 요약·정렬에 반영 */
-  const [listScope, setListScope] = useState<MboListScope>('visible');
+  /** 보기 범위 SoT — 본인+하위(team). PUBLIC으로 상위자 과제가 새지 않도록 기본을 team으로 둔다 */
+  const [listScope, setListScope] = useState<MboListScope>('team');
   const [dashboardView, setDashboardView] = useState<MboDashboardView>('team_overview');
   const [contentPanel, setContentPanel] = useState<MboContentPanel>('schedule');
   /** 실행 과제: 표(기본) | 간트(조회) | 월간 매트릭스 */
@@ -123,6 +124,9 @@ export function useMboManagementWorkspaceState() {
   const [personQuery, setPersonQuery] = useState('');
   const [ganttCheckinOnly, setGanttCheckinOnly] = useState(false);
   const [detailObjectiveId, setDetailObjectiveId] = useState<string | null>(null);
+  /** 정렬 슬롯 목록에서 상세로 진입했을 때만 — `← 목록으로` 복귀용 */
+  const [detailReturnSlot, setDetailReturnSlot] = useState<AlignmentSlot | null>(null);
+  const [alignmentModalSlot, setAlignmentModalSlot] = useState<AlignmentSlot | null>(null);
   const [projectSheetId, setProjectSheetId] = useState<string | null>(null);
   const [monthlyCheckProjectId, setMonthlyCheckProjectId] = useState<string | null>(null);
   const [monthlyCheckAutoWrite, setMonthlyCheckAutoWrite] = useState(false);
@@ -152,7 +156,7 @@ export function useMboManagementWorkspaceState() {
       setContentPanel('schedule');
       managerScopeSyncedRef.current = true;
     } else {
-      setListScope('visible');
+      setListScope('team');
       setDashboardView('team_overview');
       setSelectedMemberUserIds([]);
       setOwnerFilterId('');
@@ -246,8 +250,32 @@ export function useMboManagementWorkspaceState() {
     [orgMembers, newOwnerMemberId]
   );
 
+  const openObjectiveDetail = useCallback((id: string, fromSlot?: AlignmentSlot | null) => {
+    setDetailReturnSlot(fromSlot ?? null);
+    if (fromSlot) setAlignmentModalSlot(null);
+    setSelectedObjectiveId(id);
+    setDetailObjectiveId(id);
+  }, []);
+
+  const closeObjectiveDetail = useCallback(() => {
+    setDetailObjectiveId(null);
+    setDetailReturnSlot(null);
+  }, []);
+
+  const backToAlignmentList = useCallback(() => {
+    const slot = detailReturnSlot;
+    setDetailObjectiveId(null);
+    setDetailReturnSlot(null);
+    if (slot) setAlignmentModalSlot(slot);
+  }, [detailReturnSlot]);
+
   return {
     detailObjectiveId, setDetailObjectiveId,
+    detailReturnSlot, setDetailReturnSlot,
+    alignmentModalSlot, setAlignmentModalSlot,
+    openObjectiveDetail,
+    closeObjectiveDetail,
+    backToAlignmentList,
     projectSheetId, setProjectSheetId,
     monthlyCheckProjectId, setMonthlyCheckProjectId,
     monthlyCheckAutoWrite, setMonthlyCheckAutoWrite,

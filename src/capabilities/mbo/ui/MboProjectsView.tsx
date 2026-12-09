@@ -1,29 +1,33 @@
-import React, { useMemo, useState } from 'react';
-import { AccordionSection, Button, ContentFadeIn, PageHeader } from '@/shared/components/ui';
+import React, { useMemo } from 'react';
+import { AccordionSection, Badge, Button, ContentFadeIn, PageHeader } from '@/shared/components/ui';
 import { MboHierarchyGanttView } from './MboHierarchyGanttView';
 import { MboProjectsTable } from './MboProjectsTable';
 import { MboProjectsPanelChrome } from './MboProjectsPanelChrome';
 import { MboAlignmentContextStrip } from './MboAlignmentContextStrip';
 import { MboAlignmentSlotModal } from './MboAlignmentSlotModal';
+import { MboCycleStatusBar } from './MboCycleStatusBar';
+import { MboGoalLockToggleButton } from './MboGoalLockToggleButton';
+import { MboUsageSteps } from './MboUsageSteps';
 import { MBO_COPY } from './mboUiCopy';
 import { useMboWorkspace } from './MboWorkspaceContext';
 import {
   filterProjectsByCompletion,
   filterProjectsByOwners,
 } from '../domain/projectPortfolioEngine';
-import type { AlignmentSlot } from '../domain/mboOrgAlignedTreeEngine';
 
-/** MBO 실행 과제 — 표 / 간트 (+ 접기형 전사·팀 목표 현황) */
+/** MBO 실행 과제 — 개요(사이클·KPI·잠금) + 표/간트 */
 export const MboProjectsView: React.FC = () => {
   const ws = useMboWorkspace();
-  const [alignmentModalSlot, setAlignmentModalSlot] = useState<AlignmentSlot | null>(null);
   const {
     goalsLocked,
     canManagerCreateWhileLocked,
     openCreateObjectiveModal,
     orgId,
+    isOrgAdmin,
     isManager,
-    setDetailObjectiveId,
+    cycleSettings,
+    setCycleSettings,
+    openObjectiveDetail,
     personQuery,
     setPersonQuery,
     selectedMemberUserIds,
@@ -47,10 +51,19 @@ export const MboProjectsView: React.FC = () => {
     setProjectCompletionFilter,
     missingMonthlyProjectIds,
     alignmentContext,
-    setSelectedObjectiveId,
+    alignmentModalSlot,
+    setAlignmentModalSlot,
+    managerKpis,
+    hubSummary,
+    objectives,
   } = ws;
 
   const createDisabled = goalsLocked && !canManagerCreateWhileLocked;
+  const canToggleLock = Boolean(orgId) && (isManager || isOrgAdmin);
+  const hasAnyGoal = objectives.length > 0;
+  const showUsageSteps = !hasAnyGoal;
+  const pageTitle = isManager ? MBO_COPY.appTitleManager : MBO_COPY.appTitle;
+  const pageSubtitle = isManager ? MBO_COPY.appSubtitleManager : MBO_COPY.projectsSubtitle;
   const segmentActive = 'bg-slate-800 text-white shadow-none';
 
   const editableProjectIds = useMemo(() => {
@@ -92,35 +105,52 @@ export const MboProjectsView: React.FC = () => {
     setPersonQuery('');
   };
 
-  const alignmentSummary = MBO_COPY.alignmentGoalsSummaryHint(
+  const avgLabel = isManager ? MBO_COPY.kpiTeamAvg : MBO_COPY.hubMineAvg;
+  const avgValue = isManager ? managerKpis.teamAverageProgress : hubSummary.mineAvg;
+  /** 요약 라인에 건수+평균, 우측 배지는 평균 수치만 */
+  const alignmentSummary = MBO_COPY.alignmentGoalsSummaryWithAvg(
     alignmentContext.companyCount,
     alignmentContext.departmentCount,
+    avgLabel,
+    avgValue,
   );
 
+  const scrollToSchedule = () => {
+    ganttSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   return (
-    <div className="space-y-3">
+    <div className="space-y-1.5">
       <PageHeader
-        title={MBO_COPY.navProjects}
-        description={MBO_COPY.projectsSubtitle}
+        title={pageTitle}
+        description={pageSubtitle}
         density="compact"
         actions={
-          <Button
-            variant="primary"
-            size="lg"
-            disabled={createDisabled}
-            title={
-              createDisabled
-                ? MBO_COPY.lockBlockCreate
-                : goalsLocked
-                  ? MBO_COPY.lockCreateManagerHint
-                  : undefined
-            }
-            aria-disabled={createDisabled}
-            data-testid="mbo-create-objective-open"
-            onClick={openCreateObjectiveModal}
-          >
-            {MBO_COPY.createGoal}
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <MboGoalLockToggleButton
+              organizationId={orgId}
+              settings={cycleSettings}
+              onSettingsChange={setCycleSettings}
+              canToggle={canToggleLock}
+            />
+            <Button
+              variant="primary"
+              size="lg"
+              disabled={createDisabled}
+              title={
+                createDisabled
+                  ? MBO_COPY.lockBlockCreate
+                  : goalsLocked
+                    ? MBO_COPY.lockCreateManagerHint
+                    : undefined
+              }
+              aria-disabled={createDisabled}
+              data-testid="mbo-create-objective-open"
+              onClick={openCreateObjectiveModal}
+            >
+              {MBO_COPY.createGoal}
+            </Button>
+          </div>
         }
       />
 
@@ -130,12 +160,41 @@ export const MboProjectsView: React.FC = () => {
         <p className="text-[11px] font-medium text-slate-600">{MBO_COPY.lockCreateManagerHint}</p>
       ) : null}
 
+      {showUsageSteps ? (
+        <MboUsageSteps
+          contentPanel="schedule"
+          hasGoals={hasAnyGoal}
+          createDisabled={createDisabled}
+          onCreateGoal={openCreateObjectiveModal}
+          onSelectSchedule={scrollToSchedule}
+        />
+      ) : null}
+
+      <MboCycleStatusBar
+        organizationId={orgId}
+        settings={cycleSettings}
+        onSettingsChange={setCycleSettings}
+        isManager={isManager}
+      />
+
       <AccordionSection
         title={MBO_COPY.alignmentGoalsSummary}
         description={alignmentSummary}
+        compact
         defaultOpen={false}
+        meta={
+          <Badge
+            variant="neutral"
+            size="sm"
+            className="tabular-nums"
+            title={MBO_COPY.alignmentAvgBadge(avgLabel, avgValue)}
+            data-testid="mbo-alignment-avg-badge"
+          >
+            {avgValue}%
+          </Badge>
+        }
       >
-        <div className="p-2.5" data-testid="mbo-alignment-accordion-body">
+        <div className="p-1" data-testid="mbo-alignment-accordion-body">
           <MboAlignmentContextStrip
             context={alignmentContext}
             onSelectSlot={setAlignmentModalSlot}
@@ -164,7 +223,7 @@ export const MboProjectsView: React.FC = () => {
 
       <section ref={ganttSectionRef} className="min-h-[200px]" data-testid="mbo-main-panel">
         <ContentFadeIn motionKey={`schedule-${scheduleViewMode}-${projectCompletionFilter}`}>
-          <div className="space-y-2">
+          <div className="space-y-1">
             <MboProjectsPanelChrome
               isManager={isManager}
               scheduleViewMode={scheduleViewMode}
@@ -204,7 +263,7 @@ export const MboProjectsView: React.FC = () => {
                 onOpenProjectSheet={openProjectFromGantt}
                 onCategoriesChanged={() => void reloadProjectCategories()}
                 onOpenCreateObjective={createDisabled ? undefined : openCreateObjectiveModal}
-                onOpenObjectiveDetail={(id) => setDetailObjectiveId(id)}
+                onOpenObjectiveDetail={(id) => openObjectiveDetail(id)}
                 onClearFilters={ganttCheckinOnly ? clearFilters : undefined}
               />
             )}
@@ -216,10 +275,7 @@ export const MboProjectsView: React.FC = () => {
         slot={alignmentModalSlot}
         context={alignmentContext}
         onClose={() => setAlignmentModalSlot(null)}
-        onOpenDetail={(id) => {
-          setSelectedObjectiveId(id);
-          setDetailObjectiveId(id);
-        }}
+        onOpenDetail={(id, slot) => openObjectiveDetail(id, slot)}
       />
     </div>
   );

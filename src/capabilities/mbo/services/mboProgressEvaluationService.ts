@@ -5,14 +5,13 @@
 import { getCoreClient } from '@/lib/supabase';
 import {
   calculateGradeFromScore,
-  calculateWeightedObjectiveProgress,
   validateEvaluationPayload,
   canAccessEvaluation,
 } from '../domain/mboEngine';
 import { isReviewWindowOpen } from '../domain/mboCycle';
 import { formatPeriodYm, isValidPeriodYm } from '../domain/mboMonthlyCheckin';
 import { getMboCycleSettings } from './mboCycleService';
-import { listProjects } from './mboProjectService';
+import { rollupObjectiveProgressFromProject } from './mboProjectService';
 import type {
   MboEvaluationInsert,
   MboEvaluationRow,
@@ -21,6 +20,8 @@ import type {
   MboProgressLogInsert,
   MboProgressLogRow,
 } from './mboServiceTypes';
+
+export { rollupObjectiveProgressFromProject } from './mboProjectService';
 
 /**
  * 일자별 진행 기록 목록
@@ -103,38 +104,6 @@ export async function recordProgressLog(
   );
 
   return log as MboProgressLogRow;
-}
-
-/** 프로젝트 진척 변경 후 상위 objective 가중 진척 롤업 */
-export async function rollupObjectiveProgressFromProject(
-  organizationId: string,
-  projectId: string
-): Promise<void> {
-  const client = getCoreClient();
-  const { data: project } = await client
-    .from('mbo_projects')
-    .select('id, objective_id, progress_rate')
-    .eq('id', projectId)
-    .eq('organization_id', organizationId)
-    .maybeSingle();
-  if (!project?.objective_id) return;
-
-  const siblings = await listProjects(organizationId, project.objective_id);
-  const progress = calculateWeightedObjectiveProgress(
-    siblings.map((p) => ({
-      weight: 1,
-      progressRate: p.id === projectId ? (project.progress_rate ?? 0) : (p.progress_rate ?? 0),
-    }))
-  );
-
-  await client
-    .from('mbo_objectives')
-    .update({
-      progress_rate: progress,
-      updated_at: new Date().toISOString(),
-    })
-    .eq('id', project.objective_id)
-    .eq('organization_id', organizationId);
 }
 
 /**

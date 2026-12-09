@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { AlertTriangle, CheckCircle2, Send } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, CheckCircle2, Send } from 'lucide-react';
 import { Button } from '@/shared/components/ui/Button';
 import { Modal } from '@/shared/components/ui/Modal';
 import { FormField, FORM_CONTROL_CLASS } from '@/shared/components/ui/FormField';
@@ -20,6 +20,8 @@ export type MboObjectiveDetailModalProps = {
   canOverrideGoalLock?: boolean;
   canApproveReject?: boolean;
   hasLinkedProject: boolean;
+  /** 정렬 목록에서 진입한 경우에만 전달 — `← 목록으로` 표시 */
+  onBackToList?: () => void;
   onClose: () => void;
   onCreateProject?: () => void;
   onRequestApproval: (id: string) => void;
@@ -57,6 +59,7 @@ export const MboObjectiveDetailModal: React.FC<MboObjectiveDetailModalProps> = (
   canOverrideGoalLock = false,
   canApproveReject = false,
   hasLinkedProject,
+  onBackToList,
   onClose,
   onCreateProject,
   onRequestApproval,
@@ -147,14 +150,14 @@ export const MboObjectiveDetailModal: React.FC<MboObjectiveDetailModalProps> = (
             ) : null}
           </div>
 
-          <div className="border-t border-slate-200 pt-2">
-            <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+          <div className="border-t border-slate-200 pt-3">
+            <p className="mb-2 text-[10px] font-semibold uppercase tracking-wide text-slate-400">
               {MBO_COPY.detailManageActions}
             </p>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
               {onChangeVisibility ? (
                 <select
-                  className={`${FORM_CONTROL_CLASS} min-h-11 flex-1 text-[11px] font-semibold`}
+                  className={`${FORM_CONTROL_CLASS} min-h-11 w-full text-[11px] font-semibold sm:max-w-[11rem] sm:flex-none`}
                   value={objective.visibilityType || 'PRIVATE'}
                   aria-label="공개범위"
                   onChange={(e) =>
@@ -166,39 +169,63 @@ export const MboObjectiveDetailModal: React.FC<MboObjectiveDetailModalProps> = (
                   <option value="PARTIAL">선택 공개</option>
                 </select>
               ) : null}
-              {lockView.isStrictLocked && onRequestGoalChange ? (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => onRequestGoalChange(objective.id)}
-                >
-                  목표 변경 승인 요청
-                </Button>
-              ) : onOpenRevise ? (
-                <Button variant="outline" size="sm" onClick={() => onOpenRevise(objective.id)}>
-                  목표 수정
-                </Button>
-              ) : null}
-              {onOpenRevisionHistory ? (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => onOpenRevisionHistory(objective.id)}
-                >
-                  이력
-                </Button>
-              ) : null}
+              <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+                {lockView.isStrictLocked && onRequestGoalChange ? (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => onRequestGoalChange(objective.id)}
+                  >
+                    목표 변경 승인 요청
+                  </Button>
+                ) : onOpenRevise ? (
+                  <Button variant="outline" size="sm" onClick={() => onOpenRevise(objective.id)}>
+                    목표 수정
+                  </Button>
+                ) : null}
+                {onOpenRevisionHistory ? (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => onOpenRevisionHistory(objective.id)}
+                  >
+                    이력
+                  </Button>
+                ) : null}
+              </div>
               {onOpenDelete ? (
-                <Button variant="destructive" size="sm" onClick={() => onOpenDelete(objective.id)}>
-                  삭제
-                </Button>
+                <div className="flex w-full justify-end border-t border-slate-100 pt-2 sm:ml-auto sm:w-auto sm:border-t-0 sm:border-l sm:pl-3 sm:pt-0">
+                  <Button
+                    variant="destructive"
+                    size="sm"
+                    onClick={() => onOpenDelete(objective.id)}
+                    data-testid="mbo-detail-delete"
+                  >
+                    삭제
+                  </Button>
+                </div>
               ) : null}
             </div>
           </div>
         </div>
       }
     >
-      <div className="space-y-3 text-xs" data-testid="mbo-objective-detail-modal">
+      <div className="space-y-4 text-xs" data-testid="mbo-objective-detail-modal">
+        {onBackToList ? (
+          <div className="-mt-1">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={onBackToList}
+              data-testid="mbo-detail-back-to-list"
+              className="-ml-2 text-slate-600"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
+              {MBO_COPY.detailBackToList}
+            </Button>
+          </div>
+        ) : null}
+
         <div className="flex flex-wrap items-center gap-2">
           {statusBadge(objective.status)}
           {!canEditWeight ? (
@@ -214,7 +241,11 @@ export const MboObjectiveDetailModal: React.FC<MboObjectiveDetailModalProps> = (
 
         {canEditWeight ? (
           <div className="flex flex-wrap items-end gap-2">
-            <FormField label={MBO_COPY.weightLabel} htmlFor="mbo-detail-weight" className="min-w-[8rem] flex-1">
+            <FormField
+              label={MBO_COPY.weightLabel}
+              htmlFor="mbo-detail-weight"
+              className="min-w-[8rem] flex-1"
+            >
               <Input
                 id="mbo-detail-weight"
                 type="number"
@@ -246,8 +277,9 @@ export const MboObjectiveDetailModal: React.FC<MboObjectiveDetailModalProps> = (
         ) : null}
 
         {!lockView.managerOverrideActive && lockView.isStrictLocked ? (
-          <p className="text-[11px] font-semibold text-slate-600">
-            지금은 목표 문구·비중을 직접 고칠 수 없습니다. 일정과 메모·진척률은 담당자가 수정할 수 있습니다.
+          <p className="text-[11px] font-semibold leading-relaxed text-slate-600">
+            지금은 목표 문구·비중을 직접 고칠 수 없습니다. 일정과 메모·진척률은 담당자가 수정할 수
+            있습니다.
           </p>
         ) : null}
 
@@ -255,15 +287,19 @@ export const MboObjectiveDetailModal: React.FC<MboObjectiveDetailModalProps> = (
           <p className="leading-relaxed text-slate-600">{objective.description}</p>
         ) : null}
 
-        <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
-          <span className="font-semibold text-slate-700">핵심 성공 기준</span>
-          <p className="mt-1 text-slate-600">{objective.successCriteria}</p>
-        </div>
+        <div className="space-y-3">
+          <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5">
+            <p className="text-[11px] font-semibold text-slate-700">{MBO_COPY.detailCriteriaLabel}</p>
+            <p className="mt-1 leading-relaxed text-slate-600">{objective.successCriteria}</p>
+          </div>
 
-        <p className="text-slate-500">
-          기한 <span className="font-semibold text-slate-800">{objective.startDate}</span> ~{' '}
-          <span className="font-semibold text-slate-800">{objective.targetDate}</span>
-        </p>
+          <div className="rounded-lg border border-slate-200 px-3 py-2.5">
+            <p className="text-[11px] font-semibold text-slate-700">{MBO_COPY.detailDueLabel}</p>
+            <p className="mt-1 font-semibold tabular-nums text-slate-800">
+              {objective.startDate} ~ {objective.targetDate}
+            </p>
+          </div>
+        </div>
 
         {objective.status === 'rejected' && objective.rejectionReason ? (
           <div className="flex gap-2 rounded-lg border border-rose-100 bg-rose-50 p-2.5 text-rose-800">

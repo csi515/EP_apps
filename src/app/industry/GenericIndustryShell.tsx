@@ -393,7 +393,7 @@ export const GenericIndustryShell: FC<{ viewMap?: Record<string, () => ReactNode
       });
     }
 
-    // 관리(설정·내 계정)는 헤더 계정 메뉴·조직 설정 허브로 이동 — 사이드바 섹션 없음
+    // 관리(설정·내 계정)는 헤더 계정 메뉴·런처로 이동 — 사이드바 섹션 없음
     return sections;
   }, [enabledCaps]);
 
@@ -692,7 +692,7 @@ export const GenericIndustryShell: FC<{ viewMap?: Record<string, () => ReactNode
     </>
   );
 
-  // 사이드바 없음 — 업무 이동은 런처, 계정·조직 설정은 헤더 메뉴
+  // 사이드바 없음 — 업무 이동은 런처, 계정은 헤더 메뉴
   if (moduleChrome || useCorporateChrome) {
     return (
       <ModuleAppShell

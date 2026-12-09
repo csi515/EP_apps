@@ -48,6 +48,7 @@ export class MboService {
   static ensureDefaultProject = projects.ensureDefaultProject;
   static updateProject = projects.updateProject;
   static deleteProject = projects.deleteProject;
+  static rollupObjectiveProgressFromProject = projects.rollupObjectiveProgressFromProject;
 
   static listMonthCells = monthCells.listMonthCells;
   static ensureMonthCellsForProject = monthCells.ensureMonthCellsForProject;
@@ -56,7 +57,6 @@ export class MboService {
 
   static listProgressLogs = progressEval.listProgressLogs;
   static recordProgressLog = progressEval.recordProgressLog;
-  static rollupObjectiveProgressFromProject = progressEval.rollupObjectiveProgressFromProject;
   static listFeedbackComments = progressEval.listFeedbackComments;
   static createFeedbackComment = progressEval.createFeedbackComment;
   static listEvaluations = progressEval.listEvaluations;

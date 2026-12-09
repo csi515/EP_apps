@@ -1,8 +1,5 @@
 import type { MboStatus, MboLevel } from '../domain/mboEngine';
-import {
-  canViewMboGoal,
-  type MboVisibilityType,
-} from '../domain/mboVisibilityEngine';
+import type { MboVisibilityType } from '../domain/mboVisibilityEngine';
 import type { ObjectiveNode } from '../domain/mboObjectiveNode';
 import type { PortfolioProject } from '../domain/projectPortfolioEngine';
 import type { ProjectCategory } from '../domain/projectCategoryEngine';
@@ -104,39 +101,26 @@ export function mapRefineProjectRow(
 export type PortfolioVisibilityContext = {
   isOrgAdmin: boolean;
   viewerUserId: string | null;
-  viewerMemberId: string | null | undefined;
-  viewerLeadDepartmentPath: string | null;
-  authorDepartmentPathByOwnerId: (ownerId: string | null | undefined) => string | null;
+  /** 조직도 DESCENDANTS 리더 스코프 — 하위 userId 집합 */
+  managedUserIds?: ReadonlySet<string>;
 };
 
+/**
+ * 실행 과제·월간 계획/실적: 본인 + 조직도 하위만 노출.
+ * PUBLIC 목표라도 상위자 과제는 보이지 않는다.
+ */
 export function filterPortfolioProjectsForViewer(
   mapped: PortfolioProject[],
-  rawObjectiveRows: ObjectiveNode[],
   ctx: PortfolioVisibilityContext,
 ): PortfolioProject[] {
   if (ctx.isOrgAdmin) return mapped;
-  const objById = new Map(rawObjectiveRows.map((o) => [o.id, o]));
+  const uid = ctx.viewerUserId;
+  if (!uid) return [];
   return mapped.filter((proj) => {
-    if (!proj.objectiveId) {
-      return proj.ownerId === ctx.viewerUserId;
-    }
-    const obj = objById.get(proj.objectiveId);
-    if (!obj) return proj.ownerId === ctx.viewerUserId;
-    return canViewMboGoal(
-      {
-        authorId: obj.ownerId || '',
-        evaluatorId: obj.evaluatorId ?? null,
-        visibilityType: obj.visibilityType ?? 'PRIVATE',
-        sharedMemberIds: obj.sharedMemberIds,
-        authorDepartmentPath: ctx.authorDepartmentPathByOwnerId(obj.ownerId),
-      },
-      ctx.viewerMemberId ?? undefined,
-      ctx.viewerUserId ?? undefined,
-      {
-        isOwnerOrAdmin: ctx.isOrgAdmin,
-        viewerLeadDepartmentPath: ctx.viewerLeadDepartmentPath,
-      },
-    );
+    const ownerId = proj.ownerId;
+    if (!ownerId) return false;
+    if (ownerId === uid) return true;
+    return Boolean(ctx.managedUserIds?.has(ownerId));
   });
 }
 

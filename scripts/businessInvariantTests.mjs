@@ -167,6 +167,7 @@ export const BUSINESS_INVARIANT_TESTS = [
   { script: 'test:mbo-goal-hierarchy', group: 'capability', kind: 'unit', ci: 'always', order: 641 },
   { script: 'test:mbo-org-aligned', group: 'capability', kind: 'unit', ci: 'always', order: 642 },
   { script: 'test:mbo-visibility', group: 'capability', kind: 'unit', ci: 'always', order: 670 },
+  { script: 'test:mbo-portfolio-visibility', group: 'capability', kind: 'unit', ci: 'always', order: 6701 },
   { script: 'test:mbo-cycle', group: 'capability', kind: 'unit', ci: 'always', order: 671 },
   { script: 'test:mbo-cycle-display', group: 'capability', kind: 'unit', ci: 'always', order: 6711 },
   { script: 'test:mbo-gantt-visible-range', group: 'capability', kind: 'unit', ci: 'always', order: 672 },
@@ -174,6 +175,8 @@ export const BUSINESS_INVARIANT_TESTS = [
   { script: 'test:mbo-project-portfolio', group: 'capability', kind: 'unit', ci: 'always', order: 674 },
   { script: 'test:mbo-project-category', group: 'capability', kind: 'unit', ci: 'always', order: 675 },
   { script: 'test:mbo-objective-service', group: 'capability', kind: 'unit', ci: 'always', order: 676 },
+  { script: 'test:mbo-project-progress-rollup', group: 'capability', kind: 'unit', ci: 'always', order: 6761 },
+  { script: 'test:mbo-progress-sync', group: 'capability', kind: 'unit', ci: 'always', order: 6762 },
   { script: 'test:ops-capability-readiness', group: 'architecture', kind: 'unit', ci: 'always', order: 677 },
   { script: 'test:cross-cache-bridge', group: 'persistence', kind: 'unit', ci: 'always', order: 679 },
   {

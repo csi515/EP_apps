@@ -13,6 +13,7 @@ import {
 } from '../domain/mboGoalHierarchy';
 import type { ProgressLogItem } from '../ui/MboQuarterlyReviewForm';
 import type { ObjectiveNode } from '../domain/mboObjectiveNode';
+import { applyProjectProgressToObjectives } from '../domain/mboProgressSyncEngine';
 import type { MboManagementWorkspaceState } from './useMboManagementWorkspaceState';
 import {
   filterPortfolioProjectsForViewer,
@@ -119,8 +120,14 @@ export function useMboManagementObjectivesDerived(state: MboManagementWorkspaceS
 
   const personFilterOptions = useMemo(() => {
     const q = personQuery.trim();
-    return orgMembers.filter((m) => !q || memberMatchesQuery(m.displayName, q));
-  }, [orgMembers, personQuery]);
+    let members = orgMembers;
+    if (!isOrgAdmin && viewerUserId) {
+      members = orgMembers.filter(
+        (m) => m.userId === viewerUserId || Boolean(orgScope?.managedUserIds?.has(m.userId)),
+      );
+    }
+    return members.filter((m) => !q || memberMatchesQuery(m.displayName, q));
+  }, [orgMembers, personQuery, isOrgAdmin, viewerUserId, orgScope?.managedUserIds]);
 
   const goalActor = useMemo(
     () =>
@@ -193,25 +200,14 @@ export function useMboManagementObjectivesDerived(state: MboManagementWorkspaceS
       const mapped = refineProjects.map((row: Record<string, unknown>) =>
         mapRefineProjectRow(row, categoryById),
       );
-      return filterPortfolioProjectsForViewer(mapped, rawObjectiveRows, {
+      return filterPortfolioProjectsForViewer(mapped, {
         isOrgAdmin,
         viewerUserId,
-        viewerMemberId: viewerMemberId ?? orgScope?.viewerMemberId,
-        viewerLeadDepartmentPath: orgScope?.leadDepartmentPaths[0] ?? null,
-        authorDepartmentPathByOwnerId,
+        managedUserIds: orgScope?.managedUserIds,
       });
     }
     return [];
-  }, [
-    refineProjects,
-    categoryById,
-    orgScope,
-    isOrgAdmin,
-    viewerUserId,
-    viewerMemberId,
-    rawObjectiveRows,
-    authorDepartmentPathByOwnerId,
-  ]);
+  }, [refineProjects, categoryById, orgScope?.managedUserIds, isOrgAdmin, viewerUserId]);
 
   const currentPeriodYm = formatPeriodYm();
   const missingMonthlyProjectIds = useMemo(
@@ -251,10 +247,24 @@ export function useMboManagementObjectivesDerived(state: MboManagementWorkspaceS
     [portfolioProjects, setSelectedProjectId, setSelectedObjectiveId],
   );
 
+  /** 실행 과제 진척을 목표·상위 트리 집계에 즉시 반영 (모달/요약 동기화) */
+  const rawObjectiveRowsSynced = useMemo(
+    () => applyProjectProgressToObjectives(rawObjectiveRows, portfolioProjects),
+    [rawObjectiveRows, portfolioProjects],
+  );
+  const objectivesSynced = useMemo(
+    () => applyProjectProgressToObjectives(objectives, portfolioProjects),
+    [objectives, portfolioProjects],
+  );
+  const teamObjectivesForManagerSynced = useMemo(
+    () => applyProjectProgressToObjectives(teamObjectivesForManager, portfolioProjects),
+    [teamObjectivesForManager, portfolioProjects],
+  );
+
   return {
-    rawObjectiveRows,
-    objectives,
-    teamObjectivesForManager,
+    rawObjectiveRows: rawObjectiveRowsSynced,
+    objectives: objectivesSynced,
+    teamObjectivesForManager: teamObjectivesForManagerSynced,
     goalActor,
     existingGoalRefs,
     creatableLevels,

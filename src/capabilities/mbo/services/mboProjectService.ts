@@ -4,6 +4,7 @@
 
 import { getCoreClient } from '@/lib/supabase';
 import {
+  calculateWeightedObjectiveProgress,
   canTransitionProjectExecutionStatus,
   type MboStatus,
 } from '../domain/mboEngine';
@@ -149,7 +150,99 @@ export async function updateProject(
   if (row.start_date !== existing.start_date || row.target_date !== existing.target_date) {
     await ensureMonthCellsForProject(organizationId, id);
   }
+  // 진척률 변경 시 연결 목표(objective) progress_rate를 형제 과제 가중 평균으로 동기화
+  if (typeof safePayload.progress_rate === 'number') {
+    await rollupObjectiveProgressFromProject(organizationId, id);
+  }
   return row;
+}
+
+/**
+ * 프로젝트 진척 변경 후 상위 objective 가중 진척 롤업.
+ * 전사·조직·개인 목표 목록/요약은 objective.progress_rate를 읽으므로 반드시 호출한다.
+ */
+export async function rollupObjectiveProgressFromProject(
+  organizationId: string,
+  projectId: string,
+): Promise<void> {
+  const client = getCoreClient();
+  const { data: project } = await client
+    .from('mbo_projects')
+    .select('id, objective_id, progress_rate')
+    .eq('id', projectId)
+    .eq('organization_id', organizationId)
+    .maybeSingle();
+  if (!project?.objective_id) return;
+
+  const siblings = await listProjects(organizationId, project.objective_id);
+  const progress = calculateWeightedObjectiveProgress(
+    siblings.map((p) => ({
+      weight: 1,
+      progressRate: p.id === projectId ? (project.progress_rate ?? 0) : (p.progress_rate ?? 0),
+    })),
+  );
+
+  const { error } = await client
+    .from('mbo_objectives')
+    .update({
+      progress_rate: progress,
+      updated_at: new Date().toISOString(),
+    })
+    .eq('id', project.objective_id)
+    .eq('organization_id', organizationId);
+  if (error) throw error;
+
+  // 상위 목표는 소유자가 다를 수 있어 RLS로 막힐 수 있음 — 실패해도 직접 연결 목표는 유지
+  try {
+    await rollupAncestorObjectivesFromChildren(organizationId, project.objective_id);
+  } catch {
+    // 화면 동기화는 applyProjectProgressToObjectives(하위 트리 과제 평균)로 보완
+  }
+}
+
+async function rollupAncestorObjectivesFromChildren(
+  organizationId: string,
+  childObjectiveId: string,
+): Promise<void> {
+  const client = getCoreClient();
+  const { data: child, error: childErr } = await client
+    .from('mbo_objectives')
+    .select('id, parent_id')
+    .eq('id', childObjectiveId)
+    .eq('organization_id', organizationId)
+    .maybeSingle();
+  if (childErr) throw childErr;
+  const parentId = child?.parent_id as string | null | undefined;
+  if (!parentId) return;
+
+  const { data: siblings, error } = await client
+    .from('mbo_objectives')
+    .select('id, progress_rate, weight, status')
+    .eq('organization_id', organizationId)
+    .eq('parent_id', parentId);
+  if (error) throw error;
+
+  const active = (siblings ?? []).filter((row) => row.status !== 'canceled');
+  if (active.length === 0) return;
+
+  const progress = calculateWeightedObjectiveProgress(
+    active.map((row) => ({
+      weight: typeof row.weight === 'number' && row.weight > 0 ? row.weight : 1,
+      progressRate: row.progress_rate ?? 0,
+    })),
+  );
+
+  const { error: updateErr } = await client
+    .from('mbo_objectives')
+    .update({
+      progress_rate: progress,
+      updated_at: new Date().toISOString(),
+    })
+    .eq('id', parentId)
+    .eq('organization_id', organizationId);
+  if (updateErr) throw updateErr;
+
+  await rollupAncestorObjectivesFromChildren(organizationId, parentId);
 }
 
 /**

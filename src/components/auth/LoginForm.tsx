@@ -140,27 +140,12 @@ export const LoginForm: React.FC<LoginFormProps> = ({
         </div>
 
         <div>
-          <div className="flex items-center justify-between mb-1">
-            <label
-              htmlFor="login-password"
-              className="block text-xs font-semibold text-slate-700"
-            >
-              {copy.passwordLabel}
-            </label>
-            <Link
-              to="/signup?mode=forgot"
-              onClick={(e) => {
-                if (returnUrl) {
-                  e.preventDefault();
-                  navigate(forgotPath);
-                }
-              }}
-              className="text-xs text-indigo-600 hover:text-indigo-800 min-h-[32px] inline-flex items-center font-medium"
-              data-testid="link-forgot-password"
-            >
-              {copy.forgotPassword}
-            </Link>
-          </div>
+          <label
+            htmlFor="login-password"
+            className="mb-1 block text-xs font-semibold text-slate-700"
+          >
+            {copy.passwordLabel}
+          </label>
           <div className="relative">
             <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
               <Lock className="w-4 h-4" />
@@ -176,6 +161,21 @@ export const LoginForm: React.FC<LoginFormProps> = ({
               placeholder="••••••••"
               className="w-full min-h-11 pl-10 pr-4 rounded-xl border border-slate-200 text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:border-transparent transition-all bg-slate-50/50 focus:bg-white"
             />
+          </div>
+          <div className="mt-1.5 flex justify-end">
+            <Link
+              to="/signup?mode=forgot"
+              onClick={(e) => {
+                if (returnUrl) {
+                  e.preventDefault();
+                  navigate(forgotPath);
+                }
+              }}
+              className="inline-flex min-h-[32px] items-center text-xs font-medium text-indigo-600 hover:text-indigo-800"
+              data-testid="link-forgot-password"
+            >
+              {copy.forgotPassword}
+            </Link>
           </div>
         </div>
 

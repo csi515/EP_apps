@@ -133,7 +133,9 @@ export const MboManagementOverlayStack: React.FC<Props> = ({ ws }) => {
 
       {w.detailObjectiveId ? (
         (() => {
-          const detail = w.objectives.find((o) => o.id === w.detailObjectiveId);
+          const detail =
+            w.objectives.find((o) => o.id === w.detailObjectiveId) ??
+            w.rawObjectiveRows.find((o) => o.id === w.detailObjectiveId);
           if (!detail) return null;
           const hasLinked = w.portfolioProjects.some((p) => p.objectiveId === detail.id);
           const canApproveReject =
@@ -153,10 +155,11 @@ export const MboManagementOverlayStack: React.FC<Props> = ({ ws }) => {
               canOverrideGoalLock={w.canOverrideGoalLockForOwner(detail.ownerId)}
               canApproveReject={canApproveReject}
               hasLinkedProject={hasLinked}
-              onClose={() => w.setDetailObjectiveId(null)}
+              onBackToList={w.detailReturnSlot ? () => w.backToAlignmentList() : undefined}
+              onClose={() => w.closeObjectiveDetail()}
               onCreateProject={hasLinked ? undefined : () => void w.handleEnsureProjectForObjective(detail)}
               onOpenProjects={() => {
-                w.setDetailObjectiveId(null);
+                w.closeObjectiveDetail();
                 w.openObjectiveOnSchedule(detail.id);
               }}
               onRequestApproval={(id) => {

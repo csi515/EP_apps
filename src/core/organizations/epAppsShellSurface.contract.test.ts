@@ -50,8 +50,7 @@ assert.doesNotMatch(header, /lg:hidden[\s\S]{0,80}Search|aria-label="검색"/);
 assert.doesNotMatch(header, /currentOrganization\.name/);
 assert.match(header, /appBrand\.shortName/);
 assert.match(header, /내 계정/);
-assert.match(header, /조직 설정|\/workspace\/org-admin/);
-assert.match(header, /canManageOrgStructure|canManageRoles/);
+assert.doesNotMatch(header, /조직 설정|header-org-admin-link|\/workspace\/org-admin/);
 assertNoMobileOnlyBreakpoints(header, 'Header');
 
 assert.ok(!existsSync(join(root, 'src/core/customer')));

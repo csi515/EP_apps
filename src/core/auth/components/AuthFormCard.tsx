@@ -124,19 +124,11 @@ export function AuthFormCard({
 
         {mode !== 'forgot' && (
           <div>
-            <div className="flex justify-between items-center mb-1">
+            <div className="mb-1 flex items-center justify-between">
               <label className="block text-xs font-semibold text-slate-700">비밀번호</label>
-              {mode === 'login' ? (
-                <button
-                  type="button"
-                  onClick={() => onSwitchMode('forgot')}
-                  className="text-xs text-indigo-600 hover:text-indigo-800 font-semibold"
-                >
-                  비밀번호를 잊으셨나요?
-                </button>
-              ) : (
+              {mode === 'signup' ? (
                 <span className="text-[11px] text-slate-400">영문·숫자 포함 6자 이상</span>
-              )}
+              ) : null}
             </div>
             <div className="relative">
               <Lock className="w-5 h-5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -158,6 +150,17 @@ export function AuthFormCard({
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
             </div>
+            {mode === 'login' ? (
+              <div className="mt-1.5 flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => onSwitchMode('forgot')}
+                  className="inline-flex min-h-[32px] items-center text-xs font-semibold text-indigo-600 hover:text-indigo-800"
+                >
+                  비밀번호를 잊으셨나요?
+                </button>
+              </div>
+            ) : null}
           </div>
         )}
 

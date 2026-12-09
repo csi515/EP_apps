@@ -87,10 +87,10 @@ export function MboTeamMemberChips({
   }, []);
 
   return (
-    <div className="space-y-1.5" data-testid="mbo-team-member-chips">
+    <div data-testid="mbo-team-member-chips">
       <div
         ref={scrollerRef}
-        className="flex cursor-grab gap-1.5 overflow-x-auto pb-1 active:cursor-grabbing [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="flex cursor-grab gap-1 overflow-x-auto active:cursor-grabbing [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={endDrag}
@@ -120,7 +120,11 @@ export function MboTeamMemberChips({
         {chips.map((chip) => {
           const selected = !allSelected && selectedUserIds.includes(chip.userId);
           const titleParts = [
-            `${chip.displayName} · 목표 ${chip.objectiveCount}건`,
+            MBO_COPY.memberChipProgressTitle(
+              chip.displayName,
+              chip.averageProgress,
+              chip.objectiveCount,
+            ),
             chip.pendingApproval ? '승인 대기' : null,
             chip.mboLocked ? '목표 확정' : null,
             !chip.weightValid ? MBO_COPY.weightChipWarn : null,
@@ -132,7 +136,7 @@ export function MboTeamMemberChips({
               type="button"
               title={titleParts.join(' · ')}
               className={[
-                'inline-flex min-h-11 max-w-[200px] shrink-0 items-center gap-2 rounded-md border px-2.5 text-left text-xs font-semibold',
+                'inline-flex min-h-11 max-w-[9.5rem] shrink-0 items-center rounded-md border px-2.5 text-left text-xs font-semibold',
                 selected
                   ? 'border-slate-800 bg-slate-800 text-white'
                   : allSelected
@@ -142,13 +146,6 @@ export function MboTeamMemberChips({
               onClick={() => toggle(chip.userId)}
             >
               <span className="min-w-0 flex-1 truncate">{chip.displayName}</span>
-              <span
-                className={`shrink-0 tabular-nums text-[10px] font-medium ${
-                  selected ? 'text-slate-200' : 'text-slate-500'
-                }`}
-              >
-                {chip.averageProgress}%
-              </span>
             </button>
           );
         })}

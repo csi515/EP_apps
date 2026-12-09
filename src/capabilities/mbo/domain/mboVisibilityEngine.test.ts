@@ -231,4 +231,25 @@ const visibleAsEvaluator = filterObjectivesForViewer(
 );
 assert.equal(visibleAsEvaluator.length, 1, '평가자는 PRIVATE도 열람');
 
+// 6. team 스코프: 본인+managedUserIds만 — PUBLIC 상위자 과제 제외
+const teamScopeRows = filterObjectivesForViewer(
+  [
+    { ownerId: 'u-self', visibilityType: 'PRIVATE' as const, deletedAt: null },
+    { ownerId: 'u-sub', visibilityType: 'PRIVATE' as const, deletedAt: null },
+    { ownerId: 'u-boss', visibilityType: 'PUBLIC' as const, deletedAt: null },
+    { ownerId: 'u-peer', visibilityType: 'PUBLIC' as const, deletedAt: null },
+  ],
+  {
+    scope: 'team',
+    currentUserId: 'u-self',
+    currentMemberId: 'm-self',
+    managedUserIds: new Set(['u-sub']),
+  },
+);
+assert.equal(teamScopeRows.length, 2, 'team 스코프는 본인+하위만');
+assert.deepEqual(
+  teamScopeRows.map((r) => r.ownerId).sort(),
+  ['u-self', 'u-sub'],
+);
+
 console.log('mboVisibilityEngine.test.ts: ok');

@@ -2,7 +2,7 @@
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 import { MboWorkspaceProvider, useMboWorkspace } from './MboWorkspaceContext';
 import { MboManagementOverlayStack } from './MboManagementOverlayStack';
-import { MboOverviewView } from './MboOverviewView';
+import { MboProjectsView } from './MboProjectsView';
 
 function MboWorkspaceChrome({ children }: { children: ReactNode }) {
   const ws = useMboWorkspace();
@@ -27,9 +27,9 @@ export function MboWorkspacePageRoot({ children }: { children: ReactNode }) {
   );
 }
 
-/** 산업 셸·단일 진입 — 개요 화면 */
+/** 산업 셸·단일 진입 — 실행 과제(개요 통합) */
 export const MboManagementView: React.FC = () => (
   <MboWorkspacePageRoot>
-    <MboOverviewView />
+    <MboProjectsView />
   </MboWorkspacePageRoot>
 );

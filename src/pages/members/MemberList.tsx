@@ -21,6 +21,7 @@ import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 import { PageHeader } from '@/shared/components/ui/PageHeader';
 import { SearchField } from '@/shared/components/ui/SearchField';
 import { Button } from '@/shared/components/ui/Button';
+import { Pagination } from '@/shared/components/ui/Pagination';
 import { PageListSkeleton } from '@/shared/components/ui/Skeleton';
 import {
   assignOrganizationRole,
@@ -124,6 +125,8 @@ export function MemberList(): React.JSX.Element {
 
   const [search, setSearch] = useState('');
   const [employment, setEmployment] = useState<OrgRosterEmploymentFilter>('all');
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
   const [exporting, setExporting] = useState(false);
   const [provisionOpen, setProvisionOpen] = useState(false);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -205,6 +208,20 @@ export function MemberList(): React.JSX.Element {
       );
     });
   }, [members, roles, search, employment]);
+
+  const pagedMembers = useMemo(() => {
+    const start = (page - 1) * pageSize;
+    return filteredMembers.slice(start, start + pageSize);
+  }, [filteredMembers, page, pageSize]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [search, employment]);
+
+  useEffect(() => {
+    const maxPage = Math.max(1, Math.ceil(filteredMembers.length / pageSize) || 1);
+    if (page > maxPage) setPage(maxPage);
+  }, [filteredMembers.length, pageSize, page]);
 
   async function handleExportExcel() {
     if (!orgId) return;
@@ -459,7 +476,7 @@ export function MemberList(): React.JSX.Element {
                             </td>
                           </tr>
                         ) : (
-                          filteredMembers.map((member) => {
+                          pagedMembers.map((member) => {
                             const isOwner = member.role === 'owner';
                             return (
                               <tr key={member.id} className="transition-colors hover:bg-slate-50/60">
@@ -608,6 +625,20 @@ export function MemberList(): React.JSX.Element {
                       </tbody>
                     </table>
                   </div>
+                  {filteredMembers.length > 0 ? (
+                    <div className="border-t border-slate-100 px-3 py-2.5">
+                      <Pagination
+                        current={page}
+                        pageSize={pageSize}
+                        total={filteredMembers.length}
+                        onPageChange={setPage}
+                        onPageSizeChange={(size) => {
+                          setPageSize(size);
+                          setPage(1);
+                        }}
+                      />
+                    </div>
+                  ) : null}
                 </div>
               )}
 

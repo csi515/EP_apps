@@ -21,7 +21,7 @@ test.describe('mbo-monthly-smoke', () => {
 
     await loginAsOwner(page);
     await page.goto('/workspace/mbo');
-    await expect(page).toHaveURL(/\/workspace\/mbo/);
+    await expect(page).toHaveURL(/\/workspace\/mbo\/projects/);
     await expect(page.locator('body')).toContainText(/목표|MBO|월별|체크|진척|과제/i, {
       timeout: 45000,
     });

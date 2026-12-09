@@ -1,5 +1,5 @@
 /**
- * 사내 고충·노경 건의 도메인 엔진 (기명 / 익명)
+ * 사내 고충·노경 건의 도메인 엔진 (기명 전용 — 담당자가 작성자를 확인)
  */
 
 export type GrievanceCategory =
@@ -103,12 +103,12 @@ export function getMaskedGrievanceAuthor(record: Pick<AnonymousGrievanceRecord, 
 }
 
 
-/** 기명 건의: PIN 불필요. 익명: PIN 필수. */
+/** 기명 건의: PIN 불필요. (레거시 익명 검증용으로 visibility 유지) */
 export function validateGrievanceSubmission(
   title: string,
   content: string,
   pin: string,
-  visibility: GrievanceVisibility = 'anonymous'
+  visibility: GrievanceVisibility = 'named'
 ): { isValid: boolean; error?: string } {
   if (!title || title.trim().length === 0) {
     return { isValid: false, error: '제보 제목을 입력해 주세요.' };
@@ -145,7 +145,7 @@ export function canAuthorMutateGrievance(params: {
 }): boolean {
   const { record, viewerUserId } = params;
   if (!viewerUserId) return false;
-  if (record.visibility !== 'named') return false;
+  if (record.visibility === 'anonymous') return false;
   if (!record.author_user_id || record.author_user_id !== viewerUserId) return false;
   return record.status === 'SUBMITTED';
 }
