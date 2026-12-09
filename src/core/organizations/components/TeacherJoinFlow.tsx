@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { useWorkUi as useApp } from '@/shared/navigation/useWorkUi';
 import { Button } from '@/shared/components/ui/Button';
+import { Input } from '@/shared/components/ui/Input';
 import { getIndustryLabel } from '@/core/industry/types';
 import * as joinRequestService from '../services/joinRequestService';
 import { PageListSkeleton } from '@/shared/components/ui/Skeleton';
@@ -100,15 +101,15 @@ export const TeacherJoinFlow: React.FC<TeacherJoinFlowProps> = ({ onBack }) => {
       <div className="max-w-2xl mx-auto p-4 pb-8">
         {onBack && (
           <div className="mb-3">
-            <button
+            <Button
               type="button"
               onClick={onBack}
-              className="inline-flex items-center gap-1.5 text-sm font-bold text-slate-600 hover:text-slate-900 min-h-[44px] min-w-[44px] px-2 -ml-2 rounded-xl hover:bg-white/80 transition-colors"
+              variant="ghost" size="md" className="-ml-2"
               aria-label="뒤로"
             >
               <ArrowLeft className="w-5 h-5" />
               뒤로
-            </button>
+            </Button>
           </div>
         )}
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 mb-6">
@@ -150,8 +151,7 @@ export const TeacherJoinFlow: React.FC<TeacherJoinFlowProps> = ({ onBack }) => {
           <div className="space-y-3">
             <div className="flex gap-2">
               <div className="flex-1 relative">
-                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                <input
+                <Input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
@@ -161,7 +161,7 @@ export const TeacherJoinFlow: React.FC<TeacherJoinFlowProps> = ({ onBack }) => {
                     }
                   }}
                   placeholder="사업장 이름을 입력하세요"
-                  className="w-full pl-10 pr-4 py-3 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white min-h-[44px]"
+                  inputSize="lg" leftIcon={<Search className="w-4 h-4" />}
                 />
               </div>
               <Button

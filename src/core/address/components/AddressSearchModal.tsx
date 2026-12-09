@@ -2,6 +2,7 @@ import { useState, type FC, type FormEvent } from 'react';
 import { Check, Edit3, ExternalLink, Loader2, MapPin, Search } from 'lucide-react';
 import { Modal } from '@/shared/components/ui';
 import { Button } from '@/shared/components/ui/Button';
+import { Input } from '@/shared/components/ui/Input';
 import { searchAddress } from '../services/addressSearchService';
 import type { AddressSearchResult } from '../types';
 
@@ -193,7 +194,7 @@ export const AddressSearchModal: FC<AddressSearchModalProps> = ({
 
         {/* 직접 키워드 검색 */}
         <div className="flex gap-2">
-          <input
+          <Input
             type="search"
             value={keyword}
             onChange={(e) => setKeyword(e.target.value)}
@@ -207,16 +208,16 @@ export const AddressSearchModal: FC<AddressSearchModalProps> = ({
             }}
             placeholder="도로명 또는 건물명 검색 (예: 테헤란로 123)"
             data-testid="input-address-search-keyword"
-            className="flex-1 px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none min-h-[44px]"
+            wrapperClassName="flex-1"
             autoFocus
             aria-label="주소 검색어"
           />
-          <button
+          <Button
             type="button"
             onClick={() => void handleSearch()}
             data-testid="btn-address-search-submit"
             disabled={isSearching || keyword.trim().length < 2}
-            className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl min-h-[44px] min-w-[44px] disabled:opacity-50 shadow-xs"
+            variant="primary" size="md"
           >
             {isSearching ? (
               <Loader2 className="w-4 h-4 animate-spin" aria-hidden />
@@ -224,7 +225,7 @@ export const AddressSearchModal: FC<AddressSearchModalProps> = ({
               <Search className="w-4 h-4" aria-hidden />
             )}
             <span className="hidden sm:inline">검색</span>
-          </button>
+          </Button>
         </div>
 
         {/* 현재 입력한 검색어 바로 사용하기 옵션 (언제든 막힘없이 채택 가능) */}

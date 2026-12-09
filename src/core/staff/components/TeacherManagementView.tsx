@@ -20,6 +20,7 @@ import { JoinRequestsPanel } from '@/core/organizations/components/JoinRequestsP
 import { PageHeader } from '@/shared/components';
 import { PageListSkeleton } from '@/shared/components/ui/Skeleton';
 import { Button } from '@/shared/components/ui/Button';
+import { IconButton } from '@/shared/components/ui/IconButton';
 import { Input } from '@/shared/components/ui/Input';
 import { Teacher } from '@/types';
 import { normalizeStaffGrants, type StaffGrants } from '@/core/staff/staffGrants';
@@ -318,13 +319,13 @@ export const TeacherManagementView: React.FC = () => {
         title={labels.staff.management}
         description={`${labels.staff.singular} 명단과 담당 배정`}
         actions={
-          <button
+          <Button
             onClick={handleOpenCreate}
-            className="px-4 py-2.5 min-h-[44px] bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold rounded-xl transition-all shadow-md flex items-center gap-2 cursor-pointer"
+            variant="primary" size="md" className="sm:text-sm"
           >
             <Plus className="w-4 h-4" />
             신규 {labels.staff.singular} 등록
-          </button>
+          </Button>
         }
       />
 
@@ -371,18 +372,14 @@ export const TeacherManagementView: React.FC = () => {
                   </div>
 
                   <div className="flex items-center gap-1">
-                    <button
+                    <IconButton
+                      aria-label="수정"
                       onClick={() => handleOpenEdit(t)}
-                      className="p-1.5 text-slate-400 hover:text-indigo-600 hover:bg-slate-100 rounded-lg transition-colors"
-                    >
-                      <Edit className="w-3.5 h-3.5" />
-                    </button>
-                    <button
+                      size="xs" icon={<Edit className="w-3.5 h-3.5" />} />
+                    <IconButton
+                      aria-label="삭제"
                       onClick={() => handleDelete(t)}
-                      className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-slate-100 rounded-lg transition-colors"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
+                      variant="ghost" tone="danger" size="xs" icon={<Trash2 className="w-3.5 h-3.5" />} />
                   </div>
                 </div>
 
@@ -443,28 +440,28 @@ export const TeacherManagementView: React.FC = () => {
                                 ? '초대 코드 만료 · 재발급 필요'
                                 : `수락 대기 중${expiresLabel ? ` (~${expiresLabel})` : ''}`}
                             </div>
-                            <button
+                            <Button
                               onClick={() => handleInvite(t)}
                               disabled={isInviting}
-                              className="text-[10px] font-bold text-indigo-600 hover:text-indigo-800 px-2 py-1 rounded-lg hover:bg-slate-100 disabled:opacity-60"
+                              variant="link" size="inline" className="text-[10px] px-2 py-1"
                               title="새 코드를 발급하면 이전 코드는 즉시 무효가 됩니다"
                             >
                               재발급
-                            </button>
-                            <button
+                            </Button>
+                            <Button
                               onClick={() => handleRevokeInvite(t)}
-                              className="text-[10px] font-bold text-slate-500 hover:text-rose-600 px-2 py-1 rounded-lg hover:bg-slate-100"
+                              variant="ghost" tone="danger" size="sm"
                             >
                               취소
-                            </button>
+                            </Button>
                           </div>
                         );
                       })()
                     ) : (
-                      <button
+                      <Button
                         onClick={() => handleInvite(t)}
                         disabled={isInviting}
-                        className="w-full mt-1 px-3 py-2 text-[11px] font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-xl flex items-center justify-center gap-1.5 disabled:opacity-60"
+                        variant="soft" tone="brand" size="sm" className="w-full mt-1"
                       >
                         {isInviting ? (
                           <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -472,7 +469,7 @@ export const TeacherManagementView: React.FC = () => {
                           <UserPlus className="w-3.5 h-3.5" />
                         )}
                         계정 초대
-                      </button>
+                      </Button>
                     )}
                   </div>
                 )}

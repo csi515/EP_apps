@@ -2,6 +2,7 @@ import type { Dispatch, FC, FormEvent, SetStateAction } from 'react';
 import { Modal } from '@/shared/components';
 import { FormField, FORM_CONTROL_CLASS, SegmentedControl } from '@/shared/components/ui';
 import { Select } from '@/shared/components/ui/Select';
+import { Input } from '@/shared/components/ui/Input';
 import { Button } from '@/shared/components/ui/Button';
 import { FileText, Save, CheckCircle2 } from 'lucide-react';
 import type { ClassItem, Student } from '@/types';
@@ -155,11 +156,10 @@ export const NoticeFormModal: FC<NoticeFormModalProps> = ({
       </p>
 
       <FormField label="제목" required>
-        <input
+        <Input
           required
           value={form.title}
           onChange={(e) => setForm({ ...form, title: e.target.value })}
-          className={FORM_CONTROL_CLASS}
           placeholder="예: 봄 행사 준비물 안내"
         />
       </FormField>
@@ -176,13 +176,13 @@ export const NoticeFormModal: FC<NoticeFormModalProps> = ({
       </FormField>
 
       <div className="flex flex-wrap justify-end gap-2 pt-2">
-        <button
+        <Button
           type="button"
           onClick={onClose}
-          className="px-4 py-2.5 min-h-[44px] rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100"
+          variant="ghost" size="md"
         >
           취소
-        </button>
+        </Button>
         <Button
           type="button"
           onClick={onSaveDraft}

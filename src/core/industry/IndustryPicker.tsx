@@ -11,6 +11,7 @@ import {
   getIndustryLabel,
 } from './types';
 import { CATEGORY_ICONS, DEFAULT_INDUSTRY_ICON, INDUSTRY_ICONS } from './industryIcons';
+import { Button } from '@/shared/components/ui/Button';
 
 interface IndustryPickerProps {
   value: IndustryType;
@@ -117,15 +118,15 @@ export function IndustryPicker({ value, onChange, variant = 'default' }: Industr
     <div className="space-y-3">
       {showCategoryStep && (
         <div className="flex items-center gap-2">
-          <button
+          <Button
             type="button"
             onClick={() => setStep('category')}
-            className="inline-flex items-center gap-1 text-xs font-bold text-slate-600 min-h-[44px] min-w-[44px] px-2 -ml-2 rounded-lg hover:bg-slate-50"
+            variant="ghost" size="md" className="-ml-2"
             aria-label="분류로 돌아가기"
           >
             <ChevronLeft className="w-4 h-4" />
             {categoryLabel}
-          </button>
+          </Button>
         </div>
       )}
       {!showCategoryStep && (

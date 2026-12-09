@@ -3,8 +3,9 @@ import { KeyRound, Loader2 } from 'lucide-react';
 import { useAuth } from '@/core/auth/AuthProvider';
 import { changePassword } from '@/core/auth/services/authService';
 import { isLocalAuthEnabled } from '@/core/auth/localAuth/isLocalAuth';
-import { FORM_CONTROL_CLASS, FormField } from '@/shared/components/ui';
+import { FormField } from '@/shared/components/ui';
 import { Button } from '@/shared/components/ui/Button';
+import { Input } from '@/shared/components/ui/Input';
 
 function readMustChangePassword(user: { user_metadata?: Record<string, unknown> } | null): boolean {
   if (!user?.user_metadata) return false;
@@ -75,35 +76,32 @@ export function MustChangePasswordGate({ children }: { children: ReactNode }) {
 
         <form onSubmit={(e) => void handleSubmit(e)} className="space-y-3">
           <FormField label="현재(초기) 비밀번호">
-            <input
+            <Input
               type="password"
               required
               autoComplete="current-password"
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
-              className={FORM_CONTROL_CLASS}
             />
           </FormField>
           <FormField label="새 비밀번호" hint="8자 이상">
-            <input
+            <Input
               type="password"
               required
               minLength={8}
               autoComplete="new-password"
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
-              className={FORM_CONTROL_CLASS}
             />
           </FormField>
           <FormField label="새 비밀번호 확인">
-            <input
+            <Input
               type="password"
               required
               minLength={8}
               autoComplete="new-password"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
-              className={FORM_CONTROL_CLASS}
             />
           </FormField>
           {error ? (

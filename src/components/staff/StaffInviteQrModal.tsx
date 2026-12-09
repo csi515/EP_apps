@@ -17,6 +17,7 @@ import { useOrganization } from "@/core/organizations/OrganizationProvider";
 import { shareLink } from "@/core/utils/shareLink";
 import type { TenantRoleRecord } from "@/pages/settings/RolesPage";
 import { Modal } from '@/shared/components/ui/Modal';
+import { Button } from '@/shared/components/ui/Button';
 import { Select } from '@/shared/components/ui/Select';
 
 export interface StaffInviteQrModalProps {
@@ -254,11 +255,11 @@ export const StaffInviteQrModal: React.FC<StaffInviteQrModalProps> = ({
           {/* 초대 QR 발급 전 */}
           {!tokenRecord && roles.length > 0 && (
             <div className="pt-2">
-              <button
+              <Button
                 type="button"
                 onClick={handleGenerateInvite}
                 disabled={loading || !selectedRoleId}
-                className="w-full h-12 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-md shadow-indigo-100 flex items-center justify-center space-x-2 transition disabled:opacity-50"
+                variant="primary" size="lg" className="w-full"
               >
                 {loading ? (
                   <RefreshCw className="w-4 h-4 animate-spin" />
@@ -268,7 +269,7 @@ export const StaffInviteQrModal: React.FC<StaffInviteQrModalProps> = ({
                     <span>5분 유효 1회용 초대 QR 생성</span>
                   </>
                 )}
-              </button>
+              </Button>
             </div>
           )}
 
@@ -337,27 +338,27 @@ export const StaffInviteQrModal: React.FC<StaffInviteQrModalProps> = ({
 
               {/* 하단 공유 / 복사 버튼군 */}
               <div className="w-full grid grid-cols-2 gap-2 pt-2">
-                <button
+                <Button
                   type="button"
                   onClick={handleShareOrCopy}
                   disabled={remainingSeconds <= 0}
-                  className="h-12 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center justify-center space-x-2 transition disabled:opacity-40"
+                  variant="solid" tone="neutral" size="lg"
                 >
                   <Share2 className="w-4 h-4" />
                   <span>링크 공유 / 복사</span>
-                </button>
+                </Button>
 
-                <button
+                <Button
                   type="button"
                   onClick={handleGenerateInvite}
                   disabled={loading}
-                  className="h-12 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center justify-center space-x-2 transition disabled:opacity-40"
+                  variant="outline" size="lg"
                 >
                   <RefreshCw
                     className={`w-4 h-4 ${loading ? "animate-spin" : ""}`}
                   />
                   <span>QR 새로고침</span>
-                </button>
+                </Button>
               </div>
             </div>
           )}

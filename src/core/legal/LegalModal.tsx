@@ -4,6 +4,7 @@ import { PrivacyContent, TermsContent } from './legalContent';
 import type { LegalPageId } from './legalPaths';
 import { Modal } from '@/shared/components/ui/Modal';
 import { Button } from '@/shared/components/ui/Button';
+import { ToggleButton } from '@/shared/components/ui/ToggleButton';
 
 interface LegalModalProps {
   isOpen: boolean;
@@ -45,30 +46,22 @@ export const LegalModal: React.FC<LegalModalProps> = ({
       icon={<FileText className="w-5 h-5 text-indigo-600" />}
       headerExtra={
           <div className="flex gap-2">
-            <button
+            <ToggleButton
               type="button"
               onClick={() => setActiveTab('terms')}
-              className={`flex items-center gap-1.5 px-4 py-2.5 text-xs font-bold border-b-2 transition-all ${
-                activeTab === 'terms'
-                  ? 'border-indigo-600 text-indigo-600 bg-white rounded-t-lg'
-                  : 'border-transparent text-slate-500 hover:text-slate-700'
-              }`}
+              selected={activeTab === 'terms'} appearance="underline"
             >
               <FileText className="w-3.5 h-3.5" />
               서비스 이용약관
-            </button>
-            <button
+            </ToggleButton>
+            <ToggleButton
               type="button"
               onClick={() => setActiveTab('privacy')}
-              className={`flex items-center gap-1.5 px-4 py-2.5 text-xs font-bold border-b-2 transition-all ${
-                activeTab === 'privacy'
-                  ? 'border-indigo-600 text-indigo-600 bg-white rounded-t-lg'
-                  : 'border-transparent text-slate-500 hover:text-slate-700'
-              }`}
+              selected={activeTab === 'privacy'} appearance="underline"
             >
               <ShieldCheck className="w-3.5 h-3.5" />
               개인정보처리방침
-            </button>
+            </ToggleButton>
           </div>
       }
       footer={

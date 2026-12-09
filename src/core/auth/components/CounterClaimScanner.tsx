@@ -3,6 +3,7 @@ import { Card } from '@/shared/components/ui/Card';
 import { QrCode, CheckCircle2, AlertCircle, RefreshCw, ArrowRight } from 'lucide-react';
 import { getCoreClient, isSupabaseConfigured } from '@/lib/supabase';
 import { Input } from '@/shared/components/ui/Input';
+import { Button } from '@/shared/components/ui/Button';
 
 export interface CounterClaimScannerProps {
   tenantId: string;
@@ -100,11 +101,11 @@ export const CounterClaimScanner: React.FC<CounterClaimScannerProps> = ({
           />
         </div>
 
-        <button
+        <Button
           type="button"
           onClick={() => handleConsumeToken()}
           disabled={loading || !tokenInput.trim()}
-          className="h-12 px-6 flex items-center justify-center space-x-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition disabled:opacity-50 shrink-0 shadow-sm"
+          variant="primary" size="lg" className="shrink-0"
         >
           {loading ? (
             <RefreshCw className="w-4 h-4 animate-spin" />
@@ -114,7 +115,7 @@ export const CounterClaimScanner: React.FC<CounterClaimScannerProps> = ({
               <ArrowRight className="w-4 h-4" />
             </>
           )}
-        </button>
+        </Button>
       </div>
 
       {statusMessage.type === 'success' && (

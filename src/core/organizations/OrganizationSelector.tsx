@@ -100,15 +100,15 @@ export const OrganizationSelector: React.FC = () => {
               {user?.email || '로그인 계정'}
             </span>
           </div>
-          <button
+          <Button
             type="button"
             onClick={handleSignOut}
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-rose-600 px-2.5 py-1.5 rounded-xl hover:bg-rose-50/70 transition-colors shrink-0"
+            variant="ghost" tone="danger" size="sm" className="shrink-0"
             aria-label="로그아웃"
           >
             <LogOut className="w-3.5 h-3.5" />
             로그아웃
-          </button>
+          </Button>
         </div>
 
         {/* 메인 타이틀 영역 */}
@@ -125,13 +125,13 @@ export const OrganizationSelector: React.FC = () => {
               <p className="text-xs text-rose-700 mt-1">
                 {organizationsError || '잠시 후 다시 시도해 주세요.'}
               </p>
-              <button
+              <Button
                 type="button"
                 onClick={handleRetry}
-                className="mt-3 min-h-[44px] px-4 rounded-xl bg-rose-700 text-white text-sm font-bold"
+                variant="destructive" size="md" className="mt-3"
               >
                 다시 시도
-              </button>
+              </Button>
             </div>
           ) : (
             <p className="text-xs sm:text-sm text-slate-500 mt-1.5 leading-relaxed">
@@ -210,16 +210,16 @@ export const OrganizationSelector: React.FC = () => {
                         사업주에게 받은 초대 코드로 매장에 합류합니다
                       </p>
                     </div>
-                    <button
+                    <Button
                       type="button"
                       data-testid="btn-staff-invite-code"
                       onClick={() => setShowStaffInviteAccept(true)}
-                      className="mt-3 w-full inline-flex items-center justify-center gap-1 px-3 py-2 bg-slate-800 hover:bg-slate-900 active:bg-black text-white text-xs font-bold rounded-lg shadow-2xs transition-all min-h-[38px]"
+                      variant="solid" tone="neutral" size="sm" className="mt-3 w-full"
                     >
                       <KeyRound className="w-3 h-3 text-slate-300" />
                       <span>초대 코드로 합류</span>
                       <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
-                    </button>
+                    </Button>
                   </div>
                 </div>
               </div>

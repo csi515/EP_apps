@@ -4,6 +4,8 @@ import { LegalModal } from '@/core/legal';
 import type { AuthMode } from '../hooks/useAuthForm';
 import { Button } from '@/shared/components/ui/Button';
 import { Checkbox } from '@/shared/components/ui/Checkbox';
+import { Input } from '@/shared/components/ui/Input';
+import { IconButton } from '@/shared/components/ui/IconButton';
 
 interface AuthFormCardProps {
   mode: AuthMode;
@@ -53,21 +55,21 @@ export function AuthFormCard({
 
   const termsLabel = (
     <span>
-      <button
+      <Button
         type="button"
         onClick={(e) => openLegalModal('terms', e)}
-        className="text-indigo-600 underline font-semibold hover:text-indigo-800"
+        variant="link" tone="brand" size="inline" className="underline"
       >
         이용약관
-      </button>
+      </Button>
       과{' '}
-      <button
+      <Button
         type="button"
         onClick={(e) => openLegalModal('privacy', e)}
-        className="text-indigo-600 underline font-semibold hover:text-indigo-800"
+        variant="link" tone="brand" size="inline" className="underline"
       >
         개인정보처리방침
-      </button>
+      </Button>
       에 동의합니다 (필수)
     </span>
   );
@@ -77,13 +79,13 @@ export function AuthFormCard({
       {mode === 'forgot' && (
         <div className="mb-6 flex items-center justify-between">
           <h2 className="text-lg font-bold text-slate-900">비밀번호 찾기</h2>
-          <button
+          <Button
             type="button"
             onClick={() => onSwitchMode('login')}
-            className="text-sm font-bold text-indigo-600 hover:text-indigo-800 min-h-[44px] flex items-center"
+            variant="link" tone="brand" size="inline" className="text-sm min-h-[44px]"
           >
             로그인으로 돌아가기
-          </button>
+          </Button>
         </div>
       )}
 
@@ -95,14 +97,13 @@ export function AuthFormCard({
               <span className="text-[11px] text-slate-400">원장님, 직원, 수강생 이름</span>
             </div>
             <div className="relative">
-              <User className="w-5 h-5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
+              <Input
                 type="text"
                 required
                 value={fullName}
                 onChange={(e) => onFullNameChange(e.target.value)}
                 placeholder="홍길동"
-                className="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all text-sm"
+                inputSize="lg" leftIcon={<User className="w-5 h-5" />}
               />
             </div>
           </div>
@@ -111,15 +112,14 @@ export function AuthFormCard({
         <div>
           <label className="block text-xs font-semibold text-slate-700 mb-1">아이디</label>
           <div className="relative">
-            <User className="w-5 h-5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
+            <Input
               type="text"
               required
               autoComplete="username"
               value={email}
               onChange={(e) => onEmailChange(e.target.value)}
               placeholder="사번 또는 로그인 아이디"
-              className="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
+              inputSize="lg" leftIcon={<User className="w-5 h-5" />}
             />
           </div>
         </div>
@@ -143,24 +143,21 @@ export function AuthFormCard({
                 minLength={6}
                 className="w-full pl-10 pr-12 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all text-sm"
               />
-              <button
+              <IconButton
                 type="button"
                 onClick={onShowPasswordToggle}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1 min-w-[44px] min-h-[44px] flex items-center justify-center"
-                aria-label={showPassword ? '비밀번호 숨기기' : '비밀번호 보기'}
-              >
-                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-              </button>
+                size="xs" className="absolute right-3 top-1/2 -translate-y-1/2" icon={showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                aria-label={showPassword ? '비밀번호 숨기기' : '비밀번호 보기'} />
             </div>
             {mode === 'login' ? (
               <div className="mt-1.5 flex justify-end">
-                <button
+                <Button
                   type="button"
                   onClick={() => onSwitchMode('forgot')}
-                  className="inline-flex min-h-[32px] items-center text-xs font-semibold text-indigo-600 hover:text-indigo-800"
+                  variant="link" tone="brand" size="inline" className="min-h-[32px] text-xs"
                 >
                   비밀번호를 잊으셨나요?
-                </button>
+                </Button>
               </div>
             ) : null}
           </div>

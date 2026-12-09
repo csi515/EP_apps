@@ -8,11 +8,11 @@ import { StorageService } from '@/services/storage';
 import { PageHeader } from '@/shared/components';
 import {
   FormField,
-  FORM_CONTROL_CLASS,
   SettingsCard,
 } from '@/shared/components/ui';
 import { Select } from '@/shared/components/ui/Select';
 import { IconButton } from '@/shared/components/ui/IconButton';
+import { Input } from '@/shared/components/ui/Input';
 import { Checkbox } from '@/shared/components/ui/Checkbox';
 import { Button } from '@/shared/components/ui/Button';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
@@ -225,14 +225,13 @@ export const WorkplaceSettingsView: FC = () => {
                 </label>
                 {settings.depositEnabled && (
                   <FormField label="예약금 금액">
-                    <input
+                    <Input
                       type="number"
                       min={0}
                       value={settings.depositAmount ?? 0}
                       onChange={(e) =>
                         setSettings({ ...settings, depositAmount: Number(e.target.value) || 0 })
                       }
-                      className={FORM_CONTROL_CLASS}
                     />
                   </FormField>
                 )}
@@ -247,12 +246,11 @@ export const WorkplaceSettingsView: FC = () => {
             {showAcademyFacilityBlocks ? (
               <>
                 <FormField label="수납용 계좌번호 안내 (영수증 및 청구서에 표기)">
-                  <input
+                  <Input
                     type="text"
                     placeholder={bankAccountPlaceholder}
                     value={typeof settings.bankAccount === 'string' ? settings.bankAccount : ''}
                     onChange={(e) => setSettings({ ...settings, bankAccount: e.target.value })}
-                    className={FORM_CONTROL_CLASS}
                   />
                 </FormField>
 
@@ -285,11 +283,11 @@ export const WorkplaceSettingsView: FC = () => {
                           key={room.id}
                           className="flex flex-row gap-2 items-center rounded-xl border border-slate-100 bg-slate-50/80 p-2.5"
                         >
-                          <input
+                          <Input
                             type="text"
                             value={room.name}
                             onChange={(e) => updateRoom(room.id, { name: e.target.value })}
-                            className={`${FORM_CONTROL_CLASS} flex-1 min-h-[44px]`}
+                            wrapperClassName="flex-1"
                             placeholder={roomCfg.placeholder}
                           />
                           <Select
@@ -319,14 +317,14 @@ export const WorkplaceSettingsView: FC = () => {
                     </ul>
                   )}
                   {textbooksLinkVisible && (
-                    <button
+                    <Button
                       type="button"
                       onClick={() => setActiveTab('textbooks')}
-                      className="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-600 min-h-[44px]"
+                      variant="link" tone="brand" size="inline" className="text-xs min-h-[44px]"
                     >
                       <BookOpen className="w-4 h-4" />
                       사용 교재는 교재 관리에서 등록
-                    </button>
+                    </Button>
                   )}
                 </div>
               </>
