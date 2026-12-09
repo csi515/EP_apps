@@ -10,6 +10,8 @@ import type { DepartmentMemberRow } from './useOrganizationTree';
 import { ORG_CHART_COPY } from './orgChartCopy';
 import { MEMBER_DRAG_MIME } from './orgMemberDrag';
 import { FORM_CONTROL_CLASS } from '@/shared/components/ui/FormField';
+import { Select } from '@/shared/components/ui/Select';
+import { Checkbox } from '@/shared/components/ui/Checkbox';
 
 function initials(member: DynamicMemberRow): string {
   return memberDisplayLabel(member).slice(0, 2).toUpperCase();
@@ -72,14 +74,12 @@ export function OrgMemberRow({
         e.dataTransfer.effectAllowed = 'move';
       }}
     >
-      <input
-        type="checkbox"
-        className="h-4 w-4 shrink-0"
+      <Checkbox
         checked={selected}
         onChange={() => onToggleSelect(member.id)}
         aria-label={memberDisplayLabel(member)}
         disabled={!canEditPlacement}
-      />
+ />
       <span
         className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-200 text-[10px] font-bold text-slate-700"
         aria-hidden
@@ -97,9 +97,9 @@ export function OrgMemberRow({
           {ORG_CHART_COPY.positionLabel}
         </label>
         {canEditPlacement ? (
-          <select
+          <Select
             id={`org-pos-${placement.id}`}
-            className={`${FORM_CONTROL_CLASS} h-9 w-[7.5rem] max-w-full shrink-0 py-0 text-xs`}
+            wrapperClassName="w-[7.5rem] max-w-full shrink-0"
             value={displayPosition}
             title={ORG_CHART_COPY.positionHint}
             onChange={(e) => onPositionChange(e.target.value)}
@@ -111,7 +111,7 @@ export function OrgMemberRow({
                 {opt === suggestedLeader ? `${opt} ★` : opt}
               </option>
             ))}
-          </select>
+          </Select>
         ) : (
           <span className="shrink-0 text-[11px] font-medium text-slate-500">{displayPosition}</span>
         )}

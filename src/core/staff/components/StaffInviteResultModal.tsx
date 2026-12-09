@@ -106,14 +106,14 @@ export const StaffInviteResultModal: React.FC<StaffInviteResultModalProps> = ({
         </div>
 
         <div className="grid grid-cols-2 gap-2">
-          <button
+          <Button
             type="button"
             onClick={() => void copy('link', url)}
-            className="py-2.5 bg-indigo-50 text-indigo-700 text-sm font-bold rounded-xl flex items-center justify-center gap-2 min-h-[44px]"
+            variant="soft" tone="brand" size="md"
           >
             {copied === 'link' ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
             링크 복사
-          </button>
+          </Button>
           <Button
             type="button"
             onClick={() => void handleShare()}

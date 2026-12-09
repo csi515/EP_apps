@@ -12,6 +12,7 @@ import {
 import type { AdminTenantSummary } from '@/services/admin/adminTenantService';
 import { Modal } from '@/shared/components/ui/Modal';
 import { Input } from '@/shared/components/ui/Input';
+import { Checkbox } from '@/shared/components/ui/Checkbox';
 import { Button } from '@/shared/components/ui/Button';
 
 interface ManualPaymentModalProps {
@@ -171,12 +172,10 @@ export const ManualPaymentModal: React.FC<ManualPaymentModalProps> = ({
 
           {/* 3. 세금계산서 발행 여부 */}
           <label className="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
-            <input
-              type="checkbox"
+            <Checkbox
               checked={isTaxInvoiceIssued}
               onChange={(e) => setIsTaxInvoiceIssued(e.target.checked)}
-              className="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300"
-            />
+ />
             <div>
               <span className="text-xs font-bold text-slate-800">
                 전자세금계산서 / 현금영수증 발행 완료

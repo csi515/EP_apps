@@ -164,15 +164,15 @@ export const JoinRequestsPanel: React.FC = () => {
                     </>
                   )}
                 </Button>
-                <button
+                <Button
                   type="button"
                   onClick={() => handleReject(request)}
                   disabled={isProcessing}
-                  className="flex-1 flex items-center justify-center gap-1.5 py-2.5 text-sm font-bold text-rose-700 bg-white border-2 border-rose-200 hover:bg-rose-50 disabled:opacity-50 rounded-xl min-h-[44px] transition-colors"
+                  variant="outline" tone="danger" size="md" className="flex-1"
                 >
                   <XCircle className="w-4 h-4" />
                   반려
-                </button>
+                </Button>
               </div>
             </div>
           );

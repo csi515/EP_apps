@@ -14,6 +14,8 @@ import { Pagination } from '@/shared/components/ui/Pagination';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 import { WorkAppShell } from '@/shared/components/layout/WorkAppShell';
 import { Badge, Button, Card, EmptyState, PageHeader } from '@/shared/components/ui';
+import { Checkbox } from '@/shared/components/ui/Checkbox';
+import { Select } from '@/shared/components/ui/Select';
 import { Input } from '@/shared/components/ui/Input';
 import { FORM_CONTROL_CLASS, FormField } from '@/shared/components/ui/FormField';
 import { useWorkspaceMemberScope } from './useWorkspaceMemberScope';
@@ -368,24 +370,21 @@ const ResourcesView: React.FC<ResourcesViewProps> = ({ tab }) => {
                 />
               </FormField>
               <FormField label="예약 카테고리" htmlFor="resource-booking-category">
-                <select
+                <Select
                   id="resource-booking-category"
-                  className={FORM_CONTROL_CLASS}
                   value={bookingCategory}
                   onChange={(e) => setBookingCategory(e.target.value as ResourceCategory)}
                 >
                   <option value="vehicle">차량</option>
                   <option value="health_room">건강관리실</option>
                   <option value="meeting_room">회의실</option>
-                </select>
+                </Select>
               </FormField>
               <label className="flex min-h-12 items-center gap-2 text-sm text-slate-500">
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={requiresApproval}
                   onChange={(e) => setRequiresApproval(e.target.checked)}
-                  className="h-5 w-5 rounded border-slate-300"
-                />
+ />
                 예약 시 결재 필요 (v1에서는 저장만, 예약은 즉시 확정)
               </label>
               <Button type="submit" className="w-full">
@@ -448,8 +447,7 @@ const ResourcesView: React.FC<ResourcesViewProps> = ({ tab }) => {
 
       {tab === 'instances' ? (
         <section className="mx-auto w-full max-w-3xl space-y-4">
-          <select
-            className={FORM_CONTROL_CLASS}
+          <Select
             value={selectedKind ?? ''}
             onChange={(e) => setSelectedKind(e.target.value || null)}
             aria-label="자원 종류 선택"
@@ -460,7 +458,7 @@ const ResourcesView: React.FC<ResourcesViewProps> = ({ tab }) => {
                 {t.name}
               </option>
             ))}
-          </select>
+          </Select>
 
           {selectedKind && canManage ? (
             <form onSubmit={(e) => void handleAddInstance(e)} className="flex gap-2">

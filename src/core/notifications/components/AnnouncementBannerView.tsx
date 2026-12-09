@@ -7,6 +7,7 @@ import {
 } from '../domain/announcementEngine';
 import { Modal } from '@/shared/components/ui/Modal';
 import { Button } from '@/shared/components/ui/Button';
+import { IconButton } from '@/shared/components/ui/IconButton';
 
 interface AnnouncementBannerViewProps {
   announcements: TenantAnnouncement[];
@@ -83,13 +84,10 @@ export const AnnouncementBannerView: React.FC<AnnouncementBannerViewProps> = ({
                 {currentIndex + 1}/{bannerList.length}
               </span>
             )}
-            <button
+            <IconButton
               onClick={() => setDismissedBanner(true)}
-              className="p-1 hover:bg-black/10 rounded transition-colors"
-              title="배너 닫기"
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
+              size="xs" aria-label="배너 닫기" icon={<X className="w-3.5 h-3.5" />}
+              title="배너 닫기" />
           </div>
         </div>
       )}

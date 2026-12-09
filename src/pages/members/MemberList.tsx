@@ -22,6 +22,7 @@ import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 import { PageHeader } from '@/shared/components/ui/PageHeader';
 import { SearchField } from '@/shared/components/ui/SearchField';
 import { Button } from '@/shared/components/ui/Button';
+import { Select } from '@/shared/components/ui/Select';
 import { Badge } from '@/shared/components/ui/Badge';
 import { Pagination } from '@/shared/components/ui/Pagination';
 import { PageListSkeleton } from '@/shared/components/ui/Skeleton';
@@ -428,8 +429,8 @@ export function MemberList(): React.JSX.Element {
                 </div>
                 <label className="flex min-h-11 flex-col gap-1 text-xs font-semibold text-slate-600">
                   {translate('ep.members.statusFilter')}
-                  <select
-                    className="min-h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-800"
+                  <Select
+                    fullWidth={false}
                     value={employment}
                     onChange={(e) => setEmployment(e.target.value as OrgRosterEmploymentFilter)}
                     data-testid="member-status-filter"
@@ -437,7 +438,7 @@ export function MemberList(): React.JSX.Element {
                     <option value="all">{translate('ep.members.statusAll')}</option>
                     <option value="active">{translate('ep.members.statusActive')}</option>
                     <option value="inactive">{translate('ep.members.statusInactive')}</option>
-                  </select>
+                  </Select>
                 </label>
               </div>
               {loading && members.length === 0 ? (

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { confirmAction } from '@/shared/feedback/uiFeedback';
 import { Button } from '@/shared/components/ui/Button';
+import { Select } from '@/shared/components/ui/Select';
 import { useNavigate } from 'react-router-dom';
 import {
   Building2,
@@ -345,10 +346,10 @@ export const SuperAdminTenantsPage: React.FC = () => {
 
           <div className="flex items-center gap-2.5">
             {/* 업종 필터 */}
-            <select
+            <Select
               value={industryFilter}
               onChange={(e) => setIndustryFilter(e.target.value)}
-              className="px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-xs text-slate-300 focus:outline-none focus:border-indigo-500"
+              selectSize="sm" fullWidth={false}
             >
               <option value="all">전체 업종 ({availableIndustries.length})</option>
               {availableIndustries.map((ind) => (
@@ -356,18 +357,18 @@ export const SuperAdminTenantsPage: React.FC = () => {
                   {ind}
                 </option>
               ))}
-            </select>
+            </Select>
 
             {/* 상태 필터 */}
-            <select
+            <Select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-xs text-slate-300 focus:outline-none focus:border-indigo-500"
+              selectSize="sm" fullWidth={false}
             >
               <option value="all">운영 상태 전체</option>
               <option value="active">정상 운영 (Active)</option>
               <option value="suspended">일시 정지 (Suspended)</option>
-            </select>
+            </Select>
           </div>
         </div>
 
@@ -515,22 +516,22 @@ export const SuperAdminTenantsPage: React.FC = () => {
                       {/* 7. 액션 컬럼 */}
                       <td className="px-4 py-3.5 text-right space-x-1.5">
                         {/* 1) 대리 접속 (Impersonation) */}
-                        <button
+                        <Button
                           onClick={() => handleImpersonate(tenant)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 border border-indigo-500/30 text-[11px] font-bold transition-all"
+                          variant="outline" tone="brand" size="sm"
                           title="해당 사업장 관리자 화면으로 즉시 전환하여 문제를 점검합니다"
                         >
                           <ExternalLink className="w-3 h-3" />
                           화면 보기
-                        </button>
+                        </Button>
 
                         {/* 2) 유료 애드온 관리 모달 오픈 */}
-                        <button
+                        <Button
                           onClick={() => {
                             setSelectedTenantForAddon(tenant);
                             setIsAddonModalOpen(true);
                           }}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-brand-500/20 hover:bg-brand-500/30 text-brand-300 border border-brand-500/30 text-[11px] font-bold transition-all"
+                          variant="outline" tone="brand" size="sm"
                           title="테넌트별 유료 Capability 애드온을 추가하거나 삭제합니다"
                         >
                           <Sparkles className="w-3 h-3 text-brand-400" />
@@ -540,20 +541,20 @@ export const SuperAdminTenantsPage: React.FC = () => {
                               {tenant.customAddons.length}
                             </span>
                           )}
-                        </button>
+                        </Button>
 
                         {/* 3) 계좌이체 수동 납부 확인 모달 오픈 */}
-                        <button
+                        <Button
                           onClick={() => {
                             setSelectedTenantForPayment(tenant);
                             setIsPaymentModalOpen(true);
                           }}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30 text-[11px] font-bold transition-all"
+                          variant="outline" tone="success" size="sm"
                           title="계좌이체 입금을 확인하고 서비스 이용 기간을 연장합니다"
                         >
                           <CreditCard className="w-3 h-3" />
                           납부 확인
-                        </button>
+                        </Button>
 
                         {/* 4) 긴급 정지 / 정상 활성화 토글 */}
                         <button

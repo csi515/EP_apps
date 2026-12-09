@@ -233,14 +233,14 @@ export const AddressSearchModal: FC<AddressSearchModalProps> = ({
             <span className="text-slate-600 truncate mr-2">
               입력 내용: <strong className="text-slate-900">"{keyword.trim()}"</strong>
             </span>
-            <button
+            <Button
               type="button"
               onClick={handleUseCurrentKeyword}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-700 hover:bg-indigo-100 font-bold shrink-0 transition-colors"
+              variant="soft" tone="brand" size="sm" className="shrink-0"
             >
               <Check className="w-3.5 h-3.5" />
               <span>이 주소 바로 적용</span>
-            </button>
+            </Button>
           </div>
         )}
 

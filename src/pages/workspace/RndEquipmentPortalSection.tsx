@@ -1,6 +1,7 @@
 import React, { Suspense, lazy, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { LoadingScreen } from '@/shared/components/LoadingScreen';
+import { ToggleButton } from '@/shared/components/ui/ToggleButton';
 
 const EquipmentLifecycleManagementView = lazy(() =>
   import('@/capabilities/equipment_lifecycle').then((m) => ({ default: m.EquipmentLifecycleManagementView })),
@@ -30,16 +31,14 @@ export const RndEquipmentPortalSection: React.FC = () => {
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex gap-2 overflow-x-auto">
             {(Object.keys(LABELS) as EquipmentTab[]).map((id) => (
-              <button
+              <ToggleButton
                 key={id}
                 type="button"
-                className={`min-h-12 shrink-0 rounded-lg px-3 text-sm font-medium ${
-                  subTab === id ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700'
-                }`}
+                selected={subTab === id} size="sm" tone="neutral" className="shrink-0"
                 onClick={() => setSubTab(id)}
               >
                 {LABELS[id]}
-              </button>
+              </ToggleButton>
             ))}
           </div>
           <Link

@@ -12,6 +12,7 @@ import {
   filterVisibleIds,
   indentForDepth,
 } from './orgTreeViewEngine';
+import { IconButton } from '@/shared/components/ui/IconButton';
 
 const DEPT_DRAG = DEPT_DRAG_MIME;
 
@@ -274,33 +275,27 @@ export const DepartmentTreeView: React.FC<Props> = ({
               )}
 
               {allowInlineEdit ? (
-                <button
+                <IconButton
                   type="button"
-                  className="inline-flex h-11 w-11 min-w-[44px] shrink-0 items-center justify-center text-slate-400 hover:text-slate-800"
+                  size="md" className="shrink-0" icon={<Pencil className="h-3.5 w-3.5" />}
                   aria-label={ORG_CHART_COPY.renameInline}
                   title={ORG_CHART_COPY.renameInline}
                   onClick={(e) => {
                     e.stopPropagation();
                     setEditingId(node.id);
                     setEditingName(node.name);
-                  }}
-                >
-                  <Pencil className="h-3.5 w-3.5" />
-                </button>
+                  }} />
               ) : null}
               {editMode && canManage && onAddChild ? (
-                <button
+                <IconButton
                   type="button"
-                  className="inline-flex h-11 w-11 min-w-[44px] shrink-0 items-center justify-center text-slate-400 hover:text-slate-800"
+                  size="md" className="shrink-0" icon={<Plus className="h-4 w-4" />}
                   aria-label={ORG_CHART_COPY.addChild}
                   title={ORG_CHART_COPY.addChild}
                   onClick={(e) => {
                     e.stopPropagation();
                     onAddChild(node.id);
-                  }}
-                >
-                  <Plus className="h-4 w-4" />
-                </button>
+                  }} />
               ) : null}
               {allowDrag ? (
                 <GripVertical

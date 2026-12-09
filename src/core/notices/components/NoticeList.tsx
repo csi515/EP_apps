@@ -1,5 +1,7 @@
 import type { FC } from 'react';
 import { EmptyState } from '@/shared/components';
+import { Button } from '@/shared/components/ui/Button';
+import { IconButton } from '@/shared/components/ui/IconButton';
 import { Megaphone, Trash2, Send } from 'lucide-react';
 import type { AppNotification } from '@/types';
 import { PARENT_NOTICE_KIND_LABEL, type ParentNoticeKind } from '../types';
@@ -94,14 +96,14 @@ export const NoticeList: FC<NoticeListProps> = ({
             {(canWrite || canDelete) && (
             <div className="flex flex-wrap gap-2">
               {canWrite && !published && (
-                <button
+                <Button
                   type="button"
                   onClick={() => onPublish(item)}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-xl bg-emerald-50 text-emerald-700 text-xs font-bold hover:bg-emerald-100"
+                  variant="soft" tone="success" size="md"
                 >
                   <Send className="w-4 h-4" />
                   게시
-                </button>
+                </Button>
               )}
               {canWrite && (
               <button
@@ -113,14 +115,11 @@ export const NoticeList: FC<NoticeListProps> = ({
               </button>
               )}
               {canDelete && (
-              <button
+              <IconButton
                 type="button"
                 onClick={() => onDelete(item)}
-                className="px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold text-rose-600 hover:bg-rose-50"
-                aria-label="안내 삭제"
-              >
-                <Trash2 className="w-4 h-4" />
-              </button>
+                size="md" icon={<Trash2 className="w-4 h-4" />}
+                aria-label="안내 삭제" />
               )}
             </div>
             )}

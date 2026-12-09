@@ -15,6 +15,8 @@ import {
   type LoginLocale,
 } from "@/pages/auth/loginLandingCopy";
 import { Button } from '@/shared/components/ui/Button';
+import { Checkbox } from '@/shared/components/ui/Checkbox';
+import { ToggleButton } from '@/shared/components/ui/ToggleButton';
 
 export interface LoginFormProps {
   email: string;
@@ -182,12 +184,10 @@ export const LoginForm: React.FC<LoginFormProps> = ({
 
         <div className="flex items-center py-0.5">
           <label className="flex items-center gap-2 cursor-pointer select-none">
-            <input
-              type="checkbox"
+            <Checkbox
               checked={isRemember}
               onChange={(e) => setRemember(e.target.checked)}
-              className="w-4 h-4 rounded text-indigo-600 border-slate-300 focus:ring-indigo-500"
-            />
+ />
             <span className="text-xs text-slate-600 font-medium">{copy.rememberMe}</span>
           </label>
         </div>
@@ -224,24 +224,20 @@ export const LoginForm: React.FC<LoginFormProps> = ({
             aria-label="Language"
           >
             <Globe className="w-3.5 h-3.5 ml-1.5 text-slate-400" />
-            <button
+            <ToggleButton
               type="button"
               onClick={() => onLanguageChange('ko')}
-              className={`px-2 py-1 rounded-md transition-all ${
-                !isJa ? 'bg-white text-indigo-600 shadow-xs' : 'hover:text-slate-900'
-              }`}
+              selected={!isJa} appearance="segment" size="sm"
             >
               KO
-            </button>
-            <button
+            </ToggleButton>
+            <ToggleButton
               type="button"
               onClick={() => onLanguageChange('ja')}
-              className={`px-2 py-1 rounded-md transition-all ${
-                isJa ? 'bg-white text-indigo-600 shadow-xs' : 'hover:text-slate-900'
-              }`}
+              selected={isJa} appearance="segment" size="sm"
             >
               JA
-            </button>
+            </ToggleButton>
           </div>
         </div>
       ) : null}

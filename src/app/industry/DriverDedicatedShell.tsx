@@ -2,6 +2,7 @@ import React, { Suspense, lazy } from 'react';
 import { Bus, LogOut } from 'lucide-react';
 import { useAuth } from '@/core/auth/AuthProvider';
 import { PageListSkeleton } from '@/shared/components/ui/Skeleton';
+import { IconButton } from '@/shared/components/ui/IconButton';
 
 const ShuttleRoutesPage = lazy(() =>
   import('@/capabilities/shuttle_dispatch/ui/ShuttleRoutesPage').then((m) => ({
@@ -28,14 +29,11 @@ export function DriverDedicatedShell() {
             <div className="text-[11px] text-slate-400">출퇴근 셔틀 운행 관제</div>
           </div>
         </div>
-        <button
+        <IconButton
           type="button"
           onClick={() => signOut()}
-          className="p-2 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition-colors"
-          title="로그아웃"
-        >
-          <LogOut className="w-4 h-4" />
-        </button>
+          size="sm" aria-label="로그아웃" icon={<LogOut className="w-4 h-4" />}
+          title="로그아웃" />
       </header>
       <main className="flex-1 overflow-auto bg-white text-slate-900">
         <Suspense fallback={<div className="p-6"><PageListSkeleton message="셔틀 노선을 불러오는 중…" /></div>}>

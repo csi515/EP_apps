@@ -2,6 +2,7 @@ import React from 'react';
 import { KeyRound } from 'lucide-react';
 import { useTranslate } from '@refinedev/core';
 import { Modal } from '@/shared/components/ui/Modal';
+import { Select } from '@/shared/components/ui/Select';
 import type { DynamicMemberRow, DynamicRoleRow } from '@/core/organizations/services/dynamicRoleService';
 import { memberDisplayName } from './memberFeaturePermissionShared';
 
@@ -72,8 +73,8 @@ export function MemberRoleAssignModal({
 
           <div>
             <label className="block text-xs font-bold text-slate-700">부여할 직급 선택</label>
-            <select
-              className="mt-1.5 min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-900 focus:border-slate-900 focus:outline-none"
+            <Select
+              wrapperClassName="mt-1.5"
               value={selectedRoleId}
               onChange={(e) => onSelectedRoleIdChange(e.target.value)}
             >
@@ -83,7 +84,7 @@ export function MemberRoleAssignModal({
                   {role.name} {role.description ? `(${role.description})` : ''}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
         </div>
       ) : null}

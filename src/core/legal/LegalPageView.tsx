@@ -1,5 +1,6 @@
 import React from 'react';
 import { Card } from '@/shared/components/ui/Card';
+import { IconButton } from '@/shared/components/ui/IconButton';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, FileText, ShieldCheck, HelpCircle } from 'lucide-react';
 import type { LegalPageId } from './legalPaths';
@@ -25,14 +26,11 @@ export const LegalPageView: React.FC<LegalPageViewProps> = ({ page }) => {
         <div className="max-w-3xl mx-auto flex flex-col gap-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <button
+              <IconButton
                 type="button"
                 onClick={goBack}
-                className="p-2 rounded-xl hover:bg-slate-100 min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-600"
-                aria-label="뒤로 가기"
-              >
-                <ArrowLeft className="w-5 h-5" />
-              </button>
+                size="md" icon={<ArrowLeft className="w-5 h-5" />}
+                aria-label="뒤로 가기" />
               <h1 className="text-lg font-bold text-slate-900">{PAGE_TITLES[page]}</h1>
             </div>
             <Link

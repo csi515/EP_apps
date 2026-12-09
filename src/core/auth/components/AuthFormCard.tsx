@@ -3,6 +3,7 @@ import { Eye, EyeOff, Loader2, Lock, User } from 'lucide-react';
 import { LegalModal } from '@/core/legal';
 import type { AuthMode } from '../hooks/useAuthForm';
 import { Button } from '@/shared/components/ui/Button';
+import { Checkbox } from '@/shared/components/ui/Checkbox';
 
 interface AuthFormCardProps {
   mode: AuthMode;
@@ -168,12 +169,11 @@ export function AuthFormCard({
         {mode === 'signup' && (
           <div className="pt-1">
             <label className="flex items-start gap-2.5 cursor-pointer select-none">
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={agreedToTerms}
                 onChange={(e) => onAgreedToTermsChange(e.target.checked)}
-                className="mt-1 h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
-              />
+                className="mt-1"
+ />
               <span className="text-xs text-slate-600 leading-relaxed">{termsLabel}</span>
             </label>
           </div>

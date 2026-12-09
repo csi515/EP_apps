@@ -3,6 +3,7 @@ import { X } from 'lucide-react';
 import type { DynamicMemberRow } from '@/core/organizations/services/dynamicRoleService';
 import { memberDisplayLabel } from '@/core/organizations/orgChartPrimitives';
 import { Button } from '@/shared/components/ui/Button';
+import { Checkbox } from '@/shared/components/ui/Checkbox';
 import { ORG_CHART_COPY } from './orgChartCopy';
 import { MEMBER_DRAG_MIME } from './orgMemberDrag';
 
@@ -70,14 +71,12 @@ export function OrgUnassignedDrawer({
                   e.dataTransfer.effectAllowed = 'move';
                 }}
               >
-                <input
-                  type="checkbox"
-                  className="h-4 w-4"
+                <Checkbox
                   checked={selected}
                   disabled={!canEdit}
                   onChange={() => onToggleSelect(m.id)}
                   aria-label={memberDisplayLabel(m)}
-                />
+ />
                 <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-amber-100 text-[10px] font-bold text-amber-900">
                   {initials(m)}
                 </span>

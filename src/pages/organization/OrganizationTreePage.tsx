@@ -140,15 +140,15 @@ export const OrganizationTreePage: React.FC = () => {
             </p>
             <div className="mt-2 flex flex-wrap gap-1.5">
               {c.missingLeaders.slice(0, 12).map((node) => (
-                <button
+                <Button
                   key={node.id}
                   type="button"
-                  className="min-h-9 rounded-lg border border-amber-200 bg-white px-2.5 text-[11px] font-bold text-amber-900"
+                  variant="outline" tone="warning" size="sm"
                   onClick={() => c.focusDepartment(node.id)}
                 >
                   {node.unitKind ? `${node.unitKind} · ` : ''}
                   {node.name}
-                </button>
+                </Button>
               ))}
             </div>
           </div>
