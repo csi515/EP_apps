@@ -11,6 +11,7 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import { Modal } from '@/shared/components/ui/Modal';
+import { Input } from '@/shared/components/ui/Input';
 
 export interface CultureCourseSchedule {
   id: string;
@@ -168,13 +169,13 @@ export const CourseOpenScheduleModal: React.FC<CourseOpenScheduleModalProps> = (
           {/* 강좌명 */}
           <div>
             <label className="block font-bold text-slate-800 mb-1">강좌명 *</label>
-            <input
+            <Input
               type="text"
               required
               value={courseName}
               onChange={(e) => setCourseName(e.target.value)}
               placeholder="예: 홈베이킹 제과제빵 초급반 (12주 코스)"
-              className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 text-slate-900 text-sm"
+              inputSize="md"
             />
           </div>
 
@@ -282,13 +283,13 @@ export const CourseOpenScheduleModal: React.FC<CourseOpenScheduleModalProps> = (
             </div>
             <div>
               <label className="block font-bold text-slate-800 mb-1">과정 기간 (주)</label>
-              <input
+              <Input
                 type="number"
                 min={1}
                 max={52}
                 value={durationWeeks}
                 onChange={(e) => setDurationWeeks(Number(e.target.value))}
-                className="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg text-slate-900"
+                inputSize="md"
               />
             </div>
             <div>
@@ -309,13 +310,13 @@ export const CourseOpenScheduleModal: React.FC<CourseOpenScheduleModalProps> = (
                 <Users className="w-3.5 h-3.5 text-indigo-600" />
                 모집 정원 (명)
               </label>
-              <input
+              <Input
                 type="number"
                 min={1}
                 max={selectedRoom.maxCapacity}
                 value={capacity}
                 onChange={(e) => setCapacity(Number(e.target.value))}
-                className="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg text-slate-900"
+                inputSize="md"
               />
             </div>
             <div>
@@ -323,22 +324,22 @@ export const CourseOpenScheduleModal: React.FC<CourseOpenScheduleModalProps> = (
                 <CreditCard className="w-3.5 h-3.5 text-indigo-600" />
                 수강료 (원)
               </label>
-              <input
+              <Input
                 type="number"
                 step={10000}
                 value={tuitionFee}
                 onChange={(e) => setTuitionFee(Number(e.target.value))}
-                className="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg text-slate-900"
+                inputSize="md"
               />
             </div>
             <div>
               <label className="block font-bold text-slate-800 mb-1">별도 재료비 (원)</label>
-              <input
+              <Input
                 type="number"
                 step={5000}
                 value={materialFee}
                 onChange={(e) => setMaterialFee(Number(e.target.value))}
-                className="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg text-slate-900"
+                inputSize="md"
               />
             </div>
           </div>

@@ -3,6 +3,7 @@ import type { ApprovalMemberOption, SavedApprovalLine } from '../services/approv
 import { readRejectionHistory } from '../domain/approvalLine';
 import { ApprovalLinePicker } from './ApprovalLinePicker';
 import { Modal } from '@/shared/components/ui/Modal';
+import { Input } from '@/shared/components/ui/Input';
 
 type Props = {
   open: boolean;
@@ -91,21 +92,21 @@ export const ApprovalDraftModal: React.FC<Props> = ({
         >
           <label className="block text-xs font-semibold text-slate-700">
             기안 제목 *
-            <input
+            <Input
               required
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="mt-1 h-12 w-full rounded-lg border border-slate-200 px-3 text-sm"
+              inputSize="md" className="mt-1"
               placeholder="예: 3분기 사무용품 구매 품의"
             />
           </label>
           <label className="block text-xs font-semibold text-slate-700">
             품의 금액 (원)
-            <input
+            <Input
               type="number"
               value={amount}
               onChange={(e) => setAmount(Number(e.target.value))}
-              className="mt-1 h-12 w-full rounded-lg border border-slate-200 px-3 text-sm"
+              inputSize="md" className="mt-1"
             />
           </label>
           <label className="block text-xs font-semibold text-slate-700">

@@ -23,6 +23,7 @@ import { rescheduleBooking } from '@/capabilities/booking/domain/rescheduleBooki
 import { notifyBookingChange } from '@/capabilities/booking';
 import { validateScheduleConstraints } from '@/capabilities/scheduling/domain/calendarConstraintEngine';
 import { EmptyState, FilterTabs, Modal, PageHeader, UnifiedScheduleCalendar, type CalendarEventItem, type CalendarResourceColumn, type CalendarSlotTarget } from '@/shared/components';
+import { Input } from '@/shared/components/ui/Input';
 import { Calendar, List, Users, Eye, EyeOff, UserCheck, ShieldAlert } from 'lucide-react';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import {
@@ -1485,10 +1486,10 @@ export const BookingCalendarView: React.FC = () => {
         >
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">피부 상태</label>
-            <input
+            <Input
               value={form.skinCondition}
               onChange={(e) => form.setSkinCondition(e.target.value)}
-              className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl min-h-[44px]"
+              inputSize="md"
             />
           </div>
           <div>

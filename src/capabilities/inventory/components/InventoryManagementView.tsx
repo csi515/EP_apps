@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { showToast } from '@/shared/feedback/uiFeedback';
 import { getTenantStorageKey } from '@/shared/utils/tenantStorage';
+import { Input } from '@/shared/components/ui/Input';
 import {
   applyStockMovement,
   checkSafetyStockWarning,
@@ -976,13 +977,13 @@ const FefoStockOutModal: React.FC<FefoStockOutModalProps> = ({ item, lots, onClo
           <label className="block text-xs font-semibold text-slate-700 mb-1">
             출고 요청 수량 (개)
           </label>
-          <input
+          <Input
             type="number"
             min="1"
             max={item.currentStock}
             value={requestQty}
             onChange={(e) => setRequestQty(Math.max(1, Number(e.target.value) || 1))}
-            className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 font-mono"
+            inputSize="sm" className="font-mono"
           />
         </div>
 
@@ -1086,13 +1087,13 @@ const StockInLotModal: React.FC<StockInLotModalProps> = ({ items, onClose, onCre
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">로트 번호 (Lot Number)</label>
-            <input
+            <Input
               type="text"
               required
               value={lotNumber}
               onChange={(e) => setLotNumber(e.target.value)}
               placeholder="예: LOT-202610-01"
-              className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 font-mono"
+              inputSize="sm" className="font-mono"
             />
           </div>
 
@@ -1109,13 +1110,13 @@ const StockInLotModal: React.FC<StockInLotModalProps> = ({ items, onClose, onCre
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">입고 수량 (개)</label>
-              <input
+              <Input
                 type="number"
                 required
                 min="1"
                 value={quantity}
                 onChange={(e) => setQuantity(e.target.value)}
-                className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 font-mono"
+                inputSize="sm" className="font-mono"
               />
             </div>
           </div>

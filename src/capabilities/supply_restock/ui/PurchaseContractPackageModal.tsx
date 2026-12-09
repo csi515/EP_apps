@@ -315,38 +315,38 @@ export const PurchaseContractPackageModal: React.FC<PurchaseContractPackageModal
 
                       <div className="md:col-span-3">
                         <label className="block text-[10px] text-slate-400">공급사 상호</label>
-                        <input
+                        <Input
                           type="text"
                           value={q.vendorName}
                           onChange={(e) => handleQuoteChange(idx, 'vendorName', e.target.value)}
                           placeholder="공급업체명"
-                          className="w-full px-2 py-1 text-xs border border-slate-200 rounded-md font-semibold"
+                          inputSize="sm" className="font-semibold"
                         />
                       </div>
 
                       <div className="md:col-span-3">
                         <label className="block text-[10px] text-slate-400">총 견적 금액(원)</label>
-                        <input
+                        <Input
                           type="number"
                           value={q.totalQuotedAmount}
                           onChange={(e) =>
                             handleQuoteChange(idx, 'totalQuotedAmount', Number(e.target.value))
                           }
-                          className="w-full px-2 py-1 text-xs border border-slate-200 rounded-md text-right font-bold"
+                          inputSize="sm" className="text-right font-bold"
                         />
                       </div>
 
                       <div className="md:col-span-2">
                         <label className="block text-[10px] text-slate-400">납기 리드타임</label>
                         <div className="flex items-center gap-1">
-                          <input
+                          <Input
                             type="number"
                             min="1"
                             value={q.leadTimeDays}
                             onChange={(e) =>
                               handleQuoteChange(idx, 'leadTimeDays', Number(e.target.value))
                             }
-                            className="w-full px-2 py-1 text-xs border border-slate-200 rounded-md text-center"
+                            inputSize="sm" className="text-center"
                           />
                           <span className="text-[11px] text-slate-500">일</span>
                         </div>

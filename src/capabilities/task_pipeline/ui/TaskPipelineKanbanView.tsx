@@ -29,6 +29,7 @@ import {
   type PipelineStage,
   type TaskOrder,
 } from '../domain/taskPipelineEngine';
+import { Input } from '@/shared/components/ui/Input';
 import { Pagination } from '@/shared/components/ui/Pagination';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 import { useClientPagination } from '@/shared/hooks/useClientPagination';
@@ -756,24 +757,24 @@ const NewTaskOrderModal: React.FC<NewModalProps> = ({ defaultOrderType, onClose,
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1.5">고객명</label>
-            <input
+            <Input
               type="text"
               value={customerName}
               onChange={(e) => setCustomerName(e.target.value)}
               placeholder="예: 김민수"
-              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              inputSize="sm"
               required
             />
           </div>
 
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1.5">의뢰 작업 및 품목명</label>
-            <input
+            <Input
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="예: 엔진오일 교환 및 하부 점검 / 가죽 재킷 수선"
-              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              inputSize="sm"
               required
             />
           </div>

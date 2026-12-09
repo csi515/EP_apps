@@ -15,6 +15,7 @@ import type { RejectionNote } from '../domain/sopStepDocument';
 import { Button } from '@/shared/components/ui';
 import { EmptyState } from '@/shared/components/ui/EmptyState';
 import { Pagination } from '@/shared/components/ui/Pagination';
+import { Input } from '@/shared/components/ui/Input';
 import { ContentFadeIn } from '@/shared/components/ui/ContentFadeIn';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 import { useClientPagination } from '@/shared/hooks/useClientPagination';
@@ -337,9 +338,9 @@ export const DesktopSopRiskMatrixView: React.FC = () => {
             {workspace.editable ? (
               <label className="mt-2 block text-xs font-bold text-slate-600">
                 공정 / 작업 명칭
-                <input
+                <Input
                   maxLength={64}
-                  className="mt-1 h-12 w-full rounded-xl border border-slate-300 px-3 text-lg font-black text-slate-900"
+                  inputSize="md" className="mt-1 font-black"
                   value={workspace.processName}
                   onChange={(event) => workspace.setProcessName(event.target.value)}
                 />
