@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { Card } from '@/shared/components/ui/Card';
 import { useList } from '@refinedev/core';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { listRoleMembers } from '@/core/organizations/services/dynamicRoleService';
@@ -156,7 +157,7 @@ export const ShuttleRosterPage: React.FC = () => {
           </div>
         </header>
 
-        <div className="shuttle-no-print space-y-2 rounded-2xl border bg-white p-4">
+        <Card className="shuttle-no-print space-y-2 p-4">
           <label className="block text-sm">
             노선 선택
             <select
@@ -177,7 +178,7 @@ export const ShuttleRosterPage: React.FC = () => {
               <div className="h-full bg-emerald-500" style={{ width: `${fillRatio}%` }} />
             </div>
           </div>
-        </div>
+        </Card>
 
         <div className="shuttle-roster-print-root space-y-4 rounded-2xl border bg-white p-4">
           <h2 className="text-center text-base font-bold">

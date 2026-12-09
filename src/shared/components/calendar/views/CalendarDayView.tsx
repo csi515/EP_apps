@@ -1,4 +1,5 @@
 import React, { useRef, useMemo, type FC, type DragEvent } from 'react';
+import { Card } from '@/shared/components/ui/Card';
 import type {
   CalendarEngineMode,
   CalendarEventItem,
@@ -207,7 +208,7 @@ export const CalendarDayView: FC<CalendarDayViewProps> = ({
   };
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden select-none">
+    <Card className="select-none">
       <div className="overflow-x-auto">
         <div className="min-w-[700px]">
           {/* 상단 자원 컬럼 헤더 */}
@@ -354,6 +355,6 @@ export const CalendarDayView: FC<CalendarDayViewProps> = ({
           </div>
         </div>
       </div>
-    </div>
+    </Card>
   );
 };

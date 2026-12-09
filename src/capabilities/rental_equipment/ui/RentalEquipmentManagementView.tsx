@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { Card } from '@/shared/components/ui/Card';
 import {
   Package,
   Plus,
@@ -130,18 +131,18 @@ export const RentalEquipmentManagementView: React.FC = () => {
 
       {/* 요약 카드 */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+        <Card className="p-5">
           <p className="text-xs font-bold uppercase text-slate-400">대여 가능</p>
           <p className="text-2xl font-black text-emerald-600 mt-1">{countByStatus.AVAILABLE}개</p>
-        </div>
-        <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+        </Card>
+        <Card className="p-5">
           <p className="text-xs font-bold uppercase text-slate-400">현재 대여 중</p>
           <p className="text-2xl font-black text-cyan-600 mt-1">{countByStatus.RENTED}개</p>
-        </div>
-        <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+        </Card>
+        <Card className="p-5">
           <p className="text-xs font-bold uppercase text-slate-400">수리·점검 필요</p>
           <p className="text-2xl font-black text-amber-600 mt-1">{countByStatus.DAMAGED}개</p>
-        </div>
+        </Card>
       </div>
 
       {/* 필터 및 검색 바 */}
@@ -182,7 +183,7 @@ export const RentalEquipmentManagementView: React.FC = () => {
       </div>
 
       {/* 비품 목록 테이블 */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+      <Card>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs text-slate-600">
             <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold">
@@ -292,7 +293,7 @@ export const RentalEquipmentManagementView: React.FC = () => {
             </tbody>
           </table>
         </div>
-      </div>
+      </Card>
 
       {/* 대여 모달 */}
       {rentModalItem && (

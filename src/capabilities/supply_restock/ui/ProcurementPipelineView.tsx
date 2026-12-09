@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Card } from '@/shared/components/ui/Card';
 import {
   FileText,
   ShieldCheck,
@@ -167,7 +168,7 @@ export const ProcurementPipelineView: React.FC = () => {
     <div className="space-y-6">
       {/* 4단계 파이프라인 시각화 진행 바 */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="p-4 bg-white rounded-2xl border border-slate-200 shadow-xs relative overflow-hidden">
+        <Card className="p-4 relative">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded-md">
               1단계: 구매 요청
@@ -178,9 +179,9 @@ export const ProcurementPipelineView: React.FC = () => {
           <p className="text-xs text-slate-500 mt-0.5">
             등록 요청: <strong>{requisitions.length}건</strong>
           </p>
-        </div>
+        </Card>
 
-        <div className="p-4 bg-white rounded-2xl border border-slate-200 shadow-xs relative overflow-hidden">
+        <Card className="p-4 relative">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-md">
               2단계: 필요성 검수
@@ -191,9 +192,9 @@ export const ProcurementPipelineView: React.FC = () => {
           <p className="text-xs text-slate-500 mt-0.5">
             검수 승인: <strong>{requisitions.filter((p) => p.status === 'vetted_approved').length}건</strong>
           </p>
-        </div>
+        </Card>
 
-        <div className="p-4 bg-white rounded-2xl border border-slate-200 shadow-xs relative overflow-hidden">
+        <Card className="p-4 relative">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md">
               3단계: 묶음 계약
@@ -204,9 +205,9 @@ export const ProcurementPipelineView: React.FC = () => {
           <p className="text-xs text-slate-500 mt-0.5">
             체결 패키지: <strong>{packages.length}건</strong>
           </p>
-        </div>
+        </Card>
 
-        <div className="p-4 bg-white rounded-2xl border border-slate-200 shadow-xs relative overflow-hidden">
+        <Card className="p-4 relative">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-md">
               4단계: 발주서 발행
@@ -217,11 +218,11 @@ export const ProcurementPipelineView: React.FC = () => {
           <p className="text-xs text-slate-500 mt-0.5">
             발행 PO: <strong>{purchaseOrders.length}건</strong>
           </p>
-        </div>
+        </Card>
       </div>
 
       {/* 조달 액션 버튼 및 헤더 */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200">
+      <Card className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-4">
         <div>
           <h2 className="text-sm font-bold text-slate-900">전문 조달·구매 관리 파이프라인</h2>
           <p className="text-xs text-slate-500 mt-0.5">
@@ -250,7 +251,7 @@ export const ProcurementPipelineView: React.FC = () => {
             신규 구매 요청(PR) 기안
           </button>
         </div>
-      </div>
+      </Card>
 
       {/* 메인: 구매부서 검수 큐 화면 */}
       <ProcurementVettingQueueView

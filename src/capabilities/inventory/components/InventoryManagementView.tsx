@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { Card } from '@/shared/components/ui/Card';
 import { useList, useCreate, useUpdate } from '@refinedev/core';
 import { Pagination } from '@/shared/components/ui/Pagination';
 import { useClientPagination } from '@/shared/hooks/useClientPagination';
@@ -467,14 +468,14 @@ export const InventoryManagementView: React.FC<InventoryManagementViewProps> = (
 
       {/* 4대 주요 지표 카드 */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-1">
+        <Card className="p-4 space-y-1">
           <div className="flex items-center justify-between text-xs text-slate-500">
             <span>총 등록 품목</span>
             <Package className="w-4 h-4 text-blue-600" />
           </div>
           <div className="text-2xl font-black text-slate-900">{items.length}개 품목</div>
           <p className="text-[11px] text-slate-400">보관 랙/빈 위치 100% 매핑</p>
-        </div>
+        </Card>
 
         <div className="p-4 rounded-2xl bg-white border border-amber-200 shadow-xs space-y-1">
           <div className="flex items-center justify-between text-xs text-amber-700 font-semibold">

@@ -1,4 +1,5 @@
 import React from 'react';
+import { Card } from '@/shared/components/ui/Card';
 import { useNavigate } from 'react-router-dom';
 import { useTranslate } from '@refinedev/core';
 import { ShieldOff } from 'lucide-react';
@@ -28,7 +29,7 @@ export function CompanyAppAccessDeniedPage({ appId }: Props): React.JSX.Element 
 
   return (
     <WorkPageFrame width="form" as="main" data-testid="company-app-access-denied">
-      <div className="mx-auto max-w-md rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-xs">
+      <Card className="mx-auto max-w-md p-6 text-center">
         <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-600">
           <ShieldOff className="h-6 w-6" aria-hidden />
         </div>
@@ -66,7 +67,7 @@ export function CompanyAppAccessDeniedPage({ appId }: Props): React.JSX.Element 
             </Button>
           ) : null}
         </div>
-      </div>
+      </Card>
     </WorkPageFrame>
   );
 }

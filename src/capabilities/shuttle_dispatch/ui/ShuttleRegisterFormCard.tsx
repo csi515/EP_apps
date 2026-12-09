@@ -1,4 +1,5 @@
 import React from 'react';
+import { Card } from '@/shared/components/ui/Card';
 import { Button } from '@/shared/components/ui/Button';
 import { FORM_CONTROL_CLASS } from '@/shared/components/ui/FormField';
 import {
@@ -52,7 +53,7 @@ export const ShuttleRegisterFormCard: React.FC<Props> = ({
   canSave,
   onSave,
 }) => (
-  <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+  <Card className="p-4">
     <fieldset className="space-y-3">
       <legend className="text-sm font-semibold text-slate-800">노선별 이용 설정</legend>
       <label className="flex min-h-11 items-center gap-2 text-sm">
@@ -146,5 +147,5 @@ export const ShuttleRegisterFormCard: React.FC<Props> = ({
     >
       {existingForRoute ? '이 노선 설정 저장' : '노선 등록 저장'}
     </Button>
-  </div>
+  </Card>
 );

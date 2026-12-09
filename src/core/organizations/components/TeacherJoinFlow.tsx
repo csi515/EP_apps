@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Card } from '@/shared/components/ui/Card';
 import {
   Search,
   Building2,
@@ -256,7 +257,7 @@ export const TeacherJoinFlow: React.FC<TeacherJoinFlowProps> = ({ onBack }) => {
         </div>
 
         {myRequests.filter((r) => r.status === 'rejected').length > 0 && (
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+          <Card className="p-6">
             <h3 className="text-sm font-bold text-slate-700 mb-3">반려된 신청</h3>
             <div className="space-y-2">
               {myRequests
@@ -276,7 +277,7 @@ export const TeacherJoinFlow: React.FC<TeacherJoinFlowProps> = ({ onBack }) => {
                   </div>
                 ))}
             </div>
-          </div>
+          </Card>
         )}
       </div>
     </div>

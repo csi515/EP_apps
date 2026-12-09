@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { Card } from '@/shared/components/ui/Card';
 import { useList, useCreate, useUpdate } from '@refinedev/core';
 import {
   Workflow,
@@ -292,7 +293,7 @@ export const TaskPipelineKanbanView: React.FC<TaskPipelineKanbanViewProps> = ({
         </div>
 
         {/* 팀원별 업무 집중도 (Workload Clumping Alert) */}
-        <div className="md:col-span-2 p-4 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-2">
+        <Card className="md:col-span-2 p-4 space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
               <Users className="w-4 h-4 text-blue-600" />
@@ -340,7 +341,7 @@ export const TaskPipelineKanbanView: React.FC<TaskPipelineKanbanViewProps> = ({
               })
             )}
           </div>
-        </div>
+        </Card>
       </div>
 
       {/* 검색 바 */}
@@ -546,7 +547,7 @@ export const TaskPipelineKanbanView: React.FC<TaskPipelineKanbanViewProps> = ({
         </div>
       ) : (
         /* 간트 타임라인 뷰 */
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <Card>
           <div className="p-4 bg-slate-50/70 border-b border-slate-200 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <BarChart3 className="w-4 h-4 text-blue-600" />
@@ -664,7 +665,7 @@ export const TaskPipelineKanbanView: React.FC<TaskPipelineKanbanViewProps> = ({
               />
             </div>
           ) : null}
-        </div>
+        </Card>
       )}
 
       {/* 신규 작업 접수 모달 */}

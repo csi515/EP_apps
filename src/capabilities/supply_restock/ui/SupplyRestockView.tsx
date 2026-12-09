@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Card } from '@/shared/components/ui/Card';
 import { useList, useCreate, useUpdate, useGetIdentity } from '@refinedev/core';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import {
@@ -470,7 +471,7 @@ export const SupplyRestockView: React.FC = () => {
       {/* 탭 2: 구매 요청서(PR) 및 복수 견적 대사표 */}
       {activeTab === 'pr_quotes' && (
         <div className="space-y-6">
-          <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+          <Card>
             <div className="p-4 border-b border-slate-100 flex justify-between items-center">
               <div>
                 <h2 className="text-xs font-bold text-slate-800">구매 요청서(PR) 현황 ({prList.length}건)</h2>
@@ -591,7 +592,7 @@ export const SupplyRestockView: React.FC = () => {
                 })
               )}
             </div>
-          </div>
+          </Card>
         </div>
       )}
       </ContentFadeIn>

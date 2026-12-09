@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Card } from '@/shared/components/ui/Card';
 import { QrCode, CheckCircle2, AlertCircle, RefreshCw, ArrowRight } from 'lucide-react';
 import { getCoreClient, isSupabaseConfigured } from '@/lib/supabase';
 
@@ -72,7 +73,7 @@ export const CounterClaimScanner: React.FC<CounterClaimScannerProps> = ({
   };
 
   return (
-    <div className="w-full bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+    <Card className="w-full p-5">
       <div className="flex items-center space-x-3 mb-4">
         <div className="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center text-indigo-600">
           <QrCode className="w-5 h-5" />
@@ -128,6 +129,6 @@ export const CounterClaimScanner: React.FC<CounterClaimScannerProps> = ({
           <span>{statusMessage.text}</span>
         </div>
       )}
-    </div>
+    </Card>
   );
 };

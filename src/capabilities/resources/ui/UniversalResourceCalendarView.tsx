@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { Card } from '@/shared/components/ui/Card';
 import {
   Calendar as CalendarIcon,
   ChevronLeft,
@@ -347,7 +348,7 @@ export const UniversalResourceCalendarView: React.FC<UniversalResourceCalendarVi
 
       {activeTab === 'inbox' ? (
         /* 승인 대기함 뷰 */
-        <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
+        <Card className="p-6">
           <ResourceApprovalInboxView
             organizationId={orgId}
             currentUser={{
@@ -357,7 +358,7 @@ export const UniversalResourceCalendarView: React.FC<UniversalResourceCalendarVi
             }}
             onActionComplete={loadData}
           />
-        </div>
+        </Card>
       ) : (
         /* 예약 달력 메인 화면 */
         <div className="space-y-4">
@@ -390,7 +391,7 @@ export const UniversalResourceCalendarView: React.FC<UniversalResourceCalendarVi
           ) : null}
 
           {/* 날짜 내비게이션 & 3-Way 뷰 모드 전환 바 */}
-          <div className="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xs">
+          <Card className="p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
             {/* 날짜 조작 */}
             <div className="flex items-center gap-2">
               <button
@@ -451,10 +452,10 @@ export const UniversalResourceCalendarView: React.FC<UniversalResourceCalendarVi
                 일간 (Day)
               </button>
             </div>
-          </div>
+          </Card>
 
           {/* 4. 달력 본문 (선택된 뷰 모드에 따라 렌더링) */}
-          <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+          <Card>
             {/* 4-A. 일간 뷰 (Resource Columns 비교) */}
             {viewMode === 'day' && (
               <div className="overflow-x-auto">
@@ -622,7 +623,7 @@ export const UniversalResourceCalendarView: React.FC<UniversalResourceCalendarVi
                 </div>
               </div>
             )}
-          </div>
+          </Card>
         </div>
       )}
 
