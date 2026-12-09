@@ -42,7 +42,7 @@ const TRANSITION_INPUT_COPY: Record<PendingTransition['field'], { title: string;
 function severityBadgeVariant(severity: IncidentSeverity): BadgeVariant {
   if (severity === 'critical' || severity === 'severe') return 'danger';
   if (severity === 'moderate') return 'warning';
-  return 'brand';
+  return 'info';
 }
 
 const TH_CLASS = 'px-4 py-3 text-xs font-semibold text-slate-600';

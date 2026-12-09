@@ -141,8 +141,7 @@
     },
     "src/capabilities/rental_equipment/ui/RentalEquipmentManagementView.tsx": {
       "rawButton": 10,
-      "rawTextInput": 4,
-      "nativeDialog": 1
+      "rawTextInput": 4
     },
     "src/capabilities/research_project/ui/ResearchProjectDetailPanel.tsx": {
       "rawButton": 4,
@@ -188,9 +187,8 @@
       "inlineHex": 1
     },
     "src/capabilities/scheduling/components/timetable/WeeklyTimetableView.tsx": {
-      "rawButton": 13,
-      "fixedInset": 1,
-      "inlineHex": 2
+      "rawButton": 12,
+      "inlineHex": 1
     },
     "src/capabilities/seat_room/ui/SeatRoomManagementView.tsx": {
       "rawButton": 1,
@@ -335,8 +333,7 @@
       "rawButton": 3
     },
     "src/core/legal/LegalModal.tsx": {
-      "rawButton": 5,
-      "fixedInset": 1
+      "rawButton": 2
     },
     "src/core/legal/LegalPageView.tsx": {
       "rawButton": 1
@@ -377,9 +374,8 @@
       "rawTextInput": 3
     },
     "src/core/organizations/CreateOrganizationWizard.tsx": {
-      "rawButton": 4,
-      "rawTextInput": 1,
-      "fixedInset": 1
+      "rawButton": 3,
+      "rawTextInput": 1
     },
     "src/core/organizations/OrganizationSelector.tsx": {
       "rawButton": 11
@@ -443,8 +439,7 @@
       "rawTextInput": 3
     },
     "src/pages/admin/components/TenantAddonManagerModal.tsx": {
-      "rawButton": 5,
-      "fixedInset": 1
+      "rawButton": 4
     },
     "src/pages/admin/SuperAdminGuard.tsx": {
       "rawButton": 1

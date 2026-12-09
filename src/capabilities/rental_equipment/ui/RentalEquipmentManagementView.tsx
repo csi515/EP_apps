@@ -22,6 +22,9 @@ import {
 } from '../domain/rentalEquipmentEngine';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 import { Modal } from '@/shared/components/ui/Modal';
+import { Button } from '@/shared/components/ui/Button';
+import { Input } from '@/shared/components/ui/Input';
+import { FormField } from '@/shared/components/ui/FormField';
 
 type RentalRow = {
   id: string;
@@ -69,6 +72,7 @@ export const RentalEquipmentManagementView: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
   const [isNewModalOpen, setIsNewModalOpen] = useState(false);
   const [rentModalItem, setRentModalItem] = useState<EquipmentItem | null>(null);
+  const [damageItem, setDamageItem] = useState<EquipmentItem | null>(null);
 
   const handleAction = (item: EquipmentItem, action: RentalAction, payload?: { note?: string }) => {
     const res = transitionRentalStatus(item, action, payload);
@@ -264,10 +268,7 @@ export const RentalEquipmentManagementView: React.FC = () => {
                           </button>
                           <button
                             type="button"
-                            onClick={() => {
-                              const note = prompt('파손 사유를 입력하세요:');
-                              if (note) handleAction(item, 'REPORT_DAMAGE', { note });
-                            }}
+                            onClick={() => setDamageItem(item)}
                             className="px-2 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold transition-colors"
                           >
                             파손
@@ -316,6 +317,17 @@ export const RentalEquipmentManagementView: React.FC = () => {
       )}
 
       {/* 신규 등록 모달 */}
+      {damageItem && (
+        <DamageReportModal
+          item={damageItem}
+          onClose={() => setDamageItem(null)}
+          onSubmit={(note) => {
+            handleAction(damageItem, 'REPORT_DAMAGE', { note });
+            setDamageItem(null);
+          }}
+        />
+      )}
+
       {isNewModalOpen && (
         <NewEquipmentModal
           onClose={() => setIsNewModalOpen(false)}
@@ -391,6 +403,45 @@ const RentActionModal: React.FC<{
           </button>
         </div>
       </div></Modal>
+  );
+};
+
+const DamageReportModal: React.FC<{
+  item: EquipmentItem;
+  onClose: () => void;
+  onSubmit: (note: string) => void;
+}> = ({ item, onClose, onSubmit }) => {
+  const [note, setNote] = useState('');
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = note.trim();
+    if (!trimmed) return;
+    onSubmit(trimmed);
+  };
+
+  return (
+    <Modal isOpen onClose={onClose} title="파손 신고" description={`대상 품목: ${item.name}`} maxWidth="sm">
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <FormField label="파손 사유를 입력하세요" htmlFor="rental-damage-note" required>
+          <Input
+            id="rental-damage-note"
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            placeholder="예: 손잡이 균열"
+            autoFocus
+          />
+        </FormField>
+        <div className="flex justify-end gap-2">
+          <Button type="button" variant="outline" onClick={onClose}>
+            취소
+          </Button>
+          <Button type="submit" variant="destructive" disabled={!note.trim()}>
+            파손 등록
+          </Button>
+        </div>
+      </form>
+    </Modal>
   );
 };
 
