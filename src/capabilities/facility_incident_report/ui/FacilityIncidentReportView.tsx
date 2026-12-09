@@ -18,6 +18,7 @@ import { Badge, type BadgeVariant } from '@/shared/components/ui/Badge';
 import { Button } from '@/shared/components/ui/Button';
 import { Modal } from '@/shared/components/ui/Modal';
 import { FormField, FORM_CONTROL_CLASS } from '@/shared/components/ui/FormField';
+import { Input } from '@/shared/components/ui/Input';
 
 type PendingTransition = {
   report: IncidentReportItem;
@@ -397,38 +398,32 @@ export const FacilityIncidentReportView: React.FC = () => {
       >
         <form onSubmit={handleCreateSubmit} className="space-y-3">
           <FormField label="사고명 / 상황 요약" htmlFor="incident-title" required>
-            <input
+            <Input
               id="incident-title"
-              type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="예: 트램펄린 착지 중 발목 접질림"
               required
-              className={FORM_CONTROL_CLASS}
             />
           </FormField>
 
           <div className="grid grid-cols-2 gap-3">
             <FormField label="발생 장소" htmlFor="incident-location" required>
-              <input
+              <Input
                 id="incident-location"
-                type="text"
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
                 placeholder="예: 2층 키즈존 트램펄린"
                 required
-                className={FORM_CONTROL_CLASS}
               />
             </FormField>
             <FormField label="당사자 이름" htmlFor="incident-person" required>
-              <input
+              <Input
                 id="incident-person"
-                type="text"
                 value={personName}
                 onChange={(e) => setPersonName(e.target.value)}
                 placeholder="예: 김민준"
                 required
-                className={FORM_CONTROL_CLASS}
               />
             </FormField>
           </div>
@@ -446,13 +441,11 @@ export const FacilityIncidentReportView: React.FC = () => {
           </FormField>
 
           <FormField label="현장 응급 조치 내역" htmlFor="incident-emergency">
-            <input
+            <Input
               id="incident-emergency"
-              type="text"
               value={emergencyAction}
               onChange={(e) => setEmergencyAction(e.target.value)}
               placeholder="예: 아이싱 및 압박 붕대 처치"
-              className={FORM_CONTROL_CLASS}
             />
           </FormField>
 
@@ -498,13 +491,11 @@ export const FacilityIncidentReportView: React.FC = () => {
                   className={FORM_CONTROL_CLASS}
                 />
               ) : (
-                <input
+                <Input
                   id="incident-transition-input"
-                  type="text"
                   value={pendingInput}
                   onChange={(e) => setPendingInput(e.target.value)}
                   autoFocus
-                  className={FORM_CONTROL_CLASS}
                 />
               )}
             </FormField>
