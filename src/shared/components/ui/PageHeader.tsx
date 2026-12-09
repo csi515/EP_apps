@@ -2,6 +2,8 @@ import React, { ReactNode } from 'react';
 
 interface PageHeaderProps {
   icon?: ReactNode;
+  /** 제목 위 작은 분류 라벨 */
+  eyebrow?: string;
   title: string;
   description?: string;
   actions?: ReactNode;
@@ -12,6 +14,7 @@ interface PageHeaderProps {
 
 export const PageHeader: React.FC<PageHeaderProps> = ({
   icon,
+  eyebrow,
   title,
   description,
   actions,
@@ -23,12 +26,13 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
   return (
     <div className={`flex flex-row items-center justify-between ${compact ? 'gap-3' : 'gap-3'}`}>
       <div className="min-w-0">
+        {eyebrow ? <p className="text-xs font-semibold text-slate-500 mb-1 truncate">{eyebrow}</p> : null}
         <h2
           className={`font-bold text-slate-900 tracking-tight flex items-center gap-2 ${
             compact ? 'text-lg' : 'text-xl'
           }`}
         >
-          <span className={`${iconClassName} shrink-0`}>{icon}</span>
+          {icon ? <span className={`${iconClassName} shrink-0`}>{icon}</span> : null}
           <span className="truncate">{title}</span>
         </h2>
         {description && !compact && (

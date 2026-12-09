@@ -21,6 +21,7 @@ import {
   type RentalAction,
 } from '../domain/rentalEquipmentEngine';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
+import { PageHeader } from '@/shared/components/ui/PageHeader';
 import { Modal } from '@/shared/components/ui/Modal';
 import { Button } from '@/shared/components/ui/Button';
 import { Input } from '@/shared/components/ui/Input';
@@ -110,27 +111,23 @@ export const RentalEquipmentManagementView: React.FC = () => {
   return (
     <WorkPageFrame width="hub">
       {/* 헤더 */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-cyan-50 text-cyan-700 rounded-full text-xs font-semibold mb-1.5">
-            <Package className="w-3.5 h-3.5" />
-            <span>비품·장비 대여 관리</span>
-          </div>
-          <h1 className="text-2xl font-black text-slate-900 tracking-tight">장비·물품 대여함</h1>
-          <p className="text-xs text-slate-500 mt-1">
-            골프채, 촬영 장비, 볼링화, 보드게임, 렌탈 물품의 대여/반납 및 파손을 실시간 관리합니다.
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => setIsNewModalOpen(true)}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-cyan-600 hover:bg-cyan-700 text-white rounded-xl text-xs font-bold transition-colors shadow-xs"
-        >
-          <Plus className="w-4 h-4" />
-          <span>신규 대여 비품 등록</span>
-        </button>
-      </div>
+      <PageHeader
+        icon={<Package className="w-5 h-5" />}
+        iconClassName="text-cyan-600"
+        eyebrow="비품·장비 대여 관리"
+        title="장비·물품 대여함"
+        description="골프채, 촬영 장비, 볼링화, 보드게임, 렌탈 물품의 대여/반납 및 파손을 실시간 관리합니다."
+        actions={
+          <button
+            type="button"
+            onClick={() => setIsNewModalOpen(true)}
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-cyan-600 hover:bg-cyan-700 text-white rounded-xl text-xs font-bold transition-colors shadow-xs"
+          >
+            <Plus className="w-4 h-4" />
+            <span>신규 대여 비품 등록</span>
+          </button>
+        }
+      />
 
       {/* 요약 카드 */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">

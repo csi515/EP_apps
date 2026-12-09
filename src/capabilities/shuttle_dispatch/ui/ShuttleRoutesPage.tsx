@@ -18,6 +18,7 @@ import {
   type ScheduleRouteDraft,
   type ScheduleStopDraft,
 } from './ShuttleRouteScheduleModal';
+import { PageHeader } from '@/shared/components/ui/PageHeader';
 
 type RouteRow = {
   id: string;
@@ -358,19 +359,19 @@ export const ShuttleRoutesPage: React.FC = () => {
   return (
     <ShuttleManageGate>
       <WorkPageFrame width="hub">
-        <header className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 className="text-xl font-bold">셔틀 노선·정류장 관리</h1>
-            <p className="text-sm text-slate-500">시간·정류장·비고 표와 퇴근 안내를 한 번에 등록합니다</p>
-          </div>
-          <button
-            type="button"
-            className="min-h-11 rounded-xl bg-slate-900 px-4 text-sm font-bold text-white"
-            onClick={openCreateRoute}
-          >
-            + 새 노선 만들기
-          </button>
-        </header>
+        <PageHeader
+          title="셔틀 노선·정류장 관리"
+          description="시간·정류장·비고 표와 퇴근 안내를 한 번에 등록합니다"
+          actions={
+            <button
+              type="button"
+              className="min-h-11 rounded-xl bg-slate-900 px-4 text-sm font-bold text-white"
+              onClick={openCreateRoute}
+            >
+              + 새 노선 만들기
+            </button>
+          }
+        />
 
         <div className="grid gap-4 lg:grid-cols-[280px_1fr]">
           <aside className="rounded-2xl border bg-white p-3">

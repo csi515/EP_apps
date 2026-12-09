@@ -6,6 +6,7 @@ import { ShuttleManageGate } from './ShuttleAccessGate';
 import { aggregateStopHeadcounts, type ShuttleRegistration, type ShuttleStop } from '../domain/shuttleRosterEngine';
 import { downloadCsv } from '@/shared/utils/csvDownload';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
+import { PageHeader } from '@/shared/components/ui/PageHeader';
 import './shuttlePrint.css';
 
 type RouteRow = {
@@ -133,28 +134,30 @@ export const ShuttleRosterPage: React.FC = () => {
   return (
     <ShuttleManageGate>
       <WorkPageFrame width="hub">
-        <header className="shuttle-no-print flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h1 className="text-xl font-bold">기사 전달용 셔틀 명부</h1>
-            <p className="text-sm text-slate-500">승·하차 시각 및 정류장별 인원 집계</p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              className="min-h-11 rounded-xl border px-4 text-sm"
-              onClick={() => exportCsv()}
-            >
-              명단 CSV 다운로드
-            </button>
-            <button
-              type="button"
-              className="min-h-11 rounded-xl bg-slate-900 px-4 text-sm font-bold text-white"
-              onClick={() => window.print()}
-            >
-              기사용 명부 인쇄
-            </button>
-          </div>
-        </header>
+        <div className="shuttle-no-print">
+          <PageHeader
+            title="기사 전달용 셔틀 명부"
+            description="승·하차 시각 및 정류장별 인원 집계"
+            actions={
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  className="min-h-11 rounded-xl border px-4 text-sm"
+                  onClick={() => exportCsv()}
+                >
+                  명단 CSV 다운로드
+                </button>
+                <button
+                  type="button"
+                  className="min-h-11 rounded-xl bg-slate-900 px-4 text-sm font-bold text-white"
+                  onClick={() => window.print()}
+                >
+                  기사용 명부 인쇄
+                </button>
+              </div>
+            }
+          />
+        </div>
 
         <div className="shuttle-no-print space-y-2 rounded-2xl border bg-white p-4">
           <label className="block text-sm">

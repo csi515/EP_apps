@@ -22,6 +22,7 @@ import { Modal } from '@/shared/components/ui/Modal';
 import { Button } from '@/shared/components/ui/Button';
 import { APPROVAL_WORKFLOW_COPY } from './approvalWorkflowCopy';
 import { PageListSkeleton } from '@/shared/components/ui/Skeleton';
+import { PageHeader } from '@/shared/components/ui/PageHeader';
 
 type Identity = { id?: string; name?: string };
 
@@ -188,25 +189,22 @@ export const ApprovalWorkflowManagementView: React.FC<Props> = ({
 
   return (
     <WorkPageFrame width="hub">
-      <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
-        <div>
-          <div className="flex items-center gap-2">
-            <div className="rounded-lg bg-indigo-50 p-2 text-indigo-600">
-              <FileCheck className="h-5 w-5" />
-            </div>
-            <h1 className="text-2xl font-bold text-slate-900">전사 전자결재함</h1>
-          </div>
-          <p className="mt-1 text-sm text-slate-500">기안자가 검토자·승인자를 지정하고, 지정된 사람만 처리합니다.</p>
-        </div>
-        <button
-          type="button"
-          onClick={() => setCreateOpen(true)}
-          className="flex h-12 items-center gap-2 rounded-lg bg-indigo-600 px-4 text-sm font-medium text-white"
-        >
-          <Plus className="h-4 w-4" />
-          신규 결재 기안
-        </button>
-      </div>
+      <PageHeader
+        icon={<FileCheck className="w-5 h-5" />}
+        iconClassName="text-indigo-600"
+        title="전사 전자결재함"
+        description="기안자가 검토자·승인자를 지정하고, 지정된 사람만 처리합니다."
+        actions={
+          <button
+            type="button"
+            onClick={() => setCreateOpen(true)}
+            className="flex h-12 items-center gap-2 rounded-lg bg-indigo-600 px-4 text-sm font-medium text-white"
+          >
+            <Plus className="h-4 w-4" />
+            신규 결재 기안
+          </button>
+        }
+      />
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {[

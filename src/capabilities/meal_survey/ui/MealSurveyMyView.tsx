@@ -37,6 +37,7 @@ import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 import { ContentFadeIn } from '@/shared/components/ui/ContentFadeIn';
 import { MealSurveyMonthCalendar } from './MealSurveyMonthCalendar';
 import { Badge } from '@/shared/components/ui/Badge';
+import { PageHeader } from '@/shared/components/ui/PageHeader';
 
 function statusChipClass(status: MealCellStatus): string {
   if (status === 'eating') return 'bg-emerald-500';
@@ -249,35 +250,30 @@ export const MealSurveyMyView: React.FC = () => {
 
   return (
     <WorkPageFrame width="form">
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-semibold text-slate-900">내 식수</h1>
-          <p className="mt-1 text-sm text-slate-500">
-            날짜를 탭해 체크(식사)하거나 해제(미식사)하세요. 하단에서 끼니별로도 조정할 수 있습니다.
-            {settings?.defaultEating
-              ? ' 미응답은 조리 식수에 식사로 집계되니, 불참 시 체크를 해제해 주세요.'
-              : ' 미응답은 조리 식수에 포함되지 않습니다.'}
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2 text-sm">
-          <button
-            type="button"
-            disabled={monthBusy || loading || !settings}
-            className="min-h-11 rounded-lg border border-emerald-200 bg-emerald-50 px-3 font-medium text-emerald-800 hover:bg-emerald-100 disabled:opacity-50"
-            onClick={() => void handleMonthApply('eating')}
-          >
-            월 전체 선택
-          </button>
-          <button
-            type="button"
-            disabled={monthBusy || loading || !settings}
-            className="min-h-11 rounded-lg border border-slate-200 px-3 text-slate-700 hover:bg-slate-50 disabled:opacity-50"
-            onClick={() => void handleMonthApply('skipping')}
-          >
-            월 전체 해제
-          </button>
-        </div>
-      </header>
+      <PageHeader
+        title="내 식수"
+        description={`날짜를 탭해 체크(식사)하거나 해제(미식사)하세요. 하단에서 끼니별로도 조정할 수 있습니다.${settings?.defaultEating ? ' 미응답은 조리 식수에 식사로 집계되니, 불참 시 체크를 해제해 주세요.' : ' 미응답은 조리 식수에 포함되지 않습니다.'}`}
+        actions={
+          <div className="flex flex-wrap gap-2 text-sm">
+            <button
+              type="button"
+              disabled={monthBusy || loading || !settings}
+              className="min-h-11 rounded-lg border border-emerald-200 bg-emerald-50 px-3 font-medium text-emerald-800 hover:bg-emerald-100 disabled:opacity-50"
+              onClick={() => void handleMonthApply('eating')}
+            >
+              월 전체 선택
+            </button>
+            <button
+              type="button"
+              disabled={monthBusy || loading || !settings}
+              className="min-h-11 rounded-lg border border-slate-200 px-3 text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+              onClick={() => void handleMonthApply('skipping')}
+            >
+              월 전체 해제
+            </button>
+          </div>
+        }
+      />
 
       <div className="flex items-center justify-between gap-2">
         <button

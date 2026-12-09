@@ -31,6 +31,7 @@ import {
   type ApprovalMemberOption,
 } from '@/capabilities/approval_workflow/services/approvalWorkflowService';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
+import { PageHeader } from '@/shared/components/ui/PageHeader';
 import { ContentFadeIn } from '@/shared/components/ui/ContentFadeIn';
 import { Modal } from '@/shared/components/ui/Modal';
 import { Button } from '@/shared/components/ui/Button';
@@ -270,66 +271,62 @@ export const SupplyRestockView: React.FC = () => {
   return (
     <WorkPageFrame width="hub">
       {/* 헤더 및 탭 전환 */}
-      <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-        <div>
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-amber-50 text-amber-700 rounded-full text-xs font-semibold mb-1">
-            <Package className="w-3.5 h-3.5" />
-            <span>구매·자재 조달 및 견적 비교</span>
-          </div>
-          <h1 className="text-2xl font-black text-slate-900 tracking-tight">자재 발주 & 구매 요청(PR) 관리</h1>
-          <p className="text-xs text-slate-500 mt-1">
-            안전재고 미달 품목 자동 감지 및 복수 공급업체 견적 비교, 전자결재 연동
-          </p>
-        </div>
+      <PageHeader
+        icon={<Package className="w-5 h-5" />}
+        iconClassName="text-amber-600"
+        eyebrow="구매·자재 조달 및 견적 비교"
+        title="자재 발주 & 구매 요청(PR) 관리"
+        description="안전재고 미달 품목 자동 감지 및 복수 공급업체 견적 비교, 전자결재 연동"
+        actions={
+          <div className="flex items-center gap-2">
+            <div className="flex bg-slate-100 p-1 rounded-2xl gap-1">
+              <button
+                type="button"
+                onClick={() => setActiveTab('restock_po')}
+                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                  activeTab === 'restock_po'
+                    ? 'bg-white text-amber-800 shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                안전재고 & 발주서
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab('pr_quotes')}
+                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                  activeTab === 'pr_quotes'
+                    ? 'bg-white text-indigo-700 shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                간이 PR & 결재 상신
+              </button>
+            </div>
 
-        <div className="flex items-center gap-2">
-          <div className="flex bg-slate-100 p-1 rounded-2xl gap-1">
-            <button
-              type="button"
-              onClick={() => setActiveTab('restock_po')}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
-                activeTab === 'restock_po'
-                  ? 'bg-white text-amber-800 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              안전재고 & 발주서
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('pr_quotes')}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
-                activeTab === 'pr_quotes'
-                  ? 'bg-white text-indigo-700 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              간이 PR & 결재 상신
-            </button>
+            {activeTab === 'restock_po' && (
+              <button
+                type="button"
+                onClick={() => setIsModalOpen(true)}
+                className="inline-flex items-center gap-1.5 px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-bold shadow-xs transition-colors"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>품목 등록</span>
+              </button>
+            )}
+            {activeTab === 'pr_quotes' && (
+              <button
+                type="button"
+                onClick={() => setIsPrModalOpen(true)}
+                className="inline-flex items-center gap-1.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow-xs transition-colors"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>신규 PR 기안</span>
+              </button>
+            )}
           </div>
-
-          {activeTab === 'restock_po' && (
-            <button
-              type="button"
-              onClick={() => setIsModalOpen(true)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-bold shadow-xs transition-colors"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              <span>품목 등록</span>
-            </button>
-          )}
-          {activeTab === 'pr_quotes' && (
-            <button
-              type="button"
-              onClick={() => setIsPrModalOpen(true)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow-xs transition-colors"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              <span>신규 PR 기안</span>
-            </button>
-          )}
-        </div>
-      </div>
+        }
+      />
 
       <ContentFadeIn motionKey={activeTab}>
       {/* 안전재고 및 간이 발주서 (PO) */}

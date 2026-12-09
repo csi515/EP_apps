@@ -30,6 +30,7 @@ import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 import { MealSurveyMonthCalendar } from './MealSurveyMonthCalendar';
 import { Badge } from '@/shared/components/ui/Badge';
 import { InlineBusy } from '@/shared/components/ui/Skeleton';
+import { PageHeader } from '@/shared/components/ui/PageHeader';
 
 function overviewToSettings(
   overview: MealSurveyOverview | null,
@@ -119,16 +120,10 @@ const MealSurveyManageInner: React.FC = () => {
 
   return (
     <WorkPageFrame width="hub">
-      <header>
-        <h1 className="text-xl font-semibold text-slate-900">조리팀 식수 모니터</h1>
-        <p className="mt-1 text-sm text-slate-500">
-          달력에서 운영일을 고르면 확정 식수를 볼 수 있습니다. 대상{' '}
-          {overview?.member_count ?? '—'}명
-          {settings.defaultEating
-            ? ' · 미응답은 식사로 집계합니다.'
-            : ' · 미응답은 식수에 넣지 않습니다.'}
-        </p>
-      </header>
+      <PageHeader
+        title="조리팀 식수 모니터"
+        description={`달력에서 운영일을 고르면 확정 식수를 볼 수 있습니다. 대상${' '} ${overview?.member_count ?? '—'}명 ${settings.defaultEating ? ' · 미응답은 식사로 집계합니다.' : ' · 미응답은 식수에 넣지 않습니다.'}`}
+      />
 
       <div className="flex items-center justify-between gap-2">
         <button

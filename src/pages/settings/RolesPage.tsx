@@ -24,6 +24,7 @@ import { WorkPageFrame } from "@/shared/components/ui/WorkPageFrame";
 import { Badge } from '@/shared/components/ui/Badge';
 import { PageListSkeleton } from '@/shared/components/ui/Skeleton';
 import { Modal } from '@/shared/components/ui/Modal';
+import { PageHeader } from '@/shared/components/ui/PageHeader';
 
 export interface TenantRoleRecord {
   id: string;
@@ -335,56 +336,50 @@ export const RolesPage: React.FC = () => {
       </div>
 
       {/* 헤더 */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-semibold mb-2">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>하이브리드 RBAC 직급 시스템</span>
+      <PageHeader
+        icon={<Sparkles className="w-5 h-5" />}
+        iconClassName="text-indigo-600"
+        eyebrow="하이브리드 RBAC 직급 시스템"
+        title="매장 직급 및 권한 설정"
+        description="사업장에 맞게 직급을 자유롭게 신설하고 1회용 QR로 직원을 초대하세요."
+        actions={
+          <div className="flex items-center gap-2 flex-wrap">
+            {!isCorporateEp && (
+              <button
+                type="button"
+                onClick={handleAutoProvisionRoles}
+                disabled={isAutoProvisioning}
+                className="h-12 inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-50 border border-indigo-200 px-4 text-sm font-semibold text-indigo-700 hover:bg-indigo-100 transition-colors disabled:opacity-50"
+              >
+                <Sparkles className="h-4 w-4 text-indigo-600" />
+                <span>{isAutoProvisioning ? "직급 세팅 중..." : "표준 직급 자동 완성"}</span>
+              </button>
+            )}
+
+            <CanAccess resource="tenant_roles" action="invite" fallback={null}>
+              <button
+                type="button"
+                onClick={() => setInviteModalOpen(true)}
+                className="h-12 inline-flex items-center justify-center gap-2 rounded-xl bg-white border border-slate-200 px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50 shadow-2xs transition-colors"
+              >
+                <QrCode className="h-4 w-4 text-indigo-600" />
+                <span>직원 초대 1회용 QR</span>
+              </button>
+            </CanAccess>
+
+            <CanAccess resource="tenant_roles" action="create" fallback={null}>
+              <button
+                type="button"
+                onClick={handleOpenCreate}
+                className="h-12 inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 text-sm font-semibold text-white shadow-md shadow-indigo-100 hover:bg-indigo-700 transition-colors"
+              >
+                <Plus className="h-4 w-4" />
+                <span>직급 신규 추가</span>
+              </button>
+            </CanAccess>
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            매장 직급 및 권한 설정
-          </h1>
-          <p className="text-sm text-slate-500 mt-1">
-            사업장에 맞게 직급을 자유롭게 신설하고 1회용 QR로 직원을 초대하세요.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2 flex-wrap">
-          {!isCorporateEp && (
-            <button
-              type="button"
-              onClick={handleAutoProvisionRoles}
-              disabled={isAutoProvisioning}
-              className="h-12 inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-50 border border-indigo-200 px-4 text-sm font-semibold text-indigo-700 hover:bg-indigo-100 transition-colors disabled:opacity-50"
-            >
-              <Sparkles className="h-4 w-4 text-indigo-600" />
-              <span>{isAutoProvisioning ? "직급 세팅 중..." : "표준 직급 자동 완성"}</span>
-            </button>
-          )}
-
-          <CanAccess resource="tenant_roles" action="invite" fallback={null}>
-            <button
-              type="button"
-              onClick={() => setInviteModalOpen(true)}
-              className="h-12 inline-flex items-center justify-center gap-2 rounded-xl bg-white border border-slate-200 px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50 shadow-2xs transition-colors"
-            >
-              <QrCode className="h-4 w-4 text-indigo-600" />
-              <span>직원 초대 1회용 QR</span>
-            </button>
-          </CanAccess>
-
-          <CanAccess resource="tenant_roles" action="create" fallback={null}>
-            <button
-              type="button"
-              onClick={handleOpenCreate}
-              className="h-12 inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 text-sm font-semibold text-white shadow-md shadow-indigo-100 hover:bg-indigo-700 transition-colors"
-            >
-              <Plus className="h-4 w-4" />
-              <span>직급 신규 추가</span>
-            </button>
-          </CanAccess>
-        </div>
-      </div>
+        }
+      />
 
       {/* 직급 목록 카드 리스트 */}
       <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-xs">
