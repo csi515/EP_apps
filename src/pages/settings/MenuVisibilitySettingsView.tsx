@@ -21,6 +21,7 @@ import {
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 import { Badge } from '@/shared/components/ui/Badge';
 import { Checkbox } from '@/shared/components/ui/Checkbox';
+import { Button } from '@/shared/components/ui/Button';
 import { EmptyState } from '@/shared/components/ui/EmptyState';
 import { PageHeader } from '@/shared/components/ui/PageHeader';
 
@@ -100,19 +101,15 @@ export const MenuVisibilitySettingsView: React.FC = () => {
         title="사이드바 메뉴 표시 관리"
         description="현재 업종에 맞추어 사업장에 불필요한 사이드바 메뉴를 숨기거나 표시할 수 있습니다."
         actions={
-          <button
+          <Button
             onClick={handleReset}
             disabled={saving || hiddenCapabilities.length === 0}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-medium transition-colors ${
-              hiddenCapabilities.length === 0
-                ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
-                : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 active:bg-slate-100 shadow-sm'
-            }`}
+            variant={hiddenCapabilities.length === 0 ? 'secondary' : 'outline'} size="md"
             title="모든 메뉴를 기본 표시 상태로 복원합니다"
           >
             <RotateCcw className="w-4 h-4" />
             기본 메뉴로 초기화
-          </button>
+          </Button>
         }
       />
 
@@ -170,12 +167,11 @@ export const MenuVisibilitySettingsView: React.FC = () => {
             >
               <div className="flex items-start gap-3">
                 <div className="mt-0.5">
-                  <input
-                    type="checkbox"
-                    checked={true}
-                    disabled={true}
+                  <Checkbox
+                    checked
+                    readOnly
+                    disabled
                     aria-label={`${item.name} (필수 기능)`}
-                    className="w-4 h-4 rounded text-emerald-600 border-slate-300 focus:ring-emerald-500 cursor-not-allowed opacity-75"
                   />
                 </div>
                 <div>

@@ -18,6 +18,9 @@ import { Save, Loader2, X, Plus, CheckCircle2 } from 'lucide-react';
 import type { CapabilitySetupSchema, SetupFieldDefinition } from '@/core/presets/types';
 import { FormField, FORM_CONTROL_CLASS, FORM_CONTROL_ERROR_CLASS } from '@/shared/components/ui/FormField';
 import { ToggleSwitch } from '@/shared/components/ui/ToggleSwitch';
+import { IconButton } from '@/shared/components/ui/IconButton';
+import { Input } from '@/shared/components/ui/Input';
+import { Select } from '@/shared/components/ui/Select';
 import { Button } from '@/shared/components/ui/Button';
 import {
   buildZodSchemaFromSetupSchema,
@@ -148,18 +151,18 @@ export const AutoSchemaForm: React.FC<AutoSchemaFormProps> = ({
             error={errorMsg}
             hint={field.description}
           >
-            <select
+            <Select
               id={field.id}
               {...register(field.id)}
               disabled={disabled || isSubmitting}
-              className={inputClass}
+              hasError={hasError}
             >
               {field.options?.map((opt) => (
                 <option key={String(opt.value)} value={opt.value}>
                   {opt.label}
                 </option>
               ))}
-            </select>
+            </Select>
           </FormField>
         );
       }
@@ -196,13 +199,13 @@ export const AutoSchemaForm: React.FC<AutoSchemaFormProps> = ({
             error={errorMsg}
             hint={field.description}
           >
-            <input
+            <Input
               id={field.id}
               type="number"
               placeholder={field.placeholder}
               {...register(field.id, { valueAsNumber: true })}
               disabled={disabled || isSubmitting}
-              className={inputClass}
+              hasError={hasError}
             />
           </FormField>
         );
@@ -259,13 +262,13 @@ export const AutoSchemaForm: React.FC<AutoSchemaFormProps> = ({
             error={errorMsg}
             hint={field.description}
           >
-            <input
+            <Input
               id={field.id}
               type="text"
               placeholder={field.placeholder}
               {...register(field.id)}
               disabled={disabled || isSubmitting}
-              className={inputClass}
+              hasError={hasError}
             />
           </FormField>
         );
@@ -394,6 +397,7 @@ const TagEditorField: React.FC<{
                 {!disabled && (
                   <button
                     type="button"
+                    aria-label={`${tag} 제거`}
                     onClick={() => handleRemoveTag(tag)}
                     className="hover:text-indigo-900 transition-colors"
                   >
@@ -408,22 +412,19 @@ const TagEditorField: React.FC<{
         {/* 새 태그 입력 */}
         {!disabled && (
           <div className="flex items-center gap-1.5">
-            <input
+            <Input
               id={field.id}
               type="text"
               placeholder={field.placeholder || '태그 입력 후 Enter'}
               value={newTagInput}
               onChange={(e) => setNewTagInput(e.target.value)}
               onKeyDown={handleKeyDown}
-              className={FORM_CONTROL_CLASS}
             />
-            <button
+            <IconButton
+              aria-label="태그 추가"
               type="button"
               onClick={handleAddTag}
-              className="p-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition-colors shrink-0"
-            >
-              <Plus className="w-4 h-4" />
-            </button>
+              variant="secondary" size="md" className="shrink-0" icon={<Plus className="w-4 h-4" />} />
           </div>
         )}
       </div>

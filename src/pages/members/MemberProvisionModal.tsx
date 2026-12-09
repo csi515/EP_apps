@@ -3,7 +3,8 @@ import { Copy, RefreshCw } from 'lucide-react';
 import { useTranslate } from '@refinedev/core';
 import { Modal } from '@/shared/components/ui/Modal';
 import { Button } from '@/shared/components/ui/Button';
-import { FORM_CONTROL_CLASS, FormField } from '@/shared/components/ui';
+import { FormField } from '@/shared/components/ui';
+import { Input } from '@/shared/components/ui/Input';
 import { Select } from '@/shared/components/ui/Select';
 import { showToast } from '@/shared/feedback/uiFeedback';
 import {
@@ -195,8 +196,7 @@ export function MemberProvisionModal({
           data-testid="member-provision-form"
         >
           <FormField label="아이디 *" hint={translate('ep.members.loginIdHint')}>
-            <input
-              className={FORM_CONTROL_CLASS}
+            <Input
               value={loginId}
               onChange={(e) => setLoginId(e.target.value)}
               onBlur={() => setLoginId((v) => normalizeLoginIdInput(v))}
@@ -207,8 +207,7 @@ export function MemberProvisionModal({
             />
           </FormField>
           <FormField label="성명">
-            <input
-              className={FORM_CONTROL_CLASS}
+            <Input
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               placeholder="홍길동"
@@ -216,8 +215,7 @@ export function MemberProvisionModal({
           </FormField>
           <FormField label="초기 비밀번호 *">
             <div className="flex gap-2">
-              <input
-                className={FORM_CONTROL_CLASS}
+              <Input
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required

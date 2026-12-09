@@ -13,6 +13,7 @@ import { appBrand } from "@/core/brand";
 import { getCoreClient, isSupabaseConfigured } from "@/lib/supabase";
 import { useAuth } from "@/core/auth/AuthProvider";
 import { useOrganization } from "@/core/organizations/OrganizationProvider";
+import { Button } from '@/shared/components/ui/Button';
 
 export const AcceptStaffInvitePage: React.FC = () => {
   const { token } = useParams<{ token: string }>();
@@ -124,15 +125,15 @@ export const AcceptStaffInvitePage: React.FC = () => {
               <br />
               로그인 완료 시 배정된 직급 권한이 즉시 적용됩니다.
             </p>
-            <button
+            <Button
               onClick={() =>
                 navigate(`/login?returnUrl=/invite/staff/${encodeURIComponent(token || "")}`)
               }
-              className="w-full h-12 flex items-center justify-center space-x-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition shadow-md shadow-indigo-100"
+              variant="primary" size="lg" className="w-full"
             >
               <span>로그인하고 초대 수락하기</span>
               <ArrowRight className="w-4 h-4" />
-            </button>
+            </Button>
           </div>
         ) : success ? (
           <div className="py-6 space-y-4">
@@ -152,13 +153,13 @@ export const AcceptStaffInvitePage: React.FC = () => {
             <p className="text-xs text-slate-500 leading-relaxed">
               매장 워크스페이스로 이동합니다. 잠시 후 자동 전환됩니다.
             </p>
-            <button
+            <Button
               onClick={() => navigate("/workspace")}
-              className="w-full h-12 flex items-center justify-center space-x-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition"
+              variant="solid" tone="neutral" size="lg" className="w-full"
             >
               <span>워크스페이스 바로가기</span>
               <ArrowRight className="w-4 h-4" />
-            </button>
+            </Button>
           </div>
         ) : (
           <div className="py-6 space-y-4">
@@ -169,12 +170,12 @@ export const AcceptStaffInvitePage: React.FC = () => {
             <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700 font-medium text-left">
               {errorMessage || "초대 수락을 완료할 수 없습니다."}
             </div>
-            <button
+            <Button
               onClick={() => navigate("/workspace")}
-              className="w-full h-12 flex items-center justify-center space-x-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold transition"
+              variant="outline" size="lg" className="w-full"
             >
               <span>홈으로 돌아가기</span>
-            </button>
+            </Button>
           </div>
         )}
 

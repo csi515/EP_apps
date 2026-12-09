@@ -4,6 +4,7 @@ import { StorageService } from '@/services/storage';
 import { formatKoreanDateLocal, todayIsoLocal } from '@/shared/utils/localDate';
 import { getRoleLabel } from '@/core/organizations/services/organizationService';
 import { InlineBusy } from '@/shared/components/ui/Skeleton';
+import { Button } from '@/shared/components/ui/Button';
 import { RoleContextSwitcher } from '@/core/organizations/RoleContextSwitcher';
 import { useOptionalOrganization } from '@/core/organizations/OrganizationProvider';
 import { HeaderLocationControl } from '@/core/locations/HeaderLocationControl';
@@ -98,14 +99,14 @@ export const Header: React.FC = () => {
 
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           {canEnterParentPortal && (
-            <button
+            <Button
               type="button"
               onClick={() => supabaseOrg?.enterParentPortal()}
-              className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-indigo-200 bg-indigo-50 text-indigo-700 text-xs font-bold hover:bg-indigo-100 min-h-[44px]"
+              variant="soft" tone="brand" size="md" className="hidden sm:flex"
             >
               <Users className="w-4 h-4" />
               학부모 포털
-            </button>
+            </Button>
           )}
           <RoleContextSwitcher />
         </div>

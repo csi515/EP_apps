@@ -185,13 +185,13 @@ export const PwaInstallPrompt: React.FC = () => {
       maxWidth="md"
       footer={
         <div className="flex flex-col-reverse sm:flex-row gap-2 sm:justify-end">
-          <button
+          <Button
             type="button"
             onClick={handleLater}
-            className="w-full sm:w-auto px-4 py-3 min-h-[44px] text-sm font-bold text-slate-600 hover:bg-slate-50 rounded-xl"
+            variant="ghost" size="lg" className="w-full sm:w-auto"
           >
             {PWA_INSTALL_COPY.laterCta}
-          </button>
+          </Button>
           {canNativeInstall ? (
             <Button
               type="button"

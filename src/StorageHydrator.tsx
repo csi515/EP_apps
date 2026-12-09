@@ -116,13 +116,13 @@ export const StorageHydrator: React.FC<StorageHydratorProps> = ({
         <div className="sticky top-0 z-40 bg-amber-50 border-b border-amber-200 px-4 py-2 flex items-center justify-center gap-2 text-xs font-bold text-amber-900">
           <WifiOff className="w-3.5 h-3.5 shrink-0" aria-hidden />
           오프라인 모드 · 로컬 데이터를 사용 중입니다. 연결되면 자동 동기화됩니다.
-          <button
+          <Button
             type="button"
             onClick={() => setAttempt((n) => n + 1)}
-            className="underline min-h-[44px] px-1"
+            variant="link" tone="neutral" size="inline" className="underline min-h-[44px]"
           >
             다시 동기화
-          </button>
+          </Button>
         </div>
       )}
       {children}
