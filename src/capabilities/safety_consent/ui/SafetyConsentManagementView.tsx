@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { Card } from '@/shared/components/ui/Card';
 import {
   FileText,
   ShieldCheck,
@@ -159,26 +160,26 @@ export const SafetyConsentManagementView: React.FC = () => {
 
       {/* 요약 지표 */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+        <Card className="p-5">
           <p className="text-xs font-bold uppercase text-slate-400">보관된 서약서</p>
           <p className="text-2xl font-black text-slate-900 mt-1">{auditRecords.length}건</p>
-        </div>
-        <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+        </Card>
+        <Card className="p-5">
           <p className="text-xs font-bold uppercase text-slate-400">등록된 서약서 양식</p>
           <p className="text-2xl font-black text-amber-600 mt-1">{SAFETY_CONSENT_DEFAULT_TEMPLATES.length}종</p>
-        </div>
-        <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+        </Card>
+        <Card className="p-5">
           <p className="text-xs font-bold uppercase text-slate-400">최근 서명 일시</p>
           <p className="text-sm font-bold text-slate-700 mt-2">
             {auditRecords.length > 0
               ? new Date(auditRecords[0].signedAt).toLocaleString('ko-KR')
               : '서명 내역 없음'}
           </p>
-        </div>
+        </Card>
       </div>
 
       {/* 검색 및 목록 */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+      <Card>
         <div className="p-4 border-b border-slate-100 flex items-center justify-between gap-4">
           <div className="relative flex-1 max-w-sm">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -209,7 +210,7 @@ export const SafetyConsentManagementView: React.FC = () => {
             framed={false}
           />
         )}
-      </div>
+      </Card>
 
       {/* 신규 서약 작성 모달 */}
       {isModalOpen && (

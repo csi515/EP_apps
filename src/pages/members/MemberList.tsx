@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { Card } from '@/shared/components/ui/Card';
 import { useSearchParams } from 'react-router-dom';
 import { CanAccess, useTranslate } from '@refinedev/core';
 import {
@@ -442,7 +443,7 @@ export function MemberList(): React.JSX.Element {
               {loading && members.length === 0 ? (
                 <PageListSkeleton rows={5} message={translate('ep.members.refresh')} />
               ) : (
-                <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
+                <Card>
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-sm">
                       <thead className="border-b border-slate-200 bg-slate-50 text-xs font-bold uppercase tracking-wider text-slate-600">
@@ -641,7 +642,7 @@ export function MemberList(): React.JSX.Element {
                       />
                     </div>
                   ) : null}
-                </div>
+                </Card>
               )}
 
               {canViewRoleAudit ? (

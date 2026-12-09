@@ -1,4 +1,5 @@
 import type { FC } from 'react';
+import { Card } from '@/shared/components/ui/Card';
 import { BookOpen } from 'lucide-react';
 import type { IndustryType } from '@/core/industry/types';
 import { AccordionSection } from '@/shared/components/ui/AccordionSection';
@@ -13,7 +14,7 @@ export const AdultStudentGuidePanel: FC<Props> = ({ industry }) => {
   const { intro, sections } = getAdultStudentPortalGuide(industry);
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+    <Card className="p-4 space-y-3">
       <div className="flex items-start gap-3">
         <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
           <BookOpen className="w-5 h-5" />
@@ -47,6 +48,6 @@ export const AdultStudentGuidePanel: FC<Props> = ({ industry }) => {
           </AccordionSection>
         ))}
       </div>
-    </div>
+    </Card>
   );
 };

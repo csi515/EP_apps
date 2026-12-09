@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Card } from '@/shared/components/ui/Card';
 import {
   ShieldCheck,
   CheckCircle2,
@@ -183,10 +184,10 @@ export const ProcurementVettingQueueView: React.FC<ProcurementVettingQueueViewPr
       {/* PR 목록 카드 */}
       <div className="space-y-4">
         {filteredList.length === 0 ? (
-          <div className="p-12 text-center bg-white rounded-2xl border border-slate-200">
+          <Card className="p-12 text-center">
             <Archive className="w-10 h-10 text-slate-300 mx-auto mb-2" />
             <p className="text-xs text-slate-500">현재 조건에 해당하는 구매 요청서가 없습니다.</p>
-          </div>
+          </Card>
         ) : (
           filteredList.map((pr) => {
             const stockChecks = checkInternalInventoryAvailability(pr.items, inventoryStock);

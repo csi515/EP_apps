@@ -1,4 +1,5 @@
 import { useMemo, type FC } from 'react';
+import { Card } from '@/shared/components/ui/Card';
 import type { CalendarEventItem } from '../types';
 import { getMonthGridDays, type MonthDayInfo } from '../utils/calendarMath';
 
@@ -54,7 +55,7 @@ export const CalendarMonthView: FC<CalendarMonthViewProps> = ({
   };
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden flex flex-col">
+    <Card className="flex flex-col">
       {/* 요일 헤더 (일 ~ 토) */}
       <div className="grid grid-cols-7 border-b border-slate-200 bg-slate-50/80 text-center text-xs font-extrabold py-2 text-slate-700">
         {WEEK_HEADER.map((label, idx) => (
@@ -151,6 +152,6 @@ export const CalendarMonthView: FC<CalendarMonthViewProps> = ({
           );
         })}
       </div>
-    </div>
+    </Card>
   );
 };

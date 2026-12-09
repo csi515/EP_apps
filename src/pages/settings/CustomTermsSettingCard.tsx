@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Card } from '@/shared/components/ui/Card';
 import { BookOpen, RotateCcw, Save, CheckCircle2, Sparkles } from 'lucide-react';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import {
@@ -109,7 +110,7 @@ export const CustomTermsSettingCard: React.FC = () => {
   const sampleLesson = getResolvedTerm('term.lesson', formTerms, industryType);
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-6">
+    <Card className="p-6 space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
         <div>
           <div className="flex items-center gap-2">
@@ -191,6 +192,6 @@ export const CustomTermsSettingCard: React.FC = () => {
           );
         })}
       </div>
-    </div>
+    </Card>
   );
 };

@@ -1,4 +1,5 @@
 import React, { useMemo, useState, useCallback } from 'react';
+import { Card } from '@/shared/components/ui/Card';
 import { useCreate, useList, useUpdate } from '@refinedev/core';
 import {
   ClipboardList,
@@ -272,7 +273,7 @@ export const MaintenanceChecklistManagementView: React.FC = () => {
       {/* 진행률 & 긴급도 지표 카드 */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {/* 진행률 바 */}
-        <div className="sm:col-span-2 bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-3">
+        <Card className="sm:col-span-2 p-5 space-y-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-xs font-bold uppercase text-slate-400">오늘의 점검 완료율</p>
@@ -308,10 +309,10 @@ export const MaintenanceChecklistManagementView: React.FC = () => {
               style={{ width: `${progress.ratePercent}%` }}
             />
           </div>
-        </div>
+        </Card>
 
         {/* 상태 경고 레벨 */}
-        <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-col justify-between">
+        <Card className="p-5 flex flex-col justify-between">
           <p className="text-xs font-bold uppercase text-slate-400">점검 상태 알림</p>
           <div className="flex items-center gap-2 mt-2">
             {urgency.alertLevel === 'CRITICAL' ? (
@@ -338,11 +339,11 @@ export const MaintenanceChecklistManagementView: React.FC = () => {
             </span>
           </div>
           <p className="text-[11px] text-slate-400 mt-2">일일 마감 기준: 매일 22:00</p>
-        </div>
+        </Card>
       </div>
 
       {/* 점검 항목 리스트 */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+      <Card>
         <div className="p-4 border-b border-slate-100 flex items-center justify-between">
           <div className="relative flex-1 max-w-sm">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -451,7 +452,7 @@ export const MaintenanceChecklistManagementView: React.FC = () => {
             </div>
           ))}
         </div>
-      </div>
+      </Card>
 
       {/* CAPA 티켓 확인 모달 */}
       {selectedCapaTicket && (

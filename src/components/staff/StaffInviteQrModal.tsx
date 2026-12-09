@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { Card } from '@/shared/components/ui/Card';
 import { QRCodeSVG } from "qrcode.react";
 import {
   X,
@@ -289,7 +290,7 @@ export const StaffInviteQrModal: React.FC<StaffInviteQrModalProps> = ({
           {tokenRecord && !isUsed && (
             <div className="flex flex-col items-center justify-center space-y-4 pt-2">
               {/* QR 코드 디스플레이 */}
-              <div className="relative bg-white rounded-2xl border border-slate-200 shadow-sm flex items-center justify-center">
+              <Card className="relative flex items-center justify-center">
                 {remainingSeconds > 0 ? (
                   <QRCodeSVG
                     value={inviteUrl}
@@ -313,7 +314,7 @@ export const StaffInviteQrModal: React.FC<StaffInviteQrModalProps> = ({
                     </span>
                   </div>
                 )}
-              </div>
+              </Card>
 
               {/* 카운트다운 타이머 & 상태 배지 */}
               <div className="flex items-center space-x-2">

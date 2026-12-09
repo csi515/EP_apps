@@ -1,5 +1,6 @@
 // @ts-nocheck
 import { type FC, type ReactNode, useMemo, useEffect, lazy, Suspense } from 'react';
+import { Card } from '@/shared/components/ui/Card';
 import { useParams, useLocation, useNavigate } from 'react-router-dom';
 import { CAPABILITY_LIST_VIEWS } from './capabilityListViews';
 import {
@@ -218,7 +219,7 @@ function GenericDashboardView({ onNavigate, enabledCaps = [] }: GenericDashboard
 
       {/* 핵심 지표 카드 */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex items-center justify-between">
+        <Card className="p-5 flex items-center justify-between">
           <div>
             <p className="text-xs font-bold uppercase text-slate-400">전체 {customerWord}</p>
             <p className="text-2xl font-black text-slate-900 mt-1">{allCustomers.length}명</p>
@@ -226,9 +227,9 @@ function GenericDashboardView({ onNavigate, enabledCaps = [] }: GenericDashboard
           <div className="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
             <Users className="w-6 h-6" />
           </div>
-        </div>
+        </Card>
 
-        <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex items-center justify-between">
+        <Card className="p-5 flex items-center justify-between">
           <div>
             <p className="text-xs font-bold uppercase text-slate-400">활동 중인 {customerWord}</p>
             <p className="text-2xl font-black text-emerald-600 mt-1">{activeCustomers.length}명</p>
@@ -236,9 +237,9 @@ function GenericDashboardView({ onNavigate, enabledCaps = [] }: GenericDashboard
           <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
             <Sparkles className="w-6 h-6" />
           </div>
-        </div>
+        </Card>
 
-        <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex items-center justify-between">
+        <Card className="p-5 flex items-center justify-between">
           <div>
             <p className="text-xs font-bold uppercase text-slate-400">운영 상태</p>
             <p className="text-2xl font-black text-slate-800 mt-1">정상 운영 중</p>
@@ -246,7 +247,7 @@ function GenericDashboardView({ onNavigate, enabledCaps = [] }: GenericDashboard
           <div className="w-12 h-12 rounded-xl bg-slate-50 text-slate-600 flex items-center justify-center">
             <Building2 className="w-6 h-6" />
           </div>
-        </div>
+        </Card>
       </div>
 
       {/* 전사 통합 경영 리스크 지수 위젯 (안전사고/위험평가 기능 활성화 시에만 노출) */}

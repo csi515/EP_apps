@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, FC } from 'react';
+import { Card } from '@/shared/components/ui/Card';
 import {
   CheckCircle2,
   Circle,
@@ -153,7 +154,7 @@ export const GettingStartedQuestWidget: FC<GettingStartedQuestWidgetProps> = ({
 
         {/* 진행률 & 컨트롤 */}
         <div className="flex items-center gap-3">
-          <div className="bg-white px-3.5 py-2 rounded-2xl border border-slate-200/80 shadow-2xs min-w-[140px]">
+          <Card className="px-3.5 py-2 min-w-[140px]">
             <div className="flex justify-between items-center text-xs font-black mb-1.5">
               <span className="text-slate-600">진척도</span>
               <span className={progress.isAllCompleted ? 'text-emerald-600' : 'text-indigo-600'}>
@@ -168,7 +169,7 @@ export const GettingStartedQuestWidget: FC<GettingStartedQuestWidgetProps> = ({
                 style={{ width: `${progress.progressPercent}%` }}
               />
             </div>
-          </div>
+          </Card>
 
           <button
             type="button"

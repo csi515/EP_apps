@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { Card } from '@/shared/components/ui/Card';
 import {
   Eye,
   EyeOff,
@@ -148,7 +149,7 @@ export const MenuVisibilitySettingsView: React.FC = () => {
       </div>
 
       {/* 1. 핵심 필수 메뉴 (항상 표시 - 체크 해제 불가) */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
+      <Card className="p-6">
         <div className="flex items-center gap-2 mb-4">
           <ShieldCheck className="w-5 h-5 text-emerald-600" />
           <h3 className="text-base font-bold text-slate-900">핵심 필수 기능 (항상 표시)</h3>
@@ -192,10 +193,10 @@ export const MenuVisibilitySettingsView: React.FC = () => {
             </div>
           ))}
         </div>
-      </div>
+      </Card>
 
       {/* 2. 선택 메뉴 (사업장 필요에 따라 숨김/표시 토글 가능) */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
+      <Card className="p-6">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
             <Layers className="w-5 h-5 text-indigo-600" />
@@ -262,7 +263,7 @@ export const MenuVisibilitySettingsView: React.FC = () => {
             ))}
           </div>
         )}
-      </div>
+      </Card>
 
     </WorkPageFrame>
   );

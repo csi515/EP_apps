@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { Card } from '@/shared/components/ui/Card';
 import { useWorkUi as useApp } from '@/shared/navigation/useWorkUi';
 import { useStaffScope, useIsDesktop, useStorageRefresh } from '@/hooks';
 import { StorageService } from '@/services/storage';
@@ -280,7 +281,7 @@ export const WeeklyTimetableView: React.FC<WeeklyTimetableViewProps> = ({
         </div>
       )}
 
-      <div className="bg-white p-2.5 sm:p-3 rounded-2xl border border-slate-200/80 shadow-xs flex flex-wrap items-center justify-between gap-2 no-print">
+      <Card className="p-2.5 sm:p-3 flex flex-wrap items-center justify-between gap-2 no-print">
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex items-center gap-1.5 text-xs font-bold text-slate-500">
             <Filter className="w-4 h-4 text-indigo-600" />
@@ -322,7 +323,7 @@ export const WeeklyTimetableView: React.FC<WeeklyTimetableViewProps> = ({
           반 {filteredClasses.length}
           {dayMakeups.length > 0 ? ` · 보강 ${dayMakeups.length}` : ''}
         </span>
-      </div>
+      </Card>
 
       <div className="space-y-4">
         <div className="flex items-center gap-1 sm:gap-1.5 overflow-x-auto pb-1 no-scrollbar">

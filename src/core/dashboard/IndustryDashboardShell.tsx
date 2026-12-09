@@ -1,5 +1,6 @@
 ﻿import type { ReactNode } from 'react';
 import type { Student } from '@/types';
+import { Card } from '@/shared/components/ui/Card';
 import { PageHeader, SummaryMetricCard, EmptyState } from '@/shared/components';
 import { formatKoreanDateLocal } from '@/shared/utils/localDate';
 import { CheckSquare, UserPlus, Users } from 'lucide-react';
@@ -96,7 +97,7 @@ export function IndustryDashboardShell({
 
       {extraPanels}
 
-      <div className="bg-white rounded-2xl border border-slate-200 p-3.5">
+      <Card className="p-3.5">
         <div className="flex items-center justify-between mb-2.5">
           <h3 className="font-bold text-slate-900 flex items-center gap-2 text-sm">
             <Users className={`w-4 h-4 ${accentClassName}`} />
@@ -144,7 +145,7 @@ export function IndustryDashboardShell({
             ))}
           </div>
         )}
-      </div>
+      </Card>
 
       <div className="flex flex-wrap items-center gap-2">
         <p className="text-xs text-slate-500 font-medium flex items-center gap-1.5 mr-auto">

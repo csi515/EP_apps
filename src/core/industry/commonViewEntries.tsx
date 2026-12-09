@@ -1,5 +1,6 @@
 // @ts-nocheck
 import type { ReactNode } from 'react';
+import { Card } from '@/shared/components/ui/Card';
 import { MyAccountView } from '@/core/account';
 
 /** 동일 허브 화면을 여러 딥링크 탭에 연결 */
@@ -15,9 +16,9 @@ export function hubViewAliases(
 /** EP_apps: 레거시 재무 허브 제거 — 플레이스홀더 */
 function FinanceUnavailablePlaceholder() {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-500">
+    <Card className="p-6 text-sm text-slate-500">
       재무 허브는 이 앱에서 제공하지 않습니다.
-    </div>
+    </Card>
   );
 }
 
@@ -47,9 +48,9 @@ export const settingsHubTabs = ['settings', 'teachers', 'notices', 'account'] as
 /** 출결 관리 — EP_apps에서 제거 */
 export const attendanceViewEntry = {
   attendance: () => (
-    <div className="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-500">
+    <Card className="p-6 text-sm text-slate-500">
       출결 모듈은 이 앱에서 제공하지 않습니다.
-    </div>
+    </Card>
   ),
 } as const satisfies Record<string, () => ReactNode>;
 

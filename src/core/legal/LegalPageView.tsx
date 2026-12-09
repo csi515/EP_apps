@@ -1,4 +1,5 @@
 import React from 'react';
+import { Card } from '@/shared/components/ui/Card';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, FileText, ShieldCheck, HelpCircle } from 'lucide-react';
 import type { LegalPageId } from './legalPaths';
@@ -82,11 +83,11 @@ export const LegalPageView: React.FC<LegalPageViewProps> = ({ page }) => {
       </header>
 
       <main className="max-w-3xl mx-auto px-4 py-8">
-        <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-xs">
+        <Card className="p-6 sm:p-8">
           {page === 'privacy' && <PrivacyContent />}
           {page === 'terms' && <TermsContent />}
           {page === 'support' && <SupportContent />}
-        </div>
+        </Card>
       </main>
     </div>
   );

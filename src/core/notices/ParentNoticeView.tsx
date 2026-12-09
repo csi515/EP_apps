@@ -1,5 +1,6 @@
 ﻿import type { FC } from 'react';
 import { PageHeader, FilterBar, SearchField } from '@/shared/components';
+import { Card } from '@/shared/components/ui/Card';
 import { FilterTabs } from '@/shared/components/ui';
 import { Megaphone, Plus } from 'lucide-react';
 import { useParentNoticeState } from './hooks/useParentNoticeState';
@@ -32,7 +33,7 @@ export const ParentNoticeView: FC = () => {
         }
       />
 
-      <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+      <Card>
         <FilterBar className="border-0 shadow-none rounded-none border-b border-slate-100">
           <FilterTabs
             tabs={[
@@ -66,7 +67,7 @@ export const ParentNoticeView: FC = () => {
           canWrite={state.canWriteNotices}
           canDelete={!state.isStaff}
         />
-      </div>
+      </Card>
 
       <NoticeFormModal
         isOpen={state.isModalOpen}

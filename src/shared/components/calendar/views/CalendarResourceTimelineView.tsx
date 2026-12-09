@@ -1,4 +1,5 @@
 import React, { useState, useRef, useMemo, type FC, type DragEvent } from 'react';
+import { Card } from '@/shared/components/ui/Card';
 import type {
   CalendarEngineMode,
   CalendarEventItem,
@@ -195,7 +196,7 @@ export const CalendarResourceTimelineView: FC<CalendarResourceTimelineViewProps>
   };
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden select-none">
+    <Card className="select-none">
       {/* 타임라인 메인 스크롤 컨테이너 */}
       <div className="overflow-x-auto min-w-full">
         <div style={{ minWidth: '980px' }}>
@@ -390,6 +391,6 @@ export const CalendarResourceTimelineView: FC<CalendarResourceTimelineViewProps>
           </div>
         </div>
       </div>
-    </div>
+    </Card>
   );
 };

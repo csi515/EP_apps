@@ -1,4 +1,5 @@
 import { useRef, type FC } from 'react';
+import { Card } from '@/shared/components/ui/Card';
 import { Download, Printer } from 'lucide-react';
 import { QRCodeCanvas, QRCodeSVG } from 'qrcode.react';
 import { usePermissions } from '@/core/auth/usePermissions';
@@ -54,9 +55,9 @@ export const ConsultationQrModal: FC<ConsultationQrModalProps> = ({
                 <p className="text-lg font-bold text-slate-800">상담 신청</p>
               </div>
 
-              <div className="p-4 bg-white rounded-2xl border border-slate-200 shadow-xs">
+              <Card className="p-4">
                 <QRCodeSVG value={consultUrl} size={200} level="H" includeMargin={false} />
-              </div>
+              </Card>
 
               {/* PNG 다운로드용 숨김 캔버스 */}
               <div ref={canvasWrapRef} className="absolute -left-[9999px] top-0" aria-hidden>

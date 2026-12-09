@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { Card } from '@/shared/components/ui/Card';
 import {
   Wrench,
   AlertTriangle,
@@ -117,37 +118,37 @@ export function EquipmentLifecycleManagementView() {
 
       {/* 핵심 지표 카드 */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+        <Card className="p-4">
           <div className="text-xs font-medium text-slate-500">기구 총 취득 원가</div>
           <div className="text-2xl font-black text-slate-800 mt-1">
             ₩{(totalCost / 10000).toLocaleString()}<span className="text-xs font-semibold text-slate-400">만 원</span>
           </div>
           <div className="text-[11px] text-slate-400 mt-0.5">총 {assets.length}대 기구 자산</div>
-        </div>
+        </Card>
 
-        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+        <Card className="p-4">
           <div className="text-xs font-medium text-slate-500">누적 수리/유지보수비</div>
           <div className="text-2xl font-black text-amber-600 mt-1">
             ₩{(totalRepairs / 10000).toLocaleString()}<span className="text-xs font-semibold text-slate-400">만 원</span>
           </div>
           <div className="text-[11px] text-slate-400 mt-0.5">원가 대비 {Math.round((totalRepairs / totalCost) * 100)}% 소모</div>
-        </div>
+        </Card>
 
-        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+        <Card className="p-4">
           <div className="text-xs font-medium text-slate-500">점검 지연/임박 기구</div>
           <div className="text-2xl font-black text-rose-600 mt-1">
             {overdueCount} <span className="text-xs font-semibold text-slate-400">대</span>
           </div>
           <div className="text-[11px] text-slate-400 mt-0.5">안전 점검 필요</div>
-        </div>
+        </Card>
 
-        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+        <Card className="p-4">
           <div className="text-xs font-medium text-slate-500">고장 접수 대기</div>
           <div className="text-2xl font-black text-rose-700 mt-1">
             {breakdownCount} <span className="text-xs font-semibold text-slate-400">대</span>
           </div>
           <div className="text-[11px] text-slate-400 mt-0.5">즉시 수리 요망</div>
-        </div>
+        </Card>
       </div>
 
       {/* 장비 자산 목록 */}
