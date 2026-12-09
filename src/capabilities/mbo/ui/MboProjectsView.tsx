@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { AccordionSection, Badge, Button, ContentFadeIn, PageHeader } from '@/shared/components/ui';
+import { AccordionSection, Button, ContentFadeIn, PageHeader } from '@/shared/components/ui';
 import { MboHierarchyGanttView } from './MboHierarchyGanttView';
 import { MboProjectsTable } from './MboProjectsTable';
 import { MboProjectsPanelChrome } from './MboProjectsPanelChrome';
@@ -53,8 +53,6 @@ export const MboProjectsView: React.FC = () => {
     alignmentContext,
     alignmentModalSlot,
     setAlignmentModalSlot,
-    managerKpis,
-    hubSummary,
     objectives,
   } = ws;
 
@@ -105,14 +103,9 @@ export const MboProjectsView: React.FC = () => {
     setPersonQuery('');
   };
 
-  const avgLabel = isManager ? MBO_COPY.kpiTeamAvg : MBO_COPY.hubMineAvg;
-  const avgValue = isManager ? managerKpis.teamAverageProgress : hubSummary.mineAvg;
-  /** 요약 라인에 건수+평균, 우측 배지는 평균 수치만 */
-  const alignmentSummary = MBO_COPY.alignmentGoalsSummaryWithAvg(
+  const alignmentSummary = MBO_COPY.alignmentGoalsSummaryHint(
     alignmentContext.companyCount,
     alignmentContext.departmentCount,
-    avgLabel,
-    avgValue,
   );
 
   const scrollToSchedule = () => {
@@ -182,17 +175,6 @@ export const MboProjectsView: React.FC = () => {
         description={alignmentSummary}
         compact
         defaultOpen={false}
-        meta={
-          <Badge
-            variant="neutral"
-            size="sm"
-            className="tabular-nums"
-            title={MBO_COPY.alignmentAvgBadge(avgLabel, avgValue)}
-            data-testid="mbo-alignment-avg-badge"
-          >
-            {avgValue}%
-          </Badge>
-        }
       >
         <div className="p-1" data-testid="mbo-alignment-accordion-body">
           <MboAlignmentContextStrip

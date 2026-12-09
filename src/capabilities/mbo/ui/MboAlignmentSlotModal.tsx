@@ -81,7 +81,7 @@ export function MboAlignmentSlotModal({ slot, context, onClose, onOpenDetail }: 
                         {obj.title}
                       </span>
                       <span className="mt-0.5 block truncate text-[11px] font-medium text-slate-500">
-                        {obj.ownerName} · {obj.progressRate}%
+                        {[obj.departmentName, obj.ownerName].filter(Boolean).join(' · ')}
                       </span>
                     </span>
                   </button>
