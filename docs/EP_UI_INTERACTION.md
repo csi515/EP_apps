@@ -36,13 +36,22 @@
 | 의미 색 테두리 (예: 반려·주의 보조) | `Button` `outline` + `tone` (tone 없는 outline 은 기본 slate) |
 | 다크 CTA · 의미 색 단색 (예: 경고 확정) | `Button` `solid` + `tone` (`neutral` = slate-900 다크, `warning` = amber 단색 …; brand 는 `primary` 와 동일) |
 | 문장 안 텍스트 액션 (전체 선택·약관·다시 쓰기) | `Button` `link` + `tone` + `size="inline"` (높이·패딩 없음 — 필요하면 `className`으로 `min-h-[44px]`) |
+| 모듈 색 CTA (teal·cyan 등 모듈 액센트) | `Button` + `tone="module"` (화면/모듈 스코프의 액센트: `ModuleAppShell` 의 `data-accent`=모듈 테마, 또는 컨테이너에 `accentScope('teal')`) · 한 버튼만이면 `accent="cyan"` (tone 생략 시 module). `ToggleButton`·`IconButton`·`SelectableCard` 도 같은 `tone`/`accent`. 색 클래스(`bg-teal-600`)로 덮어쓰기 금지 |
+| 색 배경(배너·그라디언트) 위 버튼 | `Button` `inverse`(흰 버튼) \| `translucent`(반투명 흰) · 밀집 배너는 `size="xs"`(28px) |
+| 공개 랜딩 히어로 CTA | `Button` `size="xl"`(56px, text-lg) |
+| 붙은 버튼 묶음 (이전 · 오늘 · 다음) | `ButtonGroup` 안에 `IconButton`/`Button` `ghost` (모서리·구분선은 묶음이 담당) |
 | 삭제 · 반려 · 위험 확정 | `destructive` |
 | 상태 표시 (`마감됨` 등) | `Badge` — 클릭 가능 버튼과 구분. 상태용 rose/amber raw chip 금지 |
+| 태그 칩 + × 제거 | `Badge` `onRemove` (`removeLabel` 기본 "<내용> 제거") |
+| 여러 줄 선택 카드 · 목록 행 (아이콘+제목+설명, 사이드바·검색 결과) | `SelectableCard` — `appearance` card(테두리)·row(목록 행)·flush(모서리·최소 높이 없는 구분선 목록/스트립)·plain(안의 Card 를 감쌀 때), `selected` + `selectionMode` toggle(aria-pressed, 기본)·radio(+`SelectableCardGroup` 화살표 이동)·checkbox·current(aria-current, 내비)·none(강조만), `selectedStyle` soft·solid, `tone`/`accent`, `padding` none·sm·md·lg. 레이아웃(flex·gap)만 `className` |
+| 원형 요일·짧은 글자 토글 | `ToggleButton` `appearance="circle"` (44px) |
+| 색 견본 고르기 | `ColorSwatch` (`color` 데이터 값, `aria-label` 필수, aria-pressed) |
 | 페이지 헤더 | `PageHeader` (`WorkspacePageHeader` 별칭) — 좌 제목+설명 / 우 `actions` |
 | 아이콘만 | `IconButton` (`aria-label` 필수, `size` md 44px 기본 · sm 36px · xs 28px 표·툴바 밀집) |
-| 텍스트 입력 | `Input` + `FormField` (`inputSize` xs 28px 표·행 안 숫자 · sm · md · lg, 아이콘은 `leftIcon`, 레이아웃은 `wrapperClassName` · 고정 폭이면 `fullWidth={false}`) |
-| select | `Select` (스타일드 native select, `selectSize` sm/md/lg = Input 높이) + `FormField` |
-| 체크박스 · 라디오 | `Checkbox` \| `Radio` \| `RadioGroup` (`label`·`description`, 라벨 없으면 `aria-label`) |
+| 텍스트 입력 | `Input` + `FormField` (`inputSize` xs 28px 표·행 안 숫자 · sm · md · lg, 아이콘·단위 글자는 `leftIcon`/`rightIcon`, 누를 수 있는 오른쪽 요소는 `rightSlot`, 값이 바뀐 셀 강조는 `highlight`, 레이아웃은 `wrapperClassName` · 고정 폭이면 `fullWidth={false}`) |
+| 비밀번호 | `PasswordInput` (보기/숨기기 버튼 내장, `visible`/`onVisibleChange` 로 제어 가능) |
+| select | `Select` (스타일드 native select, `selectSize` sm/md/lg = Input 높이) + `FormField` · 헤더·툴바 라벨 칩 안 필터는 `variant="ghost"`(테두리·배경 없음) |
+| 체크박스 · 라디오 | `Checkbox` \| `Radio` \| `RadioGroup` (`label`·`description`, 라벨 없으면 `aria-label`, 모듈 색은 `accent`) |
 | 탭 / 모드 | `SegmentedControl` \| `FilterTabs` (고정 옵션) · `ToggleButton` + `ToggleGroup` (아이콘·개수 등 자유 내용, `selected` → aria-pressed / role=tab 이면 aria-selected; `appearance` chip·segment·pill(회색 트랙 위 흰 알약)·underline(밑줄 탭)) · 앱 구간은 `WorkAppShell` 사이드 메뉴 |
 | 검색 | `SearchField` |
 | 최초 로딩 | `PageListSkeleton` \| `Skeleton` |
@@ -64,6 +73,11 @@ import {
   Select,
   ToggleButton,
   ToggleGroup,
+  SelectableCard,
+  SelectableCardGroup,
+  ButtonGroup,
+  PasswordInput,
+  accentScope,
   ContentFadeIn,
   PageProgressBar,
 } from '@/shared/components/ui';
@@ -81,6 +95,15 @@ import {
 <Button variant="soft" tone="danger" size="sm">파손</Button>
 <Button variant="solid" tone="neutral" size="sm">확인</Button>
 <Button variant="link" size="inline" className="text-xs">전체 선택</Button>
+<Button variant="solid" accent="cyan" size="sm">대여 등록</Button>
+<div {...accentScope('teal')}><Button variant="solid" tone="module">점검 추가</Button></div>
+<SelectableCardGroup aria-label="공개 범위" className="grid grid-cols-3 gap-2">
+  <SelectableCard selectionMode="radio" selected={vis === 'PUBLIC'} onClick={() => setVis('PUBLIC')}>공개</SelectableCard>
+</SelectableCardGroup>
+<SelectableCard appearance="row" selectionMode="current" selected={tab === t} onClick={() => go(t)}>{label}</SelectableCard>
+<ButtonGroup aria-label="날짜 이동"><IconButton aria-label="이전" icon={<ChevronLeft />} size="sm" /><Button variant="ghost" size="sm">오늘</Button></ButtonGroup>
+<Select variant="ghost" selectSize="sm" aria-label="부서">…</Select>
+<PasswordInput leftIcon={<Lock className="w-5 h-5" />} inputSize="lg" />
 <ToggleGroup role="tablist" aria-label="보기">
   <ToggleButton role="tab" appearance="segment" selected={mode === 'table'} onClick={() => setMode('table')}>표</ToggleButton>
 </ToggleGroup>
@@ -124,7 +147,7 @@ import {
 
 간트·캘린더 드래그 핸들, 서명 패드, 지도 등 도메인 특화 인터랙션은 예외. **주변 크롬**(툴바·모달 푸터·검색)만 이 문서를 따른다.
 
-남겨 두기로 한 raw 패턴(§4 셀, 메뉴 역할 버튼, 외부 브랜드 색, 사용자 데이터 색, 다크 콘솔 등)은 `scripts/ui-consistency-exceptions.json` 에 파일·규칙·사유별 개수로 기록한다. `check:ui-consistency` 가 "의도된 예외"와 "남은 부채"를 나눠 출력하며, 예외가 실제보다 많으면 실패한다.
+남은 부채는 0 이다(2026-12 기준). 남겨 두기로 한 raw 패턴(§4 셀, 메뉴 역할 버튼, 외부 브랜드 색, 사용자 데이터 색, 다크 콘솔 등)은 `scripts/ui-consistency-exceptions.json` 에 파일·규칙·사유별 개수로 기록한다. `check:ui-consistency` 가 "의도된 예외"와 "남은 부채"를 나눠 출력하며, 예외가 실제보다 많으면 실패한다.
 
 ---
 

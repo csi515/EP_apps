@@ -61,6 +61,155 @@
   --color-info-800: var(--color-blue-800);
   --color-info-900: var(--color-blue-900);
   --color-info-950: var(--color-blue-950);
+  /* 모듈 액센트 — 값은 아래 [data-accent] 스코프(기본 indigo)가 정한다 */
+  --color-module-50: var(--ep-module-50);
+  --color-module-100: var(--ep-module-100);
+  --color-module-200: var(--ep-module-200);
+  --color-module-300: var(--ep-module-300);
+  --color-module-400: var(--ep-module-400);
+  --color-module-500: var(--ep-module-500);
+  --color-module-600: var(--ep-module-600);
+  --color-module-700: var(--ep-module-700);
+  --color-module-800: var(--ep-module-800);
+  --color-module-900: var(--ep-module-900);
+  --color-module-950: var(--ep-module-950);
+}
+
+/*
+ * 모듈 액센트 스코프. ModuleAppShell 이 data-accent={모듈 테마}를 붙이고,
+ * 컴포넌트 accent prop / accentScope() 로 국소 지정한다. tone="module" 컨트롤이 이 값을 쓴다.
+ * ModuleAccent(src/shared/components/ui/uiTone.ts)와 목록을 맞춘다.
+ */
+:root,
+[data-accent="indigo"] {
+  --ep-module-50: var(--color-indigo-50);
+  --ep-module-100: var(--color-indigo-100);
+  --ep-module-200: var(--color-indigo-200);
+  --ep-module-300: var(--color-indigo-300);
+  --ep-module-400: var(--color-indigo-400);
+  --ep-module-500: var(--color-indigo-500);
+  --ep-module-600: var(--color-indigo-600);
+  --ep-module-700: var(--color-indigo-700);
+  --ep-module-800: var(--color-indigo-800);
+  --ep-module-900: var(--color-indigo-900);
+  --ep-module-950: var(--color-indigo-950);
+}
+[data-accent="teal"] {
+  --ep-module-50: var(--color-teal-50);
+  --ep-module-100: var(--color-teal-100);
+  --ep-module-200: var(--color-teal-200);
+  --ep-module-300: var(--color-teal-300);
+  --ep-module-400: var(--color-teal-400);
+  --ep-module-500: var(--color-teal-500);
+  --ep-module-600: var(--color-teal-600);
+  --ep-module-700: var(--color-teal-700);
+  --ep-module-800: var(--color-teal-800);
+  --ep-module-900: var(--color-teal-900);
+  --ep-module-950: var(--color-teal-950);
+}
+[data-accent="cyan"] {
+  --ep-module-50: var(--color-cyan-50);
+  --ep-module-100: var(--color-cyan-100);
+  --ep-module-200: var(--color-cyan-200);
+  --ep-module-300: var(--color-cyan-300);
+  --ep-module-400: var(--color-cyan-400);
+  --ep-module-500: var(--color-cyan-500);
+  --ep-module-600: var(--color-cyan-600);
+  --ep-module-700: var(--color-cyan-700);
+  --ep-module-800: var(--color-cyan-800);
+  --ep-module-900: var(--color-cyan-900);
+  --ep-module-950: var(--color-cyan-950);
+}
+[data-accent="emerald"] {
+  --ep-module-50: var(--color-emerald-50);
+  --ep-module-100: var(--color-emerald-100);
+  --ep-module-200: var(--color-emerald-200);
+  --ep-module-300: var(--color-emerald-300);
+  --ep-module-400: var(--color-emerald-400);
+  --ep-module-500: var(--color-emerald-500);
+  --ep-module-600: var(--color-emerald-600);
+  --ep-module-700: var(--color-emerald-700);
+  --ep-module-800: var(--color-emerald-800);
+  --ep-module-900: var(--color-emerald-900);
+  --ep-module-950: var(--color-emerald-950);
+}
+[data-accent="orange"] {
+  --ep-module-50: var(--color-orange-50);
+  --ep-module-100: var(--color-orange-100);
+  --ep-module-200: var(--color-orange-200);
+  --ep-module-300: var(--color-orange-300);
+  --ep-module-400: var(--color-orange-400);
+  --ep-module-500: var(--color-orange-500);
+  --ep-module-600: var(--color-orange-600);
+  --ep-module-700: var(--color-orange-700);
+  --ep-module-800: var(--color-orange-800);
+  --ep-module-900: var(--color-orange-900);
+  --ep-module-950: var(--color-orange-950);
+}
+[data-accent="sky"] {
+  --ep-module-50: var(--color-sky-50);
+  --ep-module-100: var(--color-sky-100);
+  --ep-module-200: var(--color-sky-200);
+  --ep-module-300: var(--color-sky-300);
+  --ep-module-400: var(--color-sky-400);
+  --ep-module-500: var(--color-sky-500);
+  --ep-module-600: var(--color-sky-600);
+  --ep-module-700: var(--color-sky-700);
+  --ep-module-800: var(--color-sky-800);
+  --ep-module-900: var(--color-sky-900);
+  --ep-module-950: var(--color-sky-950);
+}
+[data-accent="rose"] {
+  --ep-module-50: var(--color-rose-50);
+  --ep-module-100: var(--color-rose-100);
+  --ep-module-200: var(--color-rose-200);
+  --ep-module-300: var(--color-rose-300);
+  --ep-module-400: var(--color-rose-400);
+  --ep-module-500: var(--color-rose-500);
+  --ep-module-600: var(--color-rose-600);
+  --ep-module-700: var(--color-rose-700);
+  --ep-module-800: var(--color-rose-800);
+  --ep-module-900: var(--color-rose-900);
+  --ep-module-950: var(--color-rose-950);
+}
+[data-accent="amber"] {
+  --ep-module-50: var(--color-amber-50);
+  --ep-module-100: var(--color-amber-100);
+  --ep-module-200: var(--color-amber-200);
+  --ep-module-300: var(--color-amber-300);
+  --ep-module-400: var(--color-amber-400);
+  --ep-module-500: var(--color-amber-500);
+  --ep-module-600: var(--color-amber-600);
+  --ep-module-700: var(--color-amber-700);
+  --ep-module-800: var(--color-amber-800);
+  --ep-module-900: var(--color-amber-900);
+  --ep-module-950: var(--color-amber-950);
+}
+[data-accent="violet"] {
+  --ep-module-50: var(--color-violet-50);
+  --ep-module-100: var(--color-violet-100);
+  --ep-module-200: var(--color-violet-200);
+  --ep-module-300: var(--color-violet-300);
+  --ep-module-400: var(--color-violet-400);
+  --ep-module-500: var(--color-violet-500);
+  --ep-module-600: var(--color-violet-600);
+  --ep-module-700: var(--color-violet-700);
+  --ep-module-800: var(--color-violet-800);
+  --ep-module-900: var(--color-violet-900);
+  --ep-module-950: var(--color-violet-950);
+}
+[data-accent="slate"] {
+  --ep-module-50: var(--color-slate-50);
+  --ep-module-100: var(--color-slate-100);
+  --ep-module-200: var(--color-slate-200);
+  --ep-module-300: var(--color-slate-300);
+  --ep-module-400: var(--color-slate-400);
+  --ep-module-500: var(--color-slate-500);
+  --ep-module-600: var(--color-slate-600);
+  --ep-module-700: var(--color-slate-700);
+  --ep-module-800: var(--color-slate-800);
+  --ep-module-900: var(--color-slate-900);
+  --ep-module-950: var(--color-slate-950);
 }
 
 @layer base {

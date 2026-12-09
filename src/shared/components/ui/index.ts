@@ -7,7 +7,7 @@ export {
   type ToggleGroupProps,
   type ToggleButtonAppearance,
 } from './ToggleButton';
-export { Select, type SelectProps, type SelectSize } from './Select';
+export { Select, type SelectProps, type SelectSize, type SelectVariant } from './Select';
 export {
   Checkbox,
   Radio,
@@ -17,7 +17,18 @@ export {
   type RadioGroupProps,
   type RadioGroupOption,
 } from './Checkbox';
-export { UI_TONES, type UiTone } from './uiTone';
+export { UI_TONES, MODULE_ACCENTS, accentScope, type UiTone, type ModuleAccent } from './uiTone';
+export {
+  SelectableCard,
+  SelectableCardGroup,
+  type SelectableCardProps,
+  type SelectableCardGroupProps,
+  type SelectableCardAppearance,
+  type SelectableCardSelectionMode,
+} from './SelectableCard';
+export { ButtonGroup, type ButtonGroupProps } from './ButtonGroup';
+export { ColorSwatch, type ColorSwatchProps } from './ColorSwatch';
+export { PasswordInput, type PasswordInputProps } from './PasswordInput';
 export { Badge, type BadgeProps, type BadgeVariant, type BadgeSize } from './Badge';
 export {
   Card,

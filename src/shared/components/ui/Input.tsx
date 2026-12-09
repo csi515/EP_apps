@@ -4,6 +4,10 @@ import { X } from 'lucide-react';
 export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   leftIcon?: ReactNode;
   rightIcon?: ReactNode;
+  /** 오른쪽 안쪽의 클릭 가능한 요소(비밀번호 보기 버튼 등). rightIcon 과 달리 pointer-events 가 살아 있다 */
+  rightSlot?: ReactNode;
+  /** 값이 바뀐 셀 등 강조 (warning 테두리·배경) */
+  highlight?: boolean;
   hasError?: boolean;
   onClear?: () => void;
   /** xs 28px(표 셀·행 안 밀집 숫자) · sm 36px · md 44px(기본) · lg 48px */
@@ -26,6 +30,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
     {
       leftIcon,
       rightIcon,
+      rightSlot,
+      highlight = false,
       hasError = false,
       onClear,
       inputSize = 'md',
@@ -52,17 +58,21 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           ref={ref}
           value={value}
           disabled={disabled}
-          className={`w-full bg-slate-50 border placeholder:text-slate-400 text-slate-900 transition-all focus:bg-white focus:outline-none focus:ring-2 disabled:opacity-50 disabled:bg-slate-100 disabled:pointer-events-none ${
+          className={`w-full border placeholder:text-slate-400 transition-all focus:bg-white focus:outline-none focus:ring-2 disabled:opacity-50 disabled:bg-slate-100 disabled:pointer-events-none ${
             leftIcon ? 'pl-10' : ''
-          } ${rightIcon || showClear ? 'pr-10' : ''} ${
+          } ${rightIcon || showClear || rightSlot ? 'pr-10' : ''} ${
             hasError
-              ? 'border-rose-300 bg-rose-50/20 focus:ring-rose-500 focus:border-rose-400'
-              : 'border-slate-200 focus:ring-indigo-600 focus:border-transparent'
+              ? 'bg-slate-50 text-slate-900 border-rose-300 bg-rose-50/20 focus:ring-rose-500 focus:border-rose-400'
+              : highlight
+                ? 'border-warning-400 bg-warning-50 text-warning-900 font-bold focus:ring-warning-500 focus:border-transparent'
+                : 'bg-slate-50 text-slate-900 border-slate-200 focus:ring-indigo-600 focus:border-transparent'
           } ${SIZE_CLASSES[inputSize]} ${className}`}
           {...rest}
         />
 
-        {showClear ? (
+        {rightSlot ? (
+          <div className="absolute right-2 flex items-center">{rightSlot}</div>
+        ) : showClear ? (
           <button
             type="button"
             onClick={onClear}

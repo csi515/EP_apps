@@ -1,6 +1,16 @@
 import React, { forwardRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { Loader2 } from 'lucide-react';
-import { GHOST_TONE_CLASSES, LINK_TONE_CLASSES, OUTLINE_TONE_CLASSES, SOFT_TONE_CLASSES, SOLID_TONE_CLASSES, type UiTone } from './uiTone';
+import {
+  GHOST_TONE_CLASSES,
+  LINK_TONE_CLASSES,
+  OUTLINE_TONE_CLASSES,
+  SOFT_TONE_CLASSES,
+  SOLID_TONE_CLASSES,
+  accentScope,
+  resolveTone,
+  type ModuleAccent,
+  type UiTone,
+} from './uiTone';
 
 export type ButtonVariant =
   | 'primary'
@@ -14,9 +24,13 @@ export type ButtonVariant =
   /** 진한 단색 — `tone`으로 의미 색 (기본 brand = primary 와 동일, neutral = 다크 slate-900) */
   | 'solid'
   /** 텍스트 링크형 — 배경 없음. 보통 `size="inline"` 과 함께 */
-  | 'link';
+  | 'link'
+  /** 색 배경(배너·그라디언트 헤더) 위 흰 버튼 */
+  | 'inverse'
+  /** 색 배경 위 반투명 흰 버튼 */
+  | 'translucent';
 
-export type ButtonSize = 'sm' | 'md' | 'lg' | 'inline' | 'icon-xs' | 'icon-sm' | 'icon-md';
+export type ButtonSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'inline' | 'icon-xs' | 'icon-sm' | 'icon-md';
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
@@ -27,6 +41,11 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
    * 다른 variant 는 무시. tone 없는 outline / ghost 는 기존 그대로.
    */
   tone?: UiTone;
+  /**
+   * 모듈 액센트 팔레트를 이 버튼에 직접 지정 (data-accent). tone 이 없으면 tone="module" 이 된다.
+   * 화면 전체가 한 액센트면 컨테이너에 accentScope() 를 쓰고 버튼은 tone="module" 만 준다.
+   */
+  accent?: ModuleAccent;
   leftIcon?: ReactNode;
   rightIcon?: ReactNode;
   children?: ReactNode;
@@ -48,6 +67,8 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   soft: SOFT_TONE_CLASSES.brand,
   solid: SOLID_TONE_CLASSES.brand,
   link: LINK_TONE_CLASSES.brand,
+  inverse: 'bg-white text-slate-900 hover:bg-slate-50 active:bg-slate-100 shadow-sm focus-visible:ring-white',
+  translucent: 'bg-white/20 text-white hover:bg-white/30 active:bg-white/40 focus-visible:ring-white',
 };
 
 /** variant + tone → 색 클래스 (기존 variant 는 tone 없이 이전과 동일) */
@@ -61,9 +82,13 @@ export function buttonVariantClass(variant: ButtonVariant, tone?: UiTone): strin
 }
 
 export const BUTTON_SIZE_CLASSES: Record<ButtonSize, string> = {
+  /** 배너·밀집 툴바 안 작은 버튼 (28px) — 터치 주 동작에는 쓰지 않는다 */
+  xs: 'min-h-[28px] h-7 px-2.5 text-xs gap-1 rounded-lg font-semibold',
   sm: 'min-h-[36px] h-9 px-3 text-xs gap-1.5 rounded-xl font-semibold',
   md: 'min-h-[44px] h-11 px-4 text-sm gap-2 rounded-xl font-bold',
   lg: 'min-h-[48px] h-12 px-5 text-sm sm:text-base gap-2.5 rounded-xl font-bold',
+  /** 공개 랜딩 히어로 CTA (56px, text-lg) */
+  xl: 'min-h-[56px] py-4 px-6 text-lg gap-2 rounded-xl font-semibold',
   /** 문장 안 텍스트 버튼(link) — 높이·패딩 없음, 글자 크기는 주변을 따른다 */
   inline: 'gap-1 p-0 rounded font-semibold',
   /** 표·툴바 안 밀집 아이콘 (28px) — 데스크탑 전용 밀집 영역에서만 */
@@ -79,6 +104,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       size = 'md',
       isLoading = false,
       tone,
+      accent,
       leftIcon,
       rightIcon,
       className = '',
@@ -95,8 +121,9 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       <button
         ref={ref}
         type={type}
+        {...accentScope(accent)}
         disabled={disabled || isLoading}
-        className={`inline-flex items-center justify-center transition-all select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none active:scale-[0.99] cursor-pointer ${buttonVariantClass(variant, tone)} ${BUTTON_SIZE_CLASSES[size]} ${className}`}
+        className={`inline-flex items-center justify-center transition-all select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none active:scale-[0.99] cursor-pointer ${buttonVariantClass(variant, resolveTone(tone, accent))} ${BUTTON_SIZE_CLASSES[size]} ${className}`}
         {...rest}
       >
         {isLoading ? (

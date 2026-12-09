@@ -28,6 +28,7 @@ interface ModuleAppShellProps {
 
 /**
  * 모듈 공통 앱 셸 — Header(+선택 사이드바) + 메인 (데스크톱 전용).
+ * data-accent={theme}: 안쪽 tone="module" 컨트롤(Button·ToggleButton·SelectableCard)이 모듈 테마 색을 쓴다.
  */
 export function ModuleAppShell({
   theme,
@@ -48,6 +49,7 @@ export function ModuleAppShell({
           : t.shell
       )}
       data-module-chrome={theme}
+      data-accent={theme}
     >
       {beforeHeader}
       {!omitHeader ? <Header /> : null}
