@@ -97,4 +97,48 @@ assert.equal(
   ORG_POSITION_MEMBER,
 );
 
+/** 직책만 바뀌는 시나리오: ACL 직급 id/이름은 유지, scope만 직책 hint 따름 */
+{
+  const beforeRoleId = placed.organization_role_id;
+  const nextTitle = ORG_POSITION_MEMBER;
+  const nextScope = scopeTypeForPosition(nextTitle, masters);
+  assert.equal(nextScope, 'SELF_ONLY');
+  const [afterTitleOnly] = enrichMembersWithOrgTreePlacement(
+    [{ ...placed, organization_role_id: beforeRoleId }],
+    [{ id: 'team-1', name: '연구1팀', path: '/g/t/', unitKind: '팀' }],
+    [
+      {
+        id: 'dm1',
+        member_id: 'm1',
+        department_id: 'team-1',
+        scope_type: nextScope,
+        position_title: nextTitle,
+      },
+    ],
+  );
+  assert.equal(afterTitleOnly.organization_role_id, beforeRoleId, '직책 변경이 ACL 직급을 건드리지 않음');
+  assert.equal(afterTitleOnly.department_position_title, ORG_POSITION_MEMBER);
+  assert.equal(afterTitleOnly.department_scope_type, 'SELF_ONLY');
+}
+
+/** 직급만 바뀌는 시나리오: 배치는 유지 */
+{
+  const [afterRankOnly] = enrichMembersWithOrgTreePlacement(
+    [{ ...placed, organization_role_id: 'role-acl-차장' }],
+    [{ id: 'team-1', name: '연구1팀', path: '/g/t/', unitKind: '팀' }],
+    [
+      {
+        id: 'dm1',
+        member_id: 'm1',
+        department_id: 'team-1',
+        scope_type: 'DESCENDANTS',
+        position_title: '팀장',
+      },
+    ],
+  );
+  assert.equal(afterRankOnly.organization_role_id, 'role-acl-차장');
+  assert.equal(afterRankOnly.department_position_title, '팀장');
+  assert.equal(afterRankOnly.department_scope_type, 'DESCENDANTS');
+}
+
 console.log('orgPositionPlacement.contract.test.ts: ok');

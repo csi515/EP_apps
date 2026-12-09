@@ -165,10 +165,61 @@ if (!hasMemberTitle || !hasLeaderHint) {
 console.info('organization_position_titles', positionRows.length);
 
 const deptMembersCol = await pgrst(
-  `/department_members?organization_id=eq.${orgId}&select=id,position_title,scope_type&limit=1`,
+  `/department_members?organization_id=eq.${orgId}&select=id,member_id,department_id,position_title,scope_type&limit=5`,
   token,
 );
 assertOk('department_members position_title select', deptMembersCol, [200]);
+
+/** 직책→scope 동기화 + ACL 직급 불변 (배치가 있을 때만) */
+const dmRows = Array.isArray(deptMembersCol.body) ? deptMembersCol.body : [];
+const dmTarget = dmRows.find((r) => r?.id && r?.member_id && r?.department_id);
+if (dmTarget?.id) {
+  const memberBefore = await pgrst(
+    `/organization_members?id=eq.${dmTarget.member_id}&select=id,organization_role_id`,
+    token,
+  );
+  assertOk('organization_members before position patch', memberBefore, [200]);
+  const roleBefore = Array.isArray(memberBefore.body)
+    ? memberBefore.body[0]?.organization_role_id
+    : memberBefore.body?.organization_role_id;
+
+  const patchLeader = await pgrst(`/department_members?id=eq.${dmTarget.id}`, token, {
+    method: 'PATCH',
+    body: JSON.stringify({ position_title: '팀장', scope_type: 'DESCENDANTS' }),
+  });
+  assertOk('department_members position leader patch', patchLeader, [200, 204]);
+
+  const dmAfterLeader = await pgrst(
+    `/department_members?id=eq.${dmTarget.id}&select=id,position_title,scope_type`,
+    token,
+  );
+  assertOk('department_members after leader select', dmAfterLeader, [200]);
+  const leaderRow = Array.isArray(dmAfterLeader.body) ? dmAfterLeader.body[0] : dmAfterLeader.body;
+  if (leaderRow?.position_title !== '팀장' || leaderRow?.scope_type !== 'DESCENDANTS') {
+    fail('position→scope leader sync failed', leaderRow);
+  }
+
+  const patchMember = await pgrst(`/department_members?id=eq.${dmTarget.id}`, token, {
+    method: 'PATCH',
+    body: JSON.stringify({ position_title: '구성원', scope_type: 'SELF_ONLY' }),
+  });
+  assertOk('department_members position member patch', patchMember, [200, 204]);
+
+  const memberAfter = await pgrst(
+    `/organization_members?id=eq.${dmTarget.member_id}&select=id,organization_role_id`,
+    token,
+  );
+  assertOk('organization_members after position patch', memberAfter, [200]);
+  const roleAfter = Array.isArray(memberAfter.body)
+    ? memberAfter.body[0]?.organization_role_id
+    : memberAfter.body?.organization_role_id;
+  if (roleBefore !== roleAfter) {
+    fail('position patch must not change organization_role_id', { roleBefore, roleAfter });
+  }
+  console.info('position→scope sync ok; ACL role unchanged');
+} else {
+  console.info('department_members empty — skip position→scope sync assertion');
+}
 
 const meal = await pgrst('/rpc/ensure_meal_survey_settings', token, {
   method: 'POST',

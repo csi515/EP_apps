@@ -75,6 +75,7 @@ export function MemberPositionModal({
               isLoading={submitting}
               disabled={!selectedTitle}
               onClick={() => void onSubmit(selectedTitle)}
+              data-testid="member-position-save"
             >
               {translate('ep.members.positionModal.save')}
             </Button>

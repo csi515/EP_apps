@@ -30,7 +30,10 @@ export type OrgRosterRow = {
   email: string;
   phone: string;
   roleId: string | null;
+  /** ACL 직급명 (organization_roles) — 배치 직책과 독립 */
   roleName: string;
+  /** 배치 직책 (department_members.position_title) */
+  positionTitle: string;
   placementRoleId: string | null;
   departmentId: string | null;
   /** 주 소속(최하위) 부서 이름 */
@@ -73,6 +76,7 @@ export function buildOrgRosterRows(input: {
       phone: (member.phone ?? '').trim(),
       roleId,
       roleName: roleId ? (roleNameById.get(roleId) ?? '') : '',
+      positionTitle: (placement?.position_title ?? '').trim(),
       placementRoleId: placement?.custom_role_id ?? null,
       departmentId,
       departmentName: resolveDepartmentName(departmentId, nodesById),

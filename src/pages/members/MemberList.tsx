@@ -72,6 +72,7 @@ function toMemberExportRows(members: readonly AdminMemberDirectoryRow[]): OrgRos
     phone: (member.phone ?? '').trim(),
     roleId: member.organization_role_id ?? null,
     roleName: member.roleName ?? '',
+    positionTitle: (member.department_position_title ?? '').trim(),
     placementRoleId: null,
     departmentId: member.department_id ?? null,
     departmentName: member.department_name ?? '',

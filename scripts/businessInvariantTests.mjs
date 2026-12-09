@@ -424,7 +424,7 @@ export const INVENTORY_OUT_OF_SCOPE = {
   'test:mbo-gantt-hierarchy': 'mbo hierarchy gantt objective/project row assembly unit',
   'test:mbo-gantt-scale': 'mbo gantt month/quarter/year scale buckets unit',
   'test:org-roster-engine': 'organization roster filter sort placement unit',
-  'test:org-position': 'org position title master mapping scope placement vs ACL rank unit',
+  'test:org-position': 'org position title master mapping scope placement vs ACL rank and seed idempotency unit',
   'test:mbo-frappe-gantt-tasks': 'mbo hierarchy rows to frappe-gantt task mapping unit',
   'test:mbo-manager-dashboard': 'mbo manager dashboard KPI and team member chips unit',
   'test:mbo-two-tier-lock': 'mbo two-tier lock strict goal vs flexible execution unit',

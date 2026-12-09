@@ -96,13 +96,17 @@ const nodes = [sil, group, section, part];
       member_id: 'm1',
       scope_type: 'SELF_ONLY',
       custom_role_id: null,
+      position_title: '파트장',
     },
   ];
   const rows = buildOrgRosterRows({ members, nodes, departmentMembers, roles });
   assert.equal(rows[0]?.departmentName, 'A파트');
-  assert.equal(rows[0]?.roleName, '과장');
+  assert.equal(rows[0]?.roleName, '과장', 'ACL 직급');
+  assert.equal(rows[0]?.positionTitle, '파트장', '배치 직책');
+  assert.notEqual(rows[0]?.roleName, rows[0]?.positionTitle, '직급과 직책은 독립 필드');
   assert.equal(rows[1]?.departmentId, null);
   assert.equal(rows[1]?.departmentName, '');
+  assert.equal(rows[1]?.positionTitle, '');
 }
 
 {
@@ -170,6 +174,7 @@ const nodes = [sil, group, section, part];
         phone: '',
         roleId: null,
         roleName: '',
+        positionTitle: '',
         placementRoleId: null,
         departmentId: null,
         departmentName: '운영팀',
@@ -184,6 +189,7 @@ const nodes = [sil, group, section, part];
         phone: '',
         roleId: null,
         roleName: '',
+        positionTitle: '팀장',
         placementRoleId: null,
         departmentId: 'd4',
         departmentName: 'A파트',

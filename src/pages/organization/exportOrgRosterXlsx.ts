@@ -11,6 +11,7 @@ const COLUMNS = [
   { header: '사번', key: 'loginId', width: 12 },
   { header: '이름', key: 'name', width: 14 },
   { header: '직급', key: 'roleName', width: 12 },
+  { header: '직책', key: 'positionTitle', width: 12 },
   { header: '소속', key: 'departmentName', width: 18 },
   { header: '재직상태', key: 'employment', width: 10 },
   { header: '입사일', key: 'joinedAt', width: 12 },
@@ -24,6 +25,8 @@ function cellValue(row: OrgRosterRow, key: (typeof COLUMNS)[number]['key']): str
       return row.name;
     case 'roleName':
       return row.roleName;
+    case 'positionTitle':
+      return row.positionTitle;
     case 'departmentName':
       return row.departmentName;
     case 'employment':

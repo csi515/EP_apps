@@ -103,14 +103,18 @@ export async function ensureDefaultOrganizationPositions(organizationId: string)
   } as never);
 }
 
-export async function saveOrganizationPosition(input: {
-  organizationId: string;
-  id?: string | null;
+/** 저장 payload 파생 (DB 호출 전 검증·정규화) */
+export function buildOrganizationPositionSaveFields(input: {
   name: string;
   isOrgLeader: boolean;
   scopeHint?: DepartmentScopeType;
   sortOrder?: number;
-}): Promise<OrganizationPositionRow> {
+}): {
+  name: string;
+  scope_hint: DepartmentScopeType;
+  is_org_leader: boolean;
+  sort_order: number;
+} {
   const name = input.name.trim();
   if (!name) throw new Error('직책명을 입력해 주세요.');
   const scope_hint: DepartmentScopeType =
@@ -121,20 +125,39 @@ export async function saveOrganizationPosition(input: {
         ? 'DESCENDANTS'
         : 'SELF_ONLY');
   const is_org_leader = scope_hint === 'DESCENDANTS' ? true : input.isOrgLeader;
+  return {
+    name,
+    scope_hint,
+    is_org_leader: scope_hint === 'DESCENDANTS' || is_org_leader,
+    sort_order: input.sortOrder ?? (name === ORG_POSITION_MEMBER ? 200 : 100),
+  };
+}
+
+/** seed-* 가상 id는 update 금지 → insert */
+export function shouldInsertOrganizationPosition(id?: string | null): boolean {
+  return !id || String(id).startsWith('seed-');
+}
+
+export async function saveOrganizationPosition(input: {
+  organizationId: string;
+  id?: string | null;
+  name: string;
+  isOrgLeader: boolean;
+  scopeHint?: DepartmentScopeType;
+  sortOrder?: number;
+}): Promise<OrganizationPositionRow> {
+  const fields = buildOrganizationPositionSaveFields(input);
   const client = getCoreClient();
   const row = {
     organization_id: input.organizationId,
-    name,
-    is_org_leader: scope_hint === 'DESCENDANTS' || is_org_leader,
-    scope_hint,
-    sort_order: input.sortOrder ?? (name === ORG_POSITION_MEMBER ? 200 : 100),
+    ...fields,
     updated_at: new Date().toISOString(),
   };
-  if (input.id && !String(input.id).startsWith('seed-')) {
+  if (!shouldInsertOrganizationPosition(input.id)) {
     const { data, error } = await client
       .from('organization_position_titles' as never)
       .update(row as never)
-      .eq('id', input.id)
+      .eq('id', input.id as string)
       .eq('organization_id', input.organizationId)
       .select('id,organization_id,name,is_org_leader,scope_hint,sort_order')
       .single();

@@ -10,8 +10,11 @@ import {
 } from '../orgUnitPositionEngine';
 import {
   buildDefaultPositionRows,
+  buildOrganizationPositionSaveFields,
+  deleteOrganizationPosition,
   mapOrganizationPositionRow,
   scopeTypeFromPositionRow,
+  shouldInsertOrganizationPosition,
 } from './organizationPositionService';
 
 const orgId = 'org-test-1';
@@ -113,6 +116,52 @@ assert.equal(
   scopeTypeFromPositionRow({ name: '특임', is_org_leader: true, scope_hint: '' as never }, null),
   'DESCENDANTS',
   '빈 hint면 is_org_leader로 DESCENDANTS',
+);
+
+assert.throws(
+  () => buildOrganizationPositionSaveFields({ name: '  ', isOrgLeader: false }),
+  /직책명/,
+);
+assert.deepEqual(
+  buildOrganizationPositionSaveFields({ name: ' 특임 ', isOrgLeader: true }),
+  {
+    name: '특임',
+    scope_hint: 'DESCENDANTS',
+    is_org_leader: true,
+    sort_order: 100,
+  },
+);
+assert.equal(
+  buildOrganizationPositionSaveFields({
+    name: ORG_POSITION_GLOBAL,
+    isOrgLeader: false,
+  }).scope_hint,
+  'GLOBAL',
+);
+assert.equal(
+  buildOrganizationPositionSaveFields({
+    name: ORG_POSITION_MEMBER,
+    isOrgLeader: false,
+  }).sort_order,
+  200,
+);
+assert.equal(
+  buildOrganizationPositionSaveFields({
+    name: '특임',
+    isOrgLeader: false,
+    scopeHint: 'GLOBAL',
+  }).scope_hint,
+  'GLOBAL',
+  '명시 scopeHint 우선',
+);
+
+assert.equal(shouldInsertOrganizationPosition(null), true);
+assert.equal(shouldInsertOrganizationPosition('seed-org-0'), true);
+assert.equal(shouldInsertOrganizationPosition('uuid-real'), false);
+
+await assert.rejects(
+  () => deleteOrganizationPosition(orgId, 'seed-org-0'),
+  /기본 직책/,
 );
 
 console.log('organizationPositionService.test.ts: ok');

@@ -95,6 +95,14 @@ assert.doesNotMatch(rolesUi, /OwnershipTransferCard|소유권 이전/);
 assert.doesNotMatch(rolesUi, /settingTab|직원 직급 지정|조직도·부서 관리/);
 assert.match(rolesUi, /OrganizationPositionTitlesPanel|ep\.roles\.tabPositions|roles-positions-tabs/);
 
+const positionsPanel = readFileSync(
+  join(root, 'src/pages/settings/OrganizationPositionTitlesPanel.tsx'),
+  'utf8',
+);
+assert.match(positionsPanel, /listOrganizationPositions|saveOrganizationPosition|deleteOrganizationPosition/);
+assert.match(positionsPanel, /isOrgLeader|ep\.positions\./);
+assert.doesNotMatch(positionsPanel, /organization_role|rank_order|직급 부여/);
+
 const orgMemberRow = readFileSync(
   join(root, 'src/pages/organization/OrgMemberRow.tsx'),
   'utf8',
