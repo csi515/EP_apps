@@ -28,6 +28,7 @@ import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 import { PageHeader } from '@/shared/components/ui/PageHeader';
 import { Badge } from '@/shared/components/ui/Badge';
 import { Modal } from '@/shared/components/ui/Modal';
+import { ResponsiveTable, type ResponsiveColumn } from '@/shared/components/ui/ResponsiveTable';
 
 export const SafetyConsentManagementView: React.FC = () => {
   const { currentOrganization } = useOrganization();
@@ -76,6 +77,64 @@ export const SafetyConsentManagementView: React.FC = () => {
         r.signatureProofHash.toLowerCase().includes(term)
     );
   }, [auditRecords, searchTerm]);
+
+  const consentColumns: ResponsiveColumn<(typeof filteredRecords)[number]>[] = [
+    {
+      key: 'signedAt',
+      header: '서명 일시',
+      cellClassName: 'font-medium text-slate-900 whitespace-nowrap',
+      render: (r) => (
+        <>
+          {new Date(r.signedAt).toLocaleDateString('ko-KR')}{' '}
+          <span className="text-slate-400 text-[11px]">
+            {new Date(r.signedAt).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })}
+          </span>
+        </>
+      ),
+    },
+    {
+      key: 'signer',
+      header: '서명자',
+      cellClassName: 'font-bold text-slate-800',
+      render: (r) => r.signerName,
+    },
+    {
+      key: 'phone',
+      header: '연락처',
+      cellClassName: 'text-slate-600 font-mono',
+      render: (r) => r.signerPhone,
+    },
+    {
+      key: 'template',
+      header: '서약서 양식',
+      render: (r) => (
+        <Badge variant="warning">
+          {r.templateId} (v{r.templateVersion})
+        </Badge>
+      ),
+    },
+    {
+      key: 'hash',
+      header: '무결성 증명 해시',
+      cellClassName: 'font-mono text-[11px] text-slate-500 max-w-[140px] truncate',
+      render: (r) => r.signatureProofHash,
+    },
+    {
+      key: 'detail',
+      header: '상세',
+      align: 'right',
+      render: (r) => (
+        <button
+          type="button"
+          onClick={() => setPreviewRecord(r)}
+          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold transition-colors"
+        >
+          <Eye className="w-3.5 h-3.5" />
+          <span>확인</span>
+        </button>
+      ),
+    },
+  ];
 
   return (
     <WorkPageFrame width="hub">
@@ -142,52 +201,13 @@ export const SafetyConsentManagementView: React.FC = () => {
             </p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs text-slate-600">
-              <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold">
-                <tr>
-                  <th className="px-5 py-3.5">서명 일시</th>
-                  <th className="px-5 py-3.5">서명자</th>
-                  <th className="px-5 py-3.5">연락처</th>
-                  <th className="px-5 py-3.5">서약서 양식</th>
-                  <th className="px-5 py-3.5">무결성 증명 해시</th>
-                  <th className="px-5 py-3.5 text-right">상세</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {filteredRecords.map((r) => (
-                  <tr key={r.id} className="hover:bg-slate-50/80 transition-colors">
-                    <td className="px-5 py-4 font-medium text-slate-900 whitespace-nowrap">
-                      {new Date(r.signedAt).toLocaleDateString('ko-KR')}{' '}
-                      <span className="text-slate-400 text-[11px]">
-                        {new Date(r.signedAt).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })}
-                      </span>
-                    </td>
-                    <td className="px-5 py-4 font-bold text-slate-800">{r.signerName}</td>
-                    <td className="px-5 py-4 text-slate-600 font-mono">{r.signerPhone}</td>
-                    <td className="px-5 py-4">
-                      <Badge variant="warning">
-                        {r.templateId} (v{r.templateVersion})
-                      </Badge>
-                    </td>
-                    <td className="px-5 py-4 font-mono text-[11px] text-slate-500 max-w-[140px] truncate">
-                      {r.signatureProofHash}
-                    </td>
-                    <td className="px-5 py-4 text-right">
-                      <button
-                        type="button"
-                        onClick={() => setPreviewRecord(r)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold transition-colors"
-                      >
-                        <Eye className="w-3.5 h-3.5" />
-                        <span>확인</span>
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <ResponsiveTable
+            data={filteredRecords}
+            columns={consentColumns}
+            keyExtractor={(r) => r.id}
+            density="compact"
+            framed={false}
+          />
         )}
       </div>
 

@@ -9,6 +9,10 @@ export interface ResponsiveColumn<T> {
   render: (record: T, index: number) => React.ReactNode;
   align?: "left" | "center" | "right";
   className?: string;
+  /** 헤더 셀에만 추가할 클래스 */
+  headerClassName?: string;
+  /** 본문 셀에만 추가할 클래스 */
+  cellClassName?: string;
   sortable?: boolean;
   sortOrder?: "asc" | "desc";
   onSort?: () => void;
@@ -23,7 +27,20 @@ export interface ResponsiveTableProps<T> {
   isLoading?: boolean;
   emptyState?: React.ReactNode;
   className?: string;
+  /** compact: 카드·패널 안에 들어가는 촘촘한 목록 (text-xs, px-4) */
+  density?: "default" | "compact";
+  /** false면 바깥 테두리·그림자 없이 표만 렌더 (이미 Card 안에 있을 때) */
+  framed?: boolean;
+  /** 행별 추가 클래스 (예: 완료 행 강조) */
+  rowClassName?: (record: T, index: number) => string | undefined;
+  /** 행 클릭 (상세 패널 열기 등). 지정 시 cursor-pointer */
+  onRowClick?: (record: T, index: number) => void;
 }
+
+const DENSITY = {
+  default: { table: "text-sm", th: "px-6 py-3.5", td: "px-6 py-4" },
+  compact: { table: "text-xs", th: "px-4 py-3", td: "px-4 py-3" },
+} as const;
 
 export function ResponsiveTable<T>({
   data,
@@ -32,14 +49,25 @@ export function ResponsiveTable<T>({
   isLoading = false,
   emptyState,
   className = "",
+  density = "default",
+  framed = true,
+  rowClassName,
+  onRowClick,
 }: ResponsiveTableProps<T>) {
+  const d = DENSITY[density];
   if (isLoading) {
     return <ListLoadingSkeleton />;
   }
 
   if (data.length === 0) {
     return (
-      <div className="w-full py-16 flex flex-col items-center justify-center text-center bg-white rounded-2xl border border-dashed border-slate-200 p-6">
+      <div
+        className={`w-full flex flex-col items-center justify-center text-center p-6 ${
+          framed
+            ? "py-16 bg-white rounded-2xl border border-dashed border-slate-200"
+            : "py-10"
+        }`}
+      >
         {emptyState || (
           <ActionableEmptyState
             iconName="check"
@@ -53,9 +81,15 @@ export function ResponsiveTable<T>({
 
   return (
     <div className={`w-full ${className}`}>
-      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
+      <div
+        className={
+          framed
+            ? "overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs"
+            : undefined
+        }
+      >
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm text-slate-600">
+          <table className={`w-full text-left ${d.table} text-slate-600`}>
             <thead className="bg-slate-50/80 text-xs font-semibold text-slate-700 border-b border-slate-200">
               <tr>
                 {columns.map((col) => {
@@ -70,7 +104,7 @@ export function ResponsiveTable<T>({
                     <th
                       key={col.key}
                       scope="col"
-                      className={`px-6 py-3.5 ${alignClass} ${col.className || ""}`}
+                      className={`${d.th} ${alignClass} ${col.className || ""} ${col.headerClassName || ""}`}
                     >
                       {col.sortable ? (
                         <button
@@ -103,7 +137,8 @@ export function ResponsiveTable<T>({
                 return (
                   <tr
                     key={rowKey}
-                    className="hover:bg-slate-50/80 transition-colors"
+                    onClick={onRowClick ? () => onRowClick(record, index) : undefined}
+                    className={`hover:bg-slate-50/80 transition-colors ${onRowClick ? "cursor-pointer" : ""} ${rowClassName?.(record, index) || ""}`}
                   >
                     {columns.map((col) => {
                       const alignClass =
@@ -115,7 +150,7 @@ export function ResponsiveTable<T>({
                       return (
                         <td
                           key={`${rowKey}-${col.key}`}
-                          className={`px-6 py-4 ${alignClass} ${col.className || ""}`}
+                          className={`${d.td} ${alignClass} ${col.className || ""} ${col.cellClassName || ""}`}
                         >
                           {col.render(record, index)}
                         </td>

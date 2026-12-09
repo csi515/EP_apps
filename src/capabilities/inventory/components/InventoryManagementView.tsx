@@ -51,6 +51,7 @@ import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 import { PageHeader } from '@/shared/components/ui/PageHeader';
 import { Badge } from '@/shared/components/ui/Badge';
 import { Modal } from '@/shared/components/ui/Modal';
+import { ResponsiveTable, type ResponsiveColumn } from '@/shared/components/ui/ResponsiveTable';
 
 const STORAGE_KEY_ITEMS = 'ep_inventory_items';
 const STORAGE_KEY_LOTS = 'ep_inventory_lots';
@@ -441,6 +442,142 @@ export const InventoryManagementView: React.FC<InventoryManagementViewProps> = (
     );
   };
 
+  const itemColumns: ResponsiveColumn<(typeof itemsPager.pagedItems)[number]>[] = [
+    {
+      key: 'sku',
+      header: skuColumnLabel,
+      cellClassName: 'font-mono font-bold text-slate-600',
+      render: (it) => it.sku,
+    },
+    {
+      key: 'name',
+      header: '품목명',
+      cellClassName: 'font-bold text-slate-900',
+      render: (it) => (
+        <div className="flex items-center gap-1.5 flex-wrap">
+          <span>{it.name}</span>
+          {it.itemType === 'textbook' && (
+            <Badge variant="brand">
+              {it.metadata?.level ? String(it.metadata.level) : '교재'}
+            </Badge>
+          )}
+          {it.itemType === 'consumable' && (
+            <Badge variant="warning">
+              소모품
+            </Badge>
+          )}
+        </div>
+      ),
+    },
+    {
+      key: 'location',
+      header: '물리적 적재 위치 (Zone / Rack / Bin)',
+      render: (it) => (
+        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700 font-mono text-[11px] font-semibold">
+          <Warehouse className="w-3 h-3 text-blue-600" />
+          <span>{formatPickingLocation(it.location)}</span>
+        </span>
+      ),
+    },
+    {
+      key: 'stock',
+      header: '현재고 / 안전재고',
+      cellClassName: 'font-bold',
+      render: (it) => (
+        <>
+          <span className={checkSafetyStockWarning(it) ? 'text-rose-600 font-extrabold' : 'text-slate-800'}>
+            {it.currentStock}개
+          </span>
+          <span className="text-slate-400 text-[11px] font-normal ml-1">
+            (안전: {it.safetyStock}개)
+          </span>
+        </>
+      ),
+    },
+    {
+      key: 'price',
+      header: '단위 단가',
+      cellClassName: 'font-mono text-slate-700',
+      render: (it) => `${it.unitPrice.toLocaleString('ko-KR')}원`,
+    },
+    {
+      key: 'vendor',
+      header: '공급처',
+      cellClassName: 'text-slate-500',
+      render: (it) => it.vendorName || '-',
+    },
+    {
+      key: 'fefo',
+      header: 'FEFO 출고 액션',
+      align: 'right',
+      render: (it) => (
+        <button
+          type="button"
+          onClick={() => {
+            setSelectedItemForFefo(it);
+            setIsStockOutFefoModalOpen(true);
+          }}
+          className="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold transition-colors inline-flex items-center gap-1"
+        >
+          <span>FEFO 출고 추천</span>
+          <ArrowDownRight className="w-3 h-3" />
+        </button>
+      ),
+    },
+  ];
+
+  const LOT_BADGES: Record<ExpiryAlertStatus, { bg: string; text: string; label: string }> = {
+    EXPIRED: { bg: 'bg-rose-100', text: 'text-rose-800', label: '유효기간 만료' },
+    CRITICAL_7_DAYS: { bg: 'bg-rose-50', text: 'text-rose-700', label: '7일 이내 임박' },
+    WARNING_30_DAYS: { bg: 'bg-amber-50', text: 'text-amber-700', label: '30일 이내' },
+    NORMAL: { bg: 'bg-emerald-50', text: 'text-emerald-700', label: '정상 유효' },
+  };
+
+  const lotColumns: ResponsiveColumn<(typeof lotsPager.pagedItems)[number]>[] = [
+    {
+      key: 'lot',
+      header: '로트 번호',
+      cellClassName: 'font-mono font-extrabold text-blue-900',
+      render: (lot) => lot.lotNumber,
+    },
+    {
+      key: 'item',
+      header: '대상 품목',
+      cellClassName: 'font-bold text-slate-900',
+      render: (lot) => items.find((it) => it.id === lot.itemId)?.name || lot.itemId,
+    },
+    {
+      key: 'expiry',
+      header: '유효기간',
+      cellClassName: 'font-mono text-slate-700',
+      render: (lot) => lot.expiryDate,
+    },
+    {
+      key: 'status',
+      header: '상태 판정',
+      render: (lot) => {
+        const b = LOT_BADGES[evaluateInventoryExpiryStatus(lot.expiryDate)];
+        return (
+          <span className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold ${b.bg} ${b.text}`}>
+            {b.label}
+          </span>
+        );
+      },
+    },
+    {
+      key: 'qty',
+      header: '로트 잔여 수량',
+      cellClassName: 'font-bold text-slate-900',
+      render: (lot) => `${lot.quantity}개`,
+    },
+    {
+      key: 'location',
+      header: '적재 위치',
+      cellClassName: 'text-slate-500 text-[11px]',
+      render: (lot) => lot.locationName || '-',
+    },
+  ];
+
   return (
     <WorkPageFrame width="hub">
       {/* 상단 헤더 */}
@@ -597,77 +734,13 @@ export const InventoryManagementView: React.FC<InventoryManagementViewProps> = (
           </div>
 
           <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold">
-                  <tr>
-                    <th className="px-4 py-3">{skuColumnLabel}</th>
-                    <th className="px-4 py-3">품목명</th>
-                    <th className="px-4 py-3">물리적 적재 위치 (Zone / Rack / Bin)</th>
-                    <th className="px-4 py-3">현재고 / 안전재고</th>
-                    <th className="px-4 py-3">단위 단가</th>
-                    <th className="px-4 py-3">공급처</th>
-                    <th className="px-4 py-3 text-right">FEFO 출고 액션</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {itemsPager.pagedItems.map((it) => {
-                    const isShortage = checkSafetyStockWarning(it);
-                    return (
-                      <tr key={it.id} className="hover:bg-slate-50/60 transition-colors">
-                        <td className="px-4 py-3 font-mono font-bold text-slate-600">{it.sku}</td>
-                        <td className="px-4 py-3 font-bold text-slate-900">
-                          <div className="flex items-center gap-1.5 flex-wrap">
-                            <span>{it.name}</span>
-                            {it.itemType === 'textbook' && (
-                              <Badge variant="brand">
-                                {it.metadata?.level ? String(it.metadata.level) : '교재'}
-                              </Badge>
-                            )}
-                            {it.itemType === 'consumable' && (
-                              <Badge variant="warning">
-                                소모품
-                              </Badge>
-                            )}
-                          </div>
-                        </td>
-                        <td className="px-4 py-3">
-                          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700 font-mono text-[11px] font-semibold">
-                            <Warehouse className="w-3 h-3 text-blue-600" />
-                            <span>{formatPickingLocation(it.location)}</span>
-                          </span>
-                        </td>
-                        <td className="px-4 py-3 font-bold">
-                          <span className={isShortage ? 'text-rose-600 font-extrabold' : 'text-slate-800'}>
-                            {it.currentStock}개
-                          </span>
-                          <span className="text-slate-400 text-[11px] font-normal ml-1">
-                            (안전: {it.safetyStock}개)
-                          </span>
-                        </td>
-                        <td className="px-4 py-3 font-mono text-slate-700">
-                          {it.unitPrice.toLocaleString('ko-KR')}원
-                        </td>
-                        <td className="px-4 py-3 text-slate-500">{it.vendorName || '-'}</td>
-                        <td className="px-4 py-3 text-right">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setSelectedItemForFefo(it);
-                              setIsStockOutFefoModalOpen(true);
-                            }}
-                            className="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold transition-colors inline-flex items-center gap-1"
-                          >
-                            <span>FEFO 출고 추천</span>
-                            <ArrowDownRight className="w-3 h-3" />
-                          </button>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+            <ResponsiveTable
+              data={itemsPager.pagedItems}
+              columns={itemColumns}
+              keyExtractor={(it) => it.id}
+              density="compact"
+              framed={false}
+            />
             <div className="border-t border-slate-100 px-3 py-2">
               <Pagination
                 current={itemsPager.page}
@@ -714,50 +787,13 @@ export const InventoryManagementView: React.FC<InventoryManagementViewProps> = (
           </div>
 
           <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold">
-                  <tr>
-                    <th className="px-4 py-3">로트 번호</th>
-                    <th className="px-4 py-3">대상 품목</th>
-                    <th className="px-4 py-3">유효기간</th>
-                    <th className="px-4 py-3">상태 판정</th>
-                    <th className="px-4 py-3">로트 잔여 수량</th>
-                    <th className="px-4 py-3">적재 위치</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {lotsPager.pagedItems.map((lot) => {
-                    const status = evaluateInventoryExpiryStatus(lot.expiryDate);
-                    const targetItem = items.find((it) => it.id === lot.itemId);
-
-                    const badgeMap: Record<ExpiryAlertStatus, { bg: string; text: string; label: string }> = {
-                      EXPIRED: { bg: 'bg-rose-100', text: 'text-rose-800', label: '유효기간 만료' },
-                      CRITICAL_7_DAYS: { bg: 'bg-rose-50', text: 'text-rose-700', label: '7일 이내 임박' },
-                      WARNING_30_DAYS: { bg: 'bg-amber-50', text: 'text-amber-700', label: '30일 이내' },
-                      NORMAL: { bg: 'bg-emerald-50', text: 'text-emerald-700', label: '정상 유효' },
-                    };
-
-                    const b = badgeMap[status];
-
-                    return (
-                      <tr key={lot.id} className="hover:bg-slate-50/60 transition-colors">
-                        <td className="px-4 py-3 font-mono font-extrabold text-blue-900">{lot.lotNumber}</td>
-                        <td className="px-4 py-3 font-bold text-slate-900">{targetItem?.name || lot.itemId}</td>
-                        <td className="px-4 py-3 font-mono text-slate-700">{lot.expiryDate}</td>
-                        <td className="px-4 py-3">
-                          <span className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold ${b.bg} ${b.text}`}>
-                            {b.label}
-                          </span>
-                        </td>
-                        <td className="px-4 py-3 font-bold text-slate-900">{lot.quantity}개</td>
-                        <td className="px-4 py-3 text-slate-500 text-[11px]">{lot.locationName || '-'}</td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+            <ResponsiveTable
+              data={lotsPager.pagedItems}
+              columns={lotColumns}
+              keyExtractor={(lot) => lot.id}
+              density="compact"
+              framed={false}
+            />
             <div className="border-t border-slate-100 px-3 py-2">
               <Pagination
                 current={lotsPager.page}

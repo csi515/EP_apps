@@ -27,11 +27,11 @@ import { Pagination } from '@/shared/components/ui/Pagination';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 import { ContentFadeIn } from '@/shared/components/ui/ContentFadeIn';
 import { EmptyState } from '@/shared/components/ui/EmptyState';
-import { InlineBusy } from '@/shared/components/ui/Skeleton';
 import { Modal } from '@/shared/components/ui/Modal';
 import { Badge, Button, PageHeader } from '@/shared/components/ui';
 import { Input } from '@/shared/components/ui/Input';
 import { FORM_CONTROL_CLASS, FormField } from '@/shared/components/ui/FormField';
+import { ResponsiveTable, type ResponsiveColumn } from '@/shared/components/ui/ResponsiveTable';
 import { AccessDeniedBanner } from '@/pages/settings/DynamicRoleSettingsPage';
 import { getCoreClient } from '@/lib/supabase';
 
@@ -390,6 +390,114 @@ export const GrievanceListPage: React.FC<GrievanceListPageProps> = ({ mode = 'mi
     return <AccessDeniedBanner />;
   }
 
+  const grievanceColumns: ResponsiveColumn<AnonymousGrievanceRecord>[] = [
+    {
+      key: 'ticket',
+      header: '접수 번호',
+      cellClassName: 'font-mono font-semibold text-slate-800',
+      render: (r) => r.ticket_code,
+    },
+    ...(isHandler
+      ? [
+          {
+            key: 'author',
+            header: '작성자',
+            cellClassName: 'font-medium text-slate-800',
+            render: (r: AnonymousGrievanceRecord) => resolveAuthorName(r.author_user_id),
+          },
+        ]
+      : []),
+    {
+      key: 'subject',
+      header: '제목',
+      cellClassName: 'max-w-sm truncate font-medium',
+      render: (r) => r.subject_title,
+    },
+    {
+      key: 'submitted',
+      header: '접수일',
+      cellClassName: 'text-slate-500',
+      render: (r) => new Date(r.submitted_at).toLocaleDateString('ko-KR'),
+    },
+    {
+      key: 'status',
+      header: '상태',
+      render: (r) => (
+        <>
+          <Badge
+            variant={
+              r.status === 'RESOLVED'
+                ? 'success'
+                : r.status === 'UNDER_INVESTIGATION'
+                  ? 'brand'
+                  : 'warning'
+            }
+            size="sm"
+          >
+            {grievanceStatusLabel(r.status)}
+          </Badge>
+          {r.investigation_feedback ? (
+            <p className="mt-1 line-clamp-2 text-xs text-slate-500">
+              회신: {r.investigation_feedback}
+            </p>
+          ) : null}
+        </>
+      ),
+    },
+    {
+      key: 'actions',
+      header: '관리',
+      align: 'right',
+      render: (r) => {
+        const canMutateOwn = canAuthorMutateGrievance({
+          record: r,
+          viewerUserId: user?.id,
+        });
+        return (
+          <div className="inline-flex flex-wrap items-center justify-end gap-1">
+            {canMutateOwn ? (
+              <>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-md"
+                  aria-label="건의 수정"
+                  onClick={() => openEditModal(r)}
+                >
+                  <Pencil className="h-4 w-4" aria-hidden />
+                </Button>
+                <Button
+                  type="button"
+                  variant="destructive"
+                  size="icon-md"
+                  aria-label="건의 삭제"
+                  onClick={() => void handleDeleteOwn(r)}
+                >
+                  <Trash2 className="h-4 w-4" aria-hidden />
+                </Button>
+              </>
+            ) : null}
+            {isHandler ? (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setSelectedTicket(r);
+                  setFeedbackText(r.investigation_feedback || '');
+                  setReplyModalOpen(true);
+                }}
+                leftIcon={<MessageSquare className="h-3.5 w-3.5" aria-hidden />}
+              >
+                회신
+              </Button>
+            ) : null}
+          </div>
+        );
+      },
+    },
+  ];
+
   return (
     <WorkPageFrame width="hub">
       <PageHeader
@@ -437,118 +545,17 @@ export const GrievanceListPage: React.FC<GrievanceListPageProps> = ({ mode = 'mi
       />
 
       <ContentFadeIn motionKey={`${isHandler ? 'handler' : 'mine'}-${page}`} className="space-y-4">
-        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b bg-slate-50 font-semibold text-slate-600">
-              <tr>
-                <th className="p-3">접수 번호</th>
-                {isHandler ? <th className="p-3">작성자</th> : null}
-                <th className="p-3">제목</th>
-                <th className="p-3">접수일</th>
-                <th className="p-3">상태</th>
-                <th className="p-3 text-right">관리</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-200">
-              {isLoading ? (
-                <tr>
-                  <td colSpan={isHandler ? 6 : 5} className="p-8 text-center">
-                    <InlineBusy label="불러오는 중" />
-                  </td>
-                </tr>
-              ) : visibleRecords.length === 0 ? (
-                <tr>
-                  <td colSpan={isHandler ? 6 : 5} className="p-6">
-                    <EmptyState
-                      title={isHandler ? '접수된 건의가 없습니다.' : '작성한 건의가 없습니다.'}
-                    />
-                  </td>
-                </tr>
-              ) : (
-                pagedRecords.map((r) => {
-                  const canMutateOwn = canAuthorMutateGrievance({
-                    record: r,
-                    viewerUserId: user?.id,
-                  });
-                  return (
-                  <tr key={r.id} className="hover:bg-slate-50">
-                    <td className="p-3 font-mono font-semibold text-slate-800">{r.ticket_code}</td>
-                    {isHandler ? (
-                      <td className="p-3 text-sm font-medium text-slate-800">
-                        {resolveAuthorName(r.author_user_id)}
-                      </td>
-                    ) : null}
-                    <td className="max-w-sm truncate p-3 font-medium">{r.subject_title}</td>
-                    <td className="p-3 text-slate-500">
-                      {new Date(r.submitted_at).toLocaleDateString('ko-KR')}
-                    </td>
-                    <td className="p-3">
-                      <Badge
-                        variant={
-                          r.status === 'RESOLVED'
-                            ? 'success'
-                            : r.status === 'UNDER_INVESTIGATION'
-                              ? 'brand'
-                              : 'warning'
-                        }
-                        size="sm"
-                      >
-                        {grievanceStatusLabel(r.status)}
-                      </Badge>
-                      {r.investigation_feedback ? (
-                        <p className="mt-1 line-clamp-2 text-xs text-slate-500">
-                          회신: {r.investigation_feedback}
-                        </p>
-                      ) : null}
-                    </td>
-                    <td className="p-3 text-right">
-                      <div className="inline-flex flex-wrap items-center justify-end gap-1">
-                        {canMutateOwn ? (
-                          <>
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="icon-md"
-                              aria-label="건의 수정"
-                              onClick={() => openEditModal(r)}
-                            >
-                              <Pencil className="h-4 w-4" aria-hidden />
-                            </Button>
-                            <Button
-                              type="button"
-                              variant="destructive"
-                              size="icon-md"
-                              aria-label="건의 삭제"
-                              onClick={() => void handleDeleteOwn(r)}
-                            >
-                              <Trash2 className="h-4 w-4" aria-hidden />
-                            </Button>
-                          </>
-                        ) : null}
-                        {isHandler ? (
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() => {
-                              setSelectedTicket(r);
-                              setFeedbackText(r.investigation_feedback || '');
-                              setReplyModalOpen(true);
-                            }}
-                            leftIcon={<MessageSquare className="h-3.5 w-3.5" aria-hidden />}
-                          >
-                            회신
-                          </Button>
-                        ) : null}
-                      </div>
-                    </td>
-                  </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
+        <ResponsiveTable
+          data={pagedRecords}
+          columns={grievanceColumns}
+          keyExtractor={(r) => r.id}
+          isLoading={isLoading}
+          emptyState={
+            <EmptyState
+              title={isHandler ? '접수된 건의가 없습니다.' : '작성한 건의가 없습니다.'}
+            />
+          }
+        />
 
         {!isLoading && visibleRecords.length > 0 ? (
           <Pagination

@@ -19,6 +19,7 @@ import {
   type CampaignRow,
 } from '../officeSupplyRequestService';
 import { OfficeSupplyManageGate } from './OfficeSupplyAccessGate';
+import { ResponsiveTable, type ResponsiveColumn } from '@/shared/components/ui/ResponsiveTable';
 import { Button } from '@/shared/components/ui/Button';
 import { FormField } from '@/shared/components/ui/FormField';
 import { Input } from '@/shared/components/ui/Input';
@@ -189,6 +190,26 @@ const ManageInner: React.FC = () => {
 
   const domainSelected = selected ? campaignRowToDomain(selected) : null;
 
+  const departmentColumns: ResponsiveColumn<(typeof aggregate.byDepartment)[number]>[] = [
+    { key: 'dept', header: '부서', render: (row) => row.departmentName },
+    {
+      key: 'item',
+      header: '품목',
+      render: (row) => (
+        <>
+          {row.itemName}{' '}
+          <span className="text-slate-400">({row.unit})</span>
+        </>
+      ),
+    },
+    { key: 'qty', header: '수량', render: (row) => row.totalQuantity },
+    {
+      key: 'total',
+      header: '추정합계',
+      render: (row) => `${row.estimatedTotal.toLocaleString('ko-KR')}원`,
+    },
+  ];
+
   return (
     <WorkPageFrame width="hub">
       <PageHeader
@@ -323,36 +344,12 @@ const ManageInner: React.FC = () => {
           <p className="text-sm text-slate-500">아직 신청 내역이 없습니다.</p>
         ) : (
           <>
-            <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
-              <table className="min-w-full text-left text-sm">
-                <thead className="border-b border-slate-100 bg-slate-50 text-slate-600">
-                  <tr>
-                    <th className="px-3 py-2 font-medium">부서</th>
-                    <th className="px-3 py-2 font-medium">품목</th>
-                    <th className="px-3 py-2 font-medium">수량</th>
-                    <th className="px-3 py-2 font-medium">추정합계</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {aggregate.byDepartment.map((row) => (
-                    <tr
-                      key={`${row.departmentId ?? 'none'}-${row.catalogItemId}`}
-                      className="border-b border-slate-50"
-                    >
-                      <td className="px-3 py-2">{row.departmentName}</td>
-                      <td className="px-3 py-2">
-                        {row.itemName}{' '}
-                        <span className="text-slate-400">({row.unit})</span>
-                      </td>
-                      <td className="px-3 py-2">{row.totalQuantity}</td>
-                      <td className="px-3 py-2">
-                        {row.estimatedTotal.toLocaleString('ko-KR')}원
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <ResponsiveTable
+              data={aggregate.byDepartment}
+              columns={departmentColumns}
+              keyExtractor={(row) => `${row.departmentId ?? 'none'}-${row.catalogItemId}`}
+              density="compact"
+            />
             <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm">
               <p className="font-semibold text-slate-800">품목 합계</p>
               <ul className="mt-2 space-y-1 text-slate-700">

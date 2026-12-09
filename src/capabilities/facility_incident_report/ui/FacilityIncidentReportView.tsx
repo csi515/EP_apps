@@ -19,6 +19,7 @@ import { Button } from '@/shared/components/ui/Button';
 import { Modal } from '@/shared/components/ui/Modal';
 import { FormField, FORM_CONTROL_CLASS } from '@/shared/components/ui/FormField';
 import { Input } from '@/shared/components/ui/Input';
+import { ResponsiveTable, type ResponsiveColumn } from '@/shared/components/ui/ResponsiveTable';
 
 type PendingTransition = {
   report: IncidentReportItem;
@@ -45,7 +46,6 @@ function severityBadgeVariant(severity: IncidentSeverity): BadgeVariant {
   return 'info';
 }
 
-const TH_CLASS = 'px-4 py-3 text-xs font-semibold text-slate-600';
 const LINK_BUTTON_CLASS =
   'flex-1 min-w-[120px] rounded-xl border px-3 py-2 text-center text-xs font-semibold transition-colors';
 
@@ -222,6 +222,65 @@ export const FacilityIncidentReportView: React.FC = () => {
     });
   };
 
+
+  const incidentColumns: ResponsiveColumn<IncidentReportItem>[] = [
+    {
+      key: 'when',
+      header: '일시 / 장소',
+      className: 'sm:text-sm',
+      render: (rep) => (
+        <>
+          <div className="font-semibold text-slate-900">{rep.incidentDate?.slice(0, 10)}</div>
+          <div className="text-xs text-slate-500">{rep.locationInFacility}</div>
+        </>
+      ),
+    },
+    {
+      key: 'title',
+      header: '사고 내용',
+      cellClassName: 'text-sm font-bold text-slate-900',
+      render: (rep) => rep.incidentTitle,
+    },
+    {
+      key: 'person',
+      header: '당사자',
+      cellClassName: 'sm:text-sm text-slate-700',
+      render: (rep) => `${rep.involvedPersonName} (${rep.involvedPersonRole})`,
+    },
+    {
+      key: 'severity',
+      header: '심각도',
+      render: (rep) => (
+        <Badge variant={severityBadgeVariant(rep.severity)} pill>
+          {rep.severity}
+        </Badge>
+      ),
+    },
+    {
+      key: 'status',
+      header: '상태',
+      render: (rep) => (
+        <Badge variant={rep.status === 'resolved' ? 'success' : 'warning'}>{rep.status}</Badge>
+      ),
+    },
+    {
+      key: 'actions',
+      header: '관리',
+      render: (rep) => (
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={(e) => {
+            e.stopPropagation();
+            handleCopyNotice(rep);
+          }}
+        >
+          {copySuccess ? '복사됨!' : '보호자 안내문 복사'}
+        </Button>
+      ),
+    },
+  ];
+
   return (
     <WorkPageFrame width="hub">
       <PageHeader
@@ -236,68 +295,16 @@ export const FacilityIncidentReportView: React.FC = () => {
 
       <div className={`grid gap-6 ${selectedIncident ? 'lg:grid-cols-[1fr_400px]' : 'grid-cols-1'}`}>
         <Card>
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-left">
-              <thead className="border-b border-slate-200 bg-slate-50">
-                <tr>
-                  <th className={TH_CLASS}>일시 / 장소</th>
-                  <th className={TH_CLASS}>사고 내용</th>
-                  <th className={TH_CLASS}>당사자</th>
-                  <th className={TH_CLASS}>심각도</th>
-                  <th className={TH_CLASS}>상태</th>
-                  <th className={TH_CLASS}>관리</th>
-                </tr>
-              </thead>
-              <tbody>
-                {reports.length === 0 ? (
-                  <tr>
-                    <td colSpan={6} className="px-4 py-8 text-center text-sm text-slate-400">
-                      등록된 사고 및 파손 경위서가 없습니다.
-                    </td>
-                  </tr>
-                ) : (
-                  reports.map((rep) => (
-                    <tr
-                      key={rep.id}
-                      onClick={() => setSelectedIncident(rep)}
-                      className={`cursor-pointer border-b border-slate-100 ${
-                        selectedIncident?.id === rep.id ? 'bg-emerald-50' : 'hover:bg-slate-50'
-                      }`}
-                    >
-                      <td className="px-4 py-3 text-xs sm:text-sm">
-                        <div className="font-semibold text-slate-900">{rep.incidentDate?.slice(0, 10)}</div>
-                        <div className="text-xs text-slate-500">{rep.locationInFacility}</div>
-                      </td>
-                      <td className="px-4 py-3 text-sm font-bold text-slate-900">{rep.incidentTitle}</td>
-                      <td className="px-4 py-3 text-xs sm:text-sm text-slate-700">
-                        {rep.involvedPersonName} ({rep.involvedPersonRole})
-                      </td>
-                      <td className="px-4 py-3">
-                        <Badge variant={severityBadgeVariant(rep.severity)} pill>
-                          {rep.severity}
-                        </Badge>
-                      </td>
-                      <td className="px-4 py-3">
-                        <Badge variant={rep.status === 'resolved' ? 'success' : 'warning'}>{rep.status}</Badge>
-                      </td>
-                      <td className="px-4 py-3">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleCopyNotice(rep);
-                          }}
-                        >
-                          {copySuccess ? '복사됨!' : '보호자 안내문 복사'}
-                        </Button>
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
+          <ResponsiveTable
+            data={reports}
+            columns={incidentColumns}
+            keyExtractor={(rep) => rep.id}
+            density="compact"
+            framed={false}
+            onRowClick={(rep) => setSelectedIncident(rep)}
+            rowClassName={(rep) => (selectedIncident?.id === rep.id ? 'bg-emerald-50 hover:bg-emerald-50' : undefined)}
+            emptyState={<p className="text-sm text-slate-400">등록된 사고 및 파손 경위서가 없습니다.</p>}
+          />
         </Card>
 
         {selectedIncident && (
