@@ -1,6 +1,7 @@
 import { useState, type FC, type FormEvent } from 'react';
 import { Check, Edit3, ExternalLink, Loader2, MapPin, Search } from 'lucide-react';
 import { Modal } from '@/shared/components/ui';
+import { Button } from '@/shared/components/ui/Button';
 import { searchAddress } from '../services/addressSearchService';
 import type { AddressSearchResult } from '../types';
 
@@ -276,14 +277,14 @@ export const AddressSearchModal: FC<AddressSearchModalProps> = ({
           <div className="text-center py-5 space-y-2">
             <p className="text-xs text-slate-500">일치하는 도로명 주소 결과가 없습니다.</p>
             {keyword.trim() && (
-              <button
+              <Button
                 type="button"
                 onClick={handleUseCurrentKeyword}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700"
+                variant="primary" size="sm"
               >
                 <Edit3 className="w-3.5 h-3.5" />
                 <span>입력한 "{keyword.trim()}" 그대로 등록하기</span>
-              </button>
+              </Button>
             )}
           </div>
         )}

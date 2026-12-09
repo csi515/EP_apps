@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { Check, Copy, Share2 } from 'lucide-react';
 import { Modal } from '@/shared/components/ui/Modal';
+import { Button } from '@/shared/components/ui/Button';
 import { shareLink } from '@/core/platform/shareLink';
 import {
   buildStaffInviteUrl,
@@ -113,14 +114,14 @@ export const StaffInviteResultModal: React.FC<StaffInviteResultModalProps> = ({
             {copied === 'link' ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
             링크 복사
           </button>
-          <button
+          <Button
             type="button"
             onClick={() => void handleShare()}
-            className="py-2.5 bg-indigo-600 text-white text-sm font-bold rounded-xl flex items-center justify-center gap-2 min-h-[44px]"
+            variant="primary" size="md"
           >
             <Share2 className="w-4 h-4" />
             공유
-          </button>
+          </Button>
         </div>
 
         <ul className="text-xs text-slate-500 space-y-1 list-disc pl-4">

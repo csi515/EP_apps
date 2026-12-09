@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { confirmAction } from '@/shared/feedback/uiFeedback';
+import { Button } from '@/shared/components/ui/Button';
 import { useNavigate } from 'react-router-dom';
 import {
   Building2,
@@ -296,12 +297,12 @@ export const SuperAdminTenantsPage: React.FC = () => {
               <RotateCcw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
               새로고침
             </button>
-            <button
+            <Button
               onClick={() => navigate('/workspace')}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition-all shadow-md shadow-indigo-600/30"
+              variant="primary" size="sm"
             >
               내 워크스페이스
-            </button>
+            </Button>
           </div>
         </div>
 

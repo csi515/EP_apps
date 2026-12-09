@@ -16,6 +16,7 @@ import {
   Keyboard,
 } from 'lucide-react';
 import { Modal } from '@/shared/components';
+import { Button } from '@/shared/components/ui/Button';
 import {
   type InventoryItem,
   type BundleProduct,
@@ -393,15 +394,15 @@ export const InventoryScannerModal: React.FC<InventoryScannerModalProps> = ({
 
             {/* 원터치 입출고 액션 버튼 */}
             <div className="grid grid-cols-2 gap-2 pt-2 border-t border-teal-100">
-              <button
+              <Button
                 type="button"
                 disabled={isProcessing || matchedItem.currentStock <= 0}
                 onClick={() => handleQuickDeduct(matchedItem)}
-                className="py-2.5 px-3 bg-rose-600 hover:bg-rose-700 disabled:bg-slate-300 text-white font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 shadow-sm transition-all cursor-pointer"
+                variant="destructive" size="sm"
               >
                 <Minus className="w-4 h-4" />
                 1개 즉시 출고 (소진)
-              </button>
+              </Button>
               <button
                 type="button"
                 disabled={isProcessing}
@@ -435,14 +436,14 @@ export const InventoryScannerModal: React.FC<InventoryScannerModalProps> = ({
             </div>
 
             <div className="pt-2 border-t border-brand-100">
-              <button
+              <Button
                 type="button"
                 onClick={() => handleBundleSell(matchedBundle)}
-                className="w-full py-2.5 px-3 bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 shadow-sm transition-all cursor-pointer"
+                variant="primary" size="sm" className="w-full"
               >
                 <ArrowRight className="w-4 h-4" />
                 번들 1세트 판매 및 하위 부품 자동 출고
-              </button>
+              </Button>
             </div>
           </div>
         )}

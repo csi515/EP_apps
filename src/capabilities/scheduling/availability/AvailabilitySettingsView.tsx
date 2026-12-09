@@ -3,6 +3,7 @@ import { CalendarOff, Clock, Loader2, Plus, RefreshCw, Trash2 } from 'lucide-rea
 import { showToast } from '@/shared/feedback/uiFeedback';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { PageHeader, EmptyState } from '@/shared/components';
+import { Button } from '@/shared/components/ui/Button';
 import { availabilityCapability } from './availabilityCapability';
 import {
   DAY_OF_WEEK_LABELS,
@@ -276,30 +277,30 @@ export const AvailabilitySettingsView: FC<AvailabilitySettingsViewProps> = ({
           title={title}
           description={description}
           actions={
-            <button
+            <Button
               type="button"
               onClick={() => void syncSlots()}
               disabled={syncing}
-              className="px-4 py-2.5 min-h-[44px] bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-400 text-white text-xs font-bold rounded-xl flex items-center gap-2"
+              variant="primary" size="md"
             >
               {syncing ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4" />}
               예약 슬롯 동기화
-            </button>
+            </Button>
           }
         />
       )}
 
       {embedded && (
         <div className="flex justify-end">
-          <button
+          <Button
             type="button"
             onClick={() => void syncSlots()}
             disabled={syncing}
-            className="px-4 py-2.5 min-h-[44px] bg-slate-100 hover:bg-slate-200 disabled:opacity-60 text-slate-700 text-xs font-bold rounded-xl flex items-center gap-2"
+            variant="secondary" size="md"
           >
             {syncing ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4" />}
             슬롯 동기화
-          </button>
+          </Button>
         </div>
       )}
 
@@ -435,15 +436,15 @@ export const AvailabilitySettingsView: FC<AvailabilitySettingsViewProps> = ({
           </label>
         </div>
 
-        <button
+        <Button
           type="button"
           onClick={() => void handleSaveRules()}
           disabled={saving}
-          className="w-full sm:w-auto min-h-[44px] px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-400 text-white text-sm font-bold inline-flex items-center justify-center gap-2"
+          variant="primary" size="md" className="w-full sm:w-auto"
         >
           {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
           저장
-        </button>
+        </Button>
       </section>
 
       <section className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-4">
@@ -530,13 +531,13 @@ export const AvailabilitySettingsView: FC<AvailabilitySettingsViewProps> = ({
           </div>
         )}
 
-        <button
+        <Button
           type="button"
           onClick={() => void handleAddOverride()}
-          className="min-h-[44px] px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold text-slate-700 hover:bg-slate-50"
+          variant="outline" size="md"
         >
           + 예외 날짜 추가
-        </button>
+        </Button>
 
         {overrides.length === 0 ? (
           <EmptyState

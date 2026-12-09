@@ -2,6 +2,7 @@ import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { userFacingErrorMessage } from '@/shared/errors/userFacingError';
 import { isStaleChunkError, reloadOnceForStaleAssets } from '@/shared/pwa/reloadOnStaleChunk';
+import { Button } from '@/shared/components/ui/Button';
 import { reloadAppWithoutCache } from '@/shared/pwa/reloadAppWithoutCache';
 
 interface Props {
@@ -69,20 +70,20 @@ export class AppErrorBoundary extends Component<Props, State> {
             ) : (
               <div className="mb-6" />
             )}
-            <button
+            <Button
               type="button"
               onClick={this.handleRetry}
-              className="w-full py-3 min-h-12 bg-indigo-600 text-white rounded-xl font-bold hover:bg-indigo-700"
+              variant="primary" size="lg" className="w-full"
             >
               {COPY.retry}
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
               onClick={() => void reloadAppWithoutCache()}
-              className="mt-2 w-full py-3 min-h-12 rounded-xl border font-bold"
+              variant="outline" size="lg" className="mt-2 w-full"
             >
               앱 다시 불러오기
-            </button>
+            </Button>
           </div>
         </div>
       );

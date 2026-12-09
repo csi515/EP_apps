@@ -2,6 +2,7 @@ import React, { type FC, type ReactNode } from 'react';
 import { useAuth } from '@/core/auth/AuthProvider';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { LoadingScreen } from '@/shared/components/LoadingScreen';
+import { Button } from '@/shared/components/ui/Button';
 
 interface AppBootstrapGateProps {
   children: ReactNode;
@@ -54,13 +55,13 @@ export const AppBootstrapGate: FC<AppBootstrapGateProps> = ({ children }) => {
         <p className="text-sm text-rose-600 font-medium max-w-sm">
           {organizationsError || '사업장 목록을 불러오지 못했습니다.'}
         </p>
-        <button
+        <Button
           type="button"
           onClick={() => void refreshOrganizations()}
-          className="inline-flex items-center gap-2 px-4 py-2.5 bg-indigo-600 text-white text-sm font-bold rounded-xl min-h-[44px] hover:bg-indigo-700 transition-colors"
+          variant="primary" size="md"
         >
           다시 시도
-        </button>
+        </Button>
       </div>
     );
   }

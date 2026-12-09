@@ -17,6 +17,7 @@ import {
   MessageSquare,
 } from 'lucide-react';
 import { PageListSkeleton } from '@/shared/components/ui/Skeleton';
+import { Button } from '@/shared/components/ui/Button';
 
 export const JoinRequestsPanel: React.FC = () => {
   const { showToast, openConfirmDialog } = useApp();
@@ -148,11 +149,11 @@ export const JoinRequestsPanel: React.FC = () => {
               </div>
 
               <div className="flex gap-2">
-                <button
+                <Button
                   type="button"
                   onClick={() => handleApprove(request)}
                   disabled={isProcessing}
-                  className="flex-1 flex items-center justify-center gap-1.5 py-2.5 text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 disabled:bg-emerald-400 rounded-xl min-h-[44px] transition-colors"
+                  variant="success" size="md" className="flex-1"
                 >
                   {isProcessing ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
@@ -162,7 +163,7 @@ export const JoinRequestsPanel: React.FC = () => {
                       승인
                     </>
                   )}
-                </button>
+                </Button>
                 <button
                   type="button"
                   onClick={() => handleReject(request)}

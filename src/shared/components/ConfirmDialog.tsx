@@ -3,6 +3,7 @@ import { useFeedbackStore } from '@/shared/feedback/feedbackStore';
 import { AlertTriangle } from 'lucide-react';
 import { Modal } from './ui/Modal';
 import type { ConfirmDialogOptions } from '@/shared/feedback/confirmTypes';
+import { Button } from '@/shared/components/ui/Button';
 
 interface ConfirmDialogProps {
   options?: ConfirmDialogOptions | null;
@@ -53,13 +54,13 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({ options, onDismiss
         </div>
 
         <div className="flex flex-wrap justify-end gap-2 pt-4 border-t border-slate-100">
-          <button
+          <Button
             type="button"
             onClick={handleCancel}
-            className="px-4 py-2.5 min-h-[44px] text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors"
+            variant="secondary" size="md"
           >
             {confirmDialog.cancelText || '취소'}
-          </button>
+          </Button>
           {confirmDialog.altText ? (
             <button
               type="button"

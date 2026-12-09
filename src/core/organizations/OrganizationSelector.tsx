@@ -23,6 +23,7 @@ import { useWorkUi as useApp } from '@/shared/navigation/useWorkUi';
 import { switchErrorMessage } from './roleContextHelpers';
 import { StaffInviteAcceptModal } from '../staff/components/StaffInviteAcceptModal';
 import { Badge } from '@/shared/components/ui/Badge';
+import { Button } from '@/shared/components/ui/Button';
 import { LoadingScreen } from '@/shared/components/LoadingScreen';
 
 export const OrganizationSelector: React.FC = () => {
@@ -187,15 +188,15 @@ export const OrganizationSelector: React.FC = () => {
                         새 매장을 개설하고 출결·회원권·장부를 관리합니다
                       </p>
                     </div>
-                    <button
+                    <Button
                       type="button"
                       data-testid="btn-open-create-org-wizard"
                       onClick={() => setShowWizard(true)}
-                      className="mt-3 w-full inline-flex items-center justify-center gap-1 px-3 py-2 bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white text-xs font-bold rounded-lg shadow-2xs transition-all min-h-[38px]"
+                      variant="primary" size="sm" className="mt-3 w-full"
                     >
                       <span>새 매장 개설하기</span>
                       <ChevronRight className="w-3.5 h-3.5" />
-                    </button>
+                    </Button>
                   </div>
 
                   {/* 직원 / 강사 */}
@@ -239,15 +240,15 @@ export const OrganizationSelector: React.FC = () => {
                     <p className="text-xs text-slate-500 mt-1 leading-relaxed">
                       다니시는 학원이나 매장을 검색하여 회원으로 연결을 신청합니다
                     </p>
-                    <button
+                    <Button
                       type="button"
                       data-testid="btn-customer-signup"
                       onClick={() => navigate('/signup/customer')}
-                      className="mt-3.5 w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white text-xs font-bold rounded-xl shadow-xs transition-all min-h-[44px]"
+                      variant="success" size="md" className="mt-3.5 w-full"
                     >
                       <span>다니는 매장 검색하여 등록 신청</span>
                       <ChevronRight className="w-4 h-4" />
-                    </button>
+                    </Button>
                   </div>
                 </div>
               </div>

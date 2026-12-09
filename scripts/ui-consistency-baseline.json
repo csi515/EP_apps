@@ -69,7 +69,7 @@
       "rawTextInput": 6
     },
     "src/capabilities/inventory/components/InventoryScannerModal.tsx": {
-      "rawButton": 5,
+      "rawButton": 3,
       "rawTextInput": 1
     },
     "src/capabilities/inventory/components/StoreQrPopPrintModal.tsx": {
@@ -172,7 +172,7 @@
       "inlineHex": 1
     },
     "src/capabilities/scheduling/availability/AvailabilitySettingsView.tsx": {
-      "rawButton": 10
+      "rawButton": 6
     },
     "src/capabilities/scheduling/components/classes/ClassManagementView.tsx": {
       "rawButton": 9,
@@ -259,7 +259,7 @@
       "rawTextInput": 1
     },
     "src/components/auth/LoginForm.tsx": {
-      "rawButton": 4,
+      "rawButton": 3,
       "rawTextInput": 2,
       "inlineHex": 3
     },
@@ -283,15 +283,13 @@
       "rawButton": 1
     },
     "src/core/account/PasswordChangeCard.tsx": {
-      "rawButton": 1,
       "rawTextInput": 3
     },
     "src/core/activities/components/UniversalActivityTimelineView.tsx": {
-      "rawButton": 1,
       "rawTextInput": 1
     },
     "src/core/address/components/AddressSearchModal.tsx": {
-      "rawButton": 5,
+      "rawButton": 4,
       "rawTextInput": 1,
       "inlineHex": 4
     },
@@ -299,11 +297,8 @@
       "rawButton": 1,
       "rawTextInput": 2
     },
-    "src/core/application/AppBootstrapGate.tsx": {
-      "rawButton": 1
-    },
     "src/core/auth/components/AuthFormCard.tsx": {
-      "rawButton": 6,
+      "rawButton": 5,
       "rawTextInput": 3
     },
     "src/core/auth/components/CounterClaimScanner.tsx": {
@@ -346,7 +341,7 @@
       "fixedInset": 1
     },
     "src/core/notices/components/NoticeFormModal.tsx": {
-      "rawButton": 4,
+      "rawButton": 3,
       "rawTextInput": 1
     },
     "src/core/notices/components/NoticeList.tsx": {
@@ -356,10 +351,10 @@
       "rawButton": 1
     },
     "src/core/notifications/components/AnnouncementBannerView.tsx": {
-      "rawButton": 2
+      "rawButton": 1
     },
     "src/core/organizations/components/JoinRequestsPanel.tsx": {
-      "rawButton": 2
+      "rawButton": 1
     },
     "src/core/organizations/components/OrganizationSettingsCards.tsx": {
       "rawButton": 5,
@@ -373,7 +368,7 @@
       "rawTextInput": 1
     },
     "src/core/organizations/components/WorkplaceSettingsView.tsx": {
-      "rawButton": 6,
+      "rawButton": 4,
       "rawTextInput": 3
     },
     "src/core/organizations/CreateOrganizationWizard.tsx": {
@@ -382,10 +377,10 @@
       "fixedInset": 1
     },
     "src/core/organizations/OrganizationSelector.tsx": {
-      "rawButton": 11
+      "rawButton": 9
     },
     "src/core/organizations/OwnerOperationStoppedView.tsx": {
-      "rawButton": 2
+      "rawButton": 1
     },
     "src/core/organizations/RoleContextSwitcher.tsx": {
       "rawButton": 6,
@@ -402,10 +397,7 @@
       "rawButton": 3
     },
     "src/core/public/PublicOrgLanding.tsx": {
-      "rawButton": 7
-    },
-    "src/core/public/PublicRouteErrorBoundary.tsx": {
-      "rawButton": 1
+      "rawButton": 6
     },
     "src/core/public/ReservationModal.tsx": {
       "rawButton": 5,
@@ -419,7 +411,7 @@
       "rawTextInput": 1
     },
     "src/core/schedules/components/ReservationInboxView.tsx": {
-      "rawButton": 10
+      "rawButton": 5
     },
     "src/core/search/components/OmniSearchModal.tsx": {
       "rawButton": 4,
@@ -431,7 +423,7 @@
       "rawTextInput": 1
     },
     "src/core/staff/components/StaffInviteResultModal.tsx": {
-      "rawButton": 3
+      "rawButton": 2
     },
     "src/core/staff/components/TeacherManagementView.tsx": {
       "rawButton": 9,
@@ -450,7 +442,7 @@
       "rawButton": 1
     },
     "src/pages/admin/SuperAdminTenantsPage.tsx": {
-      "rawButton": 6,
+      "rawButton": 5,
       "rawTextInput": 1
     },
     "src/pages/invite/AcceptStaffInvitePage.tsx": {
@@ -475,7 +467,7 @@
       "rawButton": 2
     },
     "src/pages/members/MemberRoleRevokeConfirmModal.tsx": {
-      "rawButton": 2
+      "rawButton": 1
     },
     "src/pages/onboarding/EpZeroSetupWizard.tsx": {
       "rawButton": 10,
@@ -517,9 +509,6 @@
     "src/pages/workspace/WorkspaceResourcesPage.tsx": {
       "rawButton": 1
     },
-    "src/shared/components/AppErrorBoundary.tsx": {
-      "rawButton": 2
-    },
     "src/shared/components/calendar/components/CalendarHeader.tsx": {
       "rawButton": 4
     },
@@ -527,7 +516,7 @@
       "rawButton": 4
     },
     "src/shared/components/ConfirmDialog.tsx": {
-      "rawButton": 3
+      "rawButton": 2
     },
     "src/shared/components/CurrencyInput.tsx": {
       "rawButton": 4,
@@ -545,23 +534,14 @@
     "src/shared/components/layout/ModuleSidebar.tsx": {
       "rawButton": 1
     },
-    "src/shared/components/onboarding/OnboardingResumeCard.tsx": {
-      "rawButton": 2
-    },
     "src/shared/components/org/OrgTreeMemberPickerModal.tsx": {
       "rawButton": 2
     },
-    "src/shared/components/PluginErrorBoundary.tsx": {
-      "rawButton": 1
-    },
     "src/shared/components/PwaInstallPrompt.tsx": {
-      "rawButton": 4
-    },
-    "src/shared/components/receipt/PrintReceipt.tsx": {
       "rawButton": 2
     },
     "src/shared/components/schema-form/AutoSchemaForm.tsx": {
-      "rawButton": 4,
+      "rawButton": 2,
       "rawTextInput": 3
     },
     "src/shared/components/ToastContainer.tsx": {
@@ -571,10 +551,7 @@
       "rawButton": 1
     },
     "src/StorageHydrator.tsx": {
-      "rawButton": 2
-    },
-    "src/SupabaseAppGate.tsx": {
-      "rawButton": 2
+      "rawButton": 1
     }
   }
 }

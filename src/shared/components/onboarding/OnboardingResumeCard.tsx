@@ -1,5 +1,6 @@
 import type { FC } from 'react';
 import { Sparkles } from 'lucide-react';
+import { Button } from '@/shared/components/ui/Button';
 
 interface OnboardingResumeCardProps {
   stepLabel?: string;
@@ -28,20 +29,20 @@ export const OnboardingResumeCard: FC<OnboardingResumeCardProps> = ({
       </div>
     </div>
     <div className="flex flex-col sm:flex-row gap-2">
-      <button
+      <Button
         type="button"
         onClick={onContinue}
-        className="flex-1 min-h-[44px] px-4 py-2.5 text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl"
+        variant="primary" size="md" className="flex-1"
       >
         이어서 설정
-      </button>
-      <button
+      </Button>
+      <Button
         type="button"
         onClick={onSkip}
-        className="flex-1 min-h-[44px] px-4 py-2.5 text-sm font-semibold text-slate-600 bg-white border border-slate-200 hover:bg-slate-50 rounded-xl"
+        variant="outline" size="md" className="flex-1"
       >
         나중에 하기
-      </button>
+      </Button>
     </div>
   </section>
 );

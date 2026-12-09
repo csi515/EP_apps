@@ -3,6 +3,7 @@ import { ChevronDown, ChevronUp } from 'lucide-react';
 import { isWebApp } from '@/core/platform';
 import { appBrand } from '@/core/brand';
 import { Modal } from '@/shared/components/ui/Modal';
+import { Button } from '@/shared/components/ui/Button';
 import {
   detectWebInstallPlatform,
   isStandaloneDisplay,
@@ -192,22 +193,22 @@ export const PwaInstallPrompt: React.FC = () => {
             {PWA_INSTALL_COPY.laterCta}
           </button>
           {canNativeInstall ? (
-            <button
+            <Button
               type="button"
               disabled={installing}
               onClick={() => void handleInstall()}
-              className="w-full sm:w-auto px-5 py-3 min-h-[44px] text-sm font-bold bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-400 text-white rounded-xl"
+              variant="primary" size="lg" className="w-full sm:w-auto"
             >
               {PWA_INSTALL_COPY.installCta}
-            </button>
+            </Button>
           ) : (
-            <button
+            <Button
               type="button"
               onClick={handleGotIt}
-              className="w-full sm:w-auto px-5 py-3 min-h-[44px] text-sm font-bold bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl"
+              variant="primary" size="lg" className="w-full sm:w-auto"
             >
               {PWA_INSTALL_COPY.gotItCta}
-            </button>
+            </Button>
           )}
         </div>
       }

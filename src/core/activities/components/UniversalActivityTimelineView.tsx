@@ -18,6 +18,7 @@ import {
 } from '../services/activityService';
 import { InlineBusy } from '@/shared/components/ui/Skeleton';
 import { EmptyState } from '@/shared/components/ui/EmptyState';
+import { Button } from '@/shared/components/ui/Button';
 
 export interface UniversalActivityTimelineViewProps {
   targetType: string;
@@ -118,14 +119,14 @@ export const UniversalActivityTimelineView: React.FC<UniversalActivityTimelineVi
           placeholder="진행 상황이나 메모를 남겨보세요..."
           className="flex-1 text-xs px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
         />
-        <button
+        <Button
           type="submit"
           disabled={!newComment.trim() || isSubmitting}
-          className="px-3 py-2 bg-indigo-600 text-white rounded-lg text-xs font-semibold hover:bg-indigo-700 disabled:opacity-50 transition flex items-center gap-1"
+          variant="primary" size="sm"
         >
           <Send className="w-3.5 h-3.5" />
           <span>등록</span>
-        </button>
+        </Button>
       </form>
 
       {/* 타임라인 피드 */}
