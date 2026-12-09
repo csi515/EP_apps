@@ -1,0 +1,700 @@
+{
+  "description": "UI 일관성 부채 기준치(파일별). scripts/check-ui-consistency.mjs가 이 값보다 늘어나면 실패한다. 줄였으면 `npm run check:ui-consistency -- --update`로 낮춘다. 신규 파일은 0이 기준이다.",
+  "rules": {
+    "rawButton": "<button> 대신 @/shared/components/ui/Button",
+    "rawTextInput": "텍스트형 <input> 대신 Input / SearchField / FormField + FORM_CONTROL_CLASS",
+    "fixedInset": "fixed inset-0 오버레이 대신 Modal / Drawer",
+    "nativeDialog": "alert/confirm/prompt 대신 showToast / useConfirmDialog / Modal",
+    "inlineHex": "hex 색 대신 Tailwind 클래스(의미 토큰 brand/success/warning/danger/info)"
+  },
+  "totals": {
+    "rawButton": 584,
+    "rawTextInput": 194,
+    "fixedInset": 42,
+    "nativeDialog": 28,
+    "inlineHex": 185
+  },
+  "files": {
+    "src/app/industry/DriverDedicatedShell.tsx": {
+      "rawButton": 1
+    },
+    "src/app/industry/GenericIndustryShell.tsx": {
+      "rawButton": 4
+    },
+    "src/app/industry/WorkerKioskShell.tsx": {
+      "rawButton": 3
+    },
+    "src/app/onboarding/GettingStartedQuestWidget.tsx": {
+      "rawButton": 4
+    },
+    "src/capabilities/approval_workflow/ui/ApprovalDraftModal.tsx": {
+      "rawButton": 2,
+      "rawTextInput": 2,
+      "fixedInset": 1
+    },
+    "src/capabilities/approval_workflow/ui/ApprovalLinePicker.tsx": {
+      "rawButton": 4,
+      "rawTextInput": 1
+    },
+    "src/capabilities/approval_workflow/ui/ApprovalRequestTable.tsx": {
+      "rawButton": 4
+    },
+    "src/capabilities/approval_workflow/ui/ApprovalWorkflowManagementView.tsx": {
+      "rawButton": 2,
+      "rawTextInput": 1
+    },
+    "src/capabilities/approval_workflow/ui/useApprovalInboxActions.ts": {
+      "nativeDialog": 1
+    },
+    "src/capabilities/booking/pages/ScheduleCalendarPage.tsx": {
+      "rawButton": 1
+    },
+    "src/capabilities/booking/ui/BookingCalendarView.tsx": {
+      "rawButton": 25,
+      "rawTextInput": 1
+    },
+    "src/capabilities/booking/ui/BookingFormModal.tsx": {
+      "rawButton": 5,
+      "rawTextInput": 2
+    },
+    "src/capabilities/booking/ui/CapacitySlotList.tsx": {
+      "rawButton": 5,
+      "rawTextInput": 1
+    },
+    "src/capabilities/booking/ui/ServiceManagementView.tsx": {
+      "rawButton": 4,
+      "rawTextInput": 5
+    },
+    "src/capabilities/equipment_lifecycle/components/EquipmentLifecycleManagementView.tsx": {
+      "rawButton": 5,
+      "fixedInset": 1
+    },
+    "src/capabilities/facility_incident_report/ui/FacilityIncidentReportView.tsx": {
+      "rawButton": 8,
+      "rawTextInput": 4,
+      "nativeDialog": 2,
+      "inlineHex": 54
+    },
+    "src/capabilities/inventory/components/BarcodeLabelPrintModal.tsx": {
+      "rawButton": 2,
+      "rawTextInput": 1
+    },
+    "src/capabilities/inventory/components/BarcodeQrSvg.tsx": {
+      "inlineHex": 4
+    },
+    "src/capabilities/inventory/components/InventoryManagementView.tsx": {
+      "rawButton": 13,
+      "rawTextInput": 6,
+      "fixedInset": 2
+    },
+    "src/capabilities/inventory/components/InventoryScannerModal.tsx": {
+      "rawButton": 5,
+      "rawTextInput": 1,
+      "nativeDialog": 1
+    },
+    "src/capabilities/inventory/components/StoreQrPopPrintModal.tsx": {
+      "rawButton": 3,
+      "rawTextInput": 1
+    },
+    "src/capabilities/maintenance_checklist/ui/MaintenanceChecklistManagementView.tsx": {
+      "rawButton": 9,
+      "rawTextInput": 5,
+      "fixedInset": 2
+    },
+    "src/capabilities/mbo/ui/MboAlignmentContextStrip.tsx": {
+      "rawButton": 1
+    },
+    "src/capabilities/mbo/ui/MboAlignmentSlotModal.tsx": {
+      "rawButton": 1
+    },
+    "src/capabilities/mbo/ui/MboCreateObjectiveSteps.tsx": {
+      "rawTextInput": 3
+    },
+    "src/capabilities/mbo/ui/MboCycleSettingsModal.tsx": {
+      "rawButton": 3
+    },
+    "src/capabilities/mbo/ui/MboFrappeGanttChart.tsx": {
+      "rawButton": 1
+    },
+    "src/capabilities/mbo/ui/MboPlanActualMatrixCell.tsx": {
+      "rawButton": 1,
+      "rawTextInput": 1,
+      "inlineHex": 1
+    },
+    "src/capabilities/mbo/ui/MboProjectsTable.tsx": {
+      "rawButton": 1
+    },
+    "src/capabilities/mbo/ui/MboReviseGoalModal.tsx": {
+      "rawTextInput": 1
+    },
+    "src/capabilities/mbo/ui/MboScheduleRangePicker.tsx": {
+      "rawButton": 2
+    },
+    "src/capabilities/mbo/ui/MboTeamMemberChips.tsx": {
+      "rawButton": 1
+    },
+    "src/capabilities/mbo/ui/MboUsageSteps.tsx": {
+      "rawButton": 1
+    },
+    "src/capabilities/mbo/ui/ProjectCategoryManager.tsx": {
+      "rawTextInput": 2,
+      "inlineHex": 2
+    },
+    "src/capabilities/meal_survey/ui/MealSurveyManagePage.tsx": {
+      "rawButton": 3
+    },
+    "src/capabilities/meal_survey/ui/MealSurveyMonthCalendar.tsx": {
+      "rawButton": 1
+    },
+    "src/capabilities/meal_survey/ui/MealSurveyMyView.tsx": {
+      "rawButton": 6
+    },
+    "src/capabilities/meal_survey/ui/MealSurveySettingsPage.tsx": {
+      "rawButton": 4
+    },
+    "src/capabilities/patent_ip_asset/ui/PatentAssetManagementView.tsx": {
+      "rawButton": 17,
+      "rawTextInput": 7,
+      "fixedInset": 3
+    },
+    "src/capabilities/recipe_bom/components/RecipeBomManagementView.tsx": {
+      "rawButton": 4,
+      "rawTextInput": 4
+    },
+    "src/capabilities/rental_equipment/ui/RentalEquipmentManagementView.tsx": {
+      "rawButton": 10,
+      "rawTextInput": 4,
+      "fixedInset": 2,
+      "nativeDialog": 1
+    },
+    "src/capabilities/research_project/ui/ResearchProjectDetailPanel.tsx": {
+      "rawButton": 4,
+      "rawTextInput": 3
+    },
+    "src/capabilities/research_project/ui/ResearchProjectManagementView.tsx": {
+      "rawButton": 2
+    },
+    "src/capabilities/research_project/ui/ResearchProjectRelatedLinksSection.tsx": {
+      "rawButton": 4,
+      "rawTextInput": 2,
+      "nativeDialog": 1
+    },
+    "src/capabilities/resources/ui/ResourceMasterSettingsModal.tsx": {
+      "rawButton": 1,
+      "rawTextInput": 11
+    },
+    "src/capabilities/resources/ui/SharedVehicleCatalogView.tsx": {
+      "rawButton": 3,
+      "rawTextInput": 2
+    },
+    "src/capabilities/resources/ui/UniversalResourceCalendarView.tsx": {
+      "rawButton": 12
+    },
+    "src/capabilities/safety_consent/ui/ConsentSignatureModal.tsx": {
+      "rawButton": 1,
+      "fixedInset": 1
+    },
+    "src/capabilities/safety_consent/ui/SafetyConsentManagementView.tsx": {
+      "rawButton": 8,
+      "rawTextInput": 3,
+      "fixedInset": 2,
+      "inlineHex": 1
+    },
+    "src/capabilities/scheduling/availability/AvailabilitySettingsView.tsx": {
+      "rawButton": 10
+    },
+    "src/capabilities/scheduling/components/classes/ClassManagementView.tsx": {
+      "rawButton": 10,
+      "rawTextInput": 4,
+      "fixedInset": 1,
+      "inlineHex": 4
+    },
+    "src/capabilities/scheduling/components/CourseOpenScheduleModal.tsx": {
+      "rawButton": 4,
+      "rawTextInput": 5,
+      "fixedInset": 1,
+      "nativeDialog": 2
+    },
+    "src/capabilities/scheduling/components/timetable/TimetableDayTimeline.tsx": {
+      "rawButton": 1,
+      "inlineHex": 1
+    },
+    "src/capabilities/scheduling/components/timetable/WeeklyTimetableView.tsx": {
+      "rawButton": 13,
+      "fixedInset": 1,
+      "inlineHex": 2
+    },
+    "src/capabilities/seat_room/ui/SeatRoomManagementView.tsx": {
+      "rawButton": 1,
+      "rawTextInput": 2
+    },
+    "src/capabilities/shuttle_dispatch/ui/ShuttleRosterPage.tsx": {
+      "rawButton": 2
+    },
+    "src/capabilities/shuttle_dispatch/ui/ShuttleRouteScheduleModal.tsx": {
+      "rawTextInput": 2
+    },
+    "src/capabilities/shuttle_dispatch/ui/ShuttleRoutesPage.tsx": {
+      "rawButton": 5
+    },
+    "src/capabilities/sop_risk_assessment/components/ApprovalActionModal.tsx": {
+      "inlineHex": 1
+    },
+    "src/capabilities/sop_risk_assessment/components/DesktopSopRiskMatrixView.tsx": {
+      "rawButton": 1,
+      "rawTextInput": 2,
+      "nativeDialog": 1
+    },
+    "src/capabilities/sop_risk_assessment/components/RevisionHistoryModal.tsx": {
+      "rawButton": 1
+    },
+    "src/capabilities/sop_risk_assessment/components/SopDocumentModals.tsx": {
+      "rawButton": 1
+    },
+    "src/capabilities/sop_risk_assessment/components/SopProhibitedList.tsx": {
+      "rawTextInput": 1
+    },
+    "src/capabilities/sop_risk_assessment/components/SopStepMatrixTable.tsx": {
+      "rawButton": 1,
+      "rawTextInput": 8
+    },
+    "src/capabilities/sop_risk_assessment/components/SopStepPpeField.tsx": {
+      "rawTextInput": 1
+    },
+    "src/capabilities/supply_restock/ui/ProcurementPipelineView.tsx": {
+      "rawButton": 2
+    },
+    "src/capabilities/supply_restock/ui/ProcurementVettingQueueView.tsx": {
+      "rawButton": 5
+    },
+    "src/capabilities/supply_restock/ui/PurchaseContractPackageModal.tsx": {
+      "rawButton": 3,
+      "rawTextInput": 4
+    },
+    "src/capabilities/supply_restock/ui/PurchaseRequisitionFormModal.tsx": {
+      "rawTextInput": 5
+    },
+    "src/capabilities/supply_restock/ui/SupplyRestockView.tsx": {
+      "rawButton": 7
+    },
+    "src/capabilities/task_pipeline/ui/TaskPipelineKanbanView.tsx": {
+      "rawButton": 13,
+      "rawTextInput": 3,
+      "fixedInset": 1
+    },
+    "src/capabilities/training_ack/ui/TrainingManagePage.tsx": {
+      "rawTextInput": 1
+    },
+    "src/capabilities/training_ack/ui/TrainingSessionFormModal.tsx": {
+      "rawButton": 1,
+      "rawTextInput": 3,
+      "nativeDialog": 1
+    },
+    "src/capabilities/training_ack/ui/TrainingSessionsPanel.tsx": {
+      "rawTextInput": 1,
+      "nativeDialog": 1
+    },
+    "src/capabilities/whistleblower_grievance/components/GrievanceListPage.tsx": {
+      "nativeDialog": 1
+    },
+    "src/components/auth/InPlaceReAuthModal.tsx": {
+      "rawButton": 2,
+      "rawTextInput": 1,
+      "fixedInset": 1
+    },
+    "src/components/auth/LoginForm.tsx": {
+      "rawButton": 4,
+      "rawTextInput": 2,
+      "inlineHex": 3
+    },
+    "src/components/common/ActionableEmptyState.tsx": {
+      "rawButton": 1
+    },
+    "src/components/common/AppDrawer.tsx": {
+      "rawButton": 2,
+      "fixedInset": 1
+    },
+    "src/components/common/GlobalCommandPalette.tsx": {
+      "rawButton": 1,
+      "rawTextInput": 1,
+      "fixedInset": 1
+    },
+    "src/components/common/TileMatrixGrid.tsx": {
+      "rawButton": 1
+    },
+    "src/components/common/WeekStripBar.tsx": {
+      "rawButton": 1
+    },
+    "src/components/counter/CounterSearchPanel.tsx": {
+      "rawButton": 2,
+      "rawTextInput": 1
+    },
+    "src/components/customers/BulkImportModal.tsx": {
+      "rawButton": 2,
+      "fixedInset": 1
+    },
+    "src/components/dashboard/OnboardingQuestCard.tsx": {
+      "rawButton": 2
+    },
+    "src/components/kiosk/KioskPinExitModal.tsx": {
+      "rawButton": 2,
+      "rawTextInput": 1,
+      "fixedInset": 1
+    },
+    "src/components/layout/Header.tsx": {
+      "rawButton": 2
+    },
+    "src/components/layout/ImpersonationFloatingBanner.tsx": {
+      "rawButton": 1
+    },
+    "src/components/security/ExportProtectionModal.tsx": {
+      "rawButton": 2,
+      "rawTextInput": 2,
+      "fixedInset": 1
+    },
+    "src/components/staff/StaffInviteQrModal.tsx": {
+      "rawButton": 4,
+      "fixedInset": 1
+    },
+    "src/components/ui/app-drawer.tsx": {
+      "rawButton": 1,
+      "fixedInset": 2
+    },
+    "src/components/ui/quick-number-input.tsx": {
+      "rawButton": 5,
+      "rawTextInput": 1
+    },
+    "src/core/account/AccountDeletionCard.tsx": {
+      "rawButton": 1
+    },
+    "src/core/account/PasswordChangeCard.tsx": {
+      "rawButton": 1,
+      "rawTextInput": 3
+    },
+    "src/core/activities/components/UniversalActivityTimelineView.tsx": {
+      "rawButton": 1,
+      "rawTextInput": 1
+    },
+    "src/core/address/components/AddressSearchModal.tsx": {
+      "rawButton": 5,
+      "rawTextInput": 1,
+      "inlineHex": 4
+    },
+    "src/core/address/components/OrganizationAddressFields.tsx": {
+      "rawButton": 1,
+      "rawTextInput": 2
+    },
+    "src/core/application/AppBootstrapGate.tsx": {
+      "rawButton": 1
+    },
+    "src/core/auth/components/AuthFormCard.tsx": {
+      "rawButton": 6,
+      "rawTextInput": 3
+    },
+    "src/core/auth/components/CounterClaimScanner.tsx": {
+      "rawButton": 1,
+      "rawTextInput": 1
+    },
+    "src/core/auth/components/CustomerQrDrawer.tsx": {
+      "rawButton": 8,
+      "rawTextInput": 6,
+      "fixedInset": 1
+    },
+    "src/core/auth/components/KakaoAuthButton.tsx": {
+      "rawButton": 1,
+      "inlineHex": 3
+    },
+    "src/core/auth/components/MustChangePasswordGate.tsx": {
+      "rawTextInput": 3
+    },
+    "src/core/auth/components/NaverAuthButton.tsx": {
+      "rawButton": 1,
+      "inlineHex": 3
+    },
+    "src/core/auth/components/StoreClaimModal.tsx": {
+      "rawButton": 3,
+      "fixedInset": 1
+    },
+    "src/core/dashboard/IndustryDashboardShell.tsx": {
+      "rawButton": 4
+    },
+    "src/core/industry/IndustryPicker.tsx": {
+      "rawButton": 3
+    },
+    "src/core/legal/LegalModal.tsx": {
+      "rawButton": 5,
+      "fixedInset": 1
+    },
+    "src/core/legal/LegalPageView.tsx": {
+      "rawButton": 1
+    },
+    "src/core/locations/components/BranchConsolidationHqView.tsx": {
+      "rawButton": 3,
+      "nativeDialog": 1,
+      "inlineHex": 91
+    },
+    "src/core/locations/HeaderLocationControl.tsx": {
+      "rawButton": 3,
+      "fixedInset": 1
+    },
+    "src/core/notices/components/NoticeFormModal.tsx": {
+      "rawButton": 4,
+      "rawTextInput": 1
+    },
+    "src/core/notices/components/NoticeList.tsx": {
+      "rawButton": 4
+    },
+    "src/core/notices/ParentNoticeView.tsx": {
+      "rawButton": 1
+    },
+    "src/core/notifications/components/AnnouncementBannerView.tsx": {
+      "rawButton": 3,
+      "fixedInset": 1
+    },
+    "src/core/notifications/components/NotificationDrawer.tsx": {
+      "rawButton": 1,
+      "fixedInset": 1
+    },
+    "src/core/organizations/components/JoinRequestsPanel.tsx": {
+      "rawButton": 2
+    },
+    "src/core/organizations/components/OrganizationSettingsCards.tsx": {
+      "rawButton": 5,
+      "rawTextInput": 5,
+      "fixedInset": 1
+    },
+    "src/core/organizations/components/SettingsHubView.tsx": {
+      "rawButton": 1
+    },
+    "src/core/organizations/components/TeacherJoinFlow.tsx": {
+      "rawButton": 4,
+      "rawTextInput": 1
+    },
+    "src/core/organizations/components/WorkplaceSettingsView.tsx": {
+      "rawButton": 6,
+      "rawTextInput": 3
+    },
+    "src/core/organizations/CreateOrganizationWizard.tsx": {
+      "rawButton": 4,
+      "rawTextInput": 1,
+      "fixedInset": 1
+    },
+    "src/core/organizations/OrganizationSelector.tsx": {
+      "rawButton": 11
+    },
+    "src/core/organizations/OwnerOperationStoppedView.tsx": {
+      "rawButton": 2
+    },
+    "src/core/organizations/RoleContextSwitcher.tsx": {
+      "rawButton": 6,
+      "fixedInset": 1
+    },
+    "src/core/platform/GlobalNetworkStatusBar.tsx": {
+      "rawButton": 1
+    },
+    "src/core/platform/KeyboardShortcutsModal.tsx": {
+      "rawButton": 1,
+      "fixedInset": 1
+    },
+    "src/core/public/ConsultationForm.tsx": {
+      "rawButton": 2,
+      "rawTextInput": 4,
+      "nativeDialog": 1
+    },
+    "src/core/public/PublicBookingSection.tsx": {
+      "rawButton": 3,
+      "nativeDialog": 1
+    },
+    "src/core/public/PublicOrgLanding.tsx": {
+      "rawButton": 7
+    },
+    "src/core/public/PublicRouteErrorBoundary.tsx": {
+      "rawButton": 1
+    },
+    "src/core/public/ReservationModal.tsx": {
+      "rawButton": 5,
+      "rawTextInput": 3,
+      "nativeDialog": 1
+    },
+    "src/core/schedules/components/ConsultationQrModal.tsx": {
+      "rawButton": 2
+    },
+    "src/core/schedules/components/CreateConsultationScheduleModal.tsx": {
+      "rawButton": 1,
+      "rawTextInput": 1
+    },
+    "src/core/schedules/components/ReservationInboxView.tsx": {
+      "rawButton": 10
+    },
+    "src/core/search/components/OmniSearchModal.tsx": {
+      "rawButton": 4,
+      "rawTextInput": 1,
+      "fixedInset": 1
+    },
+    "src/core/staff/components/StaffInviteAcceptModal.tsx": {
+      "rawButton": 3,
+      "rawTextInput": 1
+    },
+    "src/core/staff/components/StaffInviteResultModal.tsx": {
+      "rawButton": 3
+    },
+    "src/core/staff/components/TeacherManagementView.tsx": {
+      "rawButton": 10,
+      "rawTextInput": 4,
+      "fixedInset": 1,
+      "inlineHex": 10
+    },
+    "src/pages/admin/components/ManualPaymentModal.tsx": {
+      "rawButton": 4,
+      "rawTextInput": 3,
+      "fixedInset": 1
+    },
+    "src/pages/admin/components/TenantAddonManagerModal.tsx": {
+      "rawButton": 5,
+      "fixedInset": 1
+    },
+    "src/pages/admin/SuperAdminGuard.tsx": {
+      "rawButton": 1
+    },
+    "src/pages/admin/SuperAdminTenantsPage.tsx": {
+      "rawButton": 6,
+      "rawTextInput": 1,
+      "nativeDialog": 1
+    },
+    "src/pages/invite/AcceptStaffInvitePage.tsx": {
+      "rawButton": 3
+    },
+    "src/pages/members/memberFeaturePermissionShared.tsx": {
+      "rawButton": 1
+    },
+    "src/pages/members/MemberList.tsx": {
+      "rawButton": 1,
+      "nativeDialog": 1
+    },
+    "src/pages/members/MemberListRowActions.tsx": {
+      "rawButton": 5
+    },
+    "src/pages/members/MemberPasswordResetModal.tsx": {
+      "rawTextInput": 1
+    },
+    "src/pages/members/MemberProvisionModal.tsx": {
+      "rawTextInput": 3
+    },
+    "src/pages/members/MemberRoleAssignModal.tsx": {
+      "rawButton": 2
+    },
+    "src/pages/members/MemberRoleRevokeConfirmModal.tsx": {
+      "rawButton": 2
+    },
+    "src/pages/onboarding/EpZeroSetupWizard.tsx": {
+      "rawButton": 10,
+      "rawTextInput": 8
+    },
+    "src/pages/organization/DepartmentTreeView.tsx": {
+      "rawButton": 4,
+      "rawTextInput": 1
+    },
+    "src/pages/organization/OrganizationDiagramView.tsx": {
+      "rawButton": 2
+    },
+    "src/pages/organization/OrganizationTreePage.tsx": {
+      "rawButton": 1
+    },
+    "src/pages/organization/OrgDepartmentBoard.tsx": {
+      "rawButton": 1
+    },
+    "src/pages/settings/CapabilitySwitchboardPage.tsx": {
+      "rawButton": 1
+    },
+    "src/pages/settings/CustomTermsSettingCard.tsx": {
+      "rawButton": 2,
+      "rawTextInput": 1
+    },
+    "src/pages/settings/DynamicRoleSettingsPage.tsx": {
+      "nativeDialog": 2
+    },
+    "src/pages/settings/MenuVisibilitySettingsView.tsx": {
+      "rawButton": 1
+    },
+    "src/pages/settings/OrganizationPositionTitlesPanel.tsx": {
+      "nativeDialog": 1
+    },
+    "src/pages/settings/RolesPage.tsx": {
+      "rawButton": 14,
+      "rawTextInput": 2,
+      "fixedInset": 1,
+      "nativeDialog": 6
+    },
+    "src/pages/workspace/CompanyAppLauncherDashboard.tsx": {
+      "rawButton": 1
+    },
+    "src/pages/workspace/RndEquipmentPortalSection.tsx": {
+      "rawButton": 1
+    },
+    "src/pages/workspace/staffAccess/StaffAccessMemberSheet.tsx": {
+      "nativeDialog": 1
+    },
+    "src/pages/workspace/WorkspaceResourcesPage.tsx": {
+      "rawButton": 1
+    },
+    "src/shared/components/AppErrorBoundary.tsx": {
+      "rawButton": 2
+    },
+    "src/shared/components/calendar/components/CalendarHeader.tsx": {
+      "rawButton": 4
+    },
+    "src/shared/components/calendar/components/CalendarWeekStrip.tsx": {
+      "rawButton": 4
+    },
+    "src/shared/components/ConfirmDialog.tsx": {
+      "rawButton": 3
+    },
+    "src/shared/components/CurrencyInput.tsx": {
+      "rawButton": 4,
+      "rawTextInput": 1
+    },
+    "src/shared/components/diagnostics/BusinessHealthWidget.tsx": {
+      "rawButton": 1
+    },
+    "src/shared/components/layout/Header.tsx": {
+      "rawButton": 2
+    },
+    "src/shared/components/layout/ModuleAppShell.tsx": {
+      "inlineHex": 1
+    },
+    "src/shared/components/layout/ModuleSidebar.tsx": {
+      "rawButton": 1
+    },
+    "src/shared/components/onboarding/OnboardingResumeCard.tsx": {
+      "rawButton": 2
+    },
+    "src/shared/components/org/OrgTreeMemberPickerModal.tsx": {
+      "rawButton": 2
+    },
+    "src/shared/components/PluginErrorBoundary.tsx": {
+      "rawButton": 1
+    },
+    "src/shared/components/PwaInstallPrompt.tsx": {
+      "rawButton": 4
+    },
+    "src/shared/components/receipt/PrintReceipt.tsx": {
+      "rawButton": 2
+    },
+    "src/shared/components/schema-form/AutoSchemaForm.tsx": {
+      "rawButton": 4,
+      "rawTextInput": 3
+    },
+    "src/shared/components/ToastContainer.tsx": {
+      "rawButton": 1
+    },
+    "src/shared/components/WorkStatusBanner.tsx": {
+      "rawButton": 1
+    },
+    "src/StorageHydrator.tsx": {
+      "rawButton": 2
+    },
+    "src/SupabaseAppGate.tsx": {
+      "rawButton": 2
+    }
+  }
+}

@@ -112,3 +112,4 @@ import {
 1. 신규 TSX: raw `<button>` / 스타일드 `<input>` 추가 금지.
 2. 기존 파일 수정 시: 닿는 컨트롤부터 프리미티브로 교체.
 3. Select 라이브러리 신규 도입 없음 — native + `FORM_CONTROL_CLASS`.
+4. **CI 가드**: `npm run check:ui-consistency`(CI quality 잡 / `check:all`)가 `src/shared/components/ui` 밖에서 raw `<button>`, 텍스트형 `<input>`, `fixed inset-0`, `alert`/`confirm`/`prompt`, `.tsx` 인라인 hex가 **파일별 기준치**(`scripts/ui-consistency-baseline.json`)보다 늘어나면 실패한다. 줄였다면 `npm run check:ui-consistency -- --update`로 기준치를 낮춘다.
