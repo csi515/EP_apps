@@ -77,5 +77,4 @@ export {
   type MemberPassScope,
   type CrossBranchCheckInResult,
 } from './domain/branchConsolidationEngine';
-export { BranchConsolidationHqView } from './components/BranchConsolidationHqView';
 

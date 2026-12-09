@@ -1,7 +1,7 @@
 import React from "react";
 import { ArrowUpDown, ChevronUp, ChevronDown } from "lucide-react";
-import { ListLoadingSkeleton } from "@/components/common/LoadingSkeleton";
-import { ActionableEmptyState } from "@/components/common/ActionableEmptyState";
+import { ListLoadingSkeleton } from "./ListLoadingSkeleton";
+import { ActionableEmptyState } from "./ActionableEmptyState";
 
 export interface ResponsiveColumn<T> {
   key: string;

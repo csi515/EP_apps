@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { formatSlotBadge, weekDates } from '../domain/weekStrip';
 import { ResponsiveTable } from '@/shared/components/ui';
-import { ActionableEmptyState } from '@/components/common/ActionableEmptyState';
+import { ActionableEmptyState } from '@/shared/components/ui';
 import {
   getBusinessStartOfDay,
   getBusinessEndOfDay,
