@@ -1,6 +1,7 @@
 import type { FC, ReactNode } from 'react';
 import { ChevronRight, Clock, Users } from 'lucide-react';
 import { EmptyState } from '@/shared/components';
+import { SelectableCard } from '@/shared/components/ui/SelectableCard';
 import type { ClassItem } from '@/types';
 
 export interface TimetableDayClassRow {
@@ -43,12 +44,6 @@ export const TimetableDayTimeline: FC<TimetableDayTimelineProps> = ({
     <ol className="relative space-y-0 border-l-2 border-indigo-100 ml-3 pl-0" aria-label={`${dayLabel} 수업 일정`}>
       {rows.map(({ classItem: cls, enrolledCount, highlight }) => {
         const isFull = enrolledCount >= cls.capacity;
-        const highlightClass =
-          highlight === 'now'
-            ? 'border-indigo-400 bg-indigo-50/80 ring-1 ring-indigo-200'
-            : highlight === 'next'
-              ? 'border-emerald-300 bg-emerald-50/50'
-              : 'border-slate-200/90 bg-white hover:border-indigo-300';
 
         return (
           <li key={cls.id} className="relative pl-5 pb-3 last:pb-0">
@@ -62,11 +57,11 @@ export const TimetableDayTimeline: FC<TimetableDayTimelineProps> = ({
               }`}
               aria-hidden
             />
-            <button
+            <SelectableCard
               type="button"
               data-testid="today-schedule-item"
               onClick={() => onSelect(cls)}
-              className={`w-full text-left rounded-2xl p-3.5 border shadow-2xs transition-all min-h-[72px] cursor-pointer ${highlightClass}`}
+              selectionMode="none" selected={Boolean(highlight)} tone={highlight === 'next' ? 'success' : 'brand'} padding="lg" className="min-h-[72px] shadow-2xs"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0 flex-1">
@@ -105,7 +100,7 @@ export const TimetableDayTimeline: FC<TimetableDayTimelineProps> = ({
                 />
                 <ChevronRight className="w-4 h-4 text-slate-300 shrink-0 mt-1" />
               </div>
-            </button>
+            </SelectableCard>
           </li>
         );
       })}

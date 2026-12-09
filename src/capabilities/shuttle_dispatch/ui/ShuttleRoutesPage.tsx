@@ -12,6 +12,7 @@ import {
 } from '../domain/shuttleRosterEngine';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 import { Modal } from '@/shared/components/ui/Modal';
+import { SelectableCard } from '@/shared/components/ui/SelectableCard';
 import { Button } from '@/shared/components/ui/Button';
 import {
   ShuttleRouteScheduleModal,
@@ -379,11 +380,9 @@ export const ShuttleRoutesPage: React.FC = () => {
             <ul className="space-y-1">
               {routes.map((route) => (
                 <li key={route.id}>
-                  <button
+                  <SelectableCard
                     type="button"
-                    className={`min-h-11 w-full rounded-lg px-3 text-left text-sm ${
-                      selectedRouteId === route.id ? 'bg-slate-900 text-white' : 'hover:bg-slate-50'
-                    }`}
+                    appearance="row" selected={selectedRouteId === route.id} selectedStyle="solid" tone="neutral" padding="none" className="px-3 text-sm"
                     onClick={() => setSelectedRouteId(route.id)}
                   >
                     {route.name}
@@ -397,7 +396,7 @@ export const ShuttleRoutesPage: React.FC = () => {
                         {route.driver_phone ? ` · ${route.driver_phone}` : ''}
                       </span>
                     ) : null}
-                  </button>
+                  </SelectableCard>
                 </li>
               ))}
               {routes.length === 0 ? (

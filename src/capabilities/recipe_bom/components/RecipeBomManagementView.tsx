@@ -34,6 +34,7 @@ import {
 } from '../domain/recipeBomEngine';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 import { Button } from '@/shared/components/ui/Button';
+import { SelectableCard } from '@/shared/components/ui/SelectableCard';
 import { Input } from '@/shared/components/ui/Input';
 import { PageHeader } from '@/shared/components/ui/PageHeader';
 
@@ -338,14 +339,10 @@ export const RecipeBomManagementView: React.FC = () => {
               const cost = calculateMenuCost(r);
               const isSelected = r.id === selectedRecipe.id;
               return (
-                <button
+                <SelectableCard
                   key={r.id}
                   onClick={() => setSelectedRecipeId(r.id)}
-                  className={`w-full text-left p-3 rounded-lg border transition ${
-                    isSelected
-                      ? 'border-emerald-500 bg-emerald-50/60 shadow-xs'
-                      : 'border-slate-100 hover:bg-slate-50'
-                  }`}
+                  selected={isSelected} tone="success"
                 >
                   <div className="flex items-center justify-between">
                     <span className="font-semibold text-sm text-slate-900">{r.menuName}</span>
@@ -357,7 +354,7 @@ export const RecipeBomManagementView: React.FC = () => {
                       마진 {cost.marginRatioPercent}%
                     </span>
                   </div>
-                </button>
+                </SelectableCard>
               );
             })}
           </div>
@@ -424,18 +421,19 @@ export const RecipeBomManagementView: React.FC = () => {
                           </td>
                           <td className="py-2.5 px-3 text-right text-slate-500">
                             <div className="inline-flex items-center gap-1">
-                              <input
+                              <Input
                                 type="number"
                                 step="0.1"
                                 value={currentUnitPrice}
                                 onChange={(e) =>
                                   handlePriceChange(ing.inventoryItemId, Number(e.target.value) || 0)
                                 }
-                                className={`w-18 px-1.5 py-0.5 text-right font-mono text-xs border rounded ${
-                                  isPriceChanged
-                                    ? 'border-amber-400 bg-amber-50 text-amber-900 font-bold'
-                                    : 'border-slate-200'
-                                }`}
+                                aria-label={`${ing.ingredientName} 단가`}
+                                inputSize="xs"
+                                highlight={isPriceChanged}
+                                fullWidth={false}
+                                wrapperClassName="w-18"
+                                className="text-right font-mono"
                               />
                               <span>원/{ing.unit}</span>
                             </div>
@@ -460,13 +458,17 @@ export const RecipeBomManagementView: React.FC = () => {
                 </span>
                 <div className="flex items-center gap-2">
                   <span className="text-[11px] text-amber-700">목표 마진율:</span>
-                  <input
+                  <Input
                     type="number"
                     min="30"
                     max="95"
                     value={targetMarginRatio}
                     onChange={(e) => setTargetMarginRatio(Number(e.target.value) || 75)}
-                    className="w-12 px-1 py-0.5 text-xs text-center border border-amber-300 rounded bg-white font-bold"
+                    aria-label="목표 마진율"
+                    inputSize="xs"
+                    fullWidth={false}
+                    wrapperClassName="w-14"
+                    className="text-center font-bold"
                   />
                   <span className="text-[11px] text-amber-700">%</span>
                   {Object.keys(updatedPrices).length > 0 && (

@@ -21,6 +21,8 @@ import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 import { MealSurveyMonthCalendar } from './MealSurveyMonthCalendar';
 import { InlineBusy } from '@/shared/components/ui/Skeleton';
 import { IconButton } from '@/shared/components/ui/IconButton';
+import { Button } from '@/shared/components/ui/Button';
+import { ToggleButton } from '@/shared/components/ui/ToggleButton';
 import { Checkbox } from '@/shared/components/ui/Checkbox';
 import { PageHeader } from '@/shared/components/ui/PageHeader';
 
@@ -88,19 +90,14 @@ const MealSurveySettingsInner: React.FC = () => {
               {WEEKDAY_ORDER.map((wd) => {
                 const active = draft.closedWeekdays.includes(wd);
                 return (
-                  <button
+                  <ToggleButton
                     key={wd}
                     type="button"
                     onClick={() => setDraft((prev) => toggleClosedWeekday(prev, wd))}
-                    className={`min-h-11 min-w-11 rounded-full border text-sm font-semibold ${
-                      active
-                        ? 'border-slate-800 bg-slate-800 text-white'
-                        : 'border-slate-200 bg-white text-slate-700'
-                    }`}
-                    aria-pressed={active}
+                    appearance="circle" tone="neutral" selected={active}
                   >
                     {WEEKDAY_LABELS[wd]}
-                  </button>
+                  </ToggleButton>
                 );
               })}
             </div>
@@ -217,14 +214,14 @@ const MealSurveySettingsInner: React.FC = () => {
         </>
       )}
 
-      <button
+      <Button
         type="button"
         disabled={saving || loading}
         onClick={() => void handleSave()}
-        className="min-h-12 w-full rounded-xl bg-teal-700 px-4 text-sm font-semibold text-white hover:bg-teal-800 disabled:opacity-50"
+        variant="solid" accent="teal" size="lg" className="w-full"
       >
         {saving ? '저장 중…' : '설정 저장'}
-      </button>
+      </Button>
     </WorkPageFrame>
   );
 };

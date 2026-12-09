@@ -24,6 +24,7 @@ import { Modal } from '@/shared/components/ui/Modal';
 import { SegmentedControl } from '@/shared/components/ui/SegmentedControl';
 import { ContentFadeIn } from '@/shared/components/ui/ContentFadeIn';
 import { uiMotion } from '@/shared/components/ui/uiMotion';
+import { SelectableCard } from '@/shared/components/ui/SelectableCard';
 import { FilterTabs } from '@/shared/components/ui/FilterTabs';
 import { EmptyState } from '@/shared/components/ui/EmptyState';
 import { Pagination } from '@/shared/components/ui/Pagination';
@@ -82,21 +83,17 @@ const ResearchKanbanColumn: React.FC<ResearchKanbanColumnProps> = ({
       </p>
       <div className="space-y-2">
         {pagedItems.map((p) => (
-          <button
+          <SelectableCard
             key={p.id}
             type="button"
             onClick={() => onSelect(p.id)}
-            className={`w-full rounded-lg border p-3 text-left text-sm ${
-              selectedId === p.id
-                ? 'border-indigo-500 bg-indigo-50'
-                : 'border-slate-200 bg-white'
-            }`}
+            selected={selectedId === p.id} className="text-sm"
           >
             <p className="font-medium text-slate-900">{p.title}</p>
             <p className="mt-1 text-xs text-slate-500">
               {getLeadName(p)} · {p.progressRate}%
             </p>
-          </button>
+          </SelectableCard>
         ))}
         {cards.length === 0 ? <p className="text-xs text-slate-400">없음</p> : null}
       </div>
@@ -312,15 +309,11 @@ export const ResearchProjectManagementView: React.FC = () => {
             {listPager.pagedItems.map((p) => {
               const gate = getCurrentGate(p.gates);
               return (
-                <button
+                <SelectableCard
                   key={p.id}
                   type="button"
                   onClick={() => selectProject(p.id)}
-                  className={`w-full rounded-xl border p-4 text-left transition ${
-                    ws.selectedId === p.id
-                      ? 'border-indigo-500 bg-indigo-50/60'
-                      : 'border-slate-200 bg-white hover:border-slate-300'
-                  }`}
+                  selected={ws.selectedId === p.id} padding="lg"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div>
@@ -348,7 +341,7 @@ export const ResearchProjectManagementView: React.FC = () => {
                       · {p.progressRate}%
                     </span>
                   </div>
-                </button>
+                </SelectableCard>
               );
             })}
             {ws.filteredProjects.length > 0 ? (

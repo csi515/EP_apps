@@ -40,6 +40,11 @@
         "dataColor": 2
       }
     },
+    "src/capabilities/meal_survey/ui/MealSurveyMonthCalendar.tsx": {
+      "rawButton": {
+        "domain": 1
+      }
+    },
     "src/capabilities/resources/ui/UniversalResourceCalendarView.tsx": {
       "rawButton": {
         "domain": 2

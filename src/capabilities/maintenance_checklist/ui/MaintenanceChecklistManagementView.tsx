@@ -261,14 +261,14 @@ export const MaintenanceChecklistManagementView: React.FC = () => {
               <span>HACCP/소방 법정 서식 인쇄</span>
             </Button>
 
-            <button
+            <Button
               type="button"
               onClick={() => setIsNewModalOpen(true)}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-xs font-bold transition-colors shadow-xs"
+              variant="solid" accent="teal" size="sm"
             >
               <Plus className="w-4 h-4" />
               <span>점검 항목 추가</span>
-            </button>
+            </Button>
           </div>
         }
       />
@@ -368,17 +368,13 @@ export const MaintenanceChecklistManagementView: React.FC = () => {
               }`}
             >
               <div className="flex items-start gap-3">
-                <button
-                  type="button"
-                  onClick={() => toggleComplete(item)}
-                  className={`mt-0.5 w-5 h-5 rounded-lg border flex items-center justify-center transition-colors ${
-                    item.isCompleted
-                      ? 'bg-teal-600 border-teal-600 text-white'
-                      : 'border-slate-300 hover:border-teal-500 bg-white'
-                  }`}
-                >
-                  {item.isCompleted && <CheckCircle2 className="w-4 h-4" />}
-                </button>
+                <Checkbox
+                  checked={item.isCompleted}
+                  onChange={() => toggleComplete(item)}
+                  accent="teal"
+                  className="mt-0.5 h-5 w-5"
+                  aria-label={item.isCompleted ? '완료 취소' : '완료로 표시'}
+                />
 
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
@@ -622,9 +618,9 @@ const NewChecklistItemModal: React.FC<{
             <Button type="button" onClick={onClose} variant="ghost" size="sm">
               취소
             </Button>
-            <button type="submit" className="px-4 py-2 bg-teal-600 text-white font-bold rounded-xl text-xs hover:bg-teal-700">
+            <Button type="submit" variant="solid" accent="teal" size="sm">
               항목 추가
-            </button>
+            </Button>
           </div>
         </form>
       </div></Modal>

@@ -30,6 +30,7 @@ import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 import { MealSurveyMonthCalendar } from './MealSurveyMonthCalendar';
 import { Badge } from '@/shared/components/ui/Badge';
 import { IconButton } from '@/shared/components/ui/IconButton';
+import { Button } from '@/shared/components/ui/Button';
 import { InlineBusy } from '@/shared/components/ui/Skeleton';
 import { PageHeader } from '@/shared/components/ui/PageHeader';
 
@@ -136,9 +137,9 @@ const MealSurveyManageInner: React.FC = () => {
           <p className="text-base font-semibold text-slate-900">
             {anchor.getFullYear()}년 {anchor.getMonth() + 1}월
           </p>
-          <button
+          <Button
             type="button"
-            className="text-xs font-medium text-teal-700"
+            variant="link" accent="teal" size="inline" className="text-xs font-medium"
             onClick={() => {
               const today = new Date();
               setAnchor(today);
@@ -146,7 +147,7 @@ const MealSurveyManageInner: React.FC = () => {
             }}
           >
             오늘
-          </button>
+          </Button>
         </div>
         <IconButton
           type="button"

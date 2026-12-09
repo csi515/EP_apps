@@ -1,3 +1,4 @@
+import type { ModuleAccent } from '@/shared/components/ui/uiTone';
 import type { BookingStatus, ServiceOffering } from '@/core/types/schedule';
 
 export type BookingUiFlow = 'classSlots' | 'appointmentCards';
@@ -21,6 +22,9 @@ export interface BookingIndustryAdapter {
   sessionNoun: string;
   /** 결석 처리 시 이용권 차감 */
   consumePassOnNoShow: boolean;
+  /** 예약 화면 버튼 모듈 액센트 (Button accent). 없으면 slate */
+  accent?: ModuleAccent;
+  /** @deprecated 버튼은 accent 를 쓴다 */
   calendarAccentBtn: string;
   calendarAccentTab: string;
   calendarAccentText: string;

@@ -8,6 +8,7 @@ import {
 } from '../domain/sopStepDocument';
 import { Button } from '@/shared/components/ui';
 import { Modal } from '@/shared/components/ui/Modal';
+import { SelectableCard } from '@/shared/components/ui/SelectableCard';
 import { formatRevisionNo } from '../domain/sopNumberingAndAuditEngine';
 
 type Props = {
@@ -161,9 +162,9 @@ export const RevisionHistoryModal: React.FC<Props> = ({
                 memberNameById[rev.approved_by] || rev.approved_by.slice(0, 8);
               return (
                 <li key={rev.id}>
-                  <button
+                  <SelectableCard
                     type="button"
-                    className="w-full rounded-xl border border-slate-200 p-4 text-left hover:bg-slate-50"
+                    padding="lg"
                     onClick={() => {
                       onOpenVersion?.(rev.version);
                       onClose();
@@ -216,7 +217,7 @@ export const RevisionHistoryModal: React.FC<Props> = ({
                         ))}
                       </ul>
                     ) : null}
-                  </button>
+                  </SelectableCard>
                 </li>
               );
             })}

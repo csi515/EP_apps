@@ -8,6 +8,7 @@ import type { ServiceOffering } from '@/core/types/schedule';
 import { EmptyState, Modal, PageHeader } from '@/shared/components';
 import { Input } from '@/shared/components/ui/Input';
 import { IconButton } from '@/shared/components/ui/IconButton';
+import { Button } from '@/shared/components/ui/Button';
 import { Select } from '@/shared/components/ui/Select';
 import { formatCurrency } from '@/utils/formatters';
 import { Calendar, Dumbbell, Sparkles, Trash2 } from 'lucide-react';
@@ -98,12 +99,12 @@ export const ServiceManagementView: React.FC = () => {
         title={`${serviceName} 관리`}
         description={bookingUi.serviceDescription}
         actions={
-          <button
+          <Button
             onClick={openCreate}
-            className={`px-4 py-2.5 text-white text-sm font-bold rounded-xl ${bookingUi.serviceHeaderBtn}`}
+            variant="solid" accent={bookingUi.accent}
           >
             + {labels.service.singular} 추가
-          </button>
+          </Button>
         }
       />
 
@@ -128,7 +129,7 @@ export const ServiceManagementView: React.FC = () => {
                   </p>
                 </div>
                 <div className="flex gap-1">
-                  <button onClick={() => openEdit(o)} className="text-xs font-bold text-teal-600 px-2 py-1">수정</button>
+                  <Button onClick={() => openEdit(o)} variant="link" accent={bookingUi.accent} size="sm">수정</Button>
                   <IconButton aria-label="삭제" onClick={() => handleDelete(o)} variant="ghost" tone="danger" size="xs" icon={<Trash2 className="w-4 h-4" />} />
                 </div>
               </div>
@@ -181,7 +182,7 @@ export const ServiceManagementView: React.FC = () => {
               </Select>
             </div>
           </div>
-          <button type="submit" className={`w-full py-2.5 text-white font-bold rounded-xl text-sm ${bookingUi.serviceSubmitBtn}`}>저장</button>
+          <Button type="submit" variant="solid" accent={bookingUi.accent} className="w-full">저장</Button>
         </form>
       </Modal>
     </div>
