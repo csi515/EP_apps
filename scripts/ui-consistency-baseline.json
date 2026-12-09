@@ -376,6 +376,7 @@
     },
     "src/core/organizations/CreateOrganizationWizard.tsx": {
       "rawButton": 4,
+      "rawTextInput": 1,
       "fixedInset": 1
     },
     "src/core/organizations/OrganizationSelector.tsx": {
