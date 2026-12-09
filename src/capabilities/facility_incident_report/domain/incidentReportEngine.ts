@@ -198,7 +198,7 @@ export function renderIncidentReportSvg(report: IncidentReportItem): string {
   <rect width="500" height="280" rx="16" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
   <rect x="0" y="0" width="500" height="50" rx="16" fill="#1e293b"/>
   <rect x="0" y="30" width="500" height="20" fill="#1e293b"/>
-  <text x="24" y="32" fill="#ffffff" font-size="16" font-weight="bold" font-family="sans-serif">🚨 시설 안전사고 및 파손 경위서</text>
+  <text x="24" y="32" fill="#ffffff" font-size="16" font-weight="bold" font-family="sans-serif">시설 안전사고 및 파손 경위서</text>
   <rect x="400" y="14" width="76" height="24" rx="12" fill="${severityColor}"/>
   <text x="438" y="30" fill="#ffffff" font-size="11" font-weight="bold" text-anchor="middle" font-family="sans-serif">${report.severity.toUpperCase()}</text>
   

@@ -10,6 +10,44 @@ import {
   type IncidentStatus,
 } from '../domain/incidentReportEngine';
 import { showToast } from '@/shared/feedback/uiFeedback';
+import { useConfirmDialog } from '@/shared/feedback/useConfirmDialog';
+import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
+import { PageHeader } from '@/shared/components/ui/PageHeader';
+import { Card } from '@/shared/components/ui/Card';
+import { Badge, type BadgeVariant } from '@/shared/components/ui/Badge';
+import { Button } from '@/shared/components/ui/Button';
+import { Modal } from '@/shared/components/ui/Modal';
+import { FormField, FORM_CONTROL_CLASS } from '@/shared/components/ui/FormField';
+
+type PendingTransition = {
+  report: IncidentReportItem;
+  nextStatus: IncidentStatus;
+  field: 'insuranceClaimNumber' | 'preventativeAction';
+};
+
+const TRANSITION_INPUT_COPY: Record<PendingTransition['field'], { title: string; label: string; required: string }> = {
+  insuranceClaimNumber: {
+    title: '보험 접수 번호 입력',
+    label: '보험 처리로 변경하려면 보험 접수 번호를 입력하세요.',
+    required: '보험 접수 번호가 필요합니다.',
+  },
+  preventativeAction: {
+    title: '재발 방지 대책 입력',
+    label: '종결 처리 시 재발 방지 대책을 입력하세요.',
+    required: '재발 방지 대책이 필요합니다.',
+  },
+};
+
+function severityBadgeVariant(severity: IncidentSeverity): BadgeVariant {
+  if (severity === 'critical' || severity === 'severe') return 'danger';
+  if (severity === 'moderate') return 'warning';
+  return 'brand';
+}
+
+const TH_CLASS = 'px-4 py-3 text-xs font-semibold text-slate-600';
+const LINK_BUTTON_CLASS =
+  'flex-1 min-w-[120px] rounded-xl border px-3 py-2 text-center text-xs font-semibold transition-colors';
+
 
 export const FacilityIncidentReportView: React.FC = () => {
   const [selectedIncident, setSelectedIncident] = useState<IncidentReportItem | null>(null);
@@ -27,6 +65,12 @@ export const FacilityIncidentReportView: React.FC = () => {
   const [emergencyAction, setEmergencyAction] = useState('');
   const [hospitalTransported, setHospitalTransported] = useState(false);
   const [severity, setSeverity] = useState<IncidentSeverity>('minor');
+  const [pendingTransition, setPendingTransition] = useState<PendingTransition | null>(null);
+  const [pendingInput, setPendingInput] = useState('');
+  const confirm = useConfirmDialog();
+  const createDirty = Boolean(
+    title.trim() || location.trim() || personName.trim() || description.trim() || emergencyAction.trim()
+  );
 
   const { query } = useList<IncidentReportItem>({
     resource: 'facility_incident_reports',
@@ -88,26 +132,26 @@ export const FacilityIncidentReportView: React.FC = () => {
     );
   };
 
-  const handleStatusChange = (report: IncidentReportItem, nextStatus: IncidentStatus) => {
-    let insuranceClaimNumber = report.insuranceClaimNumber?.trim() || undefined;
-    let preventativeAction = report.preventativeAction?.trim() || undefined;
+  const handleStatusChange = (
+    report: IncidentReportItem,
+    nextStatus: IncidentStatus,
+    provided?: Partial<Record<PendingTransition['field'], string>>
+  ) => {
+    const insuranceClaimNumber =
+      provided?.insuranceClaimNumber?.trim() || report.insuranceClaimNumber?.trim() || undefined;
+    const preventativeAction =
+      provided?.preventativeAction?.trim() || report.preventativeAction?.trim() || undefined;
 
     if (nextStatus === 'insurance_processing' && !insuranceClaimNumber) {
-      const input = window.prompt('보험 처리로 변경하려면 보험 접수 번호를 입력하세요.');
-      if (!input?.trim()) {
-        showToast('보험 접수 번호가 필요합니다.', 'warning');
-        return;
-      }
-      insuranceClaimNumber = input.trim();
+      setPendingInput('');
+      setPendingTransition({ report, nextStatus, field: 'insuranceClaimNumber' });
+      return;
     }
 
     if (nextStatus === 'resolved' && !preventativeAction) {
-      const input = window.prompt('종결 처리 시 재발 방지 대책을 입력하세요.');
-      if (!input?.trim()) {
-        showToast('재발 방지 대책이 필요합니다.', 'warning');
-        return;
-      }
-      preventativeAction = input.trim();
+      setPendingInput('');
+      setPendingTransition({ report, nextStatus, field: 'preventativeAction' });
+      return;
     }
 
     const check = transitionIncidentStatus(report.status, nextStatus, {
@@ -155,6 +199,20 @@ export const FacilityIncidentReportView: React.FC = () => {
     );
   };
 
+  const handlePendingSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!pendingTransition) return;
+    const value = pendingInput.trim();
+    if (!value) {
+      showToast(TRANSITION_INPUT_COPY[pendingTransition.field].required, 'warning');
+      return;
+    }
+    const { report, nextStatus, field } = pendingTransition;
+    setPendingTransition(null);
+    setPendingInput('');
+    handleStatusChange(report, nextStatus, { [field]: value });
+  };
+
   const handleCopyNotice = (report: IncidentReportItem) => {
     const text = formatIncidentNotificationText(report);
     navigator.clipboard.writeText(text).then(() => {
@@ -164,333 +222,301 @@ export const FacilityIncidentReportView: React.FC = () => {
   };
 
   return (
-    <div style={{ padding: '24px', maxWidth: '1200px', margin: '0 auto' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
-        <div>
-          <h1 style={{ fontSize: '24px', fontWeight: 'bold', margin: '0 0 8px 0' }}>🚨 시설 안전사고 및 파손 경위 대장</h1>
-          <p style={{ color: '#64748b', margin: 0 }}>
-            원내 사고 발생 시 육하원칙 기록, 보호자 신속 안내 및 0원 W3C SVG 배상책임 경위서를 관리합니다.
-          </p>
-        </div>
-        <button
-          onClick={() => setShowCreateModal(true)}
-          style={{
-            backgroundColor: '#dc2626',
-            color: '#fff',
-            padding: '10px 18px',
-            borderRadius: '8px',
-            border: 'none',
-            fontWeight: 'bold',
-            cursor: 'pointer',
-          }}
-        >
-          + 신규 사고 경위서 작성
-        </button>
-      </div>
+    <WorkPageFrame width="hub">
+      <PageHeader
+        title="시설 안전사고 및 파손 경위 대장"
+        description="원내 사고 발생 시 육하원칙 기록, 보호자 신속 안내 및 0원 W3C SVG 배상책임 경위서를 관리합니다."
+        actions={
+          <Button variant="destructive" onClick={() => setShowCreateModal(true)}>
+            + 신규 사고 경위서 작성
+          </Button>
+        }
+      />
 
-      <div style={{ display: 'grid', gridTemplateColumns: selectedIncident ? '1fr 400px' : '1fr', gap: '24px' }}>
-        <div style={{ background: '#fff', borderRadius: '12px', border: '1px solid #e2e8f0', overflow: 'hidden' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
-            <thead style={{ background: '#f8fafc', borderBottom: '1px solid #e2e8f0' }}>
-              <tr>
-                <th style={{ padding: '12px 16px', fontSize: '13px', color: '#475569' }}>일시 / 장소</th>
-                <th style={{ padding: '12px 16px', fontSize: '13px', color: '#475569' }}>사고 내용</th>
-                <th style={{ padding: '12px 16px', fontSize: '13px', color: '#475569' }}>당사자</th>
-                <th style={{ padding: '12px 16px', fontSize: '13px', color: '#475569' }}>심각도</th>
-                <th style={{ padding: '12px 16px', fontSize: '13px', color: '#475569' }}>상태</th>
-                <th style={{ padding: '12px 16px', fontSize: '13px', color: '#475569' }}>관리</th>
-              </tr>
-            </thead>
-            <tbody>
-              {reports.length === 0 ? (
+      <div className={`grid gap-6 ${selectedIncident ? 'lg:grid-cols-[1fr_400px]' : 'grid-cols-1'}`}>
+        <Card>
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse text-left">
+              <thead className="border-b border-slate-200 bg-slate-50">
                 <tr>
-                  <td colSpan={6} style={{ padding: '32px', textAlign: 'center', color: '#94a3b8' }}>
-                    등록된 사고 및 파손 경위서가 없습니다.
-                  </td>
+                  <th className={TH_CLASS}>일시 / 장소</th>
+                  <th className={TH_CLASS}>사고 내용</th>
+                  <th className={TH_CLASS}>당사자</th>
+                  <th className={TH_CLASS}>심각도</th>
+                  <th className={TH_CLASS}>상태</th>
+                  <th className={TH_CLASS}>관리</th>
                 </tr>
-              ) : (
-                reports.map((rep) => (
-                  <tr
-                    key={rep.id}
-                    onClick={() => setSelectedIncident(rep)}
-                    style={{
-                      borderBottom: '1px solid #f1f5f9',
-                      cursor: 'pointer',
-                      background: selectedIncident?.id === rep.id ? '#f0fdf4' : 'transparent',
-                    }}
-                  >
-                    <td style={{ padding: '12px 16px', fontSize: '13px' }}>
-                      <div style={{ fontWeight: 600 }}>{rep.incidentDate?.slice(0, 10)}</div>
-                      <div style={{ color: '#64748b', fontSize: '12px' }}>{rep.locationInFacility}</div>
-                    </td>
-                    <td style={{ padding: '12px 16px', fontSize: '14px', fontWeight: 'bold' }}>
-                      {rep.incidentTitle}
-                    </td>
-                    <td style={{ padding: '12px 16px', fontSize: '13px' }}>
-                      {rep.involvedPersonName} ({rep.involvedPersonRole})
-                    </td>
-                    <td style={{ padding: '12px 16px' }}>
-                      <span
-                        style={{
-                          padding: '4px 8px',
-                          borderRadius: '12px',
-                          fontSize: '11px',
-                          fontWeight: 'bold',
-                          color: '#fff',
-                          backgroundColor:
-                            rep.severity === 'critical' || rep.severity === 'severe'
-                              ? '#dc2626'
-                              : rep.severity === 'moderate'
-                              ? '#d97706'
-                              : '#2563eb',
-                        }}
-                      >
-                        {rep.severity}
-                      </span>
-                    </td>
-                    <td style={{ padding: '12px 16px' }}>
-                      <span
-                        style={{
-                          padding: '4px 8px',
-                          borderRadius: '6px',
-                          fontSize: '12px',
-                          background: rep.status === 'resolved' ? '#dcfce7' : '#fef3c7',
-                          color: rep.status === 'resolved' ? '#166534' : '#92400e',
-                          fontWeight: 'bold',
-                        }}
-                      >
-                        {rep.status}
-                      </span>
-                    </td>
-                    <td style={{ padding: '12px 16px' }}>
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleCopyNotice(rep);
-                        }}
-                        style={{
-                          background: '#f1f5f9',
-                          border: '1px solid #cbd5e1',
-                          borderRadius: '6px',
-                          padding: '4px 8px',
-                          fontSize: '12px',
-                          cursor: 'pointer',
-                        }}
-                      >
-                        {copySuccess ? '복사됨!' : '보호자 안내문 복사'}
-                      </button>
+              </thead>
+              <tbody>
+                {reports.length === 0 ? (
+                  <tr>
+                    <td colSpan={6} className="px-4 py-8 text-center text-sm text-slate-400">
+                      등록된 사고 및 파손 경위서가 없습니다.
                     </td>
                   </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
+                ) : (
+                  reports.map((rep) => (
+                    <tr
+                      key={rep.id}
+                      onClick={() => setSelectedIncident(rep)}
+                      className={`cursor-pointer border-b border-slate-100 ${
+                        selectedIncident?.id === rep.id ? 'bg-emerald-50' : 'hover:bg-slate-50'
+                      }`}
+                    >
+                      <td className="px-4 py-3 text-xs sm:text-sm">
+                        <div className="font-semibold text-slate-900">{rep.incidentDate?.slice(0, 10)}</div>
+                        <div className="text-xs text-slate-500">{rep.locationInFacility}</div>
+                      </td>
+                      <td className="px-4 py-3 text-sm font-bold text-slate-900">{rep.incidentTitle}</td>
+                      <td className="px-4 py-3 text-xs sm:text-sm text-slate-700">
+                        {rep.involvedPersonName} ({rep.involvedPersonRole})
+                      </td>
+                      <td className="px-4 py-3">
+                        <Badge variant={severityBadgeVariant(rep.severity)} pill>
+                          {rep.severity}
+                        </Badge>
+                      </td>
+                      <td className="px-4 py-3">
+                        <Badge variant={rep.status === 'resolved' ? 'success' : 'warning'}>{rep.status}</Badge>
+                      </td>
+                      <td className="px-4 py-3">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleCopyNotice(rep);
+                          }}
+                        >
+                          {copySuccess ? '복사됨!' : '보호자 안내문 복사'}
+                        </Button>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </Card>
 
         {selectedIncident && (
-          <div style={{ background: '#fff', padding: '20px', borderRadius: '12px', border: '1px solid #e2e8f0' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-              <h2 style={{ fontSize: '16px', fontWeight: 'bold', margin: 0 }}>사고 상세 및 공식 경위서</h2>
-              <button
-                onClick={() => setSelectedIncident(null)}
-                style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '16px' }}
-              >
+          <Card className="p-5">
+            <div className="mb-4 flex items-center justify-between">
+              <h2 className="text-base font-bold text-slate-900">사고 상세 및 공식 경위서</h2>
+              <Button variant="ghost" size="icon-sm" onClick={() => setSelectedIncident(null)} aria-label="상세 닫기">
                 ✕
-              </button>
+              </Button>
             </div>
 
-            <div
-              style={{ marginBottom: '16px' }}
-              dangerouslySetInnerHTML={{ __html: renderIncidentReportSvg(selectedIncident) }}
-            />
+            <div className="mb-4" dangerouslySetInnerHTML={{ __html: renderIncidentReportSvg(selectedIncident) }} />
 
-            <div style={{ fontSize: '13px', lineHeight: '1.6', marginBottom: '16px' }}>
-              <p><strong>상세 경위:</strong> {selectedIncident.description}</p>
-              {selectedIncident.injuryDetails && <p><strong>부상 부위:</strong> {selectedIncident.injuryDetails}</p>}
-              {selectedIncident.emergencyActionTaken && <p><strong>응급 조치:</strong> {selectedIncident.emergencyActionTaken}</p>}
+            <div className="mb-4 space-y-1 text-sm leading-relaxed text-slate-700">
+              <p>
+                <strong>상세 경위:</strong> {selectedIncident.description}
+              </p>
+              {selectedIncident.injuryDetails && (
+                <p>
+                  <strong>부상 부위:</strong> {selectedIncident.injuryDetails}
+                </p>
+              )}
+              {selectedIncident.emergencyActionTaken && (
+                <p>
+                  <strong>응급 조치:</strong> {selectedIncident.emergencyActionTaken}
+                </p>
+              )}
             </div>
 
-            <div style={{ borderTop: '1px solid #e2e8f0', paddingTop: '16px' }}>
-              <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#64748b', marginBottom: '8px' }}>
-                CAPA · 후속 조치
-              </div>
-              <p style={{ fontSize: '12px', color: '#64748b', marginBottom: '8px' }}>
+            <div className="border-t border-slate-200 pt-4">
+              <div className="mb-2 text-xs font-bold text-slate-500">CAPA · 후속 조치</div>
+              <p className="mb-2 text-xs text-slate-500">
                 사고 후 시정·예방(CAPA)은 작업 파이프라인 등록 및 전자 결재로 연계합니다.
               </p>
-              <div style={{ display: 'flex', gap: '8px', marginBottom: '12px', flexWrap: 'wrap' }}>
+              <div className="mb-3 flex flex-wrap gap-2">
                 <a
                   href="/workspace/pipelines"
-                  style={{
-                    flex: 1,
-                    minWidth: '120px',
-                    textAlign: 'center',
-                    padding: '8px',
-                    fontSize: '12px',
-                    borderRadius: '8px',
-                    border: '1px solid #c7d2fe',
-                    background: '#eef2ff',
-                    color: '#3730a3',
-                    fontWeight: 600,
-                    textDecoration: 'none',
-                  }}
+                  className={`${LINK_BUTTON_CLASS} border-indigo-200 bg-indigo-50 text-indigo-800 hover:bg-indigo-100`}
                 >
                   작업 파이프라인에서 CAPA 등록
                 </a>
                 <a
                   href="/workspace/approvals"
-                  style={{
-                    flex: 1,
-                    minWidth: '120px',
-                    textAlign: 'center',
-                    padding: '8px',
-                    fontSize: '12px',
-                    borderRadius: '8px',
-                    border: '1px solid #cbd5e1',
-                    background: '#f8fafc',
-                    color: '#334155',
-                    fontWeight: 600,
-                    textDecoration: 'none',
-                  }}
+                  className={`${LINK_BUTTON_CLASS} border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-100`}
                 >
                   전자 결재로 조치 승인
                 </a>
               </div>
-              <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#64748b', marginBottom: '8px' }}>상태 변경</div>
-              <div style={{ display: 'flex', gap: '8px' }}>
-                <button
-                  type="button"
+              <div className="mb-2 text-xs font-bold text-slate-500">상태 변경</div>
+              <div className="flex gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="flex-1"
                   onClick={() => handleStatusChange(selectedIncident, 'investigating')}
-                  style={{ flex: 1, padding: '6px', fontSize: '12px', borderRadius: '6px', border: '1px solid #cbd5e1', cursor: 'pointer' }}
                 >
                   조사 중
-                </button>
-                <button
-                  type="button"
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="flex-1"
                   onClick={() => handleStatusChange(selectedIncident, 'insurance_processing')}
-                  style={{ flex: 1, padding: '6px', fontSize: '12px', borderRadius: '6px', border: '1px solid #cbd5e1', cursor: 'pointer' }}
                 >
                   보험 접수
-                </button>
-                <button
-                  type="button"
+                </Button>
+                <Button
+                  variant="success"
+                  size="sm"
+                  className="flex-1"
                   onClick={() => handleStatusChange(selectedIncident, 'resolved')}
-                  style={{ flex: 1, padding: '6px', fontSize: '12px', borderRadius: '6px', background: '#16a34a', color: '#fff', border: 'none', cursor: 'pointer' }}
                 >
                   종결 처리
-                </button>
+                </Button>
               </div>
             </div>
-          </div>
+          </Card>
         )}
       </div>
 
-      {showCreateModal && (
-        <div
-          style={{
-            position: 'fixed',
-            inset: 0,
-            background: 'rgba(0,0,0,0.5)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            zIndex: 1000,
-          }}
-        >
-          <div style={{ background: '#fff', padding: '24px', borderRadius: '12px', width: '500px', maxHeight: '90vh', overflowY: 'auto' }}>
-            <h2 style={{ fontSize: '18px', fontWeight: 'bold', marginBottom: '16px' }}>🚨 신규 안전사고 및 파손 경위 작성</h2>
-            <form onSubmit={handleCreateSubmit}>
-              <div style={{ marginBottom: '12px' }}>
-                <label style={{ display: 'block', fontSize: '13px', fontWeight: 'bold', marginBottom: '4px' }}>사고명 / 상황 요약 *</label>
-                <input
-                  type="text"
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  placeholder="예: 트램펄린 착지 중 발목 접질림"
-                  required
-                  style={{ width: '100%', padding: '8px', border: '1px solid #cbd5e1', borderRadius: '6px' }}
-                />
-              </div>
+      <Modal
+        isOpen={showCreateModal}
+        onClose={() => setShowCreateModal(false)}
+        title="신규 안전사고 및 파손 경위 작성"
+        maxWidth="lg"
+        intent="form"
+        dirty={createDirty}
+        confirmClose={(proceed) => {
+          void confirm({
+            title: '작성 취소',
+            message: '입력한 경위서 내용이 사라집니다. 닫을까요?',
+            confirmText: '닫기',
+            isDestructive: true,
+          }).then((ok) => {
+            if (ok) proceed();
+          });
+        }}
+      >
+        <form onSubmit={handleCreateSubmit} className="space-y-3">
+          <FormField label="사고명 / 상황 요약" htmlFor="incident-title" required>
+            <input
+              id="incident-title"
+              type="text"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="예: 트램펄린 착지 중 발목 접질림"
+              required
+              className={FORM_CONTROL_CLASS}
+            />
+          </FormField>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' }}>
-                <div>
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: 'bold', marginBottom: '4px' }}>발생 장소 *</label>
-                  <input
-                    type="text"
-                    value={location}
-                    onChange={(e) => setLocation(e.target.value)}
-                    placeholder="예: 2층 키즈존 트램펄린"
-                    required
-                    style={{ width: '100%', padding: '8px', border: '1px solid #cbd5e1', borderRadius: '6px' }}
-                  />
-                </div>
-                <div>
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: 'bold', marginBottom: '4px' }}>당사자 이름 *</label>
-                  <input
-                    type="text"
-                    value={personName}
-                    onChange={(e) => setPersonName(e.target.value)}
-                    placeholder="예: 김민준"
-                    required
-                    style={{ width: '100%', padding: '8px', border: '1px solid #cbd5e1', borderRadius: '6px' }}
-                  />
-                </div>
-              </div>
-
-              <div style={{ marginBottom: '12px' }}>
-                <label style={{ display: 'block', fontSize: '13px', fontWeight: 'bold', marginBottom: '4px' }}>상세 사고 경위 *</label>
-                <textarea
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  placeholder="사고 발생 경위를 육하원칙으로 간략히 기술하세요."
-                  rows={3}
-                  required
-                  style={{ width: '100%', padding: '8px', border: '1px solid #cbd5e1', borderRadius: '6px' }}
-                />
-              </div>
-
-              <div style={{ marginBottom: '12px' }}>
-                <label style={{ display: 'block', fontSize: '13px', fontWeight: 'bold', marginBottom: '4px' }}>현장 응급 조치 내역</label>
-                <input
-                  type="text"
-                  value={emergencyAction}
-                  onChange={(e) => setEmergencyAction(e.target.value)}
-                  placeholder="예: 아이싱 및 압박 붕대 처치"
-                  style={{ width: '100%', padding: '8px', border: '1px solid #cbd5e1', borderRadius: '6px' }}
-                />
-              </div>
-
-              <div style={{ marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <input
-                  type="checkbox"
-                  id="hospitalTransport"
-                  checked={hospitalTransported}
-                  onChange={(e) => handleHospitalChange(e.target.checked)}
-                />
-                <label htmlFor="hospitalTransport" style={{ fontSize: '13px', fontWeight: 'bold', color: '#dc2626' }}>
-                  🚑 병원 후송/진료 동행 여부 (체크 시 Severe 자동 판정)
-                </label>
-              </div>
-
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
-                <button
-                  type="button"
-                  onClick={() => setShowCreateModal(false)}
-                  style={{ padding: '8px 16px', borderRadius: '6px', border: '1px solid #cbd5e1', background: '#fff', cursor: 'pointer' }}
-                >
-                  취소
-                </button>
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  style={{ padding: '8px 16px', borderRadius: '6px', border: 'none', background: '#dc2626', color: '#fff', fontWeight: 'bold', cursor: 'pointer' }}
-                >
-                  {isSubmitting ? '저장 중...' : '경위서 등록'}
-                </button>
-              </div>
-            </form>
+          <div className="grid grid-cols-2 gap-3">
+            <FormField label="발생 장소" htmlFor="incident-location" required>
+              <input
+                id="incident-location"
+                type="text"
+                value={location}
+                onChange={(e) => setLocation(e.target.value)}
+                placeholder="예: 2층 키즈존 트램펄린"
+                required
+                className={FORM_CONTROL_CLASS}
+              />
+            </FormField>
+            <FormField label="당사자 이름" htmlFor="incident-person" required>
+              <input
+                id="incident-person"
+                type="text"
+                value={personName}
+                onChange={(e) => setPersonName(e.target.value)}
+                placeholder="예: 김민준"
+                required
+                className={FORM_CONTROL_CLASS}
+              />
+            </FormField>
           </div>
-        </div>
-      )}
-    </div>
+
+          <FormField label="상세 사고 경위" htmlFor="incident-description" required>
+            <textarea
+              id="incident-description"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="사고 발생 경위를 육하원칙으로 간략히 기술하세요."
+              rows={3}
+              required
+              className={FORM_CONTROL_CLASS}
+            />
+          </FormField>
+
+          <FormField label="현장 응급 조치 내역" htmlFor="incident-emergency">
+            <input
+              id="incident-emergency"
+              type="text"
+              value={emergencyAction}
+              onChange={(e) => setEmergencyAction(e.target.value)}
+              placeholder="예: 아이싱 및 압박 붕대 처치"
+              className={FORM_CONTROL_CLASS}
+            />
+          </FormField>
+
+          <div className="flex items-center gap-2 pt-1">
+            <input
+              type="checkbox"
+              id="hospitalTransport"
+              checked={hospitalTransported}
+              onChange={(e) => handleHospitalChange(e.target.checked)}
+            />
+            <label htmlFor="hospitalTransport" className="text-sm font-bold text-rose-600">
+              병원 후송/진료 동행 여부 (체크 시 Severe 자동 판정)
+            </label>
+          </div>
+
+          <div className="flex justify-end gap-2 pt-2">
+            <Button type="button" variant="outline" onClick={() => setShowCreateModal(false)}>
+              취소
+            </Button>
+            <Button type="submit" variant="destructive" disabled={isSubmitting}>
+              {isSubmitting ? '저장 중...' : '경위서 등록'}
+            </Button>
+          </div>
+        </form>
+      </Modal>
+
+      <Modal
+        isOpen={pendingTransition !== null}
+        onClose={() => setPendingTransition(null)}
+        title={pendingTransition ? TRANSITION_INPUT_COPY[pendingTransition.field].title : ''}
+        maxWidth="md"
+      >
+        {pendingTransition && (
+          <form onSubmit={handlePendingSubmit} className="space-y-4">
+            <FormField label={TRANSITION_INPUT_COPY[pendingTransition.field].label} htmlFor="incident-transition-input" required>
+              {pendingTransition.field === 'preventativeAction' ? (
+                <textarea
+                  id="incident-transition-input"
+                  value={pendingInput}
+                  onChange={(e) => setPendingInput(e.target.value)}
+                  rows={3}
+                  autoFocus
+                  className={FORM_CONTROL_CLASS}
+                />
+              ) : (
+                <input
+                  id="incident-transition-input"
+                  type="text"
+                  value={pendingInput}
+                  onChange={(e) => setPendingInput(e.target.value)}
+                  autoFocus
+                  className={FORM_CONTROL_CLASS}
+                />
+              )}
+            </FormField>
+            <div className="flex justify-end gap-2">
+              <Button type="button" variant="outline" onClick={() => setPendingTransition(null)}>
+                취소
+              </Button>
+              <Button type="submit">확인</Button>
+            </div>
+          </form>
+        )}
+      </Modal>
+    </WorkPageFrame>
   );
 };
