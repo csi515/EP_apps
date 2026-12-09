@@ -48,6 +48,7 @@ import {
 } from '../domain/inventoryLocalDemo';
 import { mapInventoryItemFromApi, mapStockLotFromApi } from '../domain/inventoryItemMapper';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
+import { PageHeader } from '@/shared/components/ui/PageHeader';
 import { Badge } from '@/shared/components/ui/Badge';
 import { Modal } from '@/shared/components/ui/Modal';
 
@@ -443,27 +444,25 @@ export const InventoryManagementView: React.FC<InventoryManagementViewProps> = (
   return (
     <WorkPageFrame width="hub">
       {/* 상단 헤더 */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-amber-50 text-amber-800 rounded-full text-xs font-semibold mb-1.5">
-            <Package className="w-3.5 h-3.5" />
-            <span>실무형 스마트 재고·선입선출(FIFO) 관제</span>
+      <PageHeader
+        icon={<Package className="w-5 h-5" />}
+        iconClassName="text-amber-600"
+        eyebrow="실무형 스마트 재고·선입선출(FIFO) 관제"
+        title={title}
+        description={subtitle}
+        actions={
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setIsStockInModalOpen(true)}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition-colors shadow-xs"
+            >
+              <Plus className="w-4 h-4" />
+              <span>로트 정밀 입고</span>
+            </button>
           </div>
-          <h1 className="text-2xl font-black text-slate-900 tracking-tight">{title}</h1>
-          <p className="text-xs text-slate-500 mt-1">{subtitle}</p>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setIsStockInModalOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition-colors shadow-xs"
-          >
-            <Plus className="w-4 h-4" />
-            <span>로트 정밀 입고</span>
-          </button>
-        </div>
-      </div>
+        }
+      />
 
       {/* 4대 주요 지표 카드 */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

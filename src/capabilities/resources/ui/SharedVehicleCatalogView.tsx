@@ -9,6 +9,7 @@ import { showToast } from '@/shared/feedback/uiFeedback';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 import { InlineBusy } from '@/shared/components/ui/Skeleton';
 import { EmptyState } from '@/shared/components/ui/EmptyState';
+import { PageHeader } from '@/shared/components/ui/PageHeader';
 
 export const VEHICLE_RESOURCE_KIND = 'vehicle';
 
@@ -94,29 +95,27 @@ export function SharedVehicleCatalogView() {
 
   return (
     <WorkPageFrame width="form">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="flex items-center gap-2 text-xl font-bold text-slate-900">
-            <Car className="h-6 w-6" aria-hidden />
-            공용차량·자원
-          </h1>
-          <p className="mt-1 text-sm text-slate-600">
-            {canWrite
+      <PageHeader
+        icon={<Car className="w-5 h-5" />}
+        title="공용차량·자원"
+        description={canWrite
               ? '차량을 등록하면 직원이 예약 화면에서 이용할 수 있습니다.'
               : '등록된 공용차량 목록입니다. 예약은 「예약·공간」에서 진행하세요.'}
-          </p>
-        </div>
-        {canWrite ? (
-          <button
-            type="button"
-            className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-slate-900 px-4 text-sm font-medium text-white"
-            onClick={() => setFormOpen((v) => !v)}
-          >
-            <Plus className="h-4 w-4" aria-hidden />
-            차량 추가
-          </button>
-        ) : null}
-      </div>
+        actions={
+          <>
+            {canWrite ? (
+            <button
+              type="button"
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-slate-900 px-4 text-sm font-medium text-white"
+              onClick={() => setFormOpen((v) => !v)}
+            >
+              <Plus className="h-4 w-4" aria-hidden />
+              차량 추가
+            </button>
+          ) : null}
+          </>
+        }
+      />
 
       {formOpen && canWrite ? (
         <form onSubmit={handleCreate} className="space-y-3 rounded-xl border border-slate-200 bg-white p-4">

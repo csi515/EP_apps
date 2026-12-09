@@ -19,6 +19,7 @@ import {
 } from '../domain/equipmentLifecycleEngine';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 import { Modal } from '@/shared/components/ui/Modal';
+import { PageHeader } from '@/shared/components/ui/PageHeader';
 
 type LifecycleRow = {
   id: string;
@@ -102,21 +103,17 @@ export function EquipmentLifecycleManagementView() {
   return (
     <WorkPageFrame width="hub">
       {/* 헤더 */}
-      <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-xl font-extrabold text-slate-800 flex items-center gap-2">
-            <Wrench className="w-5 h-5 text-indigo-600" />
-            고가 기구 점검 주기 & 소모품 감가상각 관리
-          </h1>
-          <p className="text-xs text-slate-500 mt-1">
-            장비별 감가상각 잔존가액을 산출하고, 누적 수리비 대비 신규 교체 vs 수리 의사결정 지표를 제공합니다.
-          </p>
-        </div>
-        <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-indigo-50 text-indigo-700 rounded-2xl text-xs font-bold border border-indigo-100">
-          <ShieldAlert className="w-3.5 h-3.5 text-indigo-600" />
-          안전사고 0건 예방 모니터링
-        </div>
-      </div>
+      <PageHeader
+        icon={<Wrench className="w-5 h-5" />}
+        title="고가 기구 점검 주기 & 소모품 감가상각 관리"
+        description="장비별 감가상각 잔존가액을 산출하고, 누적 수리비 대비 신규 교체 vs 수리 의사결정 지표를 제공합니다."
+        actions={
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-indigo-50 text-indigo-700 rounded-2xl text-xs font-bold border border-indigo-100">
+            <ShieldAlert className="w-3.5 h-3.5 text-indigo-600" />
+            안전사고 0건 예방 모니터링
+          </div>
+        }
+      />
 
       {/* 핵심 지표 카드 */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">

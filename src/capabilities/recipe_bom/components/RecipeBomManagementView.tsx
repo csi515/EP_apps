@@ -33,6 +33,7 @@ import {
   type CostSimulationResult,
 } from '../domain/recipeBomEngine';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
+import { PageHeader } from '@/shared/components/ui/PageHeader';
 
 const DEFAULT_RECIPES: RecipeItem[] = [
   {
@@ -268,28 +269,23 @@ export const RecipeBomManagementView: React.FC = () => {
   return (
     <WorkPageFrame width="hub">
       {/* 헤더 */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-5">
-        <div>
+      <PageHeader
+        icon={<UtensilsCrossed className="w-5 h-5" />}
+        iconClassName="text-emerald-600"
+        title="식자재 레시피 & 자동 소모 BOM 원가 관리"
+        description="메뉴별 원재료 배합비(BOM)를 설정하여 주문 시 식자재 재고를 자동 감량하고 원가율·마진율을 실시간 분석합니다."
+        actions={
           <div className="flex items-center gap-2">
-            <span className="p-2 bg-emerald-100 text-emerald-700 rounded-lg">
-              <UtensilsCrossed className="w-5 h-5" />
-            </span>
-            <h1 className="text-2xl font-bold text-slate-900">식자재 레시피 & 자동 소모 BOM 원가 관리</h1>
+            <button
+              onClick={() => showToast('신규 레시피 등록 모달이 열립니다.', 'info')}
+              className="flex items-center gap-1.5 px-4 py-2 bg-emerald-600 text-white rounded-lg text-sm font-medium hover:bg-emerald-700 transition"
+            >
+              <PlusCircle className="w-4 h-4" />
+              레시피 등록
+            </button>
           </div>
-          <p className="text-sm text-slate-500 mt-1">
-            메뉴별 원재료 배합비(BOM)를 설정하여 주문 시 식자재 재고를 자동 감량하고 원가율·마진율을 실시간 분석합니다.
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => showToast('신규 레시피 등록 모달이 열립니다.', 'info')}
-            className="flex items-center gap-1.5 px-4 py-2 bg-emerald-600 text-white rounded-lg text-sm font-medium hover:bg-emerald-700 transition"
-          >
-            <PlusCircle className="w-4 h-4" />
-            레시피 등록
-          </button>
-        </div>
-      </div>
+        }
+      />
 
       {/* 상단 메트릭 카드 */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">

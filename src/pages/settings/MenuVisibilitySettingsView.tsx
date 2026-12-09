@@ -20,6 +20,7 @@ import {
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 import { Badge } from '@/shared/components/ui/Badge';
 import { EmptyState } from '@/shared/components/ui/EmptyState';
+import { PageHeader } from '@/shared/components/ui/PageHeader';
 
 export const MenuVisibilitySettingsView: React.FC = () => {
   const { currentOrganization, hiddenCapabilities, updateHiddenCapabilities } = useOrganization();
@@ -92,35 +93,26 @@ export const MenuVisibilitySettingsView: React.FC = () => {
       )}
 
       {/* 헤더 섹션 */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-200 pb-5">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <div className="p-2 bg-indigo-50 text-indigo-600 rounded-xl">
-              <Settings2 className="w-6 h-6" />
-            </div>
-            <div>
-              <h1 className="text-2xl font-bold text-slate-900">사이드바 메뉴 표시 관리</h1>
-              <p className="text-sm text-slate-500 mt-0.5">
-                현재 업종에 맞추어 사업장에 불필요한 사이드바 메뉴를 숨기거나 표시할 수 있습니다.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <button
-          onClick={handleReset}
-          disabled={saving || hiddenCapabilities.length === 0}
-          className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-medium transition-colors ${
-            hiddenCapabilities.length === 0
-              ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
-              : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 active:bg-slate-100 shadow-sm'
-          }`}
-          title="모든 메뉴를 기본 표시 상태로 복원합니다"
-        >
-          <RotateCcw className="w-4 h-4" />
-          기본 메뉴로 초기화
-        </button>
-      </div>
+      <PageHeader
+        icon={<Settings2 className="w-5 h-5" />}
+        title="사이드바 메뉴 표시 관리"
+        description="현재 업종에 맞추어 사업장에 불필요한 사이드바 메뉴를 숨기거나 표시할 수 있습니다."
+        actions={
+          <button
+            onClick={handleReset}
+            disabled={saving || hiddenCapabilities.length === 0}
+            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-medium transition-colors ${
+              hiddenCapabilities.length === 0
+                ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
+                : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 active:bg-slate-100 shadow-sm'
+            }`}
+            title="모든 메뉴를 기본 표시 상태로 복원합니다"
+          >
+            <RotateCcw className="w-4 h-4" />
+            기본 메뉴로 초기화
+          </button>
+        }
+      />
 
       {/* 현재 업종 프리셋 화이트리스트 안내 배너 */}
       <div className="bg-gradient-to-r from-indigo-500/10 via-blue-500/10 to-indigo-500/5 rounded-2xl p-5 border border-indigo-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">

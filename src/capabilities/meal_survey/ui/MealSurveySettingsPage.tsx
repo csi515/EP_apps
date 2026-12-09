@@ -20,6 +20,7 @@ import { MealSurveyManageGate } from './MealSurveyAccessGate';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 import { MealSurveyMonthCalendar } from './MealSurveyMonthCalendar';
 import { InlineBusy } from '@/shared/components/ui/Skeleton';
+import { PageHeader } from '@/shared/components/ui/PageHeader';
 
 const WEEKDAY_ORDER: WeekdayIndex[] = [1, 2, 3, 4, 5, 6, 0];
 
@@ -69,13 +70,10 @@ const MealSurveySettingsInner: React.FC = () => {
 
   return (
     <WorkPageFrame width="form">
-      <header>
-        <h1 className="text-xl font-semibold text-slate-900">식당 운영·마감 설정</h1>
-        <p className="mt-1 text-sm text-slate-500">
-          휴무 요일·예외 휴무일을 달력으로 지정하고, 제공 식사와 신청 마감을 설정합니다. 기본은
-          토·일 휴무입니다.
-        </p>
-      </header>
+      <PageHeader
+        title="식당 운영·마감 설정"
+        description="휴무 요일·예외 휴무일을 달력으로 지정하고, 제공 식사와 신청 마감을 설정합니다. 기본은 토·일 휴무입니다."
+      />
 
       {loading ? (
         <InlineBusy label="불러오는 중…" />

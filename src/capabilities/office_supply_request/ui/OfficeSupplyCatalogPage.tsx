@@ -14,6 +14,7 @@ import { FormField } from '@/shared/components/ui/FormField';
 import { Input } from '@/shared/components/ui/Input';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 import { InlineBusy } from '@/shared/components/ui/Skeleton';
+import { PageHeader } from '@/shared/components/ui/PageHeader';
 
 const CatalogInner: React.FC = () => {
   const { currentOrganization } = useOrganization();
@@ -80,10 +81,10 @@ const CatalogInner: React.FC = () => {
 
   return (
     <WorkPageFrame width="form">
-      <header>
-        <h1 className="text-xl font-semibold text-slate-900">구매 가능 품목</h1>
-        <p className="mt-1 text-sm text-slate-500">임직원이 신청할 수 있는 사무용품 목록입니다.</p>
-      </header>
+      <PageHeader
+        title="구매 가능 품목"
+        description="임직원이 신청할 수 있는 사무용품 목록입니다."
+      />
 
       <form
         onSubmit={(e) => void handleAdd(e)}

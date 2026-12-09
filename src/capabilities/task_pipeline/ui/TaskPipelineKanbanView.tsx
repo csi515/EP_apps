@@ -31,6 +31,7 @@ import {
 } from '../domain/taskPipelineEngine';
 import { Pagination } from '@/shared/components/ui/Pagination';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
+import { PageHeader } from '@/shared/components/ui/PageHeader';
 import { useClientPagination } from '@/shared/hooks/useClientPagination';
 import {
   isTaskPipelineOfflinePersistenceEnabled,
@@ -213,55 +214,53 @@ export const TaskPipelineKanbanView: React.FC<TaskPipelineKanbanViewProps> = ({
   return (
     <WorkPageFrame width="hub">
       {/* 상단 헤더 */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-blue-50 text-blue-700 rounded-full text-xs font-semibold mb-1.5">
-            <Workflow className="w-3.5 h-3.5" />
-            <span>엔터프라이즈 작업 공정 & 워크로드 관제</span>
-          </div>
-          <h1 className="text-2xl font-black text-slate-900 tracking-tight">{title}</h1>
-          <p className="text-xs text-slate-500 mt-1">{subtitle}</p>
-        </div>
+      <PageHeader
+        icon={<Workflow className="w-5 h-5" />}
+        iconClassName="text-blue-600"
+        eyebrow="엔터프라이즈 작업 공정 & 워크로드 관제"
+        title={title}
+        description={subtitle}
+        actions={
+          <div className="flex items-center gap-2">
+            {/* 듀얼 뷰 모드 토글 (칸반 vs 간트) */}
+            <div className="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
+              <button
+                type="button"
+                onClick={() => setViewMode('kanban')}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                  viewMode === 'kanban'
+                    ? 'bg-white text-blue-900 shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                <Layers className="w-3.5 h-3.5" />
+                <span>칸반 보드</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode('gantt')}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                  viewMode === 'gantt'
+                    ? 'bg-white text-blue-900 shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                <BarChart3 className="w-3.5 h-3.5" />
+                <span>간트 타임라인</span>
+              </button>
+            </div>
 
-        <div className="flex items-center gap-2">
-          {/* 듀얼 뷰 모드 토글 (칸반 vs 간트) */}
-          <div className="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
             <button
               type="button"
-              onClick={() => setViewMode('kanban')}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                viewMode === 'kanban'
-                  ? 'bg-white text-blue-900 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
+              onClick={() => setIsNewModalOpen(true)}
+              className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition-colors shadow-xs"
             >
-              <Layers className="w-3.5 h-3.5" />
-              <span>칸반 보드</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewMode('gantt')}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                viewMode === 'gantt'
-                  ? 'bg-white text-blue-900 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              <BarChart3 className="w-3.5 h-3.5" />
-              <span>간트 타임라인</span>
+              <Plus className="w-4 h-4" />
+              <span>신규 작업 주문 접수</span>
             </button>
           </div>
-
-          <button
-            type="button"
-            onClick={() => setIsNewModalOpen(true)}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition-colors shadow-xs"
-          >
-            <Plus className="w-4 h-4" />
-            <span>신규 작업 주문 접수</span>
-          </button>
-        </div>
-      </div>
+        }
+      />
 
       {/* 팀원별 업무 부하(Workload Clumping) & 병목 공정 위젯 */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">

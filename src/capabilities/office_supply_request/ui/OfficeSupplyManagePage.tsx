@@ -24,6 +24,7 @@ import { FormField } from '@/shared/components/ui/FormField';
 import { Input } from '@/shared/components/ui/Input';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 import { InlineBusy } from '@/shared/components/ui/Skeleton';
+import { PageHeader } from '@/shared/components/ui/PageHeader';
 
 function toLocalDatetimeValue(iso: string): string {
   const d = new Date(iso);
@@ -190,10 +191,10 @@ const ManageInner: React.FC = () => {
 
   return (
     <WorkPageFrame width="hub">
-      <header>
-        <h1 className="text-xl font-semibold text-slate-900">사무용품 취합·마감</h1>
-        <p className="mt-1 text-sm text-slate-500">월별 캠페인 마감일과 부서별 취합 현황</p>
-      </header>
+      <PageHeader
+        title="사무용품 취합·마감"
+        description="월별 캠페인 마감일과 부서별 취합 현황"
+      />
 
       <form
         onSubmit={(e) => void handleUpsertCampaign(e)}

@@ -5,6 +5,7 @@ import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { useTenantTerms } from '@/core/i18n';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 import { InlineBusy } from '@/shared/components/ui/Skeleton';
+import { PageHeader } from '@/shared/components/ui/PageHeader';
 
 type SeatRoomRow = {
   id: string;
@@ -43,10 +44,10 @@ export const SeatRoomManagementView: React.FC<SeatRoomManagementViewProps> = ({
 
   return (
     <WorkPageFrame width="form" as="main">
-      <header>
-        <h1 className="text-xl font-bold text-slate-900 truncate">{resolvedTitle}</h1>
-        <p className="text-sm text-slate-500">{resolvedSubtitle}</p>
-      </header>
+      <PageHeader
+        title={resolvedTitle}
+        description={resolvedSubtitle}
+      />
       {loading ? <InlineBusy label="불러오는 중…" /> : null}
       {error ? <p className="text-sm text-rose-600">{error}</p> : null}
       <form
