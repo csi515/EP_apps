@@ -67,7 +67,7 @@ jobs:
       DATABASE_URL: postgresql://ep:ep@127.0.0.1:54329/ep_local
       EP_LOCAL_AUTH_SEED_MODE: dev
       EP_MIGRATE_STRICT: '1'
-      # Auth Í∏∞Î≥∏Í∞?.env.example)Í≥??ôÏùº¬∑32?? ??Vite Auth?Ä PostgREST ?úÎ™Ö ?ºÏπò
+      # Auth default matches .env.example (32+ chars) ó Vite Auth and PostgREST JWT must agree
       EP_JWT_SECRET: ep-local-dev-jwt-secret-change-me
       AUTH_API_PORT: '8787'
       EP_AUTH_API_BASE: http://127.0.0.1:8787/api/local-auth
@@ -128,7 +128,7 @@ jobs:
       DATABASE_URL: postgresql://ep:ep@127.0.0.1:54329/ep_local
       EP_LOCAL_AUTH_SEED_MODE: dev
       EP_MIGRATE_STRICT: '1'
-      # Auth Í∏∞Î≥∏Í∞?.env.example)Í≥??ôÏùº¬∑32?? ??Vite Auth?Ä PostgREST ?úÎ™Ö ?ºÏπò
+      # Auth default matches .env.example (32+ chars) ó Vite Auth and PostgREST JWT must agree
       EP_JWT_SECRET: ep-local-dev-jwt-secret-change-me
       VITE_LOCAL_AUTH: 'true'
       VITE_CORP_DOMAIN: 'true'
