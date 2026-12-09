@@ -24,6 +24,7 @@ import { WorkPageFrame } from "@/shared/components/ui/WorkPageFrame";
 import { Badge } from '@/shared/components/ui/Badge';
 import { PageListSkeleton } from '@/shared/components/ui/Skeleton';
 import { Input } from '@/shared/components/ui/Input';
+import { IconButton } from '@/shared/components/ui/IconButton';
 import { Button } from '@/shared/components/ui/Button';
 import { Modal } from '@/shared/components/ui/Modal';
 import { PageHeader } from '@/shared/components/ui/PageHeader';
@@ -347,15 +348,15 @@ export const RolesPage: React.FC = () => {
         actions={
           <div className="flex items-center gap-2 flex-wrap">
             {!isCorporateEp && (
-              <button
+              <Button
                 type="button"
                 onClick={handleAutoProvisionRoles}
                 disabled={isAutoProvisioning}
-                className="h-12 inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-50 border border-indigo-200 px-4 text-sm font-semibold text-indigo-700 hover:bg-indigo-100 transition-colors disabled:opacity-50"
+                variant="soft" tone="brand" size="lg"
               >
                 <Sparkles className="h-4 w-4 text-indigo-600" />
                 <span>{isAutoProvisioning ? "직급 세팅 중..." : "표준 직급 자동 완성"}</span>
-              </button>
+              </Button>
             )}
 
             <CanAccess resource="tenant_roles" action="invite" fallback={null}>
@@ -477,15 +478,12 @@ export const RolesPage: React.FC = () => {
                       </button>
                     </CanAccess>
                     <CanAccess resource="tenant_roles" action="delete" fallback={null}>
-                      <button
+                      <IconButton
                         type="button"
                         onClick={() => handleDelete(role)}
                         disabled={isDeleting}
-                        className="h-10 px-3 flex items-center justify-center rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-semibold transition disabled:opacity-50"
-                        title="삭제"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
+                        variant="outline" tone="danger" size="md" aria-label="삭제" icon={<Trash2 className="w-3.5 h-3.5" />}
+                        title="삭제" />
                     </CanAccess>
                   </div>
                 </div>
@@ -508,7 +506,7 @@ export const RolesPage: React.FC = () => {
                 </div>
                 <div className="flex flex-wrap gap-1.5 pt-0.5">
                   {roleTemplates.map((tpl) => (
-                    <button
+                    <Button
                       key={tpl.code}
                       type="button"
                       onClick={() => {
@@ -518,13 +516,13 @@ export const RolesPage: React.FC = () => {
                         });
                         setSelectedPermissions(tpl.permissions);
                       }}
-                      className="px-3 py-1.5 rounded-xl bg-white border border-indigo-200 text-indigo-700 hover:bg-indigo-100/80 text-xs font-semibold shadow-2xs transition-colors flex items-center gap-1.5"
+                      variant="outline" tone="brand" size="sm"
                     >
                       <span>{tpl.name}</span>
                       <span className="text-[10px] text-indigo-400 font-normal">
                         ({tpl.permissions.length}개 권한)
                       </span>
-                    </button>
+                    </Button>
                   ))}
                 </div>
               </div>

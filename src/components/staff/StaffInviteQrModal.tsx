@@ -17,6 +17,7 @@ import { useOrganization } from "@/core/organizations/OrganizationProvider";
 import { shareLink } from "@/core/utils/shareLink";
 import type { TenantRoleRecord } from "@/pages/settings/RolesPage";
 import { Modal } from '@/shared/components/ui/Modal';
+import { Select } from '@/shared/components/ui/Select';
 
 export interface StaffInviteQrModalProps {
   isOpen: boolean;
@@ -228,21 +229,21 @@ export const StaffInviteQrModal: React.FC<StaffInviteQrModalProps> = ({
               </div>
             ) : (
               <div className="space-y-2">
-                <select
+                <Select
                   value={selectedRoleId}
                   onChange={(e) => {
                     setSelectedRoleId(e.target.value);
                     setTokenRecord(null); // 직급 변경 시 QR 재발급 유도
                   }}
                   disabled={loading}
-                  className="w-full h-12 px-4 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition"
+                  selectSize="lg"
                 >
                   {roles.map((r) => (
                     <option key={r.id} value={r.id}>
                       {r.name} (권한 {r.permissions?.length || 0}개)
                     </option>
                   ))}
-                </select>
+                </Select>
                 <p className="text-xs text-slate-400">
                   직원이 QR을 스캔하고 가입/수락하면 위 직급의 권한이 즉시 부여됩니다.
                 </p>

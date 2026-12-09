@@ -3,6 +3,8 @@ import { Wrench, CheckSquare, ShieldAlert, LogOut } from 'lucide-react';
 import { useAuth } from '@/core/auth/AuthProvider';
 import { TaskPipelineKanbanView } from '@/capabilities/task_pipeline/ui/TaskPipelineKanbanView';
 import { DesktopSopRiskMatrixView } from '@/capabilities/sop_risk_assessment';
+import { IconButton } from '@/shared/components/ui/IconButton';
+import { ToggleButton } from '@/shared/components/ui/ToggleButton';
 
 /**
  * Worker Kiosk Shell
@@ -35,40 +37,29 @@ export function WorkerKioskShell() {
         {/* 탭 전환 및 로그아웃 버튼 */}
         <div className="flex items-center gap-3">
           <div className="flex p-1 bg-slate-800 rounded-xl">
-            <button
+            <ToggleButton
               type="button"
               onClick={() => setActiveTab('kanban')}
-              className={`px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
-                activeTab === 'kanban'
-                  ? 'bg-amber-500 text-slate-950 shadow-xs'
-                  : 'text-slate-400 hover:text-white'
-              }`}
+              selected={activeTab === 'kanban'} appearance="segment" size="sm" tone="warning"
             >
               <CheckSquare className="w-3.5 h-3.5" />
               <span>공정 파이프라인</span>
-            </button>
-            <button
+            </ToggleButton>
+            <ToggleButton
               type="button"
               onClick={() => setActiveTab('safety')}
-              className={`px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
-                activeTab === 'safety'
-                  ? 'bg-amber-500 text-slate-950 shadow-xs'
-                  : 'text-slate-400 hover:text-white'
-              }`}
+              selected={activeTab === 'safety'} appearance="segment" size="sm" tone="warning"
             >
               <ShieldAlert className="w-3.5 h-3.5" />
               <span>안전 SOP 점검</span>
-            </button>
+            </ToggleButton>
           </div>
 
-          <button
+          <IconButton
             type="button"
             onClick={() => signOut()}
-            className="p-2.5 text-slate-400 hover:text-white rounded-xl hover:bg-slate-800 transition-colors"
-            title="로그아웃"
-          >
-            <LogOut className="w-5 h-5" />
-          </button>
+            size="md" aria-label="로그아웃" icon={<LogOut className="w-5 h-5" />}
+            title="로그아웃" />
         </div>
       </header>
 

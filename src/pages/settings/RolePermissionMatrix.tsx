@@ -1,6 +1,7 @@
 import React from 'react';
 import type { RolePermissionKey, RolePermissionMap } from '@/domain/permissions';
 import { getPermissionCatalogGroupsForMatrix } from '@/domain/permissionCatalog';
+import { Checkbox } from '@/shared/components/ui/Checkbox';
 
 type Props = {
   value: RolePermissionMap;
@@ -42,12 +43,11 @@ export function RolePermissionMatrix({ value, onChange, activeCapabilityIds }: P
                 className="flex min-h-11 items-start gap-3 text-sm"
                 title={item.description}
               >
-                <input
-                  type="checkbox"
-                  className="mt-1 h-5 w-5 shrink-0"
+                <Checkbox
+                  className="mt-1"
                   checked={Boolean(value[item.key])}
                   onChange={(event) => handleToggle(item.key, event.target.checked)}
-                />
+ />
                 <span className="min-w-0">
                   <span className="block font-medium text-slate-800">{item.label}</span>
                   {item.description ? (

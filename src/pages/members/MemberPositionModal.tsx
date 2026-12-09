@@ -4,6 +4,7 @@ import { useTranslate } from '@refinedev/core';
 import { Link } from 'react-router-dom';
 import { Modal } from '@/shared/components/ui/Modal';
 import { Button } from '@/shared/components/ui/Button';
+import { Select } from '@/shared/components/ui/Select';
 import { FORM_CONTROL_CLASS } from '@/shared/components/ui/FormField';
 import type { DynamicMemberRow } from '@/core/organizations/services/dynamicRoleService';
 import type { OrganizationPositionRow } from '@/core/organizations/services/organizationPositionService';
@@ -119,9 +120,9 @@ export function MemberPositionModal({
               <label className="block text-xs font-bold text-slate-700" htmlFor="member-position-select">
                 {translate('ep.positions.nameLabel')}
               </label>
-              <select
+              <Select
                 id="member-position-select"
-                className={`${FORM_CONTROL_CLASS} mt-1.5 min-h-11 w-full`}
+                wrapperClassName="mt-1.5"
                 value={selectedTitle}
                 onChange={(e) => setSelectedTitle(e.target.value)}
                 data-testid="member-position-select"
@@ -131,7 +132,7 @@ export function MemberPositionModal({
                     {opt}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
           )}
         </div>

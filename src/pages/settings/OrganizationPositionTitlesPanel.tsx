@@ -10,6 +10,7 @@ import {
 import { Button } from '@/shared/components/ui/Button';
 import { Modal } from '@/shared/components/ui/Modal';
 import { Input } from '@/shared/components/ui/Input';
+import { Checkbox } from '@/shared/components/ui/Checkbox';
 import { FormField } from '@/shared/components/ui/FormField';
 import { PageListSkeleton } from '@/shared/components/ui/Skeleton';
 import { Badge } from '@/shared/components/ui/Badge';
@@ -191,13 +192,11 @@ export function OrganizationPositionTitlesPanel({ organizationId }: Props): Reac
           />
         </FormField>
         <label className="mt-4 flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium text-slate-800">
-          <input
-            type="checkbox"
-            className="h-4 w-4"
+          <Checkbox
             checked={isOrgLeader}
             onChange={(e) => setIsOrgLeader(e.target.checked)}
             data-testid="position-is-org-leader"
-          />
+ />
           {translate('ep.positions.isOrgLeader')}
         </label>
         <p className="mt-1 text-[11px] text-slate-500">{translate('ep.positions.isOrgLeaderHint')}</p>

@@ -20,6 +20,7 @@ import {
 } from './menuVisibilityEngine';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 import { Badge } from '@/shared/components/ui/Badge';
+import { Checkbox } from '@/shared/components/ui/Checkbox';
 import { EmptyState } from '@/shared/components/ui/EmptyState';
 import { PageHeader } from '@/shared/components/ui/PageHeader';
 
@@ -225,13 +226,11 @@ export const MenuVisibilitySettingsView: React.FC = () => {
               >
                 <div className="flex items-start gap-3">
                   <div className="mt-0.5">
-                    <input
-                      type="checkbox"
+                    <Checkbox
                       checked={item.isVisible}
                       disabled={saving}
                       onChange={() => handleToggle(item.id)}
-                      className="w-4 h-4 rounded text-indigo-600 border-slate-300 focus:ring-indigo-500 cursor-pointer"
-                    />
+ />
                   </div>
                   <div>
                     <div className="flex items-center gap-2">

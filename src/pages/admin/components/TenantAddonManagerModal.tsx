@@ -13,6 +13,8 @@ import {
 } from 'lucide-react';
 import { Modal } from '@/shared/components/ui/Modal';
 import { Button } from '@/shared/components/ui/Button';
+import { IconButton } from '@/shared/components/ui/IconButton';
+import { Select } from '@/shared/components/ui/Select';
 import type { AdminTenantSummary } from '@/services/admin/adminTenantService';
 import {
   calculateAddonBilling,
@@ -230,14 +232,11 @@ export const TenantAddonManagerModal: React.FC<TenantAddonManagerModalProps> = (
                     <Sparkles className="w-3 h-3 text-indigo-400" />
                     <span>{getCapabilityDisplayName(capId)}</span>
                     <span className="text-[10px] text-indigo-300 font-mono">({capId})</span>
-                    <button
+                    <IconButton
                       type="button"
                       onClick={() => handleRemoveAddon(capId)}
-                      className="ml-1 rounded-full p-0.5 hover:bg-rose-500/30 hover:text-rose-200 text-indigo-300 transition-colors"
-                      title="애드온 삭제"
-                    >
-                      <Trash2 className="w-3 h-3" />
-                    </button>
+                      size="xs" className="ml-1" aria-label="애드온 삭제" icon={<Trash2 className="w-3 h-3" />}
+                      title="애드온 삭제" />
                   </span>
                 ))}
               </div>
@@ -251,10 +250,10 @@ export const TenantAddonManagerModal: React.FC<TenantAddonManagerModalProps> = (
               신규 Capability 애드온 추가
             </h3>
             <div className="flex flex-col sm:flex-row gap-2">
-              <select
+              <Select
                 value={selectedCapToAdd}
                 onChange={(e) => setSelectedCapToAdd(e.target.value)}
-                className="flex-1 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-medium text-slate-200 focus:border-indigo-500 focus:outline-none"
+                selectSize="sm" fullWidth={false} wrapperClassName="flex-1"
               >
                 <option value="">추가할 기능 선택 (총 {availableOptions.length}개 가용)</option>
                 {availableOptions.map((opt) => (
@@ -262,7 +261,7 @@ export const TenantAddonManagerModal: React.FC<TenantAddonManagerModalProps> = (
                     {opt.name} ({opt.id}) - {opt.description}
                   </option>
                 ))}
-              </select>
+              </Select>
               <Button
                 type="button"
                 onClick={handleAddAddon}

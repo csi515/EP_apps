@@ -5,6 +5,7 @@ import type { BookableSchedule } from '@/types';
 import { coreScheduleService } from '@/core/schedules';
 import { ReservationModal } from './ReservationModal';
 import { PageListSkeleton } from '@/shared/components/ui/Skeleton';
+import { ToggleButton } from '@/shared/components/ui/ToggleButton';
 import { EmptyState } from '@/shared/components/ui/EmptyState';
 
 interface PublicBookingSectionProps {
@@ -127,18 +128,14 @@ export function PublicBookingSection({
               <p className="text-xs font-bold text-slate-500 mb-2">희망 날짜</p>
               <div className="flex flex-wrap gap-2">
                 {dateKeys.map((key) => (
-                  <button
+                  <ToggleButton
                     key={key}
                     type="button"
                     onClick={() => setSelectedDateKey(key)}
-                    className={`min-h-[44px] px-3 py-2 rounded-xl text-sm font-bold transition-colors ${
-                      effectiveDateKey === key
-                        ? 'bg-indigo-600 text-white'
-                        : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                    }`}
+                    selected={effectiveDateKey === key}
                   >
                     {formatDateLabel(key)}
-                  </button>
+                  </ToggleButton>
                 ))}
               </div>
             </div>

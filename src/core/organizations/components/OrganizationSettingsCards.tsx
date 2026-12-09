@@ -352,14 +352,14 @@ export const OrganizationDangerZoneCard: FC<OrganizationDangerZoneCardProps> = (
               {customerLabel}, {feeLabel}, {staffLabel} 및 업무 데이터가 복구 불가능하게 삭제됩니다.
             </p>
           </div>
-          <button
+          <Button
             type="button"
             onClick={() => setShowDeleteModal(true)}
-            className="w-full py-3 min-h-[44px] bg-rose-50 hover:bg-rose-100 border-2 border-rose-300 text-rose-700 text-sm font-bold rounded-xl transition-all flex items-center justify-center gap-2"
+            variant="soft" tone="danger" size="lg" className="w-full"
           >
             <Trash2 className="w-4 h-4" />
             조직 영구 삭제
-          </button>
+          </Button>
         </div>
       </SettingsCard>
 

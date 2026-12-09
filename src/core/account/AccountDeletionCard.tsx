@@ -3,6 +3,7 @@ import { Loader2, UserX } from 'lucide-react';
 import { useAuth } from '@/core/auth/AuthProvider';
 import { useWorkUi as useApp } from '@/shared/navigation/useWorkUi';
 import { SettingsCard } from '@/shared/components/ui';
+import { Button } from '@/shared/components/ui/Button';
 import { deleteMyAccount } from './accountService';
 
 interface AccountDeletionCardProps {
@@ -46,15 +47,15 @@ export const AccountDeletionCard: React.FC<AccountDeletionCardProps> = ({
     <SettingsCard title="계정" icon={<UserX className="w-4 h-4 text-rose-600" />}>
       <p className="text-xs text-slate-500 leading-relaxed">{description}</p>
       <p className="text-xs text-slate-600 font-mono mt-2 break-all">{user.email}</p>
-      <button
+      <Button
         type="button"
         onClick={handleDelete}
         disabled={deleting}
-        className="mt-4 w-full py-3 min-h-[44px] rounded-2xl border border-rose-200 bg-rose-50 text-rose-700 text-xs font-bold hover:bg-rose-100 disabled:opacity-60 flex items-center justify-center gap-2"
+        variant="soft" tone="danger" size="lg" className="mt-4 w-full"
       >
         {deleting ? <Loader2 className="w-4 h-4 animate-spin" /> : <UserX className="w-4 h-4" />}
         {deleting ? '처리 중…' : '계정 탈퇴'}
-      </button>
+      </Button>
     </SettingsCard>
   );
 };

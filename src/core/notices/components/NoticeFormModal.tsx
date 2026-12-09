@@ -1,6 +1,7 @@
 import type { Dispatch, FC, FormEvent, SetStateAction } from 'react';
 import { Modal } from '@/shared/components';
 import { FormField, FORM_CONTROL_CLASS, SegmentedControl } from '@/shared/components/ui';
+import { Select } from '@/shared/components/ui/Select';
 import { Button } from '@/shared/components/ui/Button';
 import { FileText, Save, CheckCircle2 } from 'lucide-react';
 import type { ClassItem, Student } from '@/types';
@@ -112,11 +113,10 @@ export const NoticeFormModal: FC<NoticeFormModalProps> = ({
 
       {form.targetMode === 'class' && (
         <FormField label={labels.service.singular} required>
-          <select
+          <Select
             required
             value={form.classId}
             onChange={(e) => setForm({ ...form, classId: e.target.value })}
-            className={FORM_CONTROL_CLASS}
           >
             {classes.length === 0 && (
               <option value="">등록된 {labels.service.singular} 없음</option>
@@ -126,17 +126,16 @@ export const NoticeFormModal: FC<NoticeFormModalProps> = ({
                 {c.name}
               </option>
             ))}
-          </select>
+          </Select>
         </FormField>
       )}
 
       {form.targetMode === 'student' && (
         <FormField label={labels.customer.singular} required>
-          <select
+          <Select
             required
             value={form.studentId}
             onChange={(e) => setForm({ ...form, studentId: e.target.value })}
-            className={FORM_CONTROL_CLASS}
           >
             {students.length === 0 && (
               <option value="">등록된 {labels.customer.singular} 없음</option>
@@ -146,7 +145,7 @@ export const NoticeFormModal: FC<NoticeFormModalProps> = ({
                 {s.name}
               </option>
             ))}
-          </select>
+          </Select>
         </FormField>
       )}
 

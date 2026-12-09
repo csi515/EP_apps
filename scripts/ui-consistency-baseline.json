@@ -10,13 +10,7 @@
     "rawChoice": "checkbox/radio <input> 대신 Checkbox / Radio / RadioGroup"
   },
   "files": {
-    "src/app/industry/DriverDedicatedShell.tsx": {
-      "rawButton": 1
-    },
     "src/app/industry/GenericIndustryShell.tsx": {
-      "rawButton": 3
-    },
-    "src/app/industry/WorkerKioskShell.tsx": {
       "rawButton": 3
     },
     "src/app/onboarding/GettingStartedQuestWidget.tsx": {
@@ -230,10 +224,9 @@
       "rawTextInput": 1
     },
     "src/components/auth/LoginForm.tsx": {
-      "rawButton": 3,
+      "rawButton": 1,
       "rawTextInput": 2,
-      "inlineHex": 3,
-      "rawChoice": 1
+      "inlineHex": 3
     },
     "src/components/counter/CounterSearchPanel.tsx": {
       "rawButton": 1
@@ -248,11 +241,7 @@
       "rawButton": 1
     },
     "src/components/staff/StaffInviteQrModal.tsx": {
-      "rawButton": 3,
-      "rawSelect": 1
-    },
-    "src/core/account/AccountDeletionCard.tsx": {
-      "rawButton": 1
+      "rawButton": 3
     },
     "src/core/account/PasswordChangeCard.tsx": {
       "rawTextInput": 3
@@ -261,18 +250,16 @@
       "rawTextInput": 1
     },
     "src/core/address/components/AddressSearchModal.tsx": {
-      "rawButton": 4,
+      "rawButton": 3,
       "rawTextInput": 1,
       "inlineHex": 4
     },
     "src/core/address/components/OrganizationAddressFields.tsx": {
-      "rawButton": 1,
       "rawTextInput": 2
     },
     "src/core/auth/components/AuthFormCard.tsx": {
       "rawButton": 5,
-      "rawTextInput": 3,
-      "rawChoice": 1
+      "rawTextInput": 3
     },
     "src/core/auth/components/CounterClaimScanner.tsx": {
       "rawButton": 1
@@ -304,32 +291,22 @@
     "src/core/legal/LegalModal.tsx": {
       "rawButton": 2
     },
-    "src/core/legal/LegalPageView.tsx": {
-      "rawButton": 1
-    },
     "src/core/locations/HeaderLocationControl.tsx": {
       "rawButton": 3,
       "fixedInset": 1
     },
     "src/core/notices/components/NoticeFormModal.tsx": {
       "rawButton": 3,
-      "rawTextInput": 1,
-      "rawSelect": 2
+      "rawTextInput": 1
     },
     "src/core/notices/components/NoticeList.tsx": {
-      "rawButton": 4
+      "rawButton": 2
     },
     "src/core/notices/ParentNoticeView.tsx": {
       "rawButton": 1
     },
-    "src/core/notifications/components/AnnouncementBannerView.tsx": {
-      "rawButton": 1
-    },
-    "src/core/organizations/components/JoinRequestsPanel.tsx": {
-      "rawButton": 1
-    },
     "src/core/organizations/components/OrganizationSettingsCards.tsx": {
-      "rawButton": 3,
+      "rawButton": 2,
       "rawTextInput": 4
     },
     "src/core/organizations/components/SettingsHubView.tsx": {
@@ -340,10 +317,8 @@
       "rawTextInput": 1
     },
     "src/core/organizations/components/WorkplaceSettingsView.tsx": {
-      "rawButton": 4,
-      "rawTextInput": 3,
-      "rawSelect": 1,
-      "rawChoice": 1
+      "rawButton": 3,
+      "rawTextInput": 3
     },
     "src/core/organizations/CreateOrganizationWizard.tsx": {
       "rawButton": 1
@@ -365,7 +340,7 @@
       "rawButton": 1
     },
     "src/core/public/PublicBookingSection.tsx": {
-      "rawButton": 3
+      "rawButton": 2
     },
     "src/core/public/PublicOrgLanding.tsx": {
       "rawButton": 6
@@ -373,42 +348,34 @@
     "src/core/public/ReservationModal.tsx": {
       "rawButton": 1
     },
-    "src/core/schedules/components/CreateConsultationScheduleModal.tsx": {
-      "rawSelect": 1
-    },
     "src/core/schedules/components/ReservationInboxView.tsx": {
-      "rawButton": 5
+      "rawButton": 4
     },
     "src/core/search/components/OmniSearchModal.tsx": {
       "rawButton": 4,
       "rawTextInput": 1,
       "fixedInset": 1
     },
-    "src/core/staff/components/StaffGrantFields.tsx": {
-      "rawChoice": 1
-    },
     "src/core/staff/components/StaffInviteResultModal.tsx": {
-      "rawButton": 2
+      "rawButton": 1
     },
     "src/core/staff/components/TeacherManagementView.tsx": {
       "rawButton": 7,
       "inlineHex": 10
     },
     "src/pages/admin/components/ManualPaymentModal.tsx": {
-      "rawButton": 2,
-      "rawChoice": 1
+      "rawButton": 2
     },
     "src/pages/admin/components/TenantAddonManagerModal.tsx": {
-      "rawButton": 2,
-      "rawSelect": 1
+      "rawButton": 1
     },
     "src/pages/admin/SuperAdminGuard.tsx": {
       "rawButton": 1
     },
     "src/pages/admin/SuperAdminTenantsPage.tsx": {
-      "rawButton": 5,
+      "rawButton": 2,
       "rawTextInput": 1,
-      "rawSelect": 3
+      "rawSelect": 1
     },
     "src/pages/invite/AcceptStaffInvitePage.tsx": {
       "rawButton": 3
@@ -417,8 +384,7 @@
       "rawButton": 1
     },
     "src/pages/members/MemberList.tsx": {
-      "rawButton": 1,
-      "rawSelect": 1
+      "rawButton": 1
     },
     "src/pages/members/MemberListRowActions.tsx": {
       "rawButton": 5
@@ -426,16 +392,11 @@
     "src/pages/members/MemberPasswordResetModal.tsx": {
       "rawTextInput": 1
     },
-    "src/pages/members/MemberPositionModal.tsx": {
-      "rawSelect": 1
-    },
     "src/pages/members/MemberProvisionModal.tsx": {
-      "rawTextInput": 3,
-      "rawSelect": 3
+      "rawTextInput": 3
     },
     "src/pages/members/MemberRoleAssignModal.tsx": {
-      "rawButton": 2,
-      "rawSelect": 1
+      "rawButton": 2
     },
     "src/pages/members/MemberRoleRevokeConfirmModal.tsx": {
       "rawButton": 1
@@ -445,34 +406,17 @@
       "rawTextInput": 4
     },
     "src/pages/organization/DepartmentTreeView.tsx": {
-      "rawButton": 4,
+      "rawButton": 2,
       "rawTextInput": 1
-    },
-    "src/pages/organization/OrganizationCreateDepartmentModal.tsx": {
-      "rawSelect": 1
     },
     "src/pages/organization/OrganizationDiagramView.tsx": {
       "rawButton": 2
     },
-    "src/pages/organization/OrganizationTreePage.tsx": {
-      "rawButton": 1
-    },
     "src/pages/organization/OrgBulkMoveBar.tsx": {
       "rawSelect": 1
     },
-    "src/pages/organization/OrgDeleteDepartmentDialog.tsx": {
-      "rawSelect": 1,
-      "rawChoice": 2
-    },
     "src/pages/organization/OrgDepartmentBoard.tsx": {
       "rawButton": 1
-    },
-    "src/pages/organization/OrgMemberRow.tsx": {
-      "rawSelect": 1,
-      "rawChoice": 1
-    },
-    "src/pages/organization/OrgUnassignedDrawer.tsx": {
-      "rawChoice": 1
     },
     "src/pages/settings/CapabilitySwitchboardPage.tsx": {
       "rawButton": 1
@@ -482,27 +426,16 @@
     },
     "src/pages/settings/MenuVisibilitySettingsView.tsx": {
       "rawButton": 1,
-      "rawChoice": 2
-    },
-    "src/pages/settings/OrganizationPositionTitlesPanel.tsx": {
-      "rawChoice": 1
-    },
-    "src/pages/settings/RolePermissionMatrix.tsx": {
       "rawChoice": 1
     },
     "src/pages/settings/RolesPage.tsx": {
-      "rawButton": 9
+      "rawButton": 6
     },
     "src/pages/workspace/CompanyAppLauncherDashboard.tsx": {
       "rawButton": 1
     },
-    "src/pages/workspace/RndEquipmentPortalSection.tsx": {
-      "rawButton": 1
-    },
     "src/pages/workspace/WorkspaceResourcesPage.tsx": {
-      "rawButton": 1,
-      "rawSelect": 2,
-      "rawChoice": 1
+      "rawButton": 1
     },
     "src/shared/components/calendar/components/CalendarHeader.tsx": {
       "rawButton": 4
@@ -530,8 +463,7 @@
       "rawButton": 1
     },
     "src/shared/components/org/OrgTreeMemberPickerModal.tsx": {
-      "rawButton": 2,
-      "rawChoice": 3
+      "rawButton": 1
     },
     "src/shared/components/PwaInstallPrompt.tsx": {
       "rawButton": 2

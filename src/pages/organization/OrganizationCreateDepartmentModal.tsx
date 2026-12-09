@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Modal } from '@/shared/components/ui/Modal';
 import { Button } from '@/shared/components/ui/Button';
 import { Input } from '@/shared/components/ui/Input';
+import { Select } from '@/shared/components/ui/Select';
 import { FormField, FORM_CONTROL_CLASS } from '@/shared/components/ui/FormField';
 import type { OrgNode } from './useOrganizationTree';
 import { ORG_CHART_COPY } from './orgChartCopy';
@@ -92,8 +93,7 @@ export function OrganizationCreateDepartmentModal({
           />
         </FormField>
         <FormField label={ORG_CHART_COPY.parent}>
-          <select
-            className={FORM_CONTROL_CLASS}
+          <Select
             value={parentId}
             onChange={(e) => setParentId(e.target.value)}
           >
@@ -104,7 +104,7 @@ export function OrganizationCreateDepartmentModal({
                 {node.name}
               </option>
             ))}
-          </select>
+          </Select>
         </FormField>
       </div>
     </Modal>

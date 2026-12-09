@@ -11,6 +11,9 @@ import {
   FORM_CONTROL_CLASS,
   SettingsCard,
 } from '@/shared/components/ui';
+import { Select } from '@/shared/components/ui/Select';
+import { IconButton } from '@/shared/components/ui/IconButton';
+import { Checkbox } from '@/shared/components/ui/Checkbox';
 import { Button } from '@/shared/components/ui/Button';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 import type { AcademySettings, AcademyRoomKind } from '../settingsTypes';
@@ -206,14 +209,13 @@ export const WorkplaceSettingsView: FC = () => {
             {depositSupported && (
               <div className="space-y-3 rounded-xl border border-rose-100 bg-rose-50/40 p-3">
                 <label className="flex items-start gap-2">
-                  <input
-                    type="checkbox"
-                    className="mt-1 w-4 h-4"
+                  <Checkbox
+                    className="mt-1"
                     checked={settings.depositEnabled === true}
                     onChange={(e) =>
                       setSettings({ ...settings, depositEnabled: e.target.checked })
                     }
-                  />
+ />
                   <span>
                     <span className="block text-sm font-bold text-slate-800">예약금 받기</span>
                     <span className="block text-[11px] text-slate-500 mt-0.5">
@@ -290,12 +292,12 @@ export const WorkplaceSettingsView: FC = () => {
                             className={`${FORM_CONTROL_CLASS} flex-1 min-h-[44px]`}
                             placeholder={roomCfg.placeholder}
                           />
-                          <select
+                          <Select
                             value={room.kind}
                             onChange={(e) =>
                               updateRoom(room.id, { kind: e.target.value as AcademyRoomKind })
                             }
-                            className={`${FORM_CONTROL_CLASS} w-32 min-h-[44px]`}
+                            wrapperClassName="w-32"
                           >
                             {(roomCfg.allowedKinds as string[]).includes('treatment') && (
                               <option value="treatment">{ROOM_KIND_LABEL.treatment}</option>
@@ -306,15 +308,12 @@ export const WorkplaceSettingsView: FC = () => {
                             {(roomCfg.allowedKinds as string[]).includes('practice') && (
                               <option value="practice">{ROOM_KIND_LABEL.practice}</option>
                             )}
-                          </select>
-                          <button
+                          </Select>
+                          <IconButton
                             type="button"
                             onClick={() => removeRoom(room.id)}
-                            className="p-2.5 min-h-[44px] min-w-[44px] text-rose-500 hover:bg-rose-50 rounded-xl"
-                            aria-label={`${room.name} 삭제`}
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
+                            size="md" icon={<Trash2 className="w-4 h-4" />}
+                            aria-label={`${room.name} 삭제`} />
                         </li>
                       ))}
                     </ul>

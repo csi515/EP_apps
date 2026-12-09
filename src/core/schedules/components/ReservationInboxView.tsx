@@ -4,6 +4,7 @@ import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { reservationService } from '@/core/schedules';
 import { Modal } from '@/shared/components/ui/Modal';
 import { Button } from '@/shared/components/ui/Button';
+import { ToggleButton } from '@/shared/components/ui/ToggleButton';
 import type { ReservationDetail, ReservationStatus } from '@/types';
 import { 
   Inbox, 
@@ -247,21 +248,17 @@ export const ReservationInboxView: React.FC<{
         <Filter className="w-4 h-4 text-slate-400" />
         <div className="flex gap-2">
           {(['all', 'requested', 'confirmed', 'cancelled'] as const).map((status) => (
-            <button
+            <ToggleButton
               key={status}
               type="button"
               onClick={() => setStatusFilter(status)}
-              className={`px-3 py-2 min-h-[44px] rounded-lg text-sm font-medium transition-colors ${
-                statusFilter === status
-                  ? 'bg-indigo-600 text-white'
-                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-              }`}
+              selected={statusFilter === status}
             >
               {status === 'all' && '전체'}
               {status === 'requested' && '신청됨'}
               {status === 'confirmed' && '확정됨'}
               {status === 'cancelled' && '취소됨'}
-            </button>
+            </ToggleButton>
           ))}
         </div>
       </div>

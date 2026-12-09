@@ -3,6 +3,7 @@ import {
   STAFF_GRANT_FIELDS,
   type StaffGrants,
 } from '@/core/staff/staffGrants';
+import { Checkbox } from '@/shared/components/ui/Checkbox';
 
 export function StaffGrantFields({
   value,
@@ -23,12 +24,10 @@ export function StaffGrantFields({
             key={field.key}
             className="flex items-center gap-2 min-h-[44px] px-2 rounded-lg text-xs font-medium text-slate-800"
           >
-            <input
-              type="checkbox"
+            <Checkbox
               checked={!!value[field.key]}
               onChange={(e) => onChange({ ...value, [field.key]: e.target.checked })}
-              className="w-4 h-4"
-            />
+ />
             {field.label}
           </label>
         ))}

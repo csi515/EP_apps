@@ -4,6 +4,7 @@ import { useTranslate } from '@refinedev/core';
 import { Modal } from '@/shared/components/ui/Modal';
 import { Button } from '@/shared/components/ui/Button';
 import { FORM_CONTROL_CLASS, FormField } from '@/shared/components/ui';
+import { Select } from '@/shared/components/ui/Select';
 import { showToast } from '@/shared/feedback/uiFeedback';
 import {
   generateInitialPassword,
@@ -235,19 +236,17 @@ export function MemberProvisionModal({
           </FormField>
           <div className="grid gap-3 sm:grid-cols-2">
             <FormField label="시스템 권한">
-              <select
-                className={FORM_CONTROL_CLASS}
+              <Select
                 value={baseRole}
                 onChange={(e) => setBaseRole(e.target.value as 'staff' | 'manager' | 'admin')}
               >
                 <option value="staff">{formatSystemRoleLabel('staff')}</option>
                 <option value="manager">{formatSystemRoleLabel('manager')}</option>
                 <option value="admin">{formatSystemRoleLabel('admin')}</option>
-              </select>
+              </Select>
             </FormField>
             <FormField label="배정 직급">
-              <select
-                className={FORM_CONTROL_CLASS}
+              <Select
                 value={roleId}
                 onChange={(e) => setRoleId(e.target.value)}
               >
@@ -257,12 +256,11 @@ export function MemberProvisionModal({
                     {r.name}
                   </option>
                 ))}
-              </select>
+              </Select>
             </FormField>
           </div>
           <FormField label="소속 부서">
-            <select
-              className={FORM_CONTROL_CLASS}
+            <Select
               value={departmentId}
               onChange={(e) => setDepartmentId(e.target.value)}
             >
@@ -272,7 +270,7 @@ export function MemberProvisionModal({
                   {`${'—'.repeat(Math.max(0, (d.path.match(/\//g)?.length ?? 2) - 2))} ${d.name}`}
                 </option>
               ))}
-            </select>
+            </Select>
           </FormField>
         </form>
       )}

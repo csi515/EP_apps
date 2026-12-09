@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Modal } from '@/shared/components/ui/Modal';
 import { Button } from '@/shared/components/ui/Button';
+import { Select } from '@/shared/components/ui/Select';
+import { Radio } from '@/shared/components/ui/Checkbox';
 import { FORM_CONTROL_CLASS } from '@/shared/components/ui/FormField';
 import type { OrgNode } from './useOrganizationTree';
 import { ORG_CHART_COPY } from './orgChartCopy';
@@ -89,8 +91,8 @@ export function OrgDeleteDepartmentDialog({
 
         <label className="block text-xs font-bold text-slate-700">
           {ORG_CHART_COPY.deleteTargetParent}
-          <select
-            className={`${FORM_CONTROL_CLASS} mt-1`}
+          <Select
+            wrapperClassName="mt-1"
             value={targetParentId}
             onChange={(e) => setTargetParentId(e.target.value)}
           >
@@ -103,28 +105,26 @@ export function OrgDeleteDepartmentDialog({
                   {n.name}
                 </option>
               ))}
-          </select>
+          </Select>
         </label>
 
         {memberCount > 0 ? (
           <fieldset className="space-y-2">
             <legend className="text-xs font-bold text-slate-700">인원 처리</legend>
             <label className="flex min-h-11 items-center gap-2 text-sm">
-              <input
-                type="radio"
+              <Radio
                 name="member-action"
                 checked={memberAction === 'reassign'}
                 onChange={() => setMemberAction('reassign')}
-              />
+ />
               {ORG_CHART_COPY.deleteTransfer}
             </label>
             <label className="flex min-h-11 items-center gap-2 text-sm">
-              <input
-                type="radio"
+              <Radio
                 name="member-action"
                 checked={memberAction === 'unassign'}
                 onChange={() => setMemberAction('unassign')}
-              />
+ />
               {ORG_CHART_COPY.deleteUnassign}
             </label>
           </fieldset>

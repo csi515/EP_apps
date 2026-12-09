@@ -3,6 +3,8 @@ import { ChevronDown, ChevronRight, X } from 'lucide-react';
 import { Button } from '@/shared/components/ui/Button';
 import { Modal } from '@/shared/components/ui/Modal';
 import { SearchField } from '@/shared/components/ui/SearchField';
+import { Checkbox } from '@/shared/components/ui/Checkbox';
+import { IconButton } from '@/shared/components/ui/IconButton';
 import { SegmentedControl } from '@/shared/components/ui/SegmentedControl';
 import { InlineBusy } from '@/shared/components/ui/Skeleton';
 import { loadOrgPickerDirectory } from './orgDirectoryLoader';
@@ -52,15 +54,13 @@ function IndeterminateCheckbox({
     }
   }, [state]);
   return (
-    <input
+    <Checkbox
       ref={ref}
-      type="checkbox"
-      className="h-4 w-4 rounded border-slate-300"
       checked={state === 'checked'}
       disabled={disabled}
       onChange={onToggle}
       aria-label={ariaLabel}
-    />
+ />
   );
 }
 
@@ -249,13 +249,11 @@ export function OrgTreeMemberPickerModal({
                   }`}
                   style={{ paddingLeft: 8 + (depth + 1) * 16 }}
                 >
-                  <input
-                    type="checkbox"
-                    className="h-4 w-4 rounded border-slate-300"
+                  <Checkbox
                     checked={selectedSet.has(m.id)}
                     disabled={locked}
                     onChange={() => toggleMember(m.id)}
-                  />
+ />
                   <span className="font-medium text-slate-900">{formatMemberRowLabel(m)}</span>
                 </label>
               );
@@ -321,14 +319,11 @@ export function OrgTreeMemberPickerModal({
                 >
                   {m.displayName}
                   {!locked ? (
-                    <button
+                    <IconButton
                       type="button"
-                      className="rounded p-0.5 hover:bg-slate-200"
+                      size="xs" icon={<X className="h-3 w-3" />}
                       onClick={() => toggleMember(m.id)}
-                      aria-label={`${m.displayName} 선택 해제`}
-                    >
-                      <X className="h-3 w-3" />
-                    </button>
+                      aria-label={`${m.displayName} 선택 해제`} />
                   ) : null}
                 </span>
               );
@@ -354,13 +349,11 @@ export function OrgTreeMemberPickerModal({
                       locked ? 'opacity-70' : 'hover:bg-slate-50'
                     }`}
                   >
-                    <input
-                      type="checkbox"
-                      className="h-4 w-4"
+                    <Checkbox
                       checked={selectedSet.has(m.id)}
                       disabled={locked}
                       onChange={() => toggleMember(m.id)}
-                    />
+ />
                     <span>
                       <span className="font-medium text-slate-900">{m.displayName}</span>
                       <span className="text-slate-500">
