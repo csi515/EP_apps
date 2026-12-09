@@ -23,6 +23,8 @@ jobs:
         run: npm run check:ci-structure
       - name: Check dependencies
         run: npm run check:deps
+      - name: Check UI consistency (no new raw button/input/overlay/native dialog/hex)
+        run: npm run check:ui-consistency
       - name: Lint
         run: npm run lint
       - name: Test business invariants
