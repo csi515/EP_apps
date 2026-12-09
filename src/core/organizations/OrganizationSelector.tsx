@@ -154,7 +154,7 @@ export const OrganizationSelector: React.FC = () => {
           {isNewUser ? (
             <div className="space-y-4">
               {/* 1. 사업장으로 시작 (사업주 또는 직원) */}
-              <div className="rounded-2xl border-2 border-indigo-500/30 bg-gradient-to-br from-indigo-50/80 via-white to-purple-50/40 p-4 sm:p-5 shadow-xs">
+              <div className="rounded-2xl border-2 border-indigo-500/30 bg-gradient-to-br from-indigo-50/80 via-white to-brand-50/40 p-4 sm:p-5 shadow-xs">
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-2.5">
                     <div className="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm shadow-indigo-200">
