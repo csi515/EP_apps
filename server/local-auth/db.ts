@@ -15,6 +15,7 @@ import {
 } from './corpBootstrap';
 import { hashSessionToken } from './jwt';
 import { seedRndDemoPack } from './rndDemoSeed';
+import { ensureOrganizationPositionTitles } from './ensureOrganizationPositionTitles';
 
 const { Pool } = pg;
 
@@ -421,6 +422,7 @@ export async function ensureLocalAuthSeeds(client?: Queryable): Promise<void> {
       [LOCAL_AUTH_ORG.organizationId, legacyDutyRoleNames],
     );
 
+    await ensureOrganizationPositionTitles(c, LOCAL_AUTH_ORG.organizationId);
     await seedRndDemoPack(c);
 
     await c.query('COMMIT');

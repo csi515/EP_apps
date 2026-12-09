@@ -106,15 +106,56 @@ try {
 }
 assertOk('postgrest organizations', orgs, [200]);
 
-/** 직책 마스터·배치 position_title 컬럼 (050–052) */
-const positionTitles = await pgrst(
-  `/organization_position_titles?organization_id=eq.${orgId}&select=id,name,scope_hint,is_org_leader,sort_order&order=sort_order.asc&limit=20`,
-  token,
-);
+/** 직책 마스터·배치 position_title 컬럼 (050–052). 마이그레이션 이후 생성 조직은 시드 누락 가능 → 자가치유 upsert */
+const POSITION_SEED_ROWS = [
+  { name: '대표이사', is_org_leader: true, scope_hint: 'DESCENDANTS', sort_order: 10 },
+  { name: '센터장', is_org_leader: true, scope_hint: 'DESCENDANTS', sort_order: 20 },
+  { name: '그룹장', is_org_leader: true, scope_hint: 'DESCENDANTS', sort_order: 30 },
+  { name: '실장', is_org_leader: true, scope_hint: 'DESCENDANTS', sort_order: 40 },
+  { name: '부장', is_org_leader: true, scope_hint: 'DESCENDANTS', sort_order: 50 },
+  { name: '팀장', is_org_leader: true, scope_hint: 'DESCENDANTS', sort_order: 60 },
+  { name: '파트장', is_org_leader: true, scope_hint: 'DESCENDANTS', sort_order: 70 },
+  { name: '사무국장', is_org_leader: true, scope_hint: 'DESCENDANTS', sort_order: 80 },
+  { name: '섹션장', is_org_leader: true, scope_hint: 'DESCENDANTS', sort_order: 90 },
+  { name: '공장장', is_org_leader: true, scope_hint: 'DESCENDANTS', sort_order: 100 },
+  { name: '구성원', is_org_leader: false, scope_hint: 'SELF_ONLY', sort_order: 200 },
+  { name: '전사 열람', is_org_leader: false, scope_hint: 'GLOBAL', sort_order: 210 },
+];
+
+async function loadPositionTitles() {
+  return pgrst(
+    `/organization_position_titles?organization_id=eq.${orgId}&select=id,name,scope_hint,is_org_leader,sort_order&order=sort_order.asc&limit=20`,
+    token,
+  );
+}
+
+let positionTitles = await loadPositionTitles();
 assertOk('organization_position_titles select', positionTitles, [200]);
-const positionRows = Array.isArray(positionTitles.body) ? positionTitles.body : [];
+let positionRows = Array.isArray(positionTitles.body) ? positionTitles.body : [];
 if (positionRows.length === 0) {
-  fail('organization_position_titles empty — apply migrations 051/052 and seed', positionTitles.body);
+  const seedUpsert = await pgrst(
+    '/organization_position_titles?on_conflict=organization_id,name',
+    token,
+    {
+      method: 'POST',
+      headers: {
+        Prefer: 'resolution=merge-duplicates,return=minimal',
+      },
+      body: JSON.stringify(
+        POSITION_SEED_ROWS.map((row) => ({
+          organization_id: orgId,
+          ...row,
+        })),
+      ),
+    },
+  );
+  assertOk('organization_position_titles seed upsert', seedUpsert, [200, 201, 204]);
+  positionTitles = await loadPositionTitles();
+  assertOk('organization_position_titles re-select', positionTitles, [200]);
+  positionRows = Array.isArray(positionTitles.body) ? positionTitles.body : [];
+}
+if (positionRows.length === 0) {
+  fail('organization_position_titles empty after seed upsert', positionTitles.body);
 }
 const hasMemberTitle = positionRows.some((r) => r?.name === '구성원');
 const hasLeaderHint = positionRows.some((r) => r?.scope_hint === 'DESCENDANTS');

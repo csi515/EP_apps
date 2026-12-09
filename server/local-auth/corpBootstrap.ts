@@ -4,6 +4,7 @@
  */
 import { randomUUID } from 'node:crypto';
 import { hashPassword } from './passwords';
+import { ensureOrganizationPositionTitles } from './ensureOrganizationPositionTitles';
 
 type Queryable = {
   query: <T = Record<string, unknown>>(
@@ -154,6 +155,8 @@ export async function ensureCorpBootstrap(
     );
     created = true;
   }
+
+  await ensureOrganizationPositionTitles(client, organizationId);
 
   return { created, organizationId, ownerUserId };
 }
