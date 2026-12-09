@@ -1,8 +1,11 @@
+import type { ModuleAccent } from '@/shared/components/ui/uiTone';
 import React from 'react';
 import type { ServiceOffering } from '@/core/types/schedule';
 import type { SlotCapacityInfo } from '@/capabilities/scheduling/capacity';
 import { Modal } from '@/shared/components';
 import { Input } from '@/shared/components/ui/Input';
+import { SelectableCard } from '@/shared/components/ui/SelectableCard';
+import { SelectableCardGroup } from '@/shared/components/ui/SelectableCard';
 import { Select } from '@/shared/components/ui/Select';
 import { Button } from '@/shared/components/ui/Button';
 
@@ -17,7 +20,8 @@ export interface BookingFormModalProps {
   staffLabel: string;
   customerLabel: string;
   serviceLabel: string;
-  accentBtn: string;
+  /** 등록 버튼 모듈 액센트 */
+  accent?: ModuleAccent;
   instructors: Party[];
   members: Party[];
   memberRemainingLabel: (memberId: string) => string;
@@ -61,7 +65,7 @@ export const BookingFormModal: React.FC<BookingFormModalProps> = ({
   staffLabel,
   customerLabel,
   serviceLabel,
-  accentBtn,
+  accent = 'slate',
   instructors,
   members,
   memberRemainingLabel,
@@ -269,52 +273,40 @@ export const BookingFormModal: React.FC<BookingFormModalProps> = ({
           <label className="block text-xs font-bold text-slate-700 mb-1.5">
             동료 직원 일정 공개 범위 (Visibility)
           </label>
-          <div className="grid grid-cols-3 gap-2">
-            <button
+          <SelectableCardGroup aria-label="동료 직원 일정 공개 범위" className="grid grid-cols-3 gap-2">
+            <SelectableCard
               type="button"
               onClick={() => onVisibilityChange?.('PUBLIC')}
-              className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
-                visibility === 'PUBLIC'
-                  ? 'border-indigo-600 bg-indigo-50/80 text-indigo-950 font-bold ring-1 ring-indigo-500'
-                  : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
-              }`}
+              selectionMode="radio" selected={visibility === 'PUBLIC'} padding="sm"
             >
               <div className="text-xs font-bold">전체 공개</div>
               <div className="text-[10px] text-slate-500 mt-0.5 leading-tight">상세 정보 공유</div>
-            </button>
-            <button
+            </SelectableCard>
+            <SelectableCard
               type="button"
               onClick={() => onVisibilityChange?.('FREE_BUSY_ONLY')}
-              className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
-                visibility === 'FREE_BUSY_ONLY'
-                  ? 'border-indigo-600 bg-indigo-50/80 text-indigo-950 font-bold ring-1 ring-indigo-500'
-                  : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
-              }`}
+              selectionMode="radio" selected={visibility === 'FREE_BUSY_ONLY'} padding="sm"
             >
               <div className="text-xs font-bold">바쁨만 공유</div>
               <div className="text-[10px] text-slate-500 mt-0.5 leading-tight">고객/메모 마스킹</div>
-            </button>
-            <button
+            </SelectableCard>
+            <SelectableCard
               type="button"
               onClick={() => onVisibilityChange?.('PRIVATE')}
-              className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
-                visibility === 'PRIVATE'
-                  ? 'border-indigo-600 bg-indigo-50/80 text-indigo-950 font-bold ring-1 ring-indigo-500'
-                  : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
-              }`}
+              selectionMode="radio" selected={visibility === 'PRIVATE'} padding="sm"
             >
               <div className="text-xs font-bold">비공개</div>
               <div className="text-[10px] text-slate-500 mt-0.5 leading-tight">타 직원에게 숨김</div>
-            </button>
-          </div>
+            </SelectableCard>
+          </SelectableCardGroup>
         </div>
-        <button
+        <Button
           type="submit"
           disabled={Boolean(draftCapacity?.isClosed) || !resolvedFormStaffId}
-          className={`w-full py-2.5 ${accentBtn} disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-bold rounded-xl text-sm min-h-[44px]`}
+          variant="solid" accent={accent} className="w-full"
         >
           등록
-        </button>
+        </Button>
       </form>
     </Modal>
   );

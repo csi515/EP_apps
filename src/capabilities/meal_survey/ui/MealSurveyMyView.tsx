@@ -36,6 +36,7 @@ import {
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 import { ContentFadeIn } from '@/shared/components/ui/ContentFadeIn';
 import { Button } from '@/shared/components/ui/Button';
+import { SelectableCard } from '@/shared/components/ui/SelectableCard';
 import { IconButton } from '@/shared/components/ui/IconButton';
 import { MealSurveyMonthCalendar } from './MealSurveyMonthCalendar';
 import { Badge } from '@/shared/components/ui/Badge';
@@ -47,12 +48,13 @@ function statusChipClass(status: MealCellStatus): string {
   return 'bg-slate-200';
 }
 
-function statusButtonClass(status: MealCellStatus, writable: boolean): string {
-  const base = 'min-h-12 flex-1 rounded-xl border px-3 text-sm font-semibold transition-colors';
-  if (!writable) return `${base} cursor-not-allowed border-slate-100 bg-slate-50 text-slate-400`;
-  if (status === 'eating') return `${base} border-emerald-200 bg-emerald-50 text-emerald-800`;
-  if (status === 'skipping') return `${base} border-slate-200 bg-slate-100 text-slate-700`;
-  return `${base} border-dashed border-slate-300 bg-white text-slate-500`;
+/** 식사 칸 상태 → SelectableCard 표시 (먹음 success · 안 먹음 neutral · 미정 점선) */
+function mealSlotCardProps(status: MealCellStatus): { selected: boolean; tone: 'success' | 'neutral'; className: string } {
+  return {
+    selected: status !== null,
+    tone: status === 'eating' ? 'success' : 'neutral',
+    className: `flex-1 text-center text-sm font-semibold ${status === null ? 'border-dashed text-slate-500' : ''}`,
+  };
 }
 
 export const MealSurveyMyView: React.FC = () => {
@@ -285,9 +287,9 @@ export const MealSurveyMyView: React.FC = () => {
           aria-label="이전 달" />
         <div className="text-center">
           <p className="text-base font-semibold text-slate-900">{title}</p>
-          <button
+          <Button
             type="button"
-            className="mt-0.5 text-xs font-medium text-teal-700"
+            variant="link" accent="teal" size="inline" className="text-xs font-medium"
             onClick={() => {
               const today = new Date();
               setAnchor(today);
@@ -295,7 +297,7 @@ export const MealSurveyMyView: React.FC = () => {
             }}
           >
             오늘로 이동
-          </button>
+          </Button>
         </div>
         <IconButton
           type="button"
@@ -376,15 +378,12 @@ export const MealSurveyMyView: React.FC = () => {
                       resolveMealCellForKitchen(status, settings.defaultEating) ?? null;
                     const writable = isMealSlotWritable(settings, selectedDate, slot);
                     return (
-                      <button
+                      <SelectableCard
                         key={slot}
                         type="button"
                         disabled={busyKey === key || monthBusy || !writable}
                         onClick={() => void handleCycle(selectedDate, slot)}
-                        className={statusButtonClass(
-                          status === null && settings.defaultEating ? null : displayStatus,
-                          writable
-                        )}
+                        selectionMode="none" fullWidth={false} {...mealSlotCardProps(status === null && settings.defaultEating ? null : displayStatus)}
                       >
                         <span className="block text-xs font-medium opacity-70">{mealSlotLabel(slot)}</span>
                         <span>
@@ -393,7 +392,7 @@ export const MealSurveyMyView: React.FC = () => {
                         {!writable ? (
                           <span className="mt-0.5 block text-[10px] font-normal">마감</span>
                         ) : null}
-                      </button>
+                      </SelectableCard>
                     );
                   })}
                 </div>

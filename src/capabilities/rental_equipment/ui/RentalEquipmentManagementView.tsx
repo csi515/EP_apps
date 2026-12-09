@@ -234,14 +234,14 @@ export const RentalEquipmentManagementView: React.FC = () => {
         title="장비·물품 대여함"
         description="골프채, 촬영 장비, 볼링화, 보드게임, 렌탈 물품의 대여/반납 및 파손을 실시간 관리합니다."
         actions={
-          <button
+          <Button
             type="button"
             onClick={() => setIsNewModalOpen(true)}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-cyan-600 hover:bg-cyan-700 text-white rounded-xl text-xs font-bold transition-colors shadow-xs"
+            variant="solid" accent="cyan" size="sm"
           >
             <Plus className="w-4 h-4" />
             <span>신규 대여 비품 등록</span>
-          </button>
+          </Button>
         }
       />
 
@@ -394,7 +394,7 @@ const RentActionModal: React.FC<{
           <Button type="button" onClick={onClose} variant="ghost" size="sm">
             취소
           </Button>
-          <button
+          <Button
             type="button"
             onClick={() => {
               if (!renterName.trim()) {
@@ -403,10 +403,10 @@ const RentActionModal: React.FC<{
               }
               onConfirm(renterName.trim(), Number(dueDays) || 1);
             }}
-            className="px-4 py-2 bg-cyan-600 text-white font-bold rounded-xl text-xs hover:bg-cyan-700"
+            variant="solid" accent="cyan" size="sm"
           >
             대여 확정
-          </button>
+          </Button>
         </div>
       </div></Modal>
   );
@@ -499,9 +499,9 @@ const NewEquipmentModal: React.FC<{
             <Button type="button" onClick={onClose} variant="ghost" size="sm">
               취소
             </Button>
-            <button type="submit" className="px-4 py-2 bg-cyan-600 text-white font-bold rounded-xl text-xs hover:bg-cyan-700">
+            <Button type="submit" variant="solid" accent="cyan" size="sm">
               비품 등록
-            </button>
+            </Button>
           </div>
         </form>
       </div></Modal>
