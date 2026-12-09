@@ -6,6 +6,7 @@ import { SopStepPpeField } from './SopStepPpeField';
 import { Badge, Button } from '@/shared/components/ui';
 import { FORM_CONTROL_CLASS } from '@/shared/components/ui/FormField';
 import { IconButton } from '@/shared/components/ui/IconButton';
+import { Input } from '@/shared/components/ui/Input';
 import { Select } from '@/shared/components/ui/Select';
 
 type Props = {
@@ -140,8 +141,8 @@ export const SopStepMatrixTable: React.FC<Props> = ({ docNo, steps, editable, on
                 </td>
                 <td className="px-4 py-4">
                   {editable ? (
-                    <input
-                      className={`${FORM_CONTROL_CLASS} font-semibold`}
+                    <Input
+                      className="font-semibold"
                       aria-label={`${step.stepNumber}단계 작업 내용`}
                       value={step.actionTitle}
                       onChange={(event) => change(step.id, { actionTitle: event.target.value })}
@@ -156,8 +157,7 @@ export const SopStepMatrixTable: React.FC<Props> = ({ docNo, steps, editable, on
                 <td className="px-4 py-4">
                   {editable ? (
                     <div className="space-y-2">
-                      <input
-                        className={FORM_CONTROL_CLASS}
+                      <Input
                         aria-label={`${step.stepNumber}단계 유해위험요인`}
                         value={step.hazardDesc}
                         onChange={(event) => change(step.id, { hazardDesc: event.target.value })}
@@ -184,20 +184,20 @@ export const SopStepMatrixTable: React.FC<Props> = ({ docNo, steps, editable, on
                   </span>
                   {editable ? (
                     <div className="mt-2 grid grid-cols-2 gap-1">
-                      <input
+                      <Input
                         type="number"
                         min={1}
                         max={5}
-                        className={`${FORM_CONTROL_CLASS} text-center`}
+                        className="text-center"
                         aria-label={`${step.stepNumber}단계 초기 빈도`}
                         value={step.initialFreq}
                         onChange={(event) => change(step.id, { initialFreq: Number(event.target.value) })}
                       />
-                      <input
+                      <Input
                         type="number"
                         min={1}
                         max={5}
-                        className={`${FORM_CONTROL_CLASS} text-center`}
+                        className="text-center"
                         aria-label={`${step.stepNumber}단계 초기 강도`}
                         value={step.initialSev}
                         onChange={(event) => change(step.id, { initialSev: Number(event.target.value) })}
@@ -244,20 +244,20 @@ export const SopStepMatrixTable: React.FC<Props> = ({ docNo, steps, editable, on
                   </Badge>
                   {editable ? (
                     <div className="mt-2 grid grid-cols-2 gap-1">
-                      <input
+                      <Input
                         type="number"
                         min={1}
                         max={5}
-                        className={`${FORM_CONTROL_CLASS} text-center`}
+                        className="text-center"
                         aria-label={`${step.stepNumber}단계 개선후 빈도`}
                         value={step.residualFreq}
                         onChange={(event) => change(step.id, { residualFreq: Number(event.target.value) })}
                       />
-                      <input
+                      <Input
                         type="number"
                         min={1}
                         max={5}
-                        className={`${FORM_CONTROL_CLASS} text-center`}
+                        className="text-center"
                         aria-label={`${step.stepNumber}단계 개선후 강도`}
                         value={step.residualSev}
                         onChange={(event) => change(step.id, { residualSev: Number(event.target.value) })}
@@ -268,14 +268,12 @@ export const SopStepMatrixTable: React.FC<Props> = ({ docNo, steps, editable, on
                 <td className="px-4 py-4 text-center">
                   {editable ? (
                     <div className="space-y-1">
-                      <input
-                        className={FORM_CONTROL_CLASS}
+                      <Input
                         aria-label={`${step.stepNumber}단계 담당`}
                         value={step.assignee}
                         onChange={(event) => change(step.id, { assignee: event.target.value })}
                       />
-                      <input
-                        className={FORM_CONTROL_CLASS}
+                      <Input
                         aria-label={`${step.stepNumber}단계 기한`}
                         value={step.actionDeadline}
                         onChange={(event) => change(step.id, { actionDeadline: event.target.value })}

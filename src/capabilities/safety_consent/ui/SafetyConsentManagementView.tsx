@@ -151,14 +151,14 @@ export const SafetyConsentManagementView: React.FC = () => {
         title="안전 동의서 & 서약서 보관함"
         description="사업장 TBM·PPE·위험작업 서약의 전자 서명과 법적 증빙용 감사 로그를 관리합니다."
         actions={
-          <button
+          <Button
             type="button"
             onClick={() => setIsModalOpen(true)}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-bold transition-colors shadow-xs"
+            variant="solid" tone="warning" size="sm"
           >
             <Plus className="w-4 h-4" />
             <span>신규 전자 서약 작성</span>
-          </button>
+          </Button>
         }
       />
 
@@ -186,13 +186,12 @@ export const SafetyConsentManagementView: React.FC = () => {
       <Card>
         <div className="p-4 border-b border-slate-100 flex items-center justify-between gap-4">
           <div className="relative flex-1 max-w-sm">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
+            <Input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="서명자 성명, 연락처, 증명 해시 검색"
-              className="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500"
+              inputSize="sm" leftIcon={<Search className="w-4 h-4" />}
             />
           </div>
         </div>
@@ -259,13 +258,13 @@ export const SafetyConsentManagementView: React.FC = () => {
             </div>
 
             <div className="flex justify-end">
-              <button
+              <Button
                 type="button"
                 onClick={() => setPreviewRecord(null)}
-                className="px-4 py-2 bg-slate-900 text-white rounded-xl text-xs font-bold hover:bg-slate-800"
+                variant="solid" tone="neutral" size="sm"
               >
                 닫기
-              </button>
+              </Button>
             </div>
           </div></Modal>
       )}
@@ -507,14 +506,14 @@ const SafetyConsentSigningModal: React.FC<SigningModalProps> = ({ templates, onC
           <div>
             <div className="flex items-center justify-between mb-1.5">
               <label className="text-xs font-bold text-slate-700">자필 정자 서명</label>
-              <button
+              <Button
                 type="button"
                 onClick={clearCanvas}
-                className="inline-flex items-center gap-1 text-[11px] text-slate-400 hover:text-slate-600 font-semibold"
+                variant="link" tone="neutral" size="inline" className="text-[11px]"
               >
                 <RotateCcw className="w-3 h-3" />
                 <span>다시 쓰기</span>
-              </button>
+              </Button>
             </div>
             <div className="border border-slate-300 rounded-2xl overflow-hidden bg-slate-50/50">
               <canvas
@@ -538,19 +537,19 @@ const SafetyConsentSigningModal: React.FC<SigningModalProps> = ({ templates, onC
 
           {/* 하단 버튼 */}
           <div className="flex justify-end gap-2.5 pt-2">
-            <button
+            <Button
               type="button"
               onClick={onClose}
-              className="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition-colors"
+              variant="ghost" size="sm"
             >
               취소
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
-              className="px-5 py-2.5 rounded-xl text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white shadow-xs transition-colors"
+              variant="solid" tone="warning" size="sm"
             >
               서약서 서명 완료 및 보관
-            </button>
+            </Button>
           </div>
         </form>
       </div></Modal>

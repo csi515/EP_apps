@@ -10,7 +10,7 @@ import { Modal } from '@/shared/components/ui/Modal';
 import { Button } from '@/shared/components/ui/Button';
 import { Input } from '@/shared/components/ui/Input';
 import { Select } from '@/shared/components/ui/Select';
-import { FORM_CONTROL_CLASS, FormField } from '@/shared/components/ui/FormField';
+import { FormField } from '@/shared/components/ui/FormField';
 import {
   createPurchaseRequisition,
   lookupItemProcurementHistory,
@@ -365,11 +365,11 @@ export const PurchaseRequisitionFormModal: React.FC<PurchaseRequisitionFormModal
                           onChange={(e) => handleItemChange(idx, 'quantity', Number(e.target.value))}
                           inputSize="sm" className="text-right"
                         />
-                        <input
+                        <Input
                           type="text"
                           value={item.unit}
                           onChange={(e) => handleItemChange(idx, 'unit', e.target.value)}
-                          className="w-12 px-1 py-1.5 text-xs bg-white border border-slate-200 rounded-lg text-center"
+                          inputSize="xs" fullWidth={false} wrapperClassName="w-12" className="text-center"
                         />
                       </div>
                     </div>

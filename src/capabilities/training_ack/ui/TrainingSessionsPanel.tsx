@@ -4,6 +4,7 @@ import { Button } from '@/shared/components/ui/Button';
 import { EmptyState } from '@/shared/components/ui/EmptyState';
 import { FORM_CONTROL_CLASS, FormField } from '@/shared/components/ui/FormField';
 import { Pagination } from '@/shared/components/ui/Pagination';
+import { Input } from '@/shared/components/ui/Input';
 import { Select } from '@/shared/components/ui/Select';
 import { InlineBusy } from '@/shared/components/ui/Skeleton';
 import { useClientPagination } from '@/shared/hooks/useClientPagination';
@@ -389,8 +390,7 @@ export const TrainingSessionsPanel: React.FC<Props> = ({
           />
         </FormField>
         <FormField label={TRAINING_COPY.filterQuery} className="min-w-[12rem] flex-1">
-          <input
-            className={FORM_CONTROL_CLASS}
+          <Input
             value={filterQuery}
             onChange={(e) => setFilterQuery(e.target.value)}
             placeholder={TRAINING_COPY.filterQuery}

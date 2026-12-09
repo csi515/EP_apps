@@ -78,13 +78,13 @@ export const ResearchProjectRelatedLinksSection: React.FC<Props> = ({
           <Link2 className="h-4 w-4" /> {RESEARCH_COPY.relatedLinksTitle}
         </h3>
         {onAdd ? (
-          <button
+          <Button
             type="button"
             onClick={() => setOpen((prev) => !prev)}
-            className="flex min-h-[44px] items-center gap-1 text-xs font-medium text-indigo-600 hover:text-indigo-800"
+            variant="link" tone="brand" size="inline" className="min-h-[44px] text-xs"
           >
             <Plus className="h-3.5 w-3.5" /> {RESEARCH_COPY.relatedLinksAdd}
-          </button>
+          </Button>
         ) : null}
       </div>
 
@@ -105,13 +105,13 @@ export const ResearchProjectRelatedLinksSection: React.FC<Props> = ({
             inputSize="md"
           />
           <div className="flex justify-end gap-2">
-            <button
+            <Button
               type="button"
               onClick={() => setOpen(false)}
-              className="min-h-[44px] rounded-lg px-3 text-xs text-slate-500"
+              variant="ghost" size="md"
             >
               {RESEARCH_COPY.relatedLinksCancel}
-            </button>
+            </Button>
             <Button
               type="button"
               disabled={saving}

@@ -22,9 +22,9 @@ import { Modal } from '@/shared/components/ui/Modal';
 import { Button } from '@/shared/components/ui/Button';
 import { Input } from '@/shared/components/ui/Input';
 import { Checkbox } from '@/shared/components/ui/Checkbox';
+import { ToggleSwitch } from '@/shared/components/ui/ToggleSwitch';
 import { Radio } from '@/shared/components/ui/Checkbox';
 import { Select } from '@/shared/components/ui/Select';
-import { FORM_CONTROL_CLASS } from '@/shared/components/ui/FormField';
 
 interface StaffOption {
   id: string;
@@ -312,7 +312,7 @@ export const ResourceMasterSettingsModal: React.FC<ResourceMasterSettingsModalPr
               <label className="block text-xs font-bold text-slate-700 mb-1">
                 자원 명칭 <span className="text-rose-500">*</span>
               </label>
-              <input
+              <Input
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
@@ -323,7 +323,6 @@ export const ResourceMasterSettingsModal: React.FC<ResourceMasterSettingsModalPr
                     ? '예: 본관 3층 대회의실'
                     : '예: 중앙 건강상담실'
                 }
-                className={FORM_CONTROL_CLASS}
                 required
               />
             </div>
@@ -333,13 +332,12 @@ export const ResourceMasterSettingsModal: React.FC<ResourceMasterSettingsModalPr
                 최대 정원 / 수용 인원
               </label>
               <div className="relative">
-                <Users className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-                <input
+                <Input
                   type="number"
                   min={1}
                   value={capacity}
                   onChange={(e) => setCapacity(Number(e.target.value) || 1)}
-                  className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  inputSize="sm" leftIcon={<Users className="w-4 h-4" />}
                 />
               </div>
             </div>
@@ -379,18 +377,16 @@ export const ResourceMasterSettingsModal: React.FC<ResourceMasterSettingsModalPr
                 </div>
               </div>
 
-              <label className="relative inline-flex items-center cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={requireApproval}
-                  onChange={(e) => setRequireApproval(e.target.checked)}
-                  className="sr-only peer"
+              <div className="inline-flex items-center">
+                <ToggleSwitch
+                  enabled={requireApproval}
+                  onChange={setRequireApproval}
+                  ariaLabel="예약 승인 필요"
                 />
-                <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
-                <span className="ml-2 text-xs font-bold text-slate-700">
+                <span className="ml-1 text-xs font-bold text-slate-700">
                   {requireApproval ? '승인 필요 (On)' : '즉시 확정 (Off)'}
                 </span>
-              </label>
+              </div>
             </div>
 
             {/* 승인 필요 On 선택 시 필수 노출되는 승인권자 지정 카드 */}

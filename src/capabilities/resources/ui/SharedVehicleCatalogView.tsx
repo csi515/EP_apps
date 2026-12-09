@@ -107,14 +107,14 @@ export function SharedVehicleCatalogView() {
         actions={
           <>
             {canWrite ? (
-            <button
+            <Button
               type="button"
-              className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-slate-900 px-4 text-sm font-medium text-white"
+              variant="solid" tone="neutral" size="md"
               onClick={() => setFormOpen((v) => !v)}
             >
               <Plus className="h-4 w-4" aria-hidden />
               차량 추가
-            </button>
+            </Button>
           ) : null}
           </>
         }

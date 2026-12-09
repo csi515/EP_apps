@@ -358,13 +358,13 @@ export const ResearchProjectDetailPanel: React.FC<ResearchProjectDetailPanelProp
             <FileCheck className="h-4 w-4" /> 학술 및 연구 산출물 (논문·특허·보고서)
           </h3>
           {onAddDeliverable && !readOnly && (
-            <button
+            <Button
               type="button"
               onClick={() => setShowAddDeliverable((prev) => !prev)}
-              className="flex items-center gap-1 text-xs font-medium text-indigo-600 hover:text-indigo-800"
+              variant="link" tone="brand" size="inline" className="text-xs"
             >
               <Plus className="h-3.5 w-3.5" /> 산출물 추가
-            </button>
+            </Button>
           )}
         </div>
 
@@ -383,12 +383,12 @@ export const ResearchProjectDetailPanel: React.FC<ResearchProjectDetailPanelProp
                   </option>
                 ))}
               </Select>
-              <input
+              <Input
                 type="text"
                 placeholder="산출물 명칭 (예: 저널 투고 논문, 디펜스 논문)"
                 value={newTitle}
                 onChange={(e) => setNewTitle(e.target.value)}
-                className="rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs sm:col-span-2"
+                inputSize="sm" wrapperClassName="sm:col-span-2"
               />
             </div>
             <Input
@@ -409,13 +409,13 @@ export const ResearchProjectDetailPanel: React.FC<ResearchProjectDetailPanelProp
                 />
               </div>
               <div className="flex items-center gap-1.5">
-                <button
+                <Button
                   type="button"
                   onClick={() => setShowAddDeliverable(false)}
-                  className="rounded px-2 py-1 text-xs text-slate-500 hover:text-slate-700"
+                  variant="ghost" size="sm"
                 >
                   취소
-                </button>
+                </Button>
                 <Button
                   type="button"
                   onClick={() => void handleCreateDeliverable()}
@@ -479,22 +479,22 @@ export const ResearchProjectDetailPanel: React.FC<ResearchProjectDetailPanelProp
                 </div>
                 {onUpdateDeliverableEvidence && !readOnly ? (
                   <div className="flex flex-wrap items-center gap-2">
-                    <input
+                    <Input
                       type="url"
                       value={evidenceDrafts[d.id] ?? d.evidenceUrl ?? ''}
                       onChange={(e) =>
                         setEvidenceDrafts((prev) => ({ ...prev, [d.id]: e.target.value }))
                       }
                       placeholder={RESEARCH_COPY.evidenceUrlPlaceholder}
-                      className="min-h-[36px] min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-2 text-xs"
+                      inputSize="sm" wrapperClassName="min-w-0 flex-1"
                     />
-                    <button
+                    <Button
                       type="button"
                       onClick={() => void handleSaveEvidence(d.id)}
-                      className="min-h-[36px] rounded-lg border border-slate-200 bg-white px-2 text-xs text-slate-600 hover:border-indigo-300"
+                      variant="outline" size="sm"
                     >
                       {RESEARCH_COPY.evidenceUrlUpdate}
-                    </button>
+                    </Button>
                   </div>
                 ) : null}
               </li>
