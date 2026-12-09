@@ -511,7 +511,7 @@ export const TaskPipelineKanbanView: React.FC<TaskPipelineKanbanViewProps> = ({
                               <button
                                 type="button"
                                 onClick={() => handleStageTransition(order, 'COMPLETED')}
-                                className="w-full py-1.5 rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-700 text-[11px] font-bold flex items-center justify-center gap-1"
+                                className="w-full py-1.5 rounded-lg bg-brand-50 hover:bg-brand-100 text-brand-700 text-[11px] font-bold flex items-center justify-center gap-1"
                               >
                                 <CheckCircle2 className="w-3 h-3" />
                                 <span>고객 인도 완료</span>

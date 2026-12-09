@@ -269,7 +269,7 @@ export const SuperAdminTenantsPage: React.FC = () => {
       <div className="max-w-7xl mx-auto space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-800 pb-6">
           <div className="flex items-center gap-3">
-            <div className="p-3 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-2xl shadow-lg shadow-indigo-500/20 text-white">
+            <div className="p-3 bg-gradient-to-br from-indigo-500 to-brand-600 rounded-2xl shadow-lg shadow-indigo-500/20 text-white">
               <ShieldAlert className="w-7 h-7" />
             </div>
             <div>
@@ -529,13 +529,13 @@ export const SuperAdminTenantsPage: React.FC = () => {
                             setSelectedTenantForAddon(tenant);
                             setIsAddonModalOpen(true);
                           }}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-purple-500/20 hover:bg-purple-500/30 text-purple-300 border border-purple-500/30 text-[11px] font-bold transition-all"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-brand-500/20 hover:bg-brand-500/30 text-brand-300 border border-brand-500/30 text-[11px] font-bold transition-all"
                           title="테넌트별 유료 Capability 애드온을 추가하거나 삭제합니다"
                         >
-                          <Sparkles className="w-3 h-3 text-purple-400" />
+                          <Sparkles className="w-3 h-3 text-brand-400" />
                           애드온 관리
                           {tenant.customAddons && tenant.customAddons.length > 0 && (
-                            <span className="ml-0.5 px-1 py-0.2 rounded-full bg-purple-500/40 text-purple-200 text-[10px]">
+                            <span className="ml-0.5 px-1 py-0.2 rounded-full bg-brand-500/40 text-brand-200 text-[10px]">
                               {tenant.customAddons.length}
                             </span>
                           )}
