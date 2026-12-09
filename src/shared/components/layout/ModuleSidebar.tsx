@@ -3,6 +3,7 @@ import type { NavMenuSection } from '@/core/auth/navUtils';
 import { isNavItemActive } from '@/core/auth/navUtils';
 import type { ModuleTheme } from './moduleTheme';
 import { MODULE_THEMES } from './moduleTheme';
+import { SelectableCard } from '@/shared/components/ui/SelectableCard';
 
 export interface ModuleSidebarUser {
   name: string;
@@ -58,22 +59,18 @@ export function ModuleSidebar({
             {section.items.map((item) => {
               const isActive = isItemActive(item.tab, activeTab);
               return (
-                <button
+                <SelectableCard
                   key={item.tab}
                   id={`nav-${item.tab}`}
                   type="button"
                   onClick={() => onNavigate(item.tab)}
-                  className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs transition-colors duration-150 cursor-pointer ${
-                    isActive
-                      ? t.sidebarActive
-                      : 'text-slate-500 hover:text-slate-800 hover:bg-slate-50 font-medium'
-                  }`}
+                  appearance="row" selectionMode="current" selected={isActive} accent={theme} padding="none" className={`flex items-center gap-3 px-3.5 py-2.5 text-xs ${isActive ? '' : 'text-slate-500 hover:text-slate-800 font-medium'}`}
                 >
                   <span className={isActive ? t.sidebarActiveIcon : 'text-slate-400'}>
                     {item.icon}
                   </span>
                   <span>{item.label}</span>
-                </button>
+                </SelectableCard>
               );
             })}
           </div>

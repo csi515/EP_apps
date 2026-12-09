@@ -4,6 +4,8 @@ import type { CalendarEngineMode, CalendarViewMode } from '../types';
 import { getWeekDaysForDate } from '../utils/calendarMath';
 import { IconButton } from '@/shared/components/ui/IconButton';
 import { ToggleButton } from '@/shared/components/ui/ToggleButton';
+import { Button } from '@/shared/components/ui/Button';
+import { ButtonGroup } from '@/shared/components/ui/ButtonGroup';
 
 export interface CalendarHeaderProps {
   mode: CalendarEngineMode;
@@ -59,25 +61,25 @@ export const CalendarHeader: FC<CalendarHeaderProps> = ({
       {/* 날짜 제목 및 네비게이션 */}
       <div className="flex items-center gap-2">
         {!isTimetable && (
-          <div className="flex items-center bg-white border border-slate-200 rounded-xl shadow-2xs overflow-hidden">
+          <ButtonGroup aria-label="날짜 이동">
             <IconButton
               type="button"
               onClick={onPrev}
               size="sm" icon={<ChevronLeft className="w-4 h-4" />}
               aria-label="이전" />
-            <button
+            <Button
               type="button"
               onClick={onToday}
-              className="px-2.5 py-1 text-xs font-bold text-slate-700 hover:bg-slate-50 border-x border-slate-200 transition-colors min-h-[36px] cursor-pointer"
+              variant="ghost" size="sm"
             >
               오늘
-            </button>
+            </Button>
             <IconButton
               type="button"
               onClick={onNext}
               size="sm" icon={<ChevronRight className="w-4 h-4" />}
               aria-label="다음" />
-          </div>
+          </ButtonGroup>
         )}
 
         <div className="flex items-center gap-2">

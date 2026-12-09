@@ -14,6 +14,7 @@ import {
 } from './orgTreeViewEngine';
 import { IconButton } from '@/shared/components/ui/IconButton';
 import { Input } from '@/shared/components/ui/Input';
+import { SelectableCard } from '@/shared/components/ui/SelectableCard';
 
 const DEPT_DRAG = DEPT_DRAG_MIME;
 
@@ -232,9 +233,9 @@ export const DepartmentTreeView: React.FC<Props> = ({
                   onClick={(e) => e.stopPropagation()}
                 />
               ) : (
-                <button
+                <SelectableCard
                   type="button"
-                  className="flex min-h-11 min-w-0 flex-1 items-center gap-1.5 text-left"
+                  appearance="plain" padding="none" fullWidth={false} className="flex min-h-11 min-w-0 flex-1 items-center gap-1.5 rounded-lg"
                   onClick={() => onSelect(node.id)}
                   onDoubleClick={(e) => {
                     if (!allowInlineEdit) return;
@@ -269,7 +270,7 @@ export const DepartmentTreeView: React.FC<Props> = ({
                       · {ORG_CHART_COPY.leaderMissing}
                     </span>
                   )}
-                </button>
+                </SelectableCard>
               )}
 
               {allowInlineEdit ? (

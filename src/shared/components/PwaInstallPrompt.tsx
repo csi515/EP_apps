@@ -4,6 +4,7 @@ import { isWebApp } from '@/core/platform';
 import { appBrand } from '@/core/brand';
 import { Modal } from '@/shared/components/ui/Modal';
 import { Button } from '@/shared/components/ui/Button';
+import { SelectableCard } from '@/shared/components/ui/SelectableCard';
 import {
   detectWebInstallPlatform,
   isStandaloneDisplay,
@@ -217,10 +218,10 @@ export const PwaInstallPrompt: React.FC = () => {
         <p className="text-sm text-slate-600 leading-relaxed">
           {PWA_INSTALL_COPY.body(shortName)}
         </p>
-        <button
+        <SelectableCard
           type="button"
           onClick={() => setGuideOpen((v) => !v)}
-          className="w-full flex items-center justify-between gap-2 min-h-[44px] px-3 py-2 rounded-xl border border-slate-200 text-sm font-bold text-slate-700 hover:bg-slate-50"
+          padding="sm" className="flex items-center justify-between gap-2 text-sm font-bold text-slate-700"
           aria-expanded={guideOpen}
         >
           <span>
@@ -236,7 +237,7 @@ export const PwaInstallPrompt: React.FC = () => {
           ) : (
             <ChevronDown className="w-4 h-4 text-slate-400 shrink-0" />
           )}
-        </button>
+        </SelectableCard>
         {guideOpen && <PwaInstallGuide platform={platform} />}
       </div>
     </Modal>

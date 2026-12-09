@@ -13,6 +13,7 @@ import type { AdminTenantSummary } from '@/services/admin/adminTenantService';
 import { Modal } from '@/shared/components/ui/Modal';
 import { Input } from '@/shared/components/ui/Input';
 import { Checkbox } from '@/shared/components/ui/Checkbox';
+import { SelectableCard } from '@/shared/components/ui/SelectableCard';
 import { Button } from '@/shared/components/ui/Button';
 
 interface ManualPaymentModalProps {
@@ -119,21 +120,17 @@ export const ManualPaymentModal: React.FC<ManualPaymentModalProps> = ({
             </label>
             <div className="grid grid-cols-2 gap-2">
               {EXTEND_MONTHS_OPTIONS.map((opt) => (
-                <button
+                <SelectableCard
                   key={opt.value}
                   type="button"
                   onClick={() => handleSelectMonths(opt)}
-                  className={`py-2 px-3 rounded-xl border text-left transition-all ${
-                    selectedMonths === opt.value
-                      ? 'border-indigo-600 bg-indigo-50/50 text-indigo-900 font-bold shadow-2xs'
-                      : 'border-slate-200 hover:border-slate-300 text-slate-700'
-                  }`}
+                  selectionMode="radio" selected={selectedMonths === opt.value} padding="sm"
                 >
                   <div className="text-xs">{opt.label}</div>
                   <div className="text-[11px] text-slate-500">
                     ₩{opt.amount.toLocaleString()}
                   </div>
-                </button>
+                </SelectableCard>
               ))}
             </div>
           </div>

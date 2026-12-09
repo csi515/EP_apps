@@ -102,6 +102,7 @@ const CapabilitySwitchboardView = lazy(() =>
 );
 import { PluginErrorBoundary } from '@/shared/components/PluginErrorBoundary';
 import { Button } from '@/shared/components/ui/Button';
+import { SelectableCard } from '@/shared/components/ui/SelectableCard';
 import { ToastContainer, ConfirmDialog } from '@/shared/components';
 import { ExecutiveRiskDashboardWidget } from '@/capabilities/_shared/ui/ExecutiveRiskDashboardWidget';
 import { ModuleAppShell } from '@/shared/components/layout/ModuleAppShell';
@@ -258,10 +259,10 @@ function GenericDashboardView({ onNavigate, enabledCaps = [] }: GenericDashboard
       <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-4 shadow-xs">
         <h2 className="text-lg font-bold text-slate-900">빠른 작업</h2>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <button
+          <SelectableCard
             type="button"
             onClick={() => onNavigate('settings')}
-            className="flex items-center justify-between p-4 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-slate-100 transition-colors text-left"
+            padding="lg" className="flex items-center justify-between"
           >
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-slate-200 text-slate-700 flex items-center justify-center">
@@ -273,7 +274,7 @@ function GenericDashboardView({ onNavigate, enabledCaps = [] }: GenericDashboard
               </div>
             </div>
             <ArrowRight className="w-4 h-4 text-slate-400" />
-          </button>
+          </SelectableCard>
         </div>
       </div>
 
