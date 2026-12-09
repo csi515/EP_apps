@@ -2,7 +2,6 @@ import React, { useMemo, useRef, useState } from 'react';
 import { useOrganization } from './OrganizationProvider';
 import {
   Building2,
-  X,
   Sparkles,
   CheckCircle2,
   Loader2,
@@ -14,6 +13,7 @@ import {
   getPlaceNamePlaceholder,
 } from '../industry/industryUi';
 import { StorageService } from '@/services/storage';
+import { Modal } from '@/shared/components/ui/Modal';
 import { userFacingErrorMessage } from '@/shared/errors/userFacingError';
 import {
   OrganizationLocationSetupError,
@@ -148,25 +148,16 @@ export const CreateOrganizationWizard: React.FC<CreateOrganizationWizardProps> =
   ];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-      <div className="bg-white rounded-3xl shadow-2xl border border-slate-100 w-full max-w-lg max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 z-10 px-6 py-4 border-b border-slate-100 bg-gradient-to-r from-indigo-50 to-white flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Sparkles className="w-5 h-5 text-indigo-600" />
-            <h2 className="font-bold text-slate-900">새 사업장 등록</h2>
-          </div>
-          {step < 1 && (
-            <button
-              onClick={onCancel}
-              className="text-slate-400 hover:text-slate-600 p-1 min-w-[44px] min-h-[44px] flex items-center justify-center"
-              aria-label="취소"
-            >
-              <X className="w-5 h-5" />
-            </button>
-          )}
-        </div>
-
-        <div className="px-6 pt-5 pb-2">
+    <Modal
+      isOpen
+      onClose={onCancel}
+      title="새 사업장 등록"
+      maxWidth="lg"
+      closeOnBackdrop={false}
+      dismissible={step < 1}
+      icon={<Sparkles className="w-5 h-5 text-indigo-600" />}
+    >
+        <div className="pt-1 pb-2">
           <div className="flex items-center gap-2">
             {steps.map((s, i) => {
               const Icon = s.icon;
@@ -196,7 +187,7 @@ export const CreateOrganizationWizard: React.FC<CreateOrganizationWizardProps> =
         </div>
 
         {step === 0 && (
-          <form onSubmit={handleStepInfo} className="p-6 space-y-4">
+          <form onSubmit={handleStepInfo} className="pt-4 space-y-4">
             {/* 업종 선택 및 맞춤 기능 안내 배너 */}
             <div className="p-3.5 rounded-2xl bg-indigo-50/80 border border-indigo-100/90 flex items-center gap-2.5 shadow-2xs">
               <Sparkles className="w-4 h-4 text-indigo-600 shrink-0" />
@@ -275,7 +266,7 @@ export const CreateOrganizationWizard: React.FC<CreateOrganizationWizardProps> =
         )}
 
         {step === 1 && (
-          <div className="p-6 space-y-5 text-center">
+          <div className="pt-4 space-y-5 text-center">
             <div className="w-16 h-16 bg-emerald-50 rounded-2xl flex items-center justify-center mx-auto">
               <CheckCircle2 className="w-8 h-8 text-emerald-600" />
             </div>
@@ -313,7 +304,6 @@ export const CreateOrganizationWizard: React.FC<CreateOrganizationWizardProps> =
             </button>
           </div>
         )}
-      </div>
-    </div>
+    </Modal>
   );
 };

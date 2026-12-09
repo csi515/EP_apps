@@ -9,11 +9,11 @@ import {
   Printer,
   Filter,
   CalendarCheck,
-  X,
   ChevronRight,
   Calendar,
   Sparkles,
 } from 'lucide-react';
+import { Modal } from '@/shared/components/ui/Modal';
 import { TimetableDayTimeline, type TimetableDayClassRow } from './TimetableDayTimeline';
 import { isoDateForWeekdayThisWeek } from '@/shared/utils/weekDate';
 
@@ -472,33 +472,20 @@ export const WeeklyTimetableView: React.FC<WeeklyTimetableViewProps> = ({
       </div>
 
       {selectedClass && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/60 backdrop-blur-xs no-print animate-in fade-in duration-200">
-          <div className="bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200 w-full sm:max-w-md overflow-hidden max-h-[90vh] flex flex-col">
-            <div
-              className="p-5 text-white flex items-center justify-between"
-              style={{ backgroundColor: selectedClass.color || '#4f46e5' }}
-            >
-              <div>
-                <span className="text-xs bg-black/20 px-2 py-0.5 rounded-md font-semibold">
-                  {selectedClass.room}
-                </span>
-                <h3 className="font-bold text-lg mt-1">{selectedClass.name}</h3>
-                <p className="text-xs text-white/80">
-                  {selectedClass.daysOfWeek.join(', ')} | {selectedClass.startTime} ~{' '}
-                  {selectedClass.endTime}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setSelectedClass(null)}
-                className="min-h-[44px] min-w-[44px] flex items-center justify-center text-white/80 hover:text-white rounded-xl cursor-pointer"
-                aria-label="닫기"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <div className="p-5 space-y-4 overflow-y-auto">
+        <Modal
+          isOpen
+          onClose={() => setSelectedClass(null)}
+          title={selectedClass.name}
+          description={`${selectedClass.daysOfWeek.join(', ')} | ${selectedClass.startTime} ~ ${selectedClass.endTime}`}
+          maxWidth="md"
+          closeOnBackdrop={false}
+          accentColor={selectedClass.color || 'var(--color-indigo-600)'}
+          eyebrow={
+            <span className="text-xs bg-black/20 px-2 py-0.5 rounded-md font-semibold">{selectedClass.room}</span>
+          }
+          overlayClassName="no-print"
+        >
+            <div className="space-y-4">
               <div className="flex items-center justify-between text-xs text-slate-600 bg-slate-50 p-3 rounded-2xl gap-2 flex-wrap">
                 <span>
                   담당: <strong>{selectedClass.teacherName}</strong>
@@ -561,8 +548,7 @@ export const WeeklyTimetableView: React.FC<WeeklyTimetableViewProps> = ({
                 </button>
               </div>
             </div>
-          </div>
-        </div>
+        </Modal>
       )}
     </div>
   );

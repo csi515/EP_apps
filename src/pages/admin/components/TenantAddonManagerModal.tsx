@@ -1,6 +1,5 @@
 import React, { useState, useMemo } from 'react';
 import {
-  X,
   Package,
   Sparkles,
   Plus,
@@ -12,6 +11,7 @@ import {
   AlertCircle,
   HelpCircle,
 } from 'lucide-react';
+import { Modal } from '@/shared/components/ui/Modal';
 import type { AdminTenantSummary } from '@/services/admin/adminTenantService';
 import {
   calculateAddonBilling,
@@ -107,36 +107,54 @@ export const TenantAddonManagerModal: React.FC<TenantAddonManagerModalProps> = (
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 overflow-y-auto">
-      <div className="w-full max-w-2xl rounded-2xl bg-slate-900 border border-slate-700 shadow-2xl text-slate-100 overflow-hidden my-8">
-        {/* 모달 헤더 */}
-        <div className="flex items-center justify-between border-b border-slate-800 px-6 py-4 bg-slate-900/90">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-500/20 text-indigo-400 border border-indigo-500/30">
-              <Sparkles className="h-5 w-5" />
-            </div>
-            <div>
-              <h2 className="text-base font-bold text-white flex items-center gap-2">
-                테넌트 유료 애드온(Add-on) 관리
-                <span className="text-[11px] font-normal px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-300 border border-indigo-500/20">
-                  {tenant.name}
-                </span>
-              </h2>
-              <p className="text-xs text-slate-400">
-                사업장별로 독립적인 유료 기능을 장착하며, 고객 화면 사이드바에 실시간 반영됩니다.
-              </p>
-            </div>
-          </div>
-          <button
-            onClick={onClose}
-            className="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-colors"
-          >
-            <X className="h-5 w-5" />
-          </button>
+    <Modal
+      isOpen
+      onClose={onClose}
+      title="테넌트 유료 애드온(Add-on) 관리"
+      description="사업장별로 독립적인 유료 기능을 장착하며, 고객 화면 사이드바에 실시간 반영됩니다."
+      maxWidth="2xl"
+      tone="dark"
+      closeOnBackdrop={false}
+      icon={
+        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-500/20 text-indigo-400 border border-indigo-500/30">
+          <Sparkles className="h-5 w-5" />
         </div>
-
+      }
+      titleAddon={
+        <span className="text-[11px] font-normal px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-300 border border-indigo-500/20 shrink-0">
+          {tenant.name}
+        </span>
+      }
+      footer={
+        <div className="flex items-center justify-between">
+          <div className="text-[11px] text-slate-400 flex items-center gap-1">
+            <HelpCircle className="w-3.5 h-3.5 text-slate-500" />
+            저장 시 고객 화면 사이드바 메뉴 및 권한이 즉시 동기화됩니다.
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={onClose}
+              disabled={isSaving}
+              className="rounded-lg px-4 py-2 text-xs font-semibold text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-colors"
+            >
+              취소
+            </button>
+            <button
+              type="button"
+              onClick={handleSave}
+              disabled={isSaving}
+              className="flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-500 disabled:opacity-50 transition-all shadow-md"
+            >
+              <CheckCircle2 className="w-3.5 h-3.5" />
+              {isSaving ? '저장 중...' : '저장 및 적용'}
+            </button>
+          </div>
+        </div>
+      }
+    >
         {/* 모달 본문 */}
-        <div className="p-6 space-y-6 max-h-[75vh] overflow-y-auto">
+        <div className="space-y-6">
           {/* 1. 사업장 기본 정보 카드 */}
           <div className="rounded-xl border border-slate-800 bg-slate-800/40 p-4">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
@@ -300,34 +318,6 @@ export const TenantAddonManagerModal: React.FC<TenantAddonManagerModalProps> = (
             </div>
           )}
         </div>
-
-        {/* 모달 푸터 */}
-        <div className="flex items-center justify-between border-t border-slate-800 px-6 py-4 bg-slate-900/90">
-          <div className="text-[11px] text-slate-400 flex items-center gap-1">
-            <HelpCircle className="w-3.5 h-3.5 text-slate-500" />
-            저장 시 고객 화면 사이드바 메뉴 및 권한이 즉시 동기화됩니다.
-          </div>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={onClose}
-              disabled={isSaving}
-              className="rounded-lg px-4 py-2 text-xs font-semibold text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-colors"
-            >
-              취소
-            </button>
-            <button
-              type="button"
-              onClick={handleSave}
-              disabled={isSaving}
-              className="flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-500 disabled:opacity-50 transition-all shadow-md"
-            >
-              <CheckCircle2 className="w-3.5 h-3.5" />
-              {isSaving ? '저장 중...' : '저장 및 적용'}
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
+    </Modal>
   );
 };
