@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { confirmAction, showToast } from '@/shared/feedback/uiFeedback';
 import {
   X,
   Calendar,
@@ -109,15 +110,20 @@ export const CourseOpenScheduleModal: React.FC<CourseOpenScheduleModalProps> = (
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!courseName.trim()) {
-      alert('강좌명을 입력해주세요.');
+      showToast('강좌명을 입력해주세요.', 'warning');
       return;
     }
 
     if (hasConflict) {
-      if (!confirm('⚠️ 동시간대에 강의실 또는 강사 일정이 중복됩니다. 그래도 등록하시겠습니까?')) {
+      const proceed = await confirmAction({
+        title: '일정 중복',
+        message: '동시간대에 강의실 또는 강사 일정이 중복됩니다. 그래도 등록하시겠습니까?',
+        confirmText: '등록',
+      });
+      if (!proceed) {
         return;
       }
     }

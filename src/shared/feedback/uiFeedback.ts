@@ -58,6 +58,32 @@ export function openConfirmDialog(options: ConfirmDialogOptions) {
   feedbackStore.openConfirmDialog(options);
 }
 
+export interface ConfirmActionOptions {
+  title: string;
+  message: string;
+  confirmText?: string;
+  cancelText?: string;
+  isDestructive?: boolean;
+}
+
+/**
+ * window.confirm() 대체 — 공용 ConfirmDialog를 열고 확인 여부를 Promise로 돌려준다.
+ * 컴포넌트에서는 `useConfirmDialog()`를, 훅·핸들러 밖에서는 이 함수를 쓴다.
+ */
+export function confirmAction(options: ConfirmActionOptions): Promise<boolean> {
+  return new Promise((resolve) => {
+    feedbackStore.openConfirmDialog({
+      title: options.title,
+      message: options.message,
+      confirmText: options.confirmText || '확인',
+      cancelText: options.cancelText || '취소',
+      isDestructive: options.isDestructive ?? false,
+      onConfirm: () => resolve(true),
+      onCancel: () => resolve(false),
+    });
+  });
+}
+
 export function triggerRefresh() {
   api.triggerRefresh();
 }

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { confirmAction } from '@/shared/feedback/uiFeedback';
 import { useNavigate } from 'react-router-dom';
 import {
   Building2,
@@ -139,7 +140,13 @@ export const SuperAdminTenantsPage: React.FC = () => {
   // 2. 테넌트 상태 토글 (긴급 정지 / 정상 복구)
   const handleToggleStatus = async (tenant: AdminTenantSummary) => {
     const actionName = tenant.isActive ? '일시 정지' : '정상 활성화';
-    if (!window.confirm(`'${tenant.name}' 사업장을 ${actionName} 처리하시겠습니까?`)) {
+    const ok = await confirmAction({
+      title: `사업장 ${actionName}`,
+      message: `'${tenant.name}' 사업장을 ${actionName} 처리하시겠습니까?`,
+      confirmText: actionName,
+      isDestructive: tenant.isActive,
+    });
+    if (!ok) {
       return;
     }
 

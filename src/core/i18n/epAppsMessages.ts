@@ -96,6 +96,7 @@ export const EP_APPS_MESSAGES_KO: Record<string, string> = {
   'ep.positions.loadFailed': '직책 목록을 불러오지 못했습니다.',
   'ep.positions.saveFailed': '직책 저장에 실패했습니다.',
   'ep.positions.deleteFailed': '직책 삭제에 실패했습니다.',
+  'ep.positions.deleteTitle': '직책 삭제',
   'ep.positions.deleteConfirm': '「{{name}}」 직책을 삭제할까요?',
   'ep.members.action.setPosition': '직책 지정',
   'ep.members.action.changePosition': '직책 변경',
@@ -119,6 +120,7 @@ export const EP_APPS_MESSAGES_KO: Record<string, string> = {
     '숫자가 작을수록 위에 표시됩니다. 같은 숫자를 쓰면 동률(예: 센터장·그룹장)입니다.',
   'ep.roles.moveUp': '위로',
   'ep.roles.moveDown': '아래로',
+  'ep.roles.deleteTitle': '직급 삭제',
   'ep.roles.deleteWithAssignees':
     '현재 {{count}}명에게 배정된 직급입니다. 삭제하시겠습니까?',
   'ep.roles.deleteLastAssignWarn':
@@ -174,6 +176,7 @@ export const EP_APPS_MESSAGES_KO: Record<string, string> = {
     '본인 권한을 변경한 경우 새로고침 후 런처에 반영됩니다.',
   'ep.permissions.selfDutyLocked':
     '본인의 담당 직무는 여기서 변경할 수 없습니다. 다른 관리자에게 요청하세요.',
+  'ep.permissions.selfClearAppsTitle': '내 앱 사용 해제',
   'ep.permissions.selfClearAppsConfirm':
     '본인의 모든 앱 이용을 해제하면 런처에서 앱이 사라질 수 있습니다. 계속할까요?',
   'ep.permissions.saved': '저장됨',
@@ -459,6 +462,7 @@ export const EP_APPS_MESSAGES_EN: Record<string, string> = {
   'ep.positions.loadFailed': 'Failed to load positions.',
   'ep.positions.saveFailed': 'Failed to save position.',
   'ep.positions.deleteFailed': 'Failed to delete position.',
+  'ep.positions.deleteTitle': 'Delete position',
   'ep.positions.deleteConfirm': 'Delete position “{{name}}”?',
   'ep.members.action.setPosition': 'Set position',
   'ep.members.action.changePosition': 'Change position',
@@ -482,6 +486,7 @@ export const EP_APPS_MESSAGES_EN: Record<string, string> = {
     'Lower numbers appear first. Use the same number for peer ranks (e.g. Center Head / Group Head).',
   'ep.roles.moveUp': 'Move up',
   'ep.roles.moveDown': 'Move down',
+  'ep.roles.deleteTitle': 'Delete role',
   'ep.roles.deleteWithAssignees':
     'This rank is assigned to {{count}} member(s). Delete it?',
   'ep.roles.deleteLastAssignWarn':
@@ -537,6 +542,7 @@ export const EP_APPS_MESSAGES_EN: Record<string, string> = {
     'If you changed your own permissions, refresh to update the launcher.',
   'ep.permissions.selfDutyLocked':
     'You cannot change your own duties here. Ask another admin.',
+  'ep.permissions.selfClearAppsTitle': 'Clear my app access',
   'ep.permissions.selfClearAppsConfirm':
     'Clearing all of your app access may hide apps from your launcher. Continue?',
   'ep.permissions.saved': 'Saved',

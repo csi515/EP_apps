@@ -4,7 +4,7 @@ import { useTranslate } from '@refinedev/core';
 import { Button } from '@/shared/components/ui/Button';
 import { Modal } from '@/shared/components/ui/Modal';
 import { SegmentedControl } from '@/shared/components/ui/SegmentedControl';
-import { showToast } from '@/shared/feedback/uiFeedback';
+import { confirmAction, showToast } from '@/shared/feedback/uiFeedback';
 import { grantMemberFeaturePermission } from '@/core/organizations/services/dynamicRoleService';
 import type {
   DynamicMemberRow,
@@ -125,7 +125,11 @@ export function StaffAccessMemberSheet({
   async function applyAllAppUsage(enabled: boolean) {
     if (!member) return;
     if (isSelf && !enabled) {
-      const ok = window.confirm(translate('ep.permissions.selfClearAppsConfirm'));
+      const ok = await confirmAction({
+        title: translate('ep.permissions.selfClearAppsTitle'),
+        message: translate('ep.permissions.selfClearAppsConfirm'),
+        isDestructive: true,
+      });
       if (!ok) return;
     }
     setBulkBusy(true);

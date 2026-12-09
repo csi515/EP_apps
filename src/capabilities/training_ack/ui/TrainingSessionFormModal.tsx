@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { confirmAction } from '@/shared/feedback/uiFeedback';
 import { X } from 'lucide-react';
 import { Button } from '@/shared/components/ui/Button';
 import { FORM_CONTROL_CLASS, FormField } from '@/shared/components/ui/FormField';
@@ -178,7 +179,13 @@ export const TrainingSessionFormModal: React.FC<Props> = ({
       intent="form"
       dirty={dirty}
       confirmClose={(proceed) => {
-        if (window.confirm('작성 중인 내용이 있습니다. 닫을까요?')) proceed();
+        void confirmAction({
+          title: '작성 취소',
+          message: '작성 중인 내용이 있습니다. 닫을까요?',
+          confirmText: '닫기',
+        }).then((ok) => {
+          if (ok) proceed();
+        });
       }}
       footer={
         <div className="flex flex-wrap gap-2">

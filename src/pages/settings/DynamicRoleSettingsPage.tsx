@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { confirmAction } from '@/shared/feedback/uiFeedback';
 import { ArrowDown, ArrowUp, Shield } from 'lucide-react';
 import { useTranslate } from '@refinedev/core';
 import { StorageService } from '@/services/storage';
@@ -184,9 +185,11 @@ export function DynamicRoleSettingsPage() {
     if (roleRow.is_system) return;
     const assigneeCount = members.filter((m) => m.organization_role_id === roleRow.id).length;
     if (assigneeCount > 0) {
-      const ok = window.confirm(
-        translate('ep.roles.deleteWithAssignees', { count: assigneeCount }),
-      );
+      const ok = await confirmAction({
+        title: translate('ep.roles.deleteTitle'),
+        message: translate('ep.roles.deleteWithAssignees', { count: assigneeCount }),
+        isDestructive: true,
+      });
       if (!ok) return;
     }
     if (roleRow.permissions?.['roles:assign'] === true) {
@@ -200,7 +203,11 @@ export function DynamicRoleSettingsPage() {
             otherAssignRoles.some((r) => r.id === m.organization_role_id)),
       ).length;
       if (otherHolders === 0) {
-        const ok = window.confirm(translate('ep.roles.deleteLastAssignWarn'));
+        const ok = await confirmAction({
+          title: translate('ep.roles.deleteTitle'),
+          message: translate('ep.roles.deleteLastAssignWarn'),
+          isDestructive: true,
+        });
         if (!ok) return;
       }
     }

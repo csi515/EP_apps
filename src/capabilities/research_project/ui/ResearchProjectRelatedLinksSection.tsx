@@ -3,7 +3,7 @@ import { ExternalLink, Link2, Plus, Trash2 } from 'lucide-react';
 import { Pagination } from '@/shared/components/ui/Pagination';
 import { useClientPagination } from '@/shared/hooks/useClientPagination';
 import { validateHttpUrl, type ResearchProjectLink } from '../domain/researchProjectEngine';
-import { showToast } from '@/shared/feedback/uiFeedback';
+import { confirmAction, showToast } from '@/shared/feedback/uiFeedback';
 import { RESEARCH_COPY } from './researchUiCopy';
 
 type Props = {
@@ -56,7 +56,13 @@ export const ResearchProjectRelatedLinksSection: React.FC<Props> = ({
 
   const handleDelete = async (linkId: string) => {
     if (!onDelete) return;
-    if (!window.confirm(RESEARCH_COPY.relatedLinksDeleteConfirm)) return;
+    const ok = await confirmAction({
+      title: '자료 삭제',
+      message: RESEARCH_COPY.relatedLinksDeleteConfirm,
+      confirmText: '삭제',
+      isDestructive: true,
+    });
+    if (!ok) return;
     const err = await onDelete(linkId);
     if (err) showToast(err, 'error');
     else showToast(RESEARCH_COPY.relatedLinksDeleted, 'success');

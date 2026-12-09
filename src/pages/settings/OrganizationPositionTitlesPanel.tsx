@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { confirmAction } from '@/shared/feedback/uiFeedback';
 import { useTranslate } from '@refinedev/core';
 import {
   deleteOrganizationPosition,
@@ -83,7 +84,12 @@ export function OrganizationPositionTitlesPanel({ organizationId }: Props): Reac
   }
 
   async function handleDelete(row: OrganizationPositionRow) {
-    if (!window.confirm(translate('ep.positions.deleteConfirm', { name: row.name }))) return;
+    const ok = await confirmAction({
+      title: translate('ep.positions.deleteTitle'),
+      message: translate('ep.positions.deleteConfirm', { name: row.name }),
+      isDestructive: true,
+    });
+    if (!ok) return;
     try {
       await deleteOrganizationPosition(organizationId, row.id);
       await reload();
