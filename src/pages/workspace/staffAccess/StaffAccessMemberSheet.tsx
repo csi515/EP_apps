@@ -17,6 +17,7 @@ import {
   describeAppPermissionEffectiveState,
   isFeaturePermissionGranted,
   listVisibleCompanyAppDutyAssignmentOptions,
+  isCompanyAppUsageToggleEnabled,
   patchFeaturePermissionMap,
   type CompanyAppAccessInput,
 } from '@/pages/workspace/companyAppAccess';
@@ -270,7 +271,10 @@ export function StaffAccessMemberSheet({
                     key={opt.key}
                     option={opt}
                     compact
-                    enabled={isFeaturePermissionGranted(member.feature_permissions, opt.key)}
+                    enabled={isCompanyAppUsageToggleEnabled(
+                      member.feature_permissions,
+                      opt.key
+                    )}
                     busy={savingKey === opt.key}
                     effectiveState={
                       opt.appId && accessInput

@@ -185,6 +185,13 @@ export async function localSetMemberActive(
   });
 }
 
+export async function localDeleteOrgMember(memberId: string): Promise<void> {
+  await apiFetch(`/members/${encodeURIComponent(memberId)}/delete`, {
+    method: 'POST',
+    body: JSON.stringify({}),
+  });
+}
+
 export async function localGetSession(): Promise<Session | null> {
   // cookie 세션도 허용: 토큰 없어도 /session 호출
   const token = getLocalAuthToken();

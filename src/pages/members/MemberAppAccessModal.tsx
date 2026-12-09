@@ -12,6 +12,7 @@ import { grantMemberFeaturePermission } from '@/core/organizations/services/dyna
 import type { DynamicMemberRow } from '@/core/organizations/services/dynamicRoleService';
 import {
   companyAppAccessFeatureKey,
+  isCompanyAppUsageToggleEnabled,
   isFeaturePermissionGranted,
   patchFeaturePermissionMap,
 } from '@/pages/workspace/companyAppAccess';
@@ -40,8 +41,8 @@ type Props = {
 function draftFromMember(member: DynamicMemberRow): Draft {
   const fp = member.feature_permissions;
   return {
-    mboUsage: isFeaturePermissionGranted(fp, MBO_USAGE_KEY),
-    grievancesUsage: isFeaturePermissionGranted(fp, GRIEVANCES_USAGE_KEY),
+    mboUsage: isCompanyAppUsageToggleEnabled(fp, MBO_USAGE_KEY),
+    grievancesUsage: isCompanyAppUsageToggleEnabled(fp, GRIEVANCES_USAGE_KEY),
     grievancesDuty: isFeaturePermissionGranted(fp, GRIEVANCES_DUTY_KEY),
   };
 }

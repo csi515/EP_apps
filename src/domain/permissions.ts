@@ -560,10 +560,21 @@ export function canDecideResearchGate(member: AccessMember): boolean {
   return effective['research:gate:decide'] === true;
 }
 
+/**
+ * 노경 건의 전체 열람·회신 — 기밀함.
+ * 전권(owner/admin)이어도 `grievances_manage` / `feedbacks:read_all` 명시 배정만 허용.
+ */
 export function canReadAllFeedbacks(member: AccessMember): boolean {
-  if (isOmnipotentOrgRole(member.role)) return true;
-  const effective = getCallerEffectivePermissions(member);
-  return effective.grievances_manage === true || effective['feedbacks:read_all'] === true;
+  const feature = member.feature_permissions ?? null;
+  if (feature?.grievances_manage === true || feature?.['feedbacks:read_all'] === true) {
+    return true;
+  }
+  const rolePerms = normalizeRolePermissions(
+    member.permissions ?? member.customRole?.permissions ?? null
+  );
+  return (
+    rolePerms?.grievances_manage === true || rolePerms?.['feedbacks:read_all'] === true
+  );
 }
 
 export function isNavTabAllowed(tab: string, member: AccessMember): boolean {

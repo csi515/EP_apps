@@ -1,5 +1,6 @@
 import { isLocalAuthEnabled } from '@/core/auth/localAuth/isLocalAuth';
 import {
+  localDeleteOrgMember,
   localProvisionOrgMember,
   localResetMemberPassword,
   localSetMemberActive,
@@ -225,6 +226,23 @@ export async function setMemberActive(
     p_org_id: organizationId,
     p_member_id: memberId,
     p_is_active: isActive,
+  });
+  if (error) throw new Error(error.message);
+}
+
+/** 임직원 소프트 삭제 — 목록에서 제거하고 로그인·세션을 끊는다. */
+export async function deleteOrgMember(
+  organizationId: string,
+  memberId: string
+): Promise<void> {
+  if (isLocalAuthEnabled()) {
+    await localDeleteOrgMember(memberId);
+    return;
+  }
+  const client = getCoreClient();
+  const { error } = await (client as any).rpc('admin_delete_member', {
+    p_org_id: organizationId,
+    p_member_id: memberId,
   });
   if (error) throw new Error(error.message);
 }

@@ -15,7 +15,6 @@ import { canManageRoles } from '@/domain/permissions';
 import {
   buildCompanyAppAccessInputFromStorageUser,
   canAccessCompanyApp,
-  COMPANY_APP_ACCESS_LABELS,
   COMPANY_APP_LEGACY_MANAGER_FEATURE_KEYS,
 } from './companyAppAccess';
 import type { PublishedCompanyAppId } from './publishedCompanyApps';
@@ -25,7 +24,6 @@ import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 import { Modal } from '@/shared/components/ui/Modal';
 import { Button } from '@/shared/components/ui/Button';
 import { ContentFadeIn } from '@/shared/components/ui/ContentFadeIn';
-import { FEATURE_OPTION_I18N } from '@/core/i18n/epAppsMessages';
 
 export interface CompanyAppTile {
   id: string;
@@ -114,17 +112,6 @@ export const CompanyAppLauncherDashboard: React.FC<{
     () => buildCompanyAppAccessInputFromStorageUser(activeUser),
     [activeUser]
   );
-
-  const assignedRoleBadges = useMemo(() => {
-    return Object.entries(userFeaturePermissions)
-      .filter(([key, val]) => Boolean(val) && (FEATURE_OPTION_I18N[key] || COMPANY_APP_ACCESS_LABELS[key]))
-      .map(([key]) => {
-        const i18n = FEATURE_OPTION_I18N[key];
-        return i18n
-          ? translate(i18n.chipKey, COMPANY_APP_ACCESS_LABELS[key] ?? key)
-          : COMPANY_APP_ACCESS_LABELS[key];
-      });
-  }, [userFeaturePermissions, translate]);
 
   const enabledCaps = useMemo(() => {
     if (enabledCapabilityIds && enabledCapabilityIds.length > 0) {
@@ -268,10 +255,10 @@ export const CompanyAppLauncherDashboard: React.FC<{
     ];
     return all
       .filter((t) => {
-        const memberOk =
-          t.id === 'org_admin'
-            ? true
-            : canAccessCompanyApp(t.id as PublishedCompanyAppId, appAccessInput);
+        const memberOk = canAccessCompanyApp(
+          t.id as PublishedCompanyAppId,
+          appAccessInput
+        );
         return tileAllowed(t, enabledCaps, memberOk);
       })
       .map((t) => {
@@ -317,21 +304,6 @@ export const CompanyAppLauncherDashboard: React.FC<{
                 {translate('ep.launcher.greeting', { name: userName })}
               </h1>
               <p className="mt-1 text-sm text-slate-500">{todayStr}</p>
-              {assignedRoleBadges.length > 0 ? (
-                <div className="mt-3 flex flex-wrap items-center gap-1.5 text-xs">
-                  <span className="text-[11px] font-medium text-slate-500">
-                    {translate('ep.launcher.assignedRoles')}
-                  </span>
-                  {assignedRoleBadges.map((badge) => (
-                    <span
-                      key={badge}
-                      className="rounded-md border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[11px] font-bold text-indigo-700 shadow-2xs"
-                    >
-                      {badge}
-                    </span>
-                  ))}
-                </div>
-              ) : null}
             </div>
 
             {pendingApprovals.length > 0 ? (

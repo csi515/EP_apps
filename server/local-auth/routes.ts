@@ -355,6 +355,12 @@ function matchMemberActivePath(pathname: string): { memberId: string } | null {
   return { memberId: decodeURIComponent(m[1]!) };
 }
 
+function matchMemberDeletePath(pathname: string): { memberId: string } | null {
+  const m = /^\/members\/([^/]+)\/delete\/?$/.exec(pathname);
+  if (!m) return null;
+  return { memberId: decodeURIComponent(m[1]!) };
+}
+
 function matchOrgMembersPath(pathname: string): { orgId: string } | null {
   const m = /^\/organizations\/([^/]+)\/members\/?$/.exec(pathname);
   if (!m) return null;
@@ -1197,13 +1203,24 @@ export async function handleLocalAuthRequest(
         return;
       }
       await pool.query(
-        `UPDATE core.organization_members SET is_active = $1 WHERE id = $2`,
+        `
+        UPDATE core.organization_members
+        SET is_active = $1,
+            token_version = CASE WHEN $1 THEN token_version ELSE token_version + 1 END
+        WHERE id = $2
+      `,
         [isActive, activePath.memberId]
       );
       await pool.query(`UPDATE app.users SET is_active = $1 WHERE id = $2::uuid`, [
         isActive,
         target.rows[0].user_id,
       ]);
+      if (!isActive) {
+        await pool.query(
+          `UPDATE app.sessions SET revoked_at = NOW() WHERE user_id = $1::uuid AND revoked_at IS NULL`,
+          [target.rows[0].user_id]
+        );
+      }
       await writeAuthAudit(pool, {
         eventType: isActive ? 'member_reactivated' : 'member_deactivated',
         actorUserId: user.id,
@@ -1213,6 +1230,70 @@ export async function handleLocalAuthRequest(
         ip,
       });
       sendJson(res, 200, { ok: true, is_active: isActive });
+      return;
+    }
+
+    const deletePath = matchMemberDeletePath(pathname);
+    if (deletePath && method === 'POST') {
+      const user = await requireUser(req, res);
+      if (!user) return;
+      const pool = await getLocalAuthPool();
+      const target = await pool.query<{
+        organization_id: string;
+        user_id: string;
+        role: string;
+      }>(
+        `SELECT organization_id, user_id, role::text AS role FROM core.organization_members WHERE id = $1 AND deleted_at IS NULL`,
+        [deletePath.memberId]
+      );
+      if (!target.rows[0]) {
+        sendJson(res, 404, { error: '멤버를 찾을 수 없습니다.' });
+        return;
+      }
+      const gate = await assertCanManageMembers(user.id, target.rows[0].organization_id);
+      if (!gate.ok) {
+        sendJson(res, gate.status, { error: gate.error });
+        return;
+      }
+      if (target.rows[0].role === 'owner') {
+        sendJson(res, 403, { error: '대표이사는 삭제할 수 없습니다.' });
+        return;
+      }
+      if (target.rows[0].user_id === user.id) {
+        sendJson(res, 400, { error: '본인 계정은 삭제할 수 없습니다.' });
+        return;
+      }
+      await pool.query(
+        `DELETE FROM core.department_members WHERE member_id = $1 AND organization_id = $2`,
+        [deletePath.memberId, target.rows[0].organization_id]
+      );
+      await pool.query(
+        `
+        UPDATE core.organization_members
+        SET is_active = FALSE,
+            deleted_at = NOW(),
+            is_current_context = FALSE,
+            token_version = token_version + 1
+        WHERE id = $1
+      `,
+        [deletePath.memberId]
+      );
+      await pool.query(`UPDATE app.users SET is_active = FALSE WHERE id = $1::uuid`, [
+        target.rows[0].user_id,
+      ]);
+      await pool.query(
+        `UPDATE app.sessions SET revoked_at = NOW() WHERE user_id = $1::uuid AND revoked_at IS NULL`,
+        [target.rows[0].user_id]
+      );
+      await writeAuthAudit(pool, {
+        eventType: 'member_deleted',
+        actorUserId: user.id,
+        targetUserId: target.rows[0].user_id,
+        organizationId: target.rows[0].organization_id,
+        detail: { member_id: deletePath.memberId },
+        ip,
+      });
+      sendJson(res, 200, { ok: true });
       return;
     }
 
@@ -1246,10 +1327,17 @@ export async function handleLocalAuthRequest(
         return;
       }
       const next = { ...parseJsonObject(target.rows[0].feature_permissions) };
-      if (enabled) {
+      const isCompanyAppKey = featureKey.startsWith('company_app:');
+      if (isCompanyAppKey) {
+        // 앱 이용: 허용=키 삭제(기본 허용), 차단=false
+        if (enabled) {
+          delete next[featureKey];
+        } else {
+          next[featureKey] = false;
+        }
+      } else if (enabled) {
         next[featureKey] = true;
       } else {
-        // 미허용 = 키 삭제(unset). false 잔존은 배정 UI에서 차단과 혼동됨.
         delete next[featureKey];
       }
       await pool.query(

@@ -363,21 +363,6 @@ export const GrievanceListPage: React.FC<GrievanceListPageProps> = ({ mode = 'mi
     );
   };
 
-  const getCategoryLabel = (cat: GrievanceCategory) => {
-    switch (cat) {
-      case 'WORKPLACE_HARASSMENT':
-        return '직장 내 괴롭힘';
-      case 'SEXUAL_HARASSMENT':
-        return '성희롱/성추행';
-      case 'FRAUD_EMBEZZLEMENT':
-        return '횡령 및 부정회계';
-      case 'SAFETY_VIOLATION':
-        return '안전 보건 위반';
-      case 'GENERAL_GRIEVANCE':
-        return '일반 인사 고충';
-    }
-  };
-
   if (manageDenied) {
     return <AccessDeniedBanner />;
   }
@@ -393,22 +378,24 @@ export const GrievanceListPage: React.FC<GrievanceListPageProps> = ({ mode = 'mi
             : '본인이 접수한 기명 건의를 작성·수정·삭제할 수 있습니다. (접수 대기 상태만)'
         }
         actions={
-          <div className="flex flex-wrap gap-2">
-            <Button
-              variant="outline"
-              leftIcon={<Search className="h-4 w-4" />}
-              onClick={() => {
-                setInquiryModalOpen(true);
-                setInquiryError('');
-                setInquiryResult(null);
-              }}
-            >
-              접수 조회
-            </Button>
-            <Button variant="primary" leftIcon={<Plus className="h-4 w-4" />} onClick={openCreateModal}>
-              새 건의
-            </Button>
-          </div>
+          isHandler ? undefined : (
+            <div className="flex flex-wrap gap-2">
+              <Button
+                variant="outline"
+                leftIcon={<Search className="h-4 w-4" />}
+                onClick={() => {
+                  setInquiryModalOpen(true);
+                  setInquiryError('');
+                  setInquiryResult(null);
+                }}
+              >
+                접수 조회
+              </Button>
+              <Button variant="primary" leftIcon={<Plus className="h-4 w-4" />} onClick={openCreateModal}>
+                새 건의
+              </Button>
+            </div>
+          )
         }
       />
 
@@ -419,7 +406,6 @@ export const GrievanceListPage: React.FC<GrievanceListPageProps> = ({ mode = 'mi
               <tr>
                 <th className="p-3">접수 번호</th>
                 <th className="p-3">유형</th>
-                <th className="p-3">분류</th>
                 <th className="p-3">제목</th>
                 <th className="p-3">접수일</th>
                 <th className="p-3">상태</th>
@@ -429,13 +415,13 @@ export const GrievanceListPage: React.FC<GrievanceListPageProps> = ({ mode = 'mi
             <tbody className="divide-y divide-slate-200">
               {isLoading ? (
                 <tr>
-                  <td colSpan={7} className="p-8 text-center">
+                  <td colSpan={6} className="p-8 text-center">
                     <InlineBusy label="불러오는 중" />
                   </td>
                 </tr>
               ) : visibleRecords.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="p-6">
+                  <td colSpan={6} className="p-6">
                     <EmptyState
                       title={isHandler ? '접수된 건의가 없습니다.' : '작성한 건의가 없습니다.'}
                     />
@@ -451,11 +437,6 @@ export const GrievanceListPage: React.FC<GrievanceListPageProps> = ({ mode = 'mi
                   <tr key={r.id} className="hover:bg-slate-50">
                     <td className="p-3 font-mono font-semibold text-slate-800">{r.ticket_code}</td>
                     <td className="p-3 text-xs">{r.visibility === 'anonymous' ? '익명' : '기명'}</td>
-                    <td className="p-3">
-                      <Badge variant="neutral" size="sm">
-                        {getCategoryLabel(r.category)}
-                      </Badge>
-                    </td>
                     <td className="max-w-sm truncate p-3 font-medium">{r.subject_title}</td>
                     <td className="p-3 text-slate-500">
                       {new Date(r.submitted_at).toLocaleDateString('ko-KR')}

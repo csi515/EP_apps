@@ -4,9 +4,11 @@
  * 세 개념 (혼동 금지):
  * 1. 직급(organization_roles) — 템플릿 ACL·roles:assign 등
  * 2. 담당(duty) — feature/직급의 manage 키; 해당 앱 진입도 함의
- * 3. 앱 이용(company_app:*) — 런처·라우트 entitlement
+ * 3. 앱 이용(company_app:*) — 런처·라우트 entitlement (기본 허용, 명시 false만 차단)
  *
- * org_admin·openToAllMembers(training/sop_risk)는 멤버면 게이트 통과.
+ * - 기본: 조직 멤버면 게시 앱 이용 가능(숨김 앱 제외)
+ * - org_admin: 전권 역할(owner/admin/director/super_admin)만
+ * - openToAllMembers(training/sop_risk): 멤버면 게이트 통과(런처 숨김이어도)
  */
 import { isOmnipotentOrgRole } from '@/core/auth/permissionsRole';
 import {
@@ -107,7 +109,7 @@ export const COMPANY_APP_FEATURE_ASSIGNMENT_OPTIONS: readonly CompanyAppFeatureA
     buildOption(
       companyAppAccessFeatureKey('mbo'),
       'MBO 앱 이용',
-      'MBO 앱 런처·진입. 명시 허용된 멤버만 이용할 수 있습니다.',
+      'MBO 앱 런처·진입. 기본 허용이며 명시 차단 시에만 숨깁니다.',
       'mbo'
     ),
     buildOption(
@@ -244,44 +246,47 @@ export type AppPermissionEffectiveState = 'granted' | 'denied' | 'role' | 'unset
 
 /**
  * UI용 앱 권한 유효 상태.
- * granted = company_app 개별 부여, denied = 명시 차단,
- * role = 담당 직무로 허용, unset = 미허용
+ * granted = 기본 허용·명시 부여·전권, denied = 명시 차단,
+ * role = 담당 직무로 허용, unset = 숨김/비멤버/조직관리 비대상
  */
 export function describeAppPermissionEffectiveState(
   appId: PublishedCompanyAppId,
   input: CompanyAppAccessInput | null | undefined
 ): AppPermissionEffectiveState {
   if (!input) return 'unset';
+  if (appId === 'org_admin') {
+    return isOmnipotentOrgRole(input.role) ? 'granted' : 'unset';
+  }
   if (isOmnipotentOrgRole(input.role)) return 'granted';
-  if (isPublishedCompanyAppHiddenFromLauncher(appId)) return 'unset';
-  if (appId === 'org_admin') return 'granted';
   if (isPublishedCompanyAppOpenToAllMembers(appId)) return 'granted';
+  if (isPublishedCompanyAppHiddenFromLauncher(appId)) return 'unset';
 
   const primary = getMemberFeatureTriState(
     companyAppAccessFeatureKey(appId),
     input.feature_permissions
   );
-  if (primary === 'granted') return 'granted';
-  // 레거시 false는 미허용과 동일 — 담당 직무 함의를 막지 않음
-  if (dutyKeyGrantsCompanyApp(appId, input)) return 'role';
   if (primary === 'denied') return 'denied';
-  return 'unset';
+  if (dutyKeyGrantsCompanyApp(appId, input)) return 'role';
+  if (primary === 'granted') return 'granted';
+  // 미설정 = 기본 허용
+  return 'granted';
 }
 
 /**
  * 사내 게시 앱 런처·라우트 진입 가능 여부.
- * - owner/director/admin/super_admin: 전 앱(숨김 앱 제외)
- * - org_admin·openToAllMembers(training/sop_risk): 조직 멤버면 허용
- *   (런처 비표시여도 딥링크·게이트는 통과 — 서버 can_access_company_app 과 정합)
- * - 그 외: company_app:* 명시 부여, 또는 해당 앱 담당 직무 키
- * - 미설정·레거시 false 후 담당 직무가 없으면 진입 불가
+ * - org_admin: owner/director/admin/super_admin만
+ * - openToAllMembers(training/sop_risk): 조직 멤버면 허용(런처 숨김이어도)
+ * - hiddenFromLauncher: 거부
+ * - 전권 역할: 허용
+ * - company_app:* 명시 false: 거부
+ * - 그 외(미설정·명시 true·담당 직무): 기본 허용
  */
 export function canAccessCompanyApp(
   appId: PublishedCompanyAppId,
   input: CompanyAppAccessInput | null | undefined
 ): boolean {
   if (!input) return false;
-  if (appId === 'org_admin') return true;
+  if (appId === 'org_admin') return isOmnipotentOrgRole(input.role);
   if (isPublishedCompanyAppOpenToAllMembers(appId)) return true;
   if (isPublishedCompanyAppHiddenFromLauncher(appId)) return false;
   if (isOmnipotentOrgRole(input.role)) return true;
@@ -290,9 +295,11 @@ export function canAccessCompanyApp(
     companyAppAccessFeatureKey(appId),
     input.feature_permissions
   );
+  if (primary === 'denied') return false;
   if (primary === 'granted') return true;
-  // 레거시 company_app:* false 는 duty 함의를 막지 않음(unset과 동일)
-  return dutyKeyGrantsCompanyApp(appId, input);
+  if (dutyKeyGrantsCompanyApp(appId, input)) return true;
+  // 미설정 = 기본 허용
+  return true;
 }
 
 export function countGrantedCompanyAppUsage(
@@ -303,13 +310,26 @@ export function countGrantedCompanyAppUsage(
   ).length;
 }
 
-/** 로컬 feature_permissions 갱신 — 허용=true, 미허용=키 삭제 */
+/**
+ * 로컬 feature_permissions 갱신.
+ * - company_app:*: 허용=키 삭제(기본 허용), 차단=false
+ * - 그 외(담당 등): 허용=true, 미허용=키 삭제
+ */
 export function patchFeaturePermissionMap(
   featurePermissions: Record<string, boolean> | null | undefined,
   key: string,
   enabled: boolean
 ): Record<string, boolean> {
   const next = { ...(featurePermissions || {}) };
+  const isCompanyAppKey = key.startsWith(COMPANY_APP_ACCESS_FEATURE_PREFIX);
+  if (isCompanyAppKey) {
+    if (enabled) {
+      delete next[key];
+    } else {
+      next[key] = false;
+    }
+    return next;
+  }
   if (enabled) {
     next[key] = true;
   } else {
@@ -318,12 +338,26 @@ export function patchFeaturePermissionMap(
   return next;
 }
 
-/** 키가 명시 허용(true)인지 — 미설정·차단은 모두 미허용 */
+/** 키가 명시 허용(true)인지 — 미설정·차단은 false */
 export function isFeaturePermissionGranted(
   featurePermissions: Record<string, boolean> | null | undefined,
   key: string
 ): boolean {
   return getMemberFeatureTriState(key, featurePermissions) === 'granted';
+}
+
+/**
+ * 앱 이용 토글 ON 여부 — 기본 허용이므로 명시 차단만 OFF.
+ * 담당(duty) 키는 명시 true만 ON.
+ */
+export function isCompanyAppUsageToggleEnabled(
+  featurePermissions: Record<string, boolean> | null | undefined,
+  key: string
+): boolean {
+  if (key.startsWith(COMPANY_APP_ACCESS_FEATURE_PREFIX)) {
+    return getMemberFeatureTriState(key, featurePermissions) !== 'denied';
+  }
+  return isFeaturePermissionGranted(featurePermissions, key);
 }
 
 export function buildCompanyAppAccessInputFromStorageUser(

@@ -10,6 +10,8 @@ import {
   COMPANY_APP_USAGE_ASSIGNMENT_OPTIONS,
   describeAppPermissionEffectiveState,
   getMemberFeatureTriState,
+  isCompanyAppUsageToggleEnabled,
+  patchFeaturePermissionMap,
 } from './companyAppAccess';
 import { FEATURE_OPTION_I18N, EP_APPS_MESSAGES_KO, EP_APPS_MESSAGES_EN } from '@/core/i18n/epAppsMessages';
 
@@ -21,8 +23,8 @@ const emptyStaff = {
 
 assert.equal(
   canAccessCompanyApp('mbo', emptyStaff),
-  false,
-  'staff without company_app:mbo cannot open MBO'
+  true,
+  'staff default-allows MBO without company_app:mbo'
 );
 
 assert.equal(
@@ -40,7 +42,7 @@ assert.equal(
     feature_permissions: { [companyAppAccessFeatureKey('mbo')]: false },
   }),
   false,
-  'legacy company_app:mbo false without duty → no access'
+  'explicit company_app:mbo false blocks access'
 );
 
 assert.equal(
@@ -51,8 +53,8 @@ assert.equal(
       grievances_manage: true,
     },
   }),
-  true,
-  'legacy company_app false does not block duty-implied access'
+  false,
+  'explicit company_app false blocks even with duty key'
 );
 
 assert.equal(
@@ -87,7 +89,7 @@ assert.equal(
     feature_permissions: { grievances_manage: true },
   }),
   true,
-  'grievances_manage duty implies grievances app'
+  'grievances accessible by default (duty also ok)'
 );
 
 assert.equal(
@@ -100,7 +102,7 @@ assert.equal(
     feature_permissions: {},
   }),
   true,
-  'role grievances_manage implies grievances app'
+  'role grievances_manage still allows grievances app'
 );
 
 assert.equal(
@@ -117,8 +119,8 @@ assert.equal(
 
 assert.equal(
   canAccessCompanyApp('mbo', { role: 'manager', customRole: null, feature_permissions: {} }),
-  false,
-  'manager does not auto-open assignable apps without grant'
+  true,
+  'manager default-allows assignable apps'
 );
 
 assert.equal(
@@ -143,8 +145,35 @@ assert.equal(
     customRole: null,
     feature_permissions: {},
   }),
+  false,
+  'org_admin is denied for staff'
+);
+assert.equal(
+  canAccessCompanyApp('org_admin', {
+    role: 'manager',
+    customRole: null,
+    feature_permissions: {},
+  }),
+  false,
+  'org_admin is denied for manager'
+);
+assert.equal(
+  canAccessCompanyApp('org_admin', {
+    role: 'admin',
+    customRole: null,
+    feature_permissions: {},
+  }),
   true,
-  'org_admin is always open to signed-in members'
+  'org_admin is open to admin'
+);
+assert.equal(
+  canAccessCompanyApp('org_admin', {
+    role: 'owner',
+    customRole: null,
+    feature_permissions: {},
+  }),
+  true,
+  'org_admin is open to owner'
 );
 assert.equal(
   canAccessCompanyApp('org_admin', null),
@@ -217,8 +246,8 @@ assert.ok(
 
 assert.equal(
   describeAppPermissionEffectiveState('mbo', emptyStaff),
-  'unset',
-  'no grant → unset'
+  'granted',
+  'no grant → default granted'
 );
 assert.equal(
   describeAppPermissionEffectiveState('mbo', {
@@ -233,7 +262,7 @@ assert.equal(
     feature_permissions: { [companyAppAccessFeatureKey('mbo')]: false },
   }),
   'denied',
-  'legacy false with no duty → denied display'
+  'explicit false → denied display'
 );
 assert.equal(
   describeAppPermissionEffectiveState('shuttle', {
@@ -248,8 +277,37 @@ assert.equal(
   'granted',
   'omnipotent → granted'
 );
+assert.equal(
+  describeAppPermissionEffectiveState('org_admin', emptyStaff),
+  'unset',
+  'org_admin unset for staff'
+);
+assert.equal(
+  describeAppPermissionEffectiveState('org_admin', { role: 'admin', customRole: null }),
+  'granted',
+  'org_admin granted for admin'
+);
 assert.equal(getMemberFeatureTriState('company_app:mbo', {}), 'unset');
 assert.equal(getMemberFeatureTriState('company_app:mbo', { 'company_app:mbo': false }), 'denied');
+
+assert.equal(
+  isCompanyAppUsageToggleEnabled({}, 'company_app:mbo'),
+  true,
+  'usage toggle ON by default'
+);
+assert.equal(
+  isCompanyAppUsageToggleEnabled({ 'company_app:mbo': false }, 'company_app:mbo'),
+  false,
+  'usage toggle OFF when denied'
+);
+assert.deepEqual(patchFeaturePermissionMap({ 'company_app:mbo': false }, 'company_app:mbo', true), {});
+assert.deepEqual(patchFeaturePermissionMap({}, 'company_app:mbo', false), {
+  'company_app:mbo': false,
+});
+assert.deepEqual(patchFeaturePermissionMap({}, 'grievances_manage', true), {
+  grievances_manage: true,
+});
+assert.deepEqual(patchFeaturePermissionMap({ grievances_manage: true }, 'grievances_manage', false), {});
 
 for (const opt of COMPANY_APP_USAGE_ASSIGNMENT_OPTIONS) {
   assert.ok(FEATURE_OPTION_I18N[opt.key], `FEATURE_OPTION_I18N missing ${opt.key}`);

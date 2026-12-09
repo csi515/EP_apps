@@ -30,9 +30,9 @@
 |------|------|------|
 | **직급** | `organization_roles` + 멤버 `organization_role_id` | 등급 템플릿 ACL (`roles:assign` 등) |
 | **담당** | 멤버 `feature_permissions` 또는 직급 맵의 manage 키 | 업무 운영 위임; 해당 앱 진입 함의 |
-| **앱 이용** | 멤버 `feature_permissions`의 `company_app:*` | 런처·라우트 entitlement |
+| **앱 이용** | 멤버 `feature_permissions`의 `company_app:*` | 런처·라우트 entitlement (기본 허용, 명시 `false`만 차단) |
 
-전권(`owner`/`admin`/`director`/`super_admin`)만 배정 없이 전 앱. `manager`는 명시 배정 필요.
+조직 멤버는 게시 앱을 기본 이용 가능. `company_app:* = false`로만 개별 차단. **조직 관리(`org_admin`)** 는 전권(`owner`/`admin`/`director`/`super_admin`)만.
 
 ## 전원 오픈 앱
 
@@ -44,7 +44,7 @@
 |------|------|
 | `core.assign_or_revoke_member_role(p_target_member_id, p_new_role_id, p_reason)` | 멤버 `organization_role_id` 부여/회수. `roles:assign`·전권 게이트 + 위임·상승 방지 |
 | `core.grant_member_feature_permission(p_target_member_id, p_feature_key, p_enabled)` | `feature_permissions` 키 부여(true) / 회수(키 삭제). 관리자·`roles:assign` 게이트 |
-| `core.can_access_company_app(p_org_id, p_app_id text)` | 클라이언트 `canAccessCompanyApp` 골격(멤버 + 전권 / openToAll / `company_app:*` / duty 키) |
+| `core.can_access_company_app(p_org_id, p_app_id text)` | 클라이언트 `canAccessCompanyApp` 골격(기본 허용 · `company_app:*` 명시 false 차단 · `org_admin` 전권만) |
 | `core.can_write_mbo_goals` | 기존 `mbo:goals:write` **OR** `company_app:mbo`(및 `can_access_company_app(..., 'mbo')`) |
 
 클라이언트는 PostgREST 경로에서 위 RPC를 호출하고, 로컬 인증에서는 `server/local-auth`가 동일 게이트를 유지한다. `organization_roles.rank_order`는 005에서 도입·049에서 `IF NOT EXISTS` 보강.

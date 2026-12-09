@@ -285,8 +285,24 @@ const hrGrievance: AccessMember = {
   customRole: { permissions: { ...EMPTY_ROLE_PERMISSIONS, 'feedbacks:read_all': true } },
 };
 assert.equal(canReadAllFeedbacks(hrGrievance), true, 'feedbacks:read_all alias enables inbox');
-assert.equal(canReadAllFeedbacks({ role: 'owner' }), true);
-assert.equal(canReadAllFeedbacks({ role: 'admin' }), true, 'admin omnipotent reads all grievances');
+assert.equal(
+  canReadAllFeedbacks({ role: 'owner' }),
+  false,
+  'owner without duty cannot read all grievances'
+);
+assert.equal(
+  canReadAllFeedbacks({ role: 'admin' }),
+  false,
+  'admin without duty cannot read all grievances'
+);
+assert.equal(
+  canReadAllFeedbacks({
+    role: 'admin',
+    feature_permissions: { grievances_manage: true },
+  }),
+  true,
+  'admin with grievances_manage can read all'
+);
 assert.equal(
   canReadAllFeedbacks({
     role: 'staff',

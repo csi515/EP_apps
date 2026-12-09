@@ -18,6 +18,7 @@ import {
   buildCompanyAppAccessInputForMember,
   canAccessCompanyApp,
   describeAppPermissionEffectiveState,
+  isCompanyAppUsageToggleEnabled,
   isFeaturePermissionGranted,
   patchFeaturePermissionMap,
   type CompanyAppFeatureAssignmentOption,
@@ -480,14 +481,21 @@ export function StaffAccessAppHomeView({
               filteredMembers.map((member) => {
                 const checked = selectedIds.has(member.id);
                 const explicitGranted = selectedFeature
-                  ? isFeaturePermissionGranted(member.feature_permissions, selectedFeature.key)
+                  ? mode === 'apps'
+                    ? isCompanyAppUsageToggleEnabled(
+                        member.feature_permissions,
+                        selectedFeature.key
+                      )
+                    : isFeaturePermissionGranted(
+                        member.feature_permissions,
+                        selectedFeature.key
+                      )
                   : false;
                 const badge = memberRowBadge(member);
                 const rowBusy =
                   busyKey === `${member.id}:${selectedFeature?.key ?? ''}` || bulkBusy;
-                /** 명시 company_app만 토글. 직급/담당·전권으로만 허용이면 비활성 */
-                const toggleLocked =
-                  badge === 'omnipotent' || (badge === 'duty' && !explicitGranted);
+                /** 전권은 토글 불필요. 담당만으로 허용이어도 명시 차단은 가능 */
+                const toggleLocked = badge === 'omnipotent';
                 return (
                   <li
                     key={member.id}
