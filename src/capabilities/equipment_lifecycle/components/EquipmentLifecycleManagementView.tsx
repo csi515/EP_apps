@@ -20,6 +20,7 @@ import {
 } from '../domain/equipmentLifecycleEngine';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 import { Modal } from '@/shared/components/ui/Modal';
+import { Button } from '@/shared/components/ui/Button';
 import { PageHeader } from '@/shared/components/ui/PageHeader';
 
 type LifecycleRow = {
@@ -205,13 +206,13 @@ export function EquipmentLifecycleManagementView() {
 
                   <div className="flex items-center gap-2">
                     {asset.status === 'breakdown' || urgency === 'overdue' ? (
-                      <button
+                      <Button
                         type="button"
                         onClick={() => handleCompleteMaintenance(asset.id)}
-                        className="px-3.5 py-2 bg-emerald-600 text-white rounded-xl text-xs font-bold hover:bg-emerald-700 shadow-xs flex items-center gap-1.5"
+                        variant="success" size="sm"
                       >
                         <CheckCircle2 className="w-3.5 h-3.5" /> 점검/수리 완료
-                      </button>
+                      </Button>
                     ) : (
                       <button
                         type="button"
@@ -294,20 +295,20 @@ export function EquipmentLifecycleManagementView() {
             </div>
 
             <div className="flex items-center gap-2 pt-2">
-              <button
+              <Button
                 type="button"
                 onClick={() => setReportingAsset(null)}
-                className="flex-1 py-2.5 bg-slate-100 text-slate-700 rounded-xl text-xs font-bold hover:bg-slate-200"
+                variant="secondary" size="sm" className="flex-1"
               >
                 취소
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
                 onClick={handleConfirmReport}
-                className="flex-1 py-2.5 bg-rose-600 text-white rounded-xl text-xs font-bold hover:bg-rose-700 shadow-md"
+                variant="destructive" size="sm" className="flex-1"
               >
                 고장 등록 (사용 중지)
-              </button>
+              </Button>
             </div>
           </div></Modal>
       )}

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Building2, Loader2 } from 'lucide-react';
 import { Modal } from '@/shared/components/ui/Modal';
 import { Input } from '@/shared/components/ui/Input';
+import { Button } from '@/shared/components/ui/Button';
 import {
   acceptStaffInvite,
   formatStaffInviteCode,
@@ -85,15 +86,15 @@ export const StaffInviteAcceptModal: React.FC<StaffInviteAcceptModalProps> = ({
               inputSize="md" className="font-mono tracking-widest uppercase"
               aria-label="초대 코드"
             />
-            <button
+            <Button
               type="button"
               onClick={() => void runPreview(code)}
               disabled={busy}
-              className="w-full py-2.5 bg-indigo-600 text-white text-sm font-bold rounded-xl min-h-[44px] flex items-center justify-center gap-2 disabled:opacity-60"
+              variant="primary" size="md" className="w-full"
             >
               {busy && <Loader2 className="w-4 h-4 animate-spin" />}
               코드 확인
-            </button>
+            </Button>
           </>
         ) : (
           <>
@@ -111,23 +112,23 @@ export const StaffInviteAcceptModal: React.FC<StaffInviteAcceptModalProps> = ({
               아니라면 수락하지 마세요.
             </p>
             <div className="grid grid-cols-2 gap-2">
-              <button
+              <Button
                 type="button"
                 onClick={onClose}
                 disabled={busy}
-                className="py-2.5 bg-slate-100 text-slate-700 text-sm font-bold rounded-xl min-h-[44px]"
+                variant="secondary" size="md"
               >
                 나중에
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
                 onClick={() => void handleAccept()}
                 disabled={busy}
-                className="py-2.5 bg-indigo-600 text-white text-sm font-bold rounded-xl min-h-[44px] flex items-center justify-center gap-2 disabled:opacity-60"
+                variant="primary" size="md"
               >
                 {busy && <Loader2 className="w-4 h-4 animate-spin" />}
                 초대 수락
-              </button>
+              </Button>
             </div>
           </>
         )}

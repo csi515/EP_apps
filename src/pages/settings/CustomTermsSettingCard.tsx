@@ -11,6 +11,7 @@ import {
 } from '@/core/i18n/termEngine';
 import { resolveIndustryId } from '@/core/industry/resolveIndustry';
 import { Input } from '@/shared/components/ui/Input';
+import { Button } from '@/shared/components/ui/Button';
 
 const TERM_META: Record<StandardTermKey, { label: string; placeholder: string; helper: string }> = {
   'term.customer': {
@@ -132,11 +133,11 @@ export const CustomTermsSettingCard: React.FC = () => {
             <RotateCcw className="w-3.5 h-3.5" />
             <span>업종 기본값 복원</span>
           </button>
-          <button
+          <Button
             type="button"
             onClick={handleSave}
             disabled={isSaving}
-            className="px-4 py-1.5 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 rounded-lg shadow-xs flex items-center gap-1.5 transition-colors"
+            variant="primary" size="sm"
           >
             {saveSuccess ? (
               <>
@@ -149,7 +150,7 @@ export const CustomTermsSettingCard: React.FC = () => {
                 <span>용어 설정 저장</span>
               </>
             )}
-          </button>
+          </Button>
         </div>
       </div>
 

@@ -27,6 +27,7 @@ import {
   type ContractPurchaseOrder,
 } from '../domain/procurementPipelineEngine';
 import { showToast } from '@/shared/feedback/uiFeedback';
+import { Button } from '@/shared/components/ui/Button';
 
 // 샘플 사내 창고 재고 현황
 const INITIAL_INVENTORY_STOCK: StockInventoryItem[] = [
@@ -232,14 +233,14 @@ export const ProcurementPipelineView: React.FC = () => {
 
         <div className="flex items-center gap-2">
           {purchaseOrders.length > 0 && (
-            <button
+            <Button
               type="button"
               onClick={() => setActivePoDocument(purchaseOrders[0])}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition"
+              variant="secondary" size="sm"
             >
               <Printer className="w-3.5 h-3.5" />
               최근 발행 발주서 보기 ({purchaseOrders[0].poNumber})
-            </button>
+            </Button>
           )}
 
           <button

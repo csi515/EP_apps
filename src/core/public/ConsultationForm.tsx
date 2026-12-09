@@ -1,6 +1,7 @@
 import { FormEvent, useState } from 'react';
 import { showErrorToast } from '@/shared/feedback/uiFeedback';
 import { Input } from '@/shared/components/ui/Input';
+import { Button } from '@/shared/components/ui/Button';
 import { CheckCircle2 } from 'lucide-react';
 import type { ConsultationSubmission } from '@/types';
 import { publicOrgService } from './services/publicOrgService';
@@ -127,12 +128,12 @@ export function ConsultationForm({
                 placeholder="상담하고 싶은 내용을 적어 주세요"
               />
             </div>
-            <button
+            <Button
               type="submit"
-              className="w-full py-3.5 min-h-[44px] bg-indigo-600 text-white rounded-xl font-bold hover:bg-indigo-700 transition-colors"
+              variant="primary" size="lg" className="w-full"
             >
               상담 신청
-            </button>
+            </Button>
           </form>
         </section>
       )}

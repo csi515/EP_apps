@@ -20,6 +20,7 @@ import { isLocalAuthEnabled } from '@/core/auth/localAuth/isLocalAuth';
 import { localUpdateOrganization } from '@/core/auth/localAuth/localAuthApi';
 import { showToast } from '@/shared/feedback/uiFeedback';
 import { Input } from '@/shared/components/ui/Input';
+import { Button } from '@/shared/components/ui/Button';
 import {
   RANK_VS_POSITION_GUIDE_KO,
   RECOMMENDED_POSITION_EXAMPLES,
@@ -317,14 +318,14 @@ export const EpZeroSetupWizard: React.FC = () => {
             </div>
 
             <div className="flex justify-end pt-4">
-              <button
+              <Button
                 type="button"
                 onClick={() => setStep(2)}
-                className="inline-flex items-center gap-2 rounded-2xl bg-indigo-600 px-6 py-3 text-sm font-bold text-white shadow-md hover:bg-indigo-700 transition"
+                variant="primary" size="lg"
               >
                 <span>다음: 조직도 일괄 파싱</span>
                 <ArrowRight className="w-4 h-4" />
-              </button>
+              </Button>
             </div>
           </div>
         )}
@@ -396,22 +397,22 @@ export const EpZeroSetupWizard: React.FC = () => {
             </div>
 
             <div className="flex justify-between pt-4 border-t border-slate-100">
-              <button
+              <Button
                 type="button"
                 onClick={() => setStep(1)}
-                className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 px-5 py-3 text-xs font-bold text-slate-600 hover:bg-slate-50"
+                variant="outline" size="lg"
               >
                 <ArrowLeft className="w-4 h-4" />
                 <span>이전</span>
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
                 onClick={() => setStep(3)}
-                className="inline-flex items-center gap-2 rounded-2xl bg-indigo-600 px-6 py-3 text-sm font-bold text-white shadow-md hover:bg-indigo-700 transition"
+                variant="primary" size="lg"
               >
                 <span>다음: 공용 자원 등록</span>
                 <ArrowRight className="w-4 h-4" />
-              </button>
+              </Button>
             </div>
           </div>
         )}
@@ -466,13 +467,13 @@ export const EpZeroSetupWizard: React.FC = () => {
                       className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs"
                     />
                   </div>
-                  <button
+                  <Button
                     type="button"
                     onClick={handleAddVehicle}
-                    className="w-full py-1.5 rounded-lg bg-indigo-600 text-white font-bold text-xs hover:bg-indigo-700"
+                    variant="primary" size="sm" className="w-full"
                   >
                     차량 추가
-                  </button>
+                  </Button>
                 </div>
               </div>
 
@@ -515,34 +516,34 @@ export const EpZeroSetupWizard: React.FC = () => {
                       className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs"
                     />
                   </div>
-                  <button
+                  <Button
                     type="button"
                     onClick={handleAddRoom}
-                    className="w-full py-1.5 rounded-lg bg-indigo-600 text-white font-bold text-xs hover:bg-indigo-700"
+                    variant="primary" size="sm" className="w-full"
                   >
                     회의실 추가
-                  </button>
+                  </Button>
                 </div>
               </div>
             </div>
 
             <div className="flex justify-between pt-4 border-t border-slate-100">
-              <button
+              <Button
                 type="button"
                 onClick={() => setStep(2)}
-                className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 px-5 py-3 text-xs font-bold text-slate-600 hover:bg-slate-50"
+                variant="outline" size="lg"
               >
                 <ArrowLeft className="w-4 h-4" />
                 <span>이전</span>
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
                 onClick={() => setStep(4)}
-                className="inline-flex items-center gap-2 rounded-2xl bg-indigo-600 px-6 py-3 text-sm font-bold text-white shadow-md hover:bg-indigo-700 transition"
+                variant="primary" size="lg"
               >
                 <span>최종 검토 및 완료</span>
                 <ArrowRight className="w-4 h-4" />
-              </button>
+              </Button>
             </div>
           </div>
         )}

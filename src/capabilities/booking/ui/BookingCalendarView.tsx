@@ -24,6 +24,7 @@ import { notifyBookingChange } from '@/capabilities/booking';
 import { validateScheduleConstraints } from '@/capabilities/scheduling/domain/calendarConstraintEngine';
 import { EmptyState, FilterTabs, Modal, PageHeader, UnifiedScheduleCalendar, type CalendarEventItem, type CalendarResourceColumn, type CalendarSlotTarget } from '@/shared/components';
 import { Input } from '@/shared/components/ui/Input';
+import { Button } from '@/shared/components/ui/Button';
 import { Calendar, List, Users, Eye, EyeOff, UserCheck, ShieldAlert } from 'lucide-react';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import {
@@ -1119,13 +1120,13 @@ export const BookingCalendarView: React.FC = () => {
                       </button>
                     )}
                     {appointment && b.waitlist && (
-                      <button
+                      <Button
                         type="button"
                         onClick={() => promoteWaitlist(b)}
-                        className="px-2 py-1 text-xs font-bold bg-slate-100 text-slate-700 rounded-lg min-h-[44px]"
+                        variant="secondary" size="md"
                       >
                         일반 신청으로
-                      </button>
+                      </Button>
                     )}
                     {appointment && (b.status === 'scheduled' || b.status === 'confirmed') && (
                       <input
@@ -1141,13 +1142,13 @@ export const BookingCalendarView: React.FC = () => {
                       />
                     )}
                     {b.serviceId && b.staffId && capacity && (
-                      <button
+                      <Button
                         type="button"
                         onClick={() => toggleRecruitment(b)}
-                        className="px-2 py-1 text-xs font-bold bg-slate-100 text-slate-700 rounded-lg min-h-[44px]"
+                        variant="secondary" size="md"
                       >
                         {capacity.closedManually ? '모집 재개' : '모집 마감'}
-                      </button>
+                      </Button>
                     )}
                     {appointment && b.requestedBy === 'customer' && b.status === 'scheduled' && (
                       <div className="flex flex-wrap gap-2 w-full">
@@ -1202,13 +1203,13 @@ export const BookingCalendarView: React.FC = () => {
                     )}
                     {(b.status === 'scheduled' || b.status === 'confirmed') && (
                       <>
-                        <button
+                        <Button
                           type="button"
                           onClick={() => updateStatus(b, 'completed')}
-                          className="px-2 py-1 text-xs font-bold bg-emerald-600 text-white rounded-lg min-h-[44px]"
+                          variant="success" size="md"
                         >
                           완료
-                        </button>
+                        </Button>
                         <button
                           type="button"
                           onClick={() => updateStatus(b, 'cancelled')}
@@ -1256,13 +1257,13 @@ export const BookingCalendarView: React.FC = () => {
                   )}
                   {(b.status === 'scheduled' || b.status === 'confirmed') && (
                     <>
-                      <button
+                      <Button
                         type="button"
                         onClick={() => updateStatus(b, 'completed')}
-                        className="px-2 py-1 text-xs font-bold bg-emerald-600 text-white rounded-lg min-h-[44px]"
+                        variant="success" size="md"
                       >
                         완료
-                      </button>
+                      </Button>
                       <button
                         type="button"
                         onClick={() => updateStatus(b, 'cancelled')}
@@ -1367,16 +1368,16 @@ export const BookingCalendarView: React.FC = () => {
               )}
 
               {appointment && selectedBookingForDetail.waitlist && (
-                <button
+                <Button
                   type="button"
                   onClick={() => {
                     promoteWaitlist(selectedBookingForDetail);
                     setSelectedBookingForDetail(null);
                   }}
-                  className="px-3 py-1.5 text-xs font-bold bg-slate-100 text-slate-700 rounded-lg min-h-[44px]"
+                  variant="secondary" size="md"
                 >
                   일반 신청으로
-                </button>
+                </Button>
               )}
 
               {selectedBookingForDetail.status === 'scheduled' && (
@@ -1394,16 +1395,16 @@ export const BookingCalendarView: React.FC = () => {
 
               {(selectedBookingForDetail.status === 'scheduled' || selectedBookingForDetail.status === 'confirmed') && (
                 <>
-                  <button
+                  <Button
                     type="button"
                     onClick={() => {
                       updateStatus(selectedBookingForDetail, 'completed');
                       setSelectedBookingForDetail(null);
                     }}
-                    className="px-3 py-1.5 text-xs font-bold bg-emerald-600 text-white rounded-lg min-h-[44px]"
+                    variant="success" size="md"
                   >
                     완료
-                  </button>
+                  </Button>
                   <button
                     type="button"
                     onClick={() => {
@@ -1501,12 +1502,12 @@ export const BookingCalendarView: React.FC = () => {
               className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl"
             />
           </div>
-          <button
+          <Button
             type="submit"
-            className="w-full py-2.5 bg-rose-600 text-white font-bold rounded-xl text-sm min-h-[44px]"
+            variant="destructive" size="md" className="w-full"
           >
             저장
-          </button>
+          </Button>
         </form>
       </Modal>
     </div>

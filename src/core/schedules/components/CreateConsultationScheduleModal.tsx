@@ -4,6 +4,7 @@ import { useWorkUi as useApp } from '@/shared/navigation/useWorkUi';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { Modal } from '@/shared/components/ui/Modal';
 import { FormField, FORM_CONTROL_CLASS, FORM_CONTROL_ERROR_CLASS } from '@/shared/components/ui/FormField';
+import { Button } from '@/shared/components/ui/Button';
 import { Input } from '@/shared/components/ui/Input';
 import { todayIsoLocal } from '@/shared/utils/localDate';
 import { coreScheduleService } from '../services/coreScheduleService';
@@ -152,14 +153,14 @@ export const CreateConsultationScheduleModal: FC<CreateConsultationScheduleModal
             </select>
           </label>
 
-          <button
+          <Button
             type="submit"
             disabled={saving}
-            className="w-full min-h-[44px] mt-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-400 text-white text-sm font-bold inline-flex items-center justify-center gap-2"
+            variant="primary" size="md" className="w-full mt-2"
           >
             {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
             등록
-          </button>
+          </Button>
         </form>
     </Modal>
   );

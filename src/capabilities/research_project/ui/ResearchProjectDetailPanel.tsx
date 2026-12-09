@@ -415,13 +415,13 @@ export const ResearchProjectDetailPanel: React.FC<ResearchProjectDetailPanelProp
                 >
                   취소
                 </button>
-                <button
+                <Button
                   type="button"
                   onClick={() => void handleCreateDeliverable()}
-                  className="rounded bg-indigo-600 px-3 py-1 text-xs font-medium text-white hover:bg-indigo-700"
+                  variant="primary" size="sm"
                 >
                   등록
-                </button>
+                </Button>
               </div>
             </div>
           </div>

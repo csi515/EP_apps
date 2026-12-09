@@ -4,6 +4,7 @@ import { CheckCircle2 } from 'lucide-react';
 import type { BookableSchedule, ReservationRequest } from '@/types';
 import { reservationService } from '@/core/schedules';
 import { Modal } from '@/shared/components/ui/Modal';
+import { Button } from '@/shared/components/ui/Button';
 import { Input } from '@/shared/components/ui/Input';
 import { getPublicMyBookingsView } from './publicMyBookingsSlot';
 
@@ -92,21 +93,21 @@ export function ReservationModal({
                     : '로그인 후 내 예약에서 확인할 수 있습니다'}
                 </p>
                 <div className="flex gap-3">
-                  <button
+                  <Button
                     type="button"
                     onClick={onClose}
-                    className="flex-1 py-3 bg-slate-100 text-slate-700 rounded-xl font-semibold hover:bg-slate-200 transition-colors min-h-[44px]"
+                    variant="secondary" size="lg" className="flex-1"
                   >
                     닫기
-                  </button>
+                  </Button>
                   {isAuthenticated && (
-                    <button
+                    <Button
                       type="button"
                       onClick={() => setShowMyReservations(true)}
-                      className="flex-1 py-3 bg-indigo-600 text-white rounded-xl font-semibold hover:bg-indigo-700 transition-colors min-h-[44px]"
+                      variant="primary" size="lg" className="flex-1"
                     >
                       내 예약 보기
-                    </button>
+                    </Button>
                   )}
                 </div>
               </div>
@@ -175,19 +176,19 @@ export function ReservationModal({
             </div>
 
             <div className="flex gap-3">
-              <button
+              <Button
                 type="button"
                 onClick={onClose}
-                className="flex-1 py-3 bg-slate-100 text-slate-700 rounded-xl font-semibold hover:bg-slate-200 transition-colors"
+                variant="secondary" size="lg" className="flex-1"
               >
                 취소
-              </button>
-              <button
+              </Button>
+              <Button
                 type="submit"
-                className="flex-1 py-3 bg-indigo-600 text-white rounded-xl font-semibold hover:bg-indigo-700 transition-colors"
+                variant="primary" size="lg" className="flex-1"
               >
                 예약 신청
-              </button>
+              </Button>
             </div>
           </form>
         )}

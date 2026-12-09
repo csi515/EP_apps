@@ -12,6 +12,7 @@ import {
   HelpCircle,
 } from 'lucide-react';
 import { Modal } from '@/shared/components/ui/Modal';
+import { Button } from '@/shared/components/ui/Button';
 import type { AdminTenantSummary } from '@/services/admin/adminTenantService';
 import {
   calculateAddonBilling,
@@ -140,15 +141,15 @@ export const TenantAddonManagerModal: React.FC<TenantAddonManagerModalProps> = (
             >
               취소
             </button>
-            <button
+            <Button
               type="button"
               onClick={handleSave}
               disabled={isSaving}
-              className="flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-500 disabled:opacity-50 transition-all shadow-md"
+              variant="success" size="sm"
             >
               <CheckCircle2 className="w-3.5 h-3.5" />
               {isSaving ? '저장 중...' : '저장 및 적용'}
-            </button>
+            </Button>
           </div>
         </div>
       }
@@ -262,15 +263,15 @@ export const TenantAddonManagerModal: React.FC<TenantAddonManagerModalProps> = (
                   </option>
                 ))}
               </select>
-              <button
+              <Button
                 type="button"
                 onClick={handleAddAddon}
                 disabled={!selectedCapToAdd}
-                className="flex items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-500 disabled:opacity-50 transition-all shrink-0"
+                variant="primary" size="sm" className="shrink-0"
               >
                 <Plus className="w-3.5 h-3.5" />
                 애드온 장착
-              </button>
+              </Button>
             </div>
             {selectedCapToAdd && (
               <p className="text-[11px] text-slate-400">

@@ -33,6 +33,7 @@ import {
   type CostSimulationResult,
 } from '../domain/recipeBomEngine';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
+import { Button } from '@/shared/components/ui/Button';
 import { PageHeader } from '@/shared/components/ui/PageHeader';
 
 const DEFAULT_RECIPES: RecipeItem[] = [
@@ -276,13 +277,13 @@ export const RecipeBomManagementView: React.FC = () => {
         description="메뉴별 원재료 배합비(BOM)를 설정하여 주문 시 식자재 재고를 자동 감량하고 원가율·마진율을 실시간 분석합니다."
         actions={
           <div className="flex items-center gap-2">
-            <button
+            <Button
               onClick={() => showToast('신규 레시피 등록 모달이 열립니다.', 'info')}
-              className="flex items-center gap-1.5 px-4 py-2 bg-emerald-600 text-white rounded-lg text-sm font-medium hover:bg-emerald-700 transition"
+              variant="success" size="md"
             >
               <PlusCircle className="w-4 h-4" />
               레시피 등록
-            </button>
+            </Button>
           </div>
         }
       />
@@ -540,13 +541,13 @@ export const RecipeBomManagementView: React.FC = () => {
                     />
                     <span className="text-xs text-slate-500">잔</span>
                   </div>
-                  <button
+                  <Button
                     type="button"
                     onClick={handleExecuteDeduction}
-                    className="px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold shadow-xs transition"
+                    variant="success" size="sm"
                   >
                     BOM 즉시 재고 차감
-                  </button>
+                  </Button>
                 </div>
               </div>
 

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Input } from '@/shared/components/ui/Input';
+import { Button } from '@/shared/components/ui/Button';
 import { customerNameFilter } from '@/core/customers/chosungSearch';
 import { VirtualRows } from './VirtualRows';
 
@@ -33,9 +34,9 @@ export function CounterSearchPanel({ visitors, directory, onToggle }: Props) {
       <p className="text-xs text-slate-500">{filter.column === 'chosung' ? '초성 인덱스 조회' : '이름 조회'}</p>
       <div className="flex flex-wrap gap-2">
         {visitors.slice(0, 5).map((person) => (
-          <button key={person.id} type="button" className="min-h-12 rounded-full bg-slate-100 px-3 text-sm" onClick={() => onToggle(person.id)}>
+          <Button key={person.id} type="button" variant="secondary" size="md" onClick={() => onToggle(person.id)}>
             {person.name}
-          </button>
+          </Button>
         ))}
       </div>
       <VirtualRows

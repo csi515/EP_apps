@@ -4,6 +4,7 @@ import { useWorkUi as useApp } from '@/shared/navigation/useWorkUi';
 import { useStaffScope, useIsDesktop, useStorageRefresh } from '@/hooks';
 import { StorageService } from '@/services/storage';
 import { PageHeader, UnifiedScheduleCalendar, type CalendarEventItem } from '@/shared/components';
+import { Button } from '@/shared/components/ui/Button';
 import { ClassItem, DayOfWeek } from '@/types';
 import {
   Clock,
@@ -235,14 +236,14 @@ export const WeeklyTimetableView: React.FC<WeeklyTimetableViewProps> = ({
           actions={
             <div className="flex items-center gap-2 flex-wrap">
               {viewToggle}
-              <button
+              <Button
                 type="button"
                 onClick={() => window.print()}
-                className="px-3.5 py-2 min-h-[44px] bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold rounded-xl transition-all shadow-2xs flex items-center gap-1.5 cursor-pointer no-print"
+                variant="outline" size="md" className="no-print"
               >
                 <Printer className="w-4 h-4" />
                 <span className="hidden sm:inline">인쇄</span>
-              </button>
+              </Button>
             </div>
           }
         />
@@ -270,14 +271,14 @@ export const WeeklyTimetableView: React.FC<WeeklyTimetableViewProps> = ({
               주간
             </button>
           </div>
-          <button
+          <Button
             type="button"
             onClick={() => window.print()}
-            className="px-3.5 py-2 min-h-[44px] bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold rounded-xl transition-all shadow-2xs flex items-center gap-1.5 cursor-pointer"
+            variant="outline" size="md"
           >
             <Printer className="w-4 h-4" />
             <span className="hidden sm:inline">인쇄</span>
-          </button>
+          </Button>
         </div>
       )}
 
@@ -536,17 +537,17 @@ export const WeeklyTimetableView: React.FC<WeeklyTimetableViewProps> = ({
               </div>
 
               <div className="flex gap-2 pt-2 border-t border-slate-100">
-                <button
+                <Button
                   type="button"
                   onClick={() => {
                     setSelectedClass(null);
                     setActiveTab('attendance');
                   }}
-                  className="w-full py-2.5 min-h-[44px] bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl transition-colors flex items-center justify-center gap-1.5 shadow-xs cursor-pointer"
+                  variant="primary" size="md" className="w-full"
                 >
                   <CalendarCheck className="w-4 h-4" />
                   출결 체크하러 가기
-                </button>
+                </Button>
               </div>
             </div>
         </Modal>

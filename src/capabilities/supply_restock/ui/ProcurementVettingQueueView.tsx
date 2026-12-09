@@ -169,14 +169,14 @@ export const ProcurementVettingQueueView: React.FC<ProcurementVettingQueueViewPr
           </div>
 
           {selectedForContractIds.length > 0 && (
-            <button
+            <Button
               type="button"
               onClick={handleStartContractPackage}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-indigo-500 hover:bg-indigo-600 text-white font-bold text-xs rounded-xl shadow-xs transition"
+              variant="primary" size="sm"
             >
               <FileCheck2 className="w-4 h-4" />
               선택 건 계약 묶음 진행 ({selectedForContractIds.length}건)
-            </button>
+            </Button>
           )}
         </div>
       </div>

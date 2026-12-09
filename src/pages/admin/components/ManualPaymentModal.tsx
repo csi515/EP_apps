@@ -12,6 +12,7 @@ import {
 import type { AdminTenantSummary } from '@/services/admin/adminTenantService';
 import { Modal } from '@/shared/components/ui/Modal';
 import { Input } from '@/shared/components/ui/Input';
+import { Button } from '@/shared/components/ui/Button';
 
 interface ManualPaymentModalProps {
   tenant: AdminTenantSummary | null;
@@ -235,10 +236,10 @@ export const ManualPaymentModal: React.FC<ManualPaymentModalProps> = ({
             >
               취소
             </button>
-            <button
+            <Button
               type="submit"
               disabled={submitting}
-              className="px-5 py-2 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 transition-all shadow-sm flex items-center gap-1.5"
+              variant="primary" size="sm"
             >
               {submitting ? '처리 중...' : (
                 <>
@@ -246,7 +247,7 @@ export const ManualPaymentModal: React.FC<ManualPaymentModalProps> = ({
                   납부 승인 및 {selectedMonths}개월 연장
                 </>
               )}
-            </button>
+            </Button>
           </div>
         </form>
       </Modal>

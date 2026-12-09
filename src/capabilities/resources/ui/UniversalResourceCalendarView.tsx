@@ -334,14 +334,14 @@ export const UniversalResourceCalendarView: React.FC<UniversalResourceCalendarVi
           ) : null}
 
           {allowResourceWrite && !hideMasterButton ? (
-            <button
+            <Button
               type="button"
               onClick={() => setIsMasterModalOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs transition-all cursor-pointer"
+              variant="primary" size="sm"
             >
               <Plus className="w-4 h-4" />
               새 자원 등록
-            </button>
+            </Button>
           ) : null}
         </div>
       </div>
@@ -408,12 +408,12 @@ export const UniversalResourceCalendarView: React.FC<UniversalResourceCalendarVi
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
-              <button
+              <Button
                 onClick={handleToday}
-                className="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 transition-colors"
+                variant="outline" size="sm"
               >
                 오늘
-              </button>
+              </Button>
               <div className="text-base font-black text-slate-900 ml-2">
                 {viewMode === 'month' ? yearMonthString : dateString}
               </div>

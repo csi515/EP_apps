@@ -28,6 +28,7 @@ import { SAFETY_CONSENT_DEFAULT_TEMPLATES } from './safetyConsentTemplates';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 import { PageHeader } from '@/shared/components/ui/PageHeader';
 import { Badge } from '@/shared/components/ui/Badge';
+import { Button } from '@/shared/components/ui/Button';
 import { Input } from '@/shared/components/ui/Input';
 import { Modal } from '@/shared/components/ui/Modal';
 import { ResponsiveTable, type ResponsiveColumn } from '@/shared/components/ui/ResponsiveTable';
@@ -126,14 +127,14 @@ export const SafetyConsentManagementView: React.FC = () => {
       header: '상세',
       align: 'right',
       render: (r) => (
-        <button
+        <Button
           type="button"
           onClick={() => setPreviewRecord(r)}
-          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold transition-colors"
+          variant="secondary" size="sm"
         >
           <Eye className="w-3.5 h-3.5" />
           <span>확인</span>
-        </button>
+        </Button>
       ),
     },
   ];

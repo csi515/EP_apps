@@ -5,6 +5,7 @@ import { supabase, getCoreClient, isSupabaseConfigured } from '@/lib/supabase';
 import { buildEnrollmentPayload, type ChildEnrollmentInput } from '../domain/claimEngine';
 import { normalizeToE164 } from '@/shared/utils/phoneValidation';
 import { Modal } from '@/shared/components/ui/Modal';
+import { Button } from '@/shared/components/ui/Button';
 import { Input } from '@/shared/components/ui/Input';
 
 export interface CustomerQrDrawerProps {
@@ -326,14 +327,14 @@ export const CustomerQrDrawer: React.FC<CustomerQrDrawerProps> = ({
               )}
 
               {/* Submit Button */}
-              <button
+              <Button
                 type="button"
                 onClick={handleGenerateQr}
                 disabled={loading}
-                className="w-full h-12 flex items-center justify-center rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition disabled:opacity-50 shadow-md shadow-indigo-100"
+                variant="primary" size="lg" className="w-full"
               >
                 {loading ? <RefreshCw className="w-5 h-5 animate-spin" /> : '1회용 QR 코드 생성하기'}
-              </button>
+              </Button>
             </div>
           ) : (
             /* QR Presentation View */
@@ -378,13 +379,13 @@ export const CustomerQrDrawer: React.FC<CustomerQrDrawerProps> = ({
                   </p>
 
                   <div className="w-full grid grid-cols-2 gap-3">
-                    <button
+                    <Button
                       type="button"
                       onClick={() => setStep('FORM')}
-                      className="h-12 flex items-center justify-center rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-semibold transition"
+                      variant="secondary" size="lg"
                     >
                       정보 수정
-                    </button>
+                    </Button>
                     <button
                       type="button"
                       onClick={handleGenerateQr}

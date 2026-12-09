@@ -33,6 +33,7 @@ import {
 import { Input } from '@/shared/components/ui/Input';
 import { Pagination } from '@/shared/components/ui/Pagination';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
+import { Button } from '@/shared/components/ui/Button';
 import { PageHeader } from '@/shared/components/ui/PageHeader';
 import { useClientPagination } from '@/shared/hooks/useClientPagination';
 import {
@@ -252,14 +253,14 @@ export const TaskPipelineKanbanView: React.FC<TaskPipelineKanbanViewProps> = ({
               </button>
             </div>
 
-            <button
+            <Button
               type="button"
               onClick={() => setIsNewModalOpen(true)}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition-colors shadow-xs"
+              variant="primary" size="sm"
             >
               <Plus className="w-4 h-4" />
               <span>신규 작업 주문 접수</span>
-            </button>
+            </Button>
           </div>
         }
       />
@@ -802,12 +803,12 @@ const NewTaskOrderModal: React.FC<NewModalProps> = ({ defaultOrderType, onClose,
             >
               취소
             </button>
-            <button
+            <Button
               type="submit"
-              className="px-5 py-2.5 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-xs transition-colors"
+              variant="primary" size="sm"
             >
               접수 및 칸반 등록
-            </button>
+            </Button>
           </div>
         </form>
       </div></Modal>
