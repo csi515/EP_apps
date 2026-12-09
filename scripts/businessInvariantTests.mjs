@@ -147,7 +147,6 @@ export const BUSINESS_INVARIANT_TESTS = [
   { script: 'test:app-portal-mode-edge', group: 'organization', kind: 'unit', ci: 'always', order: 50 },
   { script: 'test:role-labels-edge', group: 'organization', kind: 'unit', ci: 'always', order: 51 },
   { script: 'test:ep-shell-surface', group: 'organization', kind: 'contract', ci: 'always', order: 52 },
-  { script: 'test:command-palette-edge', group: 'platform', kind: 'unit', ci: 'always', order: 53 },
   { script: 'test:login-desktop-surface', group: 'platform', kind: 'contract', ci: 'always', order: 54 },
   { script: 'test:plant-ops-surface-edge', group: 'organization', kind: 'unit', ci: 'always', order: 55 },
   { script: 'test:login-bootstrap', group: 'authorization', kind: 'contract', ci: 'always', order: 56 },

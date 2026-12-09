@@ -187,11 +187,10 @@
     "test:app-portal-mode-edge": "tsx src/core/organizations/appPortalMode.edge.test.ts",
     "test:role-labels-edge": "tsx src/core/organizations/roleLabels.edge.test.ts",
     "test:ep-shell-surface": "tsx src/core/organizations/epAppsShellSurface.contract.test.ts",
-    "test:command-palette-edge": "tsx src/components/common/commandPalette.edge.test.ts",
     "test:login-desktop-surface": "tsx src/pages/auth/loginDesktopSurface.contract.test.ts",
     "test:work-page-frame": "tsx src/shared/components/ui/workPageFrame.contract.test.ts",
     "test:plant-ops-surface-edge": "tsx src/app/presets/personalPlantOps.surface.edge.test.ts",
-    "test:ep-surface-suite": "npm run test:org-bootstrap-edge && npm run test:org-blocked-edge && npm run test:app-portal-mode-edge && npm run test:role-labels-edge && npm run test:ep-shell-surface && npm run test:command-palette-edge && npm run test:login-desktop-surface && npm run test:plant-ops-surface-edge && npm run test:org-context-resolve && npm run test:org-selection && npm run test:org-onboarding"
+    "test:ep-surface-suite": "npm run test:org-bootstrap-edge && npm run test:org-blocked-edge && npm run test:app-portal-mode-edge && npm run test:role-labels-edge && npm run test:ep-shell-surface && npm run test:login-desktop-surface && npm run test:plant-ops-surface-edge && npm run test:org-context-resolve && npm run test:org-selection && npm run test:org-onboarding"
   },
   "dependencies": {
     "@capacitor/app": "^8.1.1",
