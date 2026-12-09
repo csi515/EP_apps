@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useMemo, FC } from 'react';
 import { Card } from '@/shared/components/ui/Card';
+import { IconButton } from '@/shared/components/ui/IconButton';
+import { Button } from '@/shared/components/ui/Button';
 import {
   CheckCircle2,
   Circle,
@@ -171,14 +173,11 @@ export const GettingStartedQuestWidget: FC<GettingStartedQuestWidgetProps> = ({
             </div>
           </Card>
 
-          <button
+          <IconButton
             type="button"
             onClick={() => setIsCollapsed(!isCollapsed)}
-            className="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
-            title={isCollapsed ? '펼치기' : '접기'}
-          >
-            {isCollapsed ? <ChevronDown className="w-5 h-5" /> : <ChevronUp className="w-5 h-5" />}
-          </button>
+            size="sm" aria-label={isCollapsed ? '펼치기' : '접기'} icon={isCollapsed ? <ChevronDown className="w-5 h-5" /> : <ChevronUp className="w-5 h-5" />}
+            title={isCollapsed ? '펼치기' : '접기'} />
         </div>
       </div>
 
@@ -237,18 +236,21 @@ export const GettingStartedQuestWidget: FC<GettingStartedQuestWidgetProps> = ({
                     >
                       {quest.stepNumber}단계
                     </span>
-                    <button
+                    <IconButton
                       type="button"
                       onClick={(e) => toggleQuest(quest.id, e)}
-                      className="p-1 rounded-md text-slate-400 hover:text-emerald-600 transition-colors"
-                      title={isDone ? '완료 취소' : '완료로 표시'}
-                    >
-                      {isDone ? (
-                        <CheckCircle2 className="w-5 h-5 text-emerald-600 fill-emerald-100" />
-                      ) : (
-                        <Circle className="w-5 h-5 text-slate-300 hover:text-slate-400" />
-                      )}
-                    </button>
+                      variant="ghost"
+                      tone="success"
+                      size="xs"
+                      aria-label={isDone ? '완료 취소' : '완료로 표시'}
+                      icon={
+                        isDone ? (
+                          <CheckCircle2 className="w-5 h-5 text-emerald-600 fill-emerald-100" />
+                        ) : (
+                          <Circle className="w-5 h-5 text-slate-300 hover:text-slate-400" />
+                        )
+                      }
+                    />
                   </div>
 
                   {/* 아이콘 및 제목 */}
@@ -284,18 +286,14 @@ export const GettingStartedQuestWidget: FC<GettingStartedQuestWidgetProps> = ({
 
                 {/* 바로가기 버튼 */}
                 <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
-                  <button
+                  <Button
                     type="button"
                     onClick={() => handleAction(quest)}
-                    className={`inline-flex items-center gap-1.5 text-xs font-bold transition-colors ${
-                      isDone
-                        ? 'text-slate-400 hover:text-slate-600'
-                        : 'text-indigo-600 hover:text-indigo-800'
-                    }`}
+                    variant="link" tone={isDone ? 'neutral' : 'brand'} size="inline" className="text-xs"
                   >
                     <span>{quest.actionText}</span>
                     <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
+                  </Button>
                 </div>
               </div>
             );

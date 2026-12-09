@@ -227,14 +227,14 @@ export const ManualPaymentModal: React.FC<ManualPaymentModalProps> = ({
 
           {/* 하단 버튼 */}
           <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-200">
-            <button
+            <Button
               type="button"
               onClick={onClose}
               disabled={submitting}
-              className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition-colors"
+              variant="ghost" size="sm"
             >
               취소
-            </button>
+            </Button>
             <Button
               type="submit"
               disabled={submitting}

@@ -215,9 +215,9 @@ export function OrgTreeMemberPickerModal({
             onToggle={() => onDeptToggle(deptId)}
             ariaLabel={`${dept.name} 전체 선택`}
           />
-          <button
+          <IconButton
             type="button"
-            className="inline-flex h-7 w-7 items-center justify-center rounded border border-slate-200 bg-white text-slate-600"
+            variant="outline" size="xs"
             onClick={() =>
               setExpanded((prev) => {
                 const next = new Set(prev);
@@ -227,14 +227,11 @@ export function OrgTreeMemberPickerModal({
               })
             }
             aria-expanded={isOpenNode}
-            aria-label={isOpenNode ? '접기' : '펼치기'}
-          >
-            {isOpenNode ? (
+            aria-label={isOpenNode ? '접기' : '펼치기'} icon={isOpenNode ? (
               <ChevronDown className="h-3.5 w-3.5" />
             ) : (
               <ChevronRight className="h-3.5 w-3.5" />
-            )}
-          </button>
+            )} />
           <span className="text-sm font-semibold text-slate-800">{dept.name}</span>
         </div>
         {isOpenNode ? (

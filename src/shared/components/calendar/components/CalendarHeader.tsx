@@ -2,6 +2,8 @@ import type { FC } from 'react';
 import { ChevronLeft, ChevronRight, Calendar as CalendarIcon } from 'lucide-react';
 import type { CalendarEngineMode, CalendarViewMode } from '../types';
 import { getWeekDaysForDate } from '../utils/calendarMath';
+import { IconButton } from '@/shared/components/ui/IconButton';
+import { ToggleButton } from '@/shared/components/ui/ToggleButton';
 
 export interface CalendarHeaderProps {
   mode: CalendarEngineMode;
@@ -58,14 +60,11 @@ export const CalendarHeader: FC<CalendarHeaderProps> = ({
       <div className="flex items-center gap-2">
         {!isTimetable && (
           <div className="flex items-center bg-white border border-slate-200 rounded-xl shadow-2xs overflow-hidden">
-            <button
+            <IconButton
               type="button"
               onClick={onPrev}
-              className="p-2 hover:bg-slate-50 text-slate-600 transition-colors min-w-[36px] min-h-[36px] flex items-center justify-center cursor-pointer"
-              aria-label="이전"
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
+              size="sm" icon={<ChevronLeft className="w-4 h-4" />}
+              aria-label="이전" />
             <button
               type="button"
               onClick={onToday}
@@ -73,14 +72,11 @@ export const CalendarHeader: FC<CalendarHeaderProps> = ({
             >
               오늘
             </button>
-            <button
+            <IconButton
               type="button"
               onClick={onNext}
-              className="p-2 hover:bg-slate-50 text-slate-600 transition-colors min-w-[36px] min-h-[36px] flex items-center justify-center cursor-pointer"
-              aria-label="다음"
-            >
-              <ChevronRight className="w-4 h-4" />
-            </button>
+              size="sm" icon={<ChevronRight className="w-4 h-4" />}
+              aria-label="다음" />
           </div>
         )}
 
@@ -98,18 +94,14 @@ export const CalendarHeader: FC<CalendarHeaderProps> = ({
           {availableViews.map((v) => {
             const isActive = currentView === v;
             return (
-              <button
+              <ToggleButton
                 key={v}
                 type="button"
                 onClick={() => onViewChange(v)}
-                className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all min-h-[36px] cursor-pointer ${
-                  isActive
-                    ? 'bg-white text-indigo-700 shadow-2xs font-extrabold'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
+                selected={isActive} appearance="pill" size="sm"
               >
                 {VIEW_LABELS[v]}
-              </button>
+              </ToggleButton>
             );
           })}
         </div>

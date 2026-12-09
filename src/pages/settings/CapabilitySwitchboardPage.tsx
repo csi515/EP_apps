@@ -14,6 +14,7 @@ import { resolveCapabilityDependencies } from '@/core/capabilities/capabilityDep
 import type { CapabilityId } from '@/capabilities/_shared/capabilityTypes';
 import { showToast } from '@/shared/feedback/uiFeedback';
 import { PageHeader } from '@/shared/components/ui/PageHeader';
+import { Button } from '@/shared/components/ui/Button';
 
 export { MenuVisibilitySettingsView };
 
@@ -53,9 +54,9 @@ export const CapabilitySwitchboardPage: React.FC = () => {
             <article key={set.id} className="rounded-2xl border bg-white p-4">
               <h2 className="font-bold">{friendlyName(set.displayName)}</h2>
               <p className="mt-1 text-xs text-slate-500">{set.description}</p>
-              <button type="button" className="mt-3 min-h-12 rounded-xl bg-slate-900 px-3 text-sm font-bold text-white" onClick={() => void toggleSet(set.capabilities, !on)}>
+              <Button type="button" variant="solid" tone="neutral" size="lg" className="mt-3" onClick={() => void toggleSet(set.capabilities, !on)}>
                 {on ? '끄기' : '켜기'}
-              </button>
+              </Button>
             </article>
           );
         })}

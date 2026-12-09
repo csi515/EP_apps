@@ -62,30 +62,26 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({ options, onDismiss
             {confirmDialog.cancelText || '취소'}
           </Button>
           {confirmDialog.altText ? (
-            <button
+            <Button
               type="button"
               onClick={() => {
                 confirmDialog.onAlt?.();
               }}
-              className="px-4 py-2.5 min-h-[44px] text-sm font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-xl transition-colors"
+              variant="soft" tone="danger" size="md"
             >
               {confirmDialog.altText}
-            </button>
+            </Button>
           ) : null}
-          <button
+          <Button
             type="button"
             onClick={() => {
               confirmDialog.onConfirm();
               closeConfirmDialog();
             }}
-            className={`px-5 py-2.5 min-h-[44px] text-sm font-bold text-white rounded-xl transition-colors shadow-sm ${
-              confirmDialog.isDestructive
-                ? 'bg-rose-600 hover:bg-rose-700'
-                : 'bg-indigo-600 hover:bg-indigo-700'
-            }`}
+            variant={confirmDialog.isDestructive ? 'destructive' : 'primary'} size="md"
           >
             {confirmDialog.confirmText || '확인'}
-          </button>
+          </Button>
         </div>
       </div>
     </Modal>

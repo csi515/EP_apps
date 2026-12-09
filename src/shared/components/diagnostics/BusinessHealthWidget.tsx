@@ -20,6 +20,7 @@ import {
   type BusinessDiagnosticInput,
   type HealthMetricItem,
 } from '@/core/diagnostics/businessHealthEngine';
+import { Button } from '@/shared/components/ui/Button';
 
 export interface BusinessHealthWidgetProps {
   industryType?: string;
@@ -177,14 +178,14 @@ export const BusinessHealthWidget: React.FC<BusinessHealthWidgetProps> = ({
                 </div>
 
                 {prescription.actionLabel && prescription.actionTargetTab && onNavigate && (
-                  <button
+                  <Button
                     type="button"
                     onClick={() => onNavigate(prescription.actionTargetTab!)}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition-colors shrink-0 self-start sm:self-center"
+                    variant="soft" tone="brand" size="sm" className="shrink-0 self-start sm:self-center"
                   >
                     <span>{prescription.actionLabel}</span>
                     <ArrowRight className="w-3 h-3" />
-                  </button>
+                  </Button>
                 )}
               </div>
             ))}

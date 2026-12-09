@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Button } from '@/shared/components/ui/Button';
-import { FORM_CONTROL_CLASS } from '@/shared/components/ui/FormField';
+import { Select } from '@/shared/components/ui/Select';
 import type { OrgNode } from './useOrganizationTree';
 import { ORG_CHART_COPY } from './orgChartCopy';
 
@@ -45,8 +45,10 @@ export function OrgBulkMoveBar({
         <span className="shrink-0 rounded-lg bg-white px-2.5 py-1.5 text-xs font-bold text-slate-800 ring-1 ring-slate-200">
           {ORG_CHART_COPY.selectedCount(selectedCount)}
         </span>
-        <select
-          className={`${FORM_CONTROL_CLASS} h-10 min-w-0 max-w-full flex-1 basis-[12rem] py-0 text-xs`}
+        <Select
+          selectSize="sm"
+          fullWidth={false}
+          wrapperClassName="min-w-0 max-w-full flex-1 basis-[12rem]"
           value={targetId}
           onChange={(e) => setTargetId(e.target.value)}
           aria-label={ORG_CHART_COPY.bulkMovePick}
@@ -62,7 +64,7 @@ export function OrgBulkMoveBar({
                 {n.name}
               </option>
             ))}
-        </select>
+        </Select>
         <Button
           type="button"
           size="sm"

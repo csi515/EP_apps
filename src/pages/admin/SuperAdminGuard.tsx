@@ -4,6 +4,7 @@ import { ShieldX, ArrowLeft } from 'lucide-react';
 import { useAuth } from '@/core/auth/AuthProvider';
 import { isSuperAdmin } from '@/core/auth/superAdminAuth';
 import { LoadingScreen } from '@/shared/components/LoadingScreen';
+import { Button } from '@/shared/components/ui/Button';
 
 interface SuperAdminGuardProps {
   children: React.ReactNode;
@@ -39,13 +40,13 @@ export const SuperAdminGuard: React.FC<SuperAdminGuardProps> = ({ children }) =>
             현재 계정({user.email})에는 플랫폼 테넌트 총괄 관제 및 시스템 관리 권한이 없습니다.
             접근이 필요하신 경우 시스템 관리자에게 문의하세요.
           </p>
-          <button
+          <Button
             onClick={() => (window.location.href = '/workspace')}
-            className="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl text-sm font-bold text-white bg-slate-900 hover:bg-slate-800 transition-colors shadow-sm"
+            variant="solid" tone="neutral" size="md" className="w-full"
           >
             <ArrowLeft className="w-4 h-4" />
             내 사업장 워크스페이스로 이동
-          </button>
+          </Button>
         </div>
       </div>
     );

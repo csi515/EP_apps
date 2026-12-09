@@ -20,6 +20,7 @@ import { isLocalAuthEnabled } from '@/core/auth/localAuth/isLocalAuth';
 import { localUpdateOrganization } from '@/core/auth/localAuth/localAuthApi';
 import { showToast } from '@/shared/feedback/uiFeedback';
 import { Input } from '@/shared/components/ui/Input';
+import { IconButton } from '@/shared/components/ui/IconButton';
 import { Button } from '@/shared/components/ui/Button';
 import {
   RANK_VS_POSITION_GUIDE_KO,
@@ -438,13 +439,11 @@ export const EpZeroSetupWizard: React.FC = () => {
                         <p className="font-bold text-slate-900">{v.plateNumber}</p>
                         <p className="text-[11px] text-slate-500">{v.modelName} · 시작 {v.odometerKm.toLocaleString()}km</p>
                       </div>
-                      <button
+                      <IconButton
+                        aria-label="삭제"
                         type="button"
                         onClick={() => setVehicles((prev) => prev.filter((_, idx) => idx !== i))}
-                        className="text-slate-400 hover:text-rose-600 p-1"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
+                        variant="ghost" tone="danger" size="xs" icon={<Trash2 className="w-4 h-4" />} />
                     </div>
                   ))}
                 </div>
@@ -452,19 +451,19 @@ export const EpZeroSetupWizard: React.FC = () => {
                 <div className="p-3 bg-indigo-50/50 rounded-2xl border border-indigo-150 space-y-2">
                   <span className="font-bold text-indigo-900 block text-[11px]">+ 빠른 차량 추가</span>
                   <div className="grid grid-cols-2 gap-2">
-                    <input
+                    <Input
                       type="text"
                       placeholder="차량번호 (예: 56가 1234)"
                       value={newPlate}
                       onChange={(e) => setNewPlate(e.target.value)}
-                      className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs"
+                      inputSize="sm"
                     />
-                    <input
+                    <Input
                       type="text"
                       placeholder="차종 (예: 스타리아)"
                       value={newModel}
                       onChange={(e) => setNewModel(e.target.value)}
-                      className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs"
+                      inputSize="sm"
                     />
                   </div>
                   <Button
@@ -487,13 +486,11 @@ export const EpZeroSetupWizard: React.FC = () => {
                         <p className="font-bold text-slate-900">{r.name}</p>
                         <p className="text-[11px] text-slate-500">최대 수용: {r.capacity}인</p>
                       </div>
-                      <button
+                      <IconButton
+                        aria-label="삭제"
                         type="button"
                         onClick={() => setRooms((prev) => prev.filter((_, idx) => idx !== i))}
-                        className="text-slate-400 hover:text-rose-600 p-1"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
+                        variant="ghost" tone="danger" size="xs" icon={<Trash2 className="w-4 h-4" />} />
                     </div>
                   ))}
                 </div>
@@ -501,19 +498,19 @@ export const EpZeroSetupWizard: React.FC = () => {
                 <div className="p-3 bg-indigo-50/50 rounded-2xl border border-indigo-150 space-y-2">
                   <span className="font-bold text-indigo-900 block text-[11px]">+ 빠른 회의실 추가</span>
                   <div className="grid grid-cols-2 gap-2">
-                    <input
+                    <Input
                       type="text"
                       placeholder="회의실명"
                       value={newRoomName}
                       onChange={(e) => setNewRoomName(e.target.value)}
-                      className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs"
+                      inputSize="sm"
                     />
-                    <input
+                    <Input
                       type="number"
                       placeholder="수용인원"
                       value={newCapacity}
                       onChange={(e) => setNewCapacity(Number(e.target.value))}
-                      className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs"
+                      inputSize="sm"
                     />
                   </div>
                   <Button
@@ -585,13 +582,13 @@ export const EpZeroSetupWizard: React.FC = () => {
             </div>
 
             <div className="pt-2">
-              <button
+              <Button
                 type="button"
                 onClick={handleFinishWizard}
-                className="w-full max-w-md rounded-2xl bg-indigo-600 py-3.5 text-sm font-bold text-white shadow-lg hover:bg-indigo-700 transition active:scale-95"
+                variant="primary" size="lg" className="w-full max-w-md"
               >
                 사내 포털 바로 시작하기 (Launch)
-              </button>
+              </Button>
             </div>
           </div>
         )}

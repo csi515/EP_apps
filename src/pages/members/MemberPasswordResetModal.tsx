@@ -3,7 +3,8 @@ import { Copy, KeyRound, RefreshCw } from 'lucide-react';
 import { useTranslate } from '@refinedev/core';
 import { Modal } from '@/shared/components/ui/Modal';
 import { Button } from '@/shared/components/ui/Button';
-import { FORM_CONTROL_CLASS, FormField } from '@/shared/components/ui';
+import { FormField } from '@/shared/components/ui';
+import { Input } from '@/shared/components/ui/Input';
 import { showToast } from '@/shared/feedback/uiFeedback';
 import {
   generateInitialPassword,
@@ -166,8 +167,7 @@ export function MemberPasswordResetModal({
               hint="8자 이상 · 적용 후 직원은 첫 로그인에서 변경해야 합니다"
             >
               <div className="flex gap-2">
-                <input
-                  className={FORM_CONTROL_CLASS}
+                <Input
                   type="text"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}

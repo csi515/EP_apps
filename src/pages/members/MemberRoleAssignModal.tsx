@@ -3,6 +3,7 @@ import { KeyRound } from 'lucide-react';
 import { useTranslate } from '@refinedev/core';
 import { Modal } from '@/shared/components/ui/Modal';
 import { Select } from '@/shared/components/ui/Select';
+import { Button } from '@/shared/components/ui/Button';
 import type { DynamicMemberRow, DynamicRoleRow } from '@/core/organizations/services/dynamicRoleService';
 import { memberDisplayName } from './memberFeaturePermissionShared';
 
@@ -37,22 +38,22 @@ export function MemberRoleAssignModal({
       intent="form"
       footer={
         <div className="flex items-center justify-end gap-2">
-          <button
+          <Button
             type="button"
             onClick={onClose}
             disabled={submitting}
-            className="min-h-11 rounded-xl px-4 text-sm font-semibold text-slate-600 hover:bg-slate-100"
+            variant="ghost" size="md"
           >
             {translate('buttons.cancel')}
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
             onClick={onSubmit}
             disabled={submitting}
-            className="min-h-11 rounded-xl bg-slate-900 px-5 text-sm font-bold text-white shadow-xs hover:bg-slate-800 disabled:opacity-50"
+            variant="solid" tone="neutral" size="md"
           >
             {submitting ? '처리 중...' : '직급 부여 완료'}
-          </button>
+          </Button>
         </div>
       }
     >

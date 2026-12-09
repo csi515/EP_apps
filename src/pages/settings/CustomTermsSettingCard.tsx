@@ -125,14 +125,14 @@ export const CustomTermsSettingCard: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2">
-          <button
+          <Button
             type="button"
             onClick={handleResetToPreset}
-            className="px-3 py-1.5 text-xs font-semibold text-slate-600 bg-slate-50 hover:bg-slate-100 rounded-lg border border-slate-200 flex items-center gap-1.5 transition-colors"
+            variant="outline" size="sm"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>업종 기본값 복원</span>
-          </button>
+          </Button>
           <Button
             type="button"
             onClick={handleSave}

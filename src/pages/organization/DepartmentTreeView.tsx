@@ -13,6 +13,7 @@ import {
   indentForDepth,
 } from './orgTreeViewEngine';
 import { IconButton } from '@/shared/components/ui/IconButton';
+import { Input } from '@/shared/components/ui/Input';
 
 const DEPT_DRAG = DEPT_DRAG_MIME;
 
@@ -197,26 +198,23 @@ export const DepartmentTreeView: React.FC<Props> = ({
 
             <div className="flex min-h-11 items-center gap-0.5 pr-2">
               {hasChildren ? (
-                <button
+                <IconButton
                   type="button"
-                  className="inline-flex h-11 w-11 shrink-0 items-center justify-center text-slate-500 hover:text-slate-800"
+                  size="md" className="shrink-0"
                   aria-label={isCollapsed ? ORG_CHART_COPY.expandNode : ORG_CHART_COPY.collapseNode}
-                  onClick={() => onToggleCollapse(node.id)}
-                >
-                  {isCollapsed ? (
+                  onClick={() => onToggleCollapse(node.id)} icon={isCollapsed ? (
                     <ChevronRight className="h-4 w-4" />
                   ) : (
                     <ChevronDown className="h-4 w-4" />
-                  )}
-                </button>
+                  )} />
               ) : (
                 <span className="inline-block h-11 w-11 shrink-0" aria-hidden />
               )}
 
               {editingId === node.id ? (
-                <input
+                <Input
                   autoFocus
-                  className="min-h-11 min-w-0 flex-1 rounded-md border border-slate-300 bg-white px-2 text-sm font-semibold text-slate-900"
+                  wrapperClassName="min-w-0 flex-1" className="font-semibold"
                   value={editingName}
                   aria-label={ORG_CHART_COPY.renameInline}
                   onChange={(e) => setEditingName(e.target.value)}

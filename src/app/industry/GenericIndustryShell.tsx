@@ -627,13 +627,13 @@ export const GenericIndustryShell: FC<{ viewMap?: Record<string, () => ReactNode
             해당 기능이 활성화되지 않은 업종 프리셋입니다. 필요 시 워크스페이스 설정에서 기능을 추가하세요.
           </p>
           <div className="mt-6 flex items-center justify-center gap-2.5">
-            <button
+            <Button
               type="button"
               onClick={() => setActiveTab('dashboard')}
-              className="px-4 py-2.5 bg-slate-900 text-white rounded-xl text-xs font-semibold hover:bg-slate-800 transition-colors shadow-xs"
+              variant="solid" tone="neutral" size="sm"
             >
               대시보드로 돌아가기
-            </button>
+            </Button>
             <Button
               type="button"
               onClick={() => setActiveTab('settings')}
@@ -663,13 +663,13 @@ export const GenericIndustryShell: FC<{ viewMap?: Record<string, () => ReactNode
               요청하신 경로({activeTab})는 존재하지 않거나 유효하지 않은 기능입니다.
             </p>
             <div className="mt-6 flex items-center justify-center gap-2.5">
-              <button
+              <Button
                 type="button"
                 onClick={() => setActiveTab('dashboard')}
-                className="px-4 py-2.5 bg-slate-900 text-white rounded-xl text-xs font-semibold hover:bg-slate-800 transition-colors shadow-xs"
+                variant="solid" tone="neutral" size="sm"
               >
                 대시보드로 돌아가기
-              </button>
+              </Button>
             </div>
           </div>
         );

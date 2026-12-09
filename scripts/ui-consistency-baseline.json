@@ -11,10 +11,10 @@
   },
   "files": {
     "src/app/industry/GenericIndustryShell.tsx": {
-      "rawButton": 3
+      "rawButton": 1
     },
     "src/app/onboarding/GettingStartedQuestWidget.tsx": {
-      "rawButton": 4
+      "rawButton": 1
     },
     "src/capabilities/approval_workflow/ui/ApprovalLinePicker.tsx": {
       "rawButton": 1
@@ -364,12 +364,9 @@
       "inlineHex": 10
     },
     "src/pages/admin/components/ManualPaymentModal.tsx": {
-      "rawButton": 2
-    },
-    "src/pages/admin/components/TenantAddonManagerModal.tsx": {
       "rawButton": 1
     },
-    "src/pages/admin/SuperAdminGuard.tsx": {
+    "src/pages/admin/components/TenantAddonManagerModal.tsx": {
       "rawButton": 1
     },
     "src/pages/admin/SuperAdminTenantsPage.tsx": {
@@ -377,59 +374,23 @@
       "rawTextInput": 1,
       "rawSelect": 1
     },
-    "src/pages/invite/AcceptStaffInvitePage.tsx": {
-      "rawButton": 3
-    },
     "src/pages/members/memberFeaturePermissionShared.tsx": {
-      "rawButton": 1
-    },
-    "src/pages/members/MemberList.tsx": {
       "rawButton": 1
     },
     "src/pages/members/MemberListRowActions.tsx": {
       "rawButton": 5
     },
-    "src/pages/members/MemberPasswordResetModal.tsx": {
-      "rawTextInput": 1
-    },
-    "src/pages/members/MemberProvisionModal.tsx": {
-      "rawTextInput": 3
-    },
-    "src/pages/members/MemberRoleAssignModal.tsx": {
-      "rawButton": 2
-    },
-    "src/pages/members/MemberRoleRevokeConfirmModal.tsx": {
-      "rawButton": 1
-    },
-    "src/pages/onboarding/EpZeroSetupWizard.tsx": {
-      "rawButton": 3,
-      "rawTextInput": 4
-    },
     "src/pages/organization/DepartmentTreeView.tsx": {
-      "rawButton": 2,
-      "rawTextInput": 1
+      "rawButton": 1
     },
     "src/pages/organization/OrganizationDiagramView.tsx": {
       "rawButton": 2
     },
-    "src/pages/organization/OrgBulkMoveBar.tsx": {
-      "rawSelect": 1
-    },
     "src/pages/organization/OrgDepartmentBoard.tsx": {
       "rawButton": 1
     },
-    "src/pages/settings/CapabilitySwitchboardPage.tsx": {
-      "rawButton": 1
-    },
-    "src/pages/settings/CustomTermsSettingCard.tsx": {
-      "rawButton": 1
-    },
-    "src/pages/settings/MenuVisibilitySettingsView.tsx": {
-      "rawButton": 1,
-      "rawChoice": 1
-    },
     "src/pages/settings/RolesPage.tsx": {
-      "rawButton": 6
+      "rawButton": 1
     },
     "src/pages/workspace/CompanyAppLauncherDashboard.tsx": {
       "rawButton": 1
@@ -438,48 +399,24 @@
       "rawButton": 1
     },
     "src/shared/components/calendar/components/CalendarHeader.tsx": {
-      "rawButton": 4
-    },
-    "src/shared/components/calendar/components/CalendarWeekStrip.tsx": {
-      "rawButton": 4
-    },
-    "src/shared/components/ConfirmDialog.tsx": {
-      "rawButton": 2
-    },
-    "src/shared/components/CurrencyInput.tsx": {
-      "rawButton": 4,
-      "rawTextInput": 1
-    },
-    "src/shared/components/diagnostics/BusinessHealthWidget.tsx": {
       "rawButton": 1
     },
-    "src/shared/components/layout/Header.tsx": {
-      "rawButton": 2
+    "src/shared/components/calendar/components/CalendarWeekStrip.tsx": {
+      "rawButton": 1
     },
-    "src/shared/components/layout/ModuleAppShell.tsx": {
-      "inlineHex": 1
+    "src/shared/components/CurrencyInput.tsx": {
+      "rawTextInput": 1
+    },
+    "src/shared/components/layout/Header.tsx": {
+      "rawButton": 1
     },
     "src/shared/components/layout/ModuleSidebar.tsx": {
       "rawButton": 1
     },
-    "src/shared/components/org/OrgTreeMemberPickerModal.tsx": {
-      "rawButton": 1
-    },
     "src/shared/components/PwaInstallPrompt.tsx": {
-      "rawButton": 2
+      "rawButton": 1
     },
     "src/shared/components/schema-form/AutoSchemaForm.tsx": {
-      "rawButton": 2,
-      "rawTextInput": 3,
-      "rawSelect": 1
-    },
-    "src/shared/components/ToastContainer.tsx": {
-      "rawButton": 1
-    },
-    "src/shared/components/WorkStatusBanner.tsx": {
-      "rawButton": 1
-    },
-    "src/StorageHydrator.tsx": {
       "rawButton": 1
     }
   }

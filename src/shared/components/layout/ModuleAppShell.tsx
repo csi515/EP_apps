@@ -44,7 +44,7 @@ export function ModuleAppShell({
     <div
       className={cn(
         nested
-          ? 'flex min-h-0 flex-1 flex-col bg-[#F1F5F9] text-slate-800 font-sans antialiased'
+          ? 'flex min-h-0 flex-1 flex-col bg-slate-100 text-slate-800 font-sans antialiased'
           : t.shell
       )}
       data-module-chrome={theme}

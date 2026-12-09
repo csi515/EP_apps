@@ -468,14 +468,14 @@ export const RolesPage: React.FC = () => {
                   {/* 액션 버튼 */}
                   <div className="flex items-center space-x-2 shrink-0">
                     <CanAccess resource="tenant_roles" action="edit" fallback={null}>
-                      <button
+                      <Button
                         type="button"
                         onClick={() => handleOpenEdit(role)}
-                        className="h-10 px-3.5 flex items-center space-x-1.5 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100 text-xs font-semibold transition"
+                        variant="outline" size="sm"
                       >
                         <Edit2 className="w-3.5 h-3.5" />
                         <span>수정</span>
-                      </button>
+                      </Button>
                     </CanAccess>
                     <CanAccess resource="tenant_roles" action="delete" fallback={null}>
                       <IconButton
@@ -567,24 +567,24 @@ export const RolesPage: React.FC = () => {
                     권한 매트릭스 설정 ({selectedPermissions.length}개 선택됨)
                   </label>
                   <div className="flex items-center gap-2">
-                    <button
+                    <Button
                       type="button"
                       onClick={() => {
                         const allPerms = PERMISSION_GROUPS.flatMap((g) => g.items.map((i) => i.key));
                         setSelectedPermissions(allPerms);
                       }}
-                      className="text-xs text-indigo-600 font-semibold hover:underline"
+                      variant="link" tone="brand" size="inline" className="text-xs"
                     >
                       모든 권한 선택
-                    </button>
+                    </Button>
                     <span className="text-slate-300 text-xs">|</span>
-                    <button
+                    <Button
                       type="button"
                       onClick={() => setSelectedPermissions([])}
-                      className="text-xs text-slate-500 font-semibold hover:underline"
+                      variant="link" tone="neutral" size="inline" className="text-xs"
                     >
                       전체 해제
-                    </button>
+                    </Button>
                   </div>
                 </div>
                 <div className="space-y-3.5 max-h-[50vh] overflow-y-auto pr-1">
@@ -603,13 +603,13 @@ export const RolesPage: React.FC = () => {
                           <span className="text-xs font-bold text-slate-900">
                             {group.category}
                           </span>
-                          <button
+                          <Button
                             type="button"
                             onClick={() => handleToggleDomain(group.domain, group.items)}
-                            className="text-[11px] font-semibold text-indigo-600 hover:underline"
+                            variant="link" tone="brand" size="inline" className="text-[11px]"
                           >
                             {isAllSelected ? "전체 해제" : "전체 선택"}
-                          </button>
+                          </Button>
                         </div>
 
                         <div className="grid grid-cols-2 gap-2">
@@ -649,13 +649,13 @@ export const RolesPage: React.FC = () => {
                 >
                   취소
                 </Button>
-                <button
+                <Button
                   type="submit"
-                  className="h-12 px-6 flex items-center space-x-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-md shadow-indigo-100 transition"
+                  variant="primary" size="lg"
                 >
                   <Save className="w-4 h-4" />
                   <span>{editingRole ? "변경사항 저장" : "직급 등록"}</span>
-                </button>
+                </Button>
               </div>
             </form>
           </Modal>

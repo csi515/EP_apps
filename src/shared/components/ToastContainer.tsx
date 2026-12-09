@@ -1,5 +1,6 @@
 import React from 'react';
 import { useFeedbackStore } from '@/shared/feedback/feedbackStore';
+import { IconButton } from '@/shared/components/ui/IconButton';
 import { CheckCircle2, AlertCircle, Info, AlertTriangle, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { WorkStatusBanner } from './WorkStatusBanner';
@@ -43,14 +44,11 @@ export const ToastContainer: React.FC = () => {
                 {toast.title && <p className="font-semibold text-xs opacity-90">{toast.title}</p>}
                 <p className="font-medium leading-relaxed">{toast.message}</p>
               </div>
-              <button
+              <IconButton
                 type="button"
                 onClick={() => dismissToast(toast.id)}
                 aria-label="알림 닫기"
-                className="text-slate-300 hover:text-white min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg transition-colors shrink-0"
-              >
-                <X className="w-4 h-4" />
-              </button>
+                size="md" className="shrink-0" icon={<X className="w-4 h-4" />} />
             </motion.div>
           );
         })}

@@ -1,6 +1,8 @@
 import React, { useMemo } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { CalendarEventItem } from '../types';
+import { Button } from '@/shared/components/ui/Button';
+import { IconButton } from '@/shared/components/ui/IconButton';
 
 export interface CalendarWeekStripProps {
   currentDate: Date;
@@ -105,29 +107,23 @@ export const CalendarWeekStrip: React.FC<CalendarWeekStripProps> = ({
           {weekDays[0].getMonth() + 1}월 {weekDays[0].getDate()}일 ~ {weekDays[6].getMonth() + 1}월 {weekDays[6].getDate()}일
         </span>
         <div className="flex items-center gap-1">
-          <button
+          <IconButton
             type="button"
             onClick={handlePrevWeek}
             aria-label="이전 주"
-            className="p-1 rounded-lg hover:bg-slate-100 text-slate-500 hover:text-slate-800 transition-colors"
-          >
-            <ChevronLeft className="w-4 h-4" />
-          </button>
-          <button
+            size="xs" icon={<ChevronLeft className="w-4 h-4" />} />
+          <Button
             type="button"
             onClick={() => onDateSelect(new Date())}
-            className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors"
+            variant="secondary" size="sm"
           >
             오늘
-          </button>
-          <button
+          </Button>
+          <IconButton
             type="button"
             onClick={handleNextWeek}
             aria-label="다음 주"
-            className="p-1 rounded-lg hover:bg-slate-100 text-slate-500 hover:text-slate-800 transition-colors"
-          >
-            <ChevronRight className="w-4 h-4" />
-          </button>
+            size="xs" icon={<ChevronRight className="w-4 h-4" />} />
         </div>
       </div>
 

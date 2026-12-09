@@ -1,6 +1,7 @@
 import React from 'react';
 import { AlertCircle, CheckCircle2, Info, AlertTriangle, X } from 'lucide-react';
 import type { WorkStatusMessage } from '@/shared/feedback/feedbackPolicy';
+import { IconButton } from '@/shared/components/ui/IconButton';
 
 interface Props {
   status: WorkStatusMessage;
@@ -38,14 +39,11 @@ export const WorkStatusBanner: React.FC<Props> = ({ status, onDismiss }) => {
         <p className="text-xs font-bold">{status.title}</p>
         <p className="text-xs leading-relaxed mt-0.5">{status.message}</p>
       </div>
-      <button
+      <IconButton
         type="button"
         onClick={onDismiss}
-        className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg shrink-0"
-        aria-label="결과 닫기"
-      >
-        <X className="w-4 h-4" />
-      </button>
+        size="md" className="shrink-0" icon={<X className="w-4 h-4" />}
+        aria-label="결과 닫기" />
     </div>
   );
 };

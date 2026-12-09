@@ -1,5 +1,6 @@
 import React from 'react';
 import { formatNumberWithCommas, parseNumberFromFormatted } from '@/utils/formatters';
+import { Button } from '@/shared/components/ui/Button';
 
 interface CurrencyInputProps {
   id?: string;
@@ -81,34 +82,34 @@ export const CurrencyInput: React.FC<CurrencyInputProps> = ({
 
       {showQuickButtons && !disabled && (
         <div className="flex items-center gap-1.5 mt-1.5 overflow-x-auto py-0.5 no-scrollbar">
-          <button
+          <Button
             type="button"
             onClick={() => handleAddAmount(10000)}
-            className="px-2 py-1 text-[11px] font-medium bg-slate-100 hover:bg-indigo-50 hover:text-indigo-600 rounded-lg transition-colors cursor-pointer shrink-0 text-slate-600"
+            variant="secondary" size="sm" className="shrink-0"
           >
             +1만
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
             onClick={() => handleAddAmount(50000)}
-            className="px-2 py-1 text-[11px] font-medium bg-slate-100 hover:bg-indigo-50 hover:text-indigo-600 rounded-lg transition-colors cursor-pointer shrink-0 text-slate-600"
+            variant="secondary" size="sm" className="shrink-0"
           >
             +5만
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
             onClick={() => handleAddAmount(100000)}
-            className="px-2 py-1 text-[11px] font-medium bg-slate-100 hover:bg-indigo-50 hover:text-indigo-600 rounded-lg transition-colors cursor-pointer shrink-0 text-slate-600"
+            variant="secondary" size="sm" className="shrink-0"
           >
             +10만
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
             onClick={() => onChange(0)}
-            className="px-2 py-1 text-[11px] font-medium bg-slate-100 hover:bg-rose-50 hover:text-rose-600 rounded-lg transition-colors cursor-pointer shrink-0 text-slate-500"
+            variant="secondary" size="sm" className="shrink-0"
           >
             초기화
-          </button>
+          </Button>
         </div>
       )}
     </div>

@@ -393,16 +393,16 @@ export function MemberList(): React.JSX.Element {
         >
           <span>{successMessage}</span>
           {roleAssignSuccessMemberId ? (
-            <button
+            <Button
               type="button"
-              className="ml-3 inline-flex min-h-11 items-center font-semibold text-indigo-800 underline-offset-2 hover:underline"
+              variant="link" size="inline" className="ml-3 min-h-11"
               onClick={() => {
                 const found = members.find((m) => m.id === roleAssignSuccessMemberId);
                 if (found) setAppAccessTarget(found);
               }}
             >
               {translate('ep.members.roleAssign.appsCta')}
-            </button>
+            </Button>
           ) : null}
           <Button
             variant="ghost"
