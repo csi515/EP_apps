@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import type { AdminTenantSummary } from '@/services/admin/adminTenantService';
 import { Modal } from '@/shared/components/ui/Modal';
+import { Input } from '@/shared/components/ui/Input';
 
 interface ManualPaymentModalProps {
   tenant: AdminTenantSummary | null;
@@ -141,13 +142,13 @@ export const ManualPaymentModal: React.FC<ManualPaymentModalProps> = ({
               <label className="block text-xs font-bold text-slate-700 mb-1">
                 실제 입금 금액 (₩)
               </label>
-              <input
+              <Input
                 type="number"
                 min={0}
                 step={1000}
                 value={amount}
                 onChange={(e) => setAmount(Number(e.target.value) || 0)}
-                className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                inputSize="md"
                 placeholder="예: 30000"
                 required
               />
@@ -156,11 +157,11 @@ export const ManualPaymentModal: React.FC<ManualPaymentModalProps> = ({
               <label className="block text-xs font-bold text-slate-700 mb-1">
                 입금자명 (통장 표기)
               </label>
-              <input
+              <Input
                 type="text"
                 value={depositorName}
                 onChange={(e) => setDepositorName(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                inputSize="md"
                 placeholder="예: 홍길동 / (주)대성"
                 required
               />
@@ -190,11 +191,11 @@ export const ManualPaymentModal: React.FC<ManualPaymentModalProps> = ({
             <label className="block text-xs font-bold text-slate-700 mb-1">
               관리자 메모 (선택)
             </label>
-            <input
+            <Input
               type="text"
               value={memo}
               onChange={(e) => setMemo(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              inputSize="sm"
               placeholder="예: 기업은행 입금 확인, 1년 선납 특별 할인 적용"
             />
           </div>

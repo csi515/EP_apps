@@ -19,6 +19,7 @@ import { StaffInviteResultModal } from '@/core/staff/components/StaffInviteResul
 import { JoinRequestsPanel } from '@/core/organizations/components/JoinRequestsPanel';
 import { PageHeader } from '@/shared/components';
 import { PageListSkeleton } from '@/shared/components/ui/Skeleton';
+import { Input } from '@/shared/components/ui/Input';
 import { Teacher } from '@/types';
 import { normalizeStaffGrants, type StaffGrants } from '@/core/staff/staffGrants';
 import { StaffGrantFields, emptyStaffGrants } from './StaffGrantFields';
@@ -500,26 +501,26 @@ export const TeacherManagementView: React.FC = () => {
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
                   선생님 성명 <span className="text-rose-500">*</span>
                 </label>
-                <input
+                <Input
                   type="text"
                   required
                   placeholder="예: 김선경"
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none font-bold"
+                  inputSize="sm" className="font-bold"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">연락처</label>
-                  <input
+                  <Input
                     type="tel"
                     required
                     placeholder="010-0000-0000"
                     value={formData.phone}
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                    className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none font-mono"
+                    inputSize="sm" className="font-mono"
                   />
                 </div>
                 <div>
@@ -538,23 +539,23 @@ export const TeacherManagementView: React.FC = () => {
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
                   이메일 {canManageAccounts && <span className="text-slate-400 font-normal">(연락용 · 계정 연결은 초대 코드로)</span>}
                 </label>
-                <input
+                <Input
                   type="email"
                   placeholder="예: name@example.com"
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none"
+                  inputSize="sm"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">전공 및 전문 분야</label>
-                <input
+                <Input
                   type="text"
                   placeholder="예: 피아노과 학사 / 반주법, 유아 음악 전문"
                   value={formData.specialty}
                   onChange={(e) => setFormData({ ...formData, specialty: e.target.value })}
-                  className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none"
+                  inputSize="sm"
                 />
               </div>
 

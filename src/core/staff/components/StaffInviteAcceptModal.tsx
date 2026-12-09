@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Building2, Loader2 } from 'lucide-react';
 import { Modal } from '@/shared/components/ui/Modal';
+import { Input } from '@/shared/components/ui/Input';
 import {
   acceptStaffInvite,
   formatStaffInviteCode,
@@ -70,7 +71,7 @@ export const StaffInviteAcceptModal: React.FC<StaffInviteAcceptModalProps> = ({
             <p className="text-sm text-slate-600">
               사업장에서 받은 초대 코드를 입력해 주세요.
             </p>
-            <input
+            <Input
               type="text"
               inputMode="text"
               autoCapitalize="characters"
@@ -81,7 +82,7 @@ export const StaffInviteAcceptModal: React.FC<StaffInviteAcceptModalProps> = ({
                 setError(null);
               }}
               placeholder="예: ABCD-EFGH-JKLM"
-              className="w-full px-3 py-2.5 text-base font-mono tracking-widest uppercase border border-slate-200 rounded-xl"
+              inputSize="md" className="font-mono tracking-widest uppercase"
               aria-label="초대 코드"
             />
             <button

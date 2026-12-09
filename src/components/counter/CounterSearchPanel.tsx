@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Input } from '@/shared/components/ui/Input';
 import { customerNameFilter } from '@/core/customers/chosungSearch';
 import { VirtualRows } from './VirtualRows';
 
@@ -23,11 +24,11 @@ export function CounterSearchPanel({ visitors, directory, onToggle }: Props) {
 
   return (
     <section className="space-y-3">
-      <input
+      <Input
         value={query}
         onChange={(event) => setQuery(event.target.value)}
         placeholder="이름 또는 초성"
-        className="min-h-12 w-full rounded-xl border px-3"
+        inputSize="md"
       />
       <p className="text-xs text-slate-500">{filter.column === 'chosung' ? '초성 인덱스 조회' : '이름 조회'}</p>
       <div className="flex flex-wrap gap-2">

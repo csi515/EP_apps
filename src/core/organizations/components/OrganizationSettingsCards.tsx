@@ -8,6 +8,7 @@ import {
   FORM_CONTROL_CLASS,
   SettingsCard,
 } from '@/shared/components/ui';
+import { Input } from '@/shared/components/ui/Input';
 import {
   Download,
   Upload,
@@ -394,12 +395,12 @@ export const OrganizationDangerZoneCard: FC<OrganizationDangerZoneCardProps> = (
                     {org.currentOrganization.name}
                   </p>
                 </div>
-                <input
+                <Input
                   type="text"
                   value={deleteConfirmName}
                   onChange={(e) => setDeleteConfirmName(e.target.value)}
                   placeholder="조직명을 입력하세요"
-                  className="w-full px-3 py-2.5 text-sm border-2 border-slate-300 rounded-xl focus:outline-none focus:border-rose-500 focus:ring-2 focus:ring-rose-100"
+                  inputSize="md"
                   autoFocus
                 />
               </div>

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Card } from '@/shared/components/ui/Card';
 import { QrCode, CheckCircle2, AlertCircle, RefreshCw, ArrowRight } from 'lucide-react';
 import { getCoreClient, isSupabaseConfigured } from '@/lib/supabase';
+import { Input } from '@/shared/components/ui/Input';
 
 export interface CounterClaimScannerProps {
   tenantId: string;
@@ -88,13 +89,13 @@ export const CounterClaimScanner: React.FC<CounterClaimScannerProps> = ({
 
       <div className="flex flex-col sm:flex-row gap-2">
         <div className="relative flex-1">
-          <input
+          <Input
             type="text"
             value={tokenInput}
             onChange={(e) => setTokenInput(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder="바코드 스캐너 입력 또는 CQ-XXXXXX"
-            className="w-full h-12 px-4 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm font-mono tracking-wide"
+            inputSize="md" className="font-mono tracking-wide"
             autoFocus
           />
         </div>
