@@ -6,6 +6,7 @@ import { buildEnrollmentPayload, type ChildEnrollmentInput } from '../domain/cla
 import { normalizeToE164 } from '@/shared/utils/phoneValidation';
 import { Modal } from '@/shared/components/ui/Modal';
 import { Button } from '@/shared/components/ui/Button';
+import { IconButton } from '@/shared/components/ui/IconButton';
 import { Input } from '@/shared/components/ui/Input';
 
 export interface CustomerQrDrawerProps {
@@ -194,31 +195,23 @@ export const CustomerQrDrawer: React.FC<CustomerQrDrawerProps> = ({
                   수강 주체 선택
                 </label>
                 <div className="grid grid-cols-2 gap-3">
-                  <button
+                  <Button
                     type="button"
                     onClick={() => setIsSelf(true)}
-                    className={`h-12 flex items-center justify-center space-x-2 rounded-xl border text-sm font-semibold transition ${
-                      isSelf
-                        ? 'border-indigo-600 bg-indigo-50/50 text-indigo-700 shadow-xs'
-                        : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
-                    }`}
+                    variant="outline" tone={isSelf ? 'brand' : undefined} size="lg"
                   >
                     <User className="w-4 h-4" />
                     <span>본인 수강</span>
-                  </button>
+                  </Button>
 
-                  <button
+                  <Button
                     type="button"
                     onClick={() => setIsSelf(false)}
-                    className={`h-12 flex items-center justify-center space-x-2 rounded-xl border text-sm font-semibold transition ${
-                      !isSelf
-                        ? 'border-indigo-600 bg-indigo-50/50 text-indigo-700 shadow-xs'
-                        : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
-                    }`}
+                    variant="outline" tone={!isSelf ? 'brand' : undefined} size="lg"
                   >
                     <Users className="w-4 h-4" />
                     <span>자녀/가족 대리</span>
-                  </button>
+                  </Button>
                 </div>
               </div>
 
@@ -272,14 +265,14 @@ export const CustomerQrDrawer: React.FC<CustomerQrDrawerProps> = ({
                     <label className="text-xs font-semibold text-slate-700">
                       수강 자녀 정보 <span className="text-rose-500">*</span>
                     </label>
-                    <button
+                    <Button
                       type="button"
                       onClick={handleAddChild}
-                      className="text-xs text-indigo-600 hover:text-indigo-800 font-semibold inline-flex items-center space-x-1"
+                      variant="link" tone="brand" size="inline" className="text-xs"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>자녀 추가</span>
-                    </button>
+                    </Button>
                   </div>
 
                   {children.map((child, index) => (
@@ -288,13 +281,11 @@ export const CustomerQrDrawer: React.FC<CustomerQrDrawerProps> = ({
                       className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-3 relative"
                     >
                       {children.length > 1 && (
-                        <button
+                        <IconButton
+                          aria-label="삭제"
                           type="button"
                           onClick={() => handleRemoveChild(index)}
-                          className="absolute top-2 right-2 text-slate-400 hover:text-rose-600"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
+                          variant="ghost" tone="danger" size="sm" className="absolute top-2 right-2" icon={<Trash2 className="w-4 h-4" />} />
                       )}
                       <div>
                         <Input
@@ -306,19 +297,19 @@ export const CustomerQrDrawer: React.FC<CustomerQrDrawerProps> = ({
                         />
                       </div>
                       <div className="grid grid-cols-2 gap-2">
-                        <input
+                        <Input
                           type="text"
                           value={child.birthDate || ''}
                           onChange={(e) => handleChildChange(index, 'birthDate', e.target.value)}
                           placeholder="생년월일 (YYYY-MM-DD)"
-                          className="h-10 px-3 bg-white rounded-lg border border-slate-200 text-xs"
+                          inputSize="sm"
                         />
-                        <input
+                        <Input
                           type="text"
                           value={child.memo || ''}
                           onChange={(e) => handleChildChange(index, 'memo', e.target.value)}
                           placeholder="특이사항 / 과정"
-                          className="h-10 px-3 bg-white rounded-lg border border-slate-200 text-xs"
+                          inputSize="sm"
                         />
                       </div>
                     </div>
@@ -386,15 +377,15 @@ export const CustomerQrDrawer: React.FC<CustomerQrDrawerProps> = ({
                     >
                       정보 수정
                     </Button>
-                    <button
+                    <Button
                       type="button"
                       onClick={handleGenerateQr}
                       disabled={loading}
-                      className="h-12 flex items-center justify-center space-x-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition shadow-md shadow-indigo-100"
+                      variant="primary" size="lg"
                     >
                       <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
                       <span>재발급</span>
-                    </button>
+                    </Button>
                   </div>
                 </>
               )}

@@ -1,7 +1,8 @@
 import { useState, type FC } from 'react';
 import { Search } from 'lucide-react';
-import { FormField, FORM_CONTROL_CLASS } from '@/shared/components/ui';
+import { FormField } from '@/shared/components/ui';
 import { Button } from '@/shared/components/ui/Button';
+import { Input } from '@/shared/components/ui/Input';
 import { AddressSearchModal } from './AddressSearchModal';
 import type { AddressSearchResult, OrganizationAddressValue } from '../types';
 
@@ -50,13 +51,13 @@ export const OrganizationAddressFields: FC<OrganizationAddressFieldsProps> = ({
     <div className="space-y-3">
       <FormField label={label} required={required}>
         <div className="flex gap-2">
-          <input
+          <Input
             type="text"
             value={value.roadAddress}
             onChange={(e) => handleRoadChange(e.target.value)}
             placeholder="도로명 주소 검색 또는 직접 입력 (예: 테헤란로 123)"
             data-testid="input-address-road"
-            className={`${FORM_CONTROL_CLASS} flex-1`}
+            wrapperClassName="flex-1"
             aria-label="소재지 주소"
           />
           <Button
@@ -78,14 +79,14 @@ export const OrganizationAddressFields: FC<OrganizationAddressFieldsProps> = ({
       </FormField>
 
       <FormField label="상세주소 (선택)">
-        <input
+        <Input
           type="text"
           value={value.addressDetail}
           onChange={(e) => onChange({ ...value, addressDetail: e.target.value })}
           disabled={!hasAddress}
           data-testid="input-address-detail"
           placeholder={hasAddress ? '예: 3층 301호' : '주소를 먼저 입력해 주세요'}
-          className={`${FORM_CONTROL_CLASS} disabled:opacity-50 disabled:cursor-not-allowed`}
+          className="disabled:opacity-50 disabled:cursor-not-allowed"
           aria-label="상세주소"
         />
       </FormField>

@@ -18,6 +18,7 @@ import {
 } from '../services/activityService';
 import { InlineBusy } from '@/shared/components/ui/Skeleton';
 import { EmptyState } from '@/shared/components/ui/EmptyState';
+import { Input } from '@/shared/components/ui/Input';
 import { Button } from '@/shared/components/ui/Button';
 
 export interface UniversalActivityTimelineViewProps {
@@ -112,12 +113,12 @@ export const UniversalActivityTimelineView: React.FC<UniversalActivityTimelineVi
 
       {/* 신규 메모 작성 폼 */}
       <form onSubmit={handleAddComment} className="flex gap-2">
-        <input
+        <Input
           type="text"
           value={newComment}
           onChange={(e) => setNewComment(e.target.value)}
           placeholder="진행 상황이나 메모를 남겨보세요..."
-          className="flex-1 text-xs px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          inputSize="sm" wrapperClassName="flex-1"
         />
         <Button
           type="submit"

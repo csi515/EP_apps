@@ -6,6 +6,7 @@ import { coreScheduleService } from '@/core/schedules';
 import { ReservationModal } from './ReservationModal';
 import { PageListSkeleton } from '@/shared/components/ui/Skeleton';
 import { ToggleButton } from '@/shared/components/ui/ToggleButton';
+import { Button } from '@/shared/components/ui/Button';
 import { EmptyState } from '@/shared/components/ui/EmptyState';
 
 interface PublicBookingSectionProps {
@@ -143,19 +144,15 @@ export function PublicBookingSection({
               <p className="text-xs font-bold text-slate-500 mb-2">희망 시간</p>
               <div className="flex flex-wrap gap-2">
                 {slotsForDate.map((schedule) => (
-                  <button
+                  <Button
                     key={schedule.id}
                     type="button"
                     disabled={schedule.available_slots === 0}
                     onClick={() => handleOpenBookingForm(schedule)}
-                    className={`min-h-[44px] px-4 py-2 rounded-xl text-sm font-bold transition-colors ${
-                      schedule.available_slots === 0
-                        ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
-                        : 'bg-white border-2 border-indigo-200 text-indigo-700 hover:bg-indigo-50'
-                    }`}
+                    variant={schedule.available_slots === 0 ? 'secondary' : 'outline'} tone={schedule.available_slots === 0 ? undefined : 'brand'} size="md"
                   >
                     {formatTimeOnly(schedule.starts_at)}
-                  </button>
+                  </Button>
                 ))}
               </div>
             </div>
@@ -184,18 +181,14 @@ export function PublicBookingSection({
                       </div>
                     </div>
                   </div>
-                  <button
+                  <ToggleButton
                     onClick={() => handleOpenBookingForm(schedule)}
                     disabled={schedule.available_slots === 0}
-                    className={`px-4 py-2 rounded-lg font-semibold text-sm flex items-center gap-1 transition-colors min-h-[44px] ${
-                      schedule.available_slots === 0
-                        ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
-                        : 'bg-indigo-600 text-white hover:bg-indigo-700'
-                    }`}
+                    selected={!(schedule.available_slots === 0)}
                   >
                     예약
                     <ChevronRight className="w-4 h-4" />
-                  </button>
+                  </ToggleButton>
                 </div>
               </div>
             ))}

@@ -71,13 +71,13 @@ export function ReservationModal({
           <div className="p-6 sm:p-8">
             {showMyReservations ? (
               <div className="space-y-4">
-                <button
+                <Button
                     type="button"
                     onClick={() => setShowMyReservations(false)}
-                    className="text-sm font-bold text-indigo-600 min-h-[44px]"
+                    variant="link" tone="brand" size="inline" className="text-sm min-h-[44px]"
                   >
                     완료 화면
-                  </button>
+                  </Button>
                 {MyBookings ? <MyBookings /> : null}
               </div>
             ) : (

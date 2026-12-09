@@ -7,6 +7,7 @@ import {
   ChevronDown,
 } from "lucide-react";
 import { appBrand } from "@/core/brand";
+import { Button } from '@/shared/components/ui/Button';
 
 export const Header: React.FC = () => {
   const { data: user } = useGetIdentity<{ name?: string; email?: string }>();
@@ -41,10 +42,10 @@ export const Header: React.FC = () => {
       </div>
 
       <div className="relative border-l border-slate-200 pl-3" ref={menuRef}>
-        <button
+        <Button
           type="button"
           onClick={() => setIsAccountMenuOpen((open) => !open)}
-          className="flex items-center gap-2 rounded-xl px-2 py-1.5 text-slate-700 hover:bg-slate-100 transition-colors min-h-[44px]"
+          variant="ghost" size="md"
           aria-expanded={isAccountMenuOpen}
           aria-haspopup="menu"
           aria-label="계정 메뉴"
@@ -54,7 +55,7 @@ export const Header: React.FC = () => {
           </div>
           <span className="text-sm font-medium">{displayName}</span>
           <ChevronDown className="h-3.5 w-3.5 text-slate-400" aria-hidden />
-        </button>
+        </Button>
 
         {isAccountMenuOpen ? (
           <div

@@ -237,14 +237,14 @@ export const CreateOrganizationWizard: React.FC<CreateOrganizationWizardProps> =
             )}
 
             <div className="flex justify-between items-center pt-2">
-              <button
+              <Button
                 type="button"
                 onClick={onCancel}
                 disabled={isSaving}
-                className="text-xs text-slate-400 hover:text-slate-600 min-h-[44px] px-3"
+                variant="ghost" size="md"
               >
                 취소
-              </button>
+              </Button>
               <Button
                 type="submit"
                 disabled={isSaving}

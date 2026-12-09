@@ -145,12 +145,12 @@ export function ConsultationForm({
           </div>
           <h3 className="text-xl font-bold text-slate-900 mb-2">상담 신청이 완료되었습니다</h3>
           <p className="text-slate-700 mb-6">담당자가 확인 후 빠른 시일 내에 연락드리겠습니다</p>
-          <button
+          <Button
             onClick={onCloseSuccess}
-            className="px-6 py-2 bg-white text-green-600 border border-green-600 rounded-lg font-medium hover:bg-green-50 transition-colors"
+            variant="outline" tone="success" size="md"
           >
             닫기
-          </button>
+          </Button>
         </section>
       )}
     </>

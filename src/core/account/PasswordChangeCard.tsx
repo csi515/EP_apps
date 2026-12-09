@@ -3,7 +3,8 @@ import { KeyRound, Loader2 } from 'lucide-react';
 import { useAuth } from '@/core/auth/AuthProvider';
 import { changePassword } from '@/core/auth/services/authService';
 import { useWorkUi as useApp } from '@/shared/navigation/useWorkUi';
-import { FORM_CONTROL_CLASS, FormField, SettingsCard } from '@/shared/components/ui';
+import { FormField, SettingsCard } from '@/shared/components/ui';
+import { Input } from '@/shared/components/ui/Input';
 import { Button } from '@/shared/components/ui/Button';
 
 /** 로그인 사용자 비밀번호 변경 */
@@ -44,35 +45,32 @@ export const PasswordChangeCard: React.FC = () => {
       </p>
       <form onSubmit={handleSubmit} className="space-y-3">
         <FormField label="현재 비밀번호">
-          <input
+          <Input
             type="password"
             autoComplete="current-password"
             required
             value={currentPassword}
             onChange={(e) => setCurrentPassword(e.target.value)}
-            className={FORM_CONTROL_CLASS}
           />
         </FormField>
         <FormField label="새 비밀번호 (8자 이상)">
-          <input
+          <Input
             type="password"
             autoComplete="new-password"
             required
             minLength={8}
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
-            className={FORM_CONTROL_CLASS}
           />
         </FormField>
         <FormField label="새 비밀번호 확인">
-          <input
+          <Input
             type="password"
             autoComplete="new-password"
             required
             minLength={8}
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
-            className={FORM_CONTROL_CLASS}
           />
         </FormField>
         <Button

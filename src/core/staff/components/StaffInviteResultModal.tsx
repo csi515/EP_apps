@@ -91,10 +91,10 @@ export const StaffInviteResultModal: React.FC<StaffInviteResultModalProps> = ({
               {code}
             </p>
           </div>
-          <button
+          <Button
             type="button"
             onClick={() => void copy('code', code)}
-            className="p-2 rounded-lg bg-white border border-slate-200 min-w-[44px] min-h-[44px] flex items-center justify-center"
+            variant="outline" size="md"
             aria-label="초대 코드 복사"
           >
             {copied === 'code' ? (
@@ -102,7 +102,7 @@ export const StaffInviteResultModal: React.FC<StaffInviteResultModalProps> = ({
             ) : (
               <Copy className="w-4 h-4 text-slate-500" />
             )}
-          </button>
+          </Button>
         </div>
 
         <div className="grid grid-cols-2 gap-2">

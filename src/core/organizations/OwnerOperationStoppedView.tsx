@@ -57,14 +57,14 @@ export const OwnerOperationStoppedView: React.FC = () => {
           </Button>
         )}
 
-        <button
+        <Button
           type="button"
           onClick={() => void leave()}
           disabled={signingOut}
-          className="w-full min-h-[44px] text-sm font-bold text-slate-500"
+          variant="link" tone="neutral" size="inline" className="w-full min-h-[44px] text-sm"
         >
           {signingOut ? <Loader2 className="w-4 h-4 animate-spin inline" /> : '로그아웃'}
-        </button>
+        </Button>
       </div>
     </div>
   );
