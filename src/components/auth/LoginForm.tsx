@@ -14,6 +14,7 @@ import {
   getLoginLandingCopy,
   type LoginLocale,
 } from "@/pages/auth/loginLandingCopy";
+import { Button } from '@/shared/components/ui/Button';
 
 export interface LoginFormProps {
   email: string;
@@ -197,11 +198,11 @@ export const LoginForm: React.FC<LoginFormProps> = ({
           </div>
         )}
 
-        <button
+        <Button
           type="submit"
           data-testid="btn-email-submit"
           disabled={isLoading}
-          className="w-full mt-2 h-11 min-h-[44px] flex items-center justify-center gap-2 rounded-xl text-sm font-semibold text-white shadow-md disabled:opacity-50 transition-all active:scale-[0.99] cursor-pointer bg-indigo-600 shadow-indigo-600/20 hover:bg-indigo-500"
+          variant="primary" size="md" className="w-full mt-2"
         >
           {isLoading ? (
             <>
@@ -211,7 +212,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
           ) : (
             <span>{copy.submitLabel}</span>
           )}
-        </button>
+        </Button>
       </form>
 
       {onLanguageChange ? (

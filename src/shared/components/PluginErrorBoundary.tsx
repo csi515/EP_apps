@@ -2,6 +2,7 @@ import React, { Component, type ErrorInfo, type ReactNode } from 'react';
 import { AlertTriangle, RefreshCw } from 'lucide-react';
 import { userFacingErrorMessage } from '@/shared/errors/userFacingError';
 import { isStaleChunkError, reloadOnceForStaleAssets } from '@/shared/pwa/reloadOnStaleChunk';
+import { Button } from '@/shared/components/ui/Button';
 
 export interface PluginErrorBoundaryProps {
   pluginName?: string;
@@ -50,13 +51,13 @@ export class PluginErrorBoundary extends Component<PluginErrorBoundaryProps, Sta
             {this.props.pluginName ? `${this.props.pluginName} 모듈` : '해당 기능'}에서 일시적인 오류가 발생했습니다.
             {this.state.message ? ` (${this.state.message})` : ''}
           </p>
-          <button
+          <Button
             type="button"
             onClick={this.handleRetry}
-            className="inline-flex items-center gap-1.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl transition-colors min-h-[44px]"
+            variant="primary" size="md"
           >
             <RefreshCw className="w-3.5 h-3.5" /> 다시 시도
-          </button>
+          </Button>
         </div>
       );
     }

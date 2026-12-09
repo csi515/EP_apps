@@ -2,6 +2,7 @@ import React from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { useTranslate } from '@refinedev/core';
 import { Modal } from '@/shared/components/ui/Modal';
+import { Button } from '@/shared/components/ui/Button';
 import type { DynamicMemberRow } from '@/core/organizations/services/dynamicRoleService';
 import { memberDisplayName } from './memberFeaturePermissionShared';
 
@@ -37,14 +38,14 @@ export function MemberRoleRevokeConfirmModal({
           >
             {translate('buttons.cancel')}
           </button>
-          <button
+          <Button
             type="button"
             onClick={onConfirm}
             disabled={submitting}
-            className="min-h-11 rounded-xl bg-rose-600 px-5 text-sm font-bold text-white shadow-xs hover:bg-rose-700 disabled:opacity-50"
+            variant="destructive" size="md"
           >
             {submitting ? '회수 처리 중...' : '권한 회수 및 세션 즉시 파기'}
-          </button>
+          </Button>
         </div>
       }
     >

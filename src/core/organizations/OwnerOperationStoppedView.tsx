@@ -3,6 +3,7 @@ import { Building2, Loader2 } from 'lucide-react';
 import { useAuth } from '../auth/AuthProvider';
 import { useOrganization } from './OrganizationProvider';
 import { ownerOperationBlockMessage } from '../auth/services/ownerBusinessGate';
+import { Button } from '@/shared/components/ui/Button';
 
 /** 로그인 유지. 휴·폐업 사업장의 운영 화면만 막는다 */
 export const OwnerOperationStoppedView: React.FC = () => {
@@ -47,13 +48,13 @@ export const OwnerOperationStoppedView: React.FC = () => {
               m.role === 'instructor' ||
               (m.role === 'owner' && !blockedOwnerOrgIds.includes(m.organizationId)))
         ) && (
-          <button
+          <Button
             type="button"
             onClick={() => void clearOrganization()}
-            className="w-full min-h-[44px] rounded-2xl border border-slate-200 font-bold text-slate-700"
+            variant="outline" size="md" className="w-full"
           >
             다른 사업장 선택
-          </button>
+          </Button>
         )}
 
         <button

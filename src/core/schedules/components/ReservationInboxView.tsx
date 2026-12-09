@@ -3,6 +3,7 @@ import { useWorkUi as useApp } from '@/shared/navigation/useWorkUi';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { reservationService } from '@/core/schedules';
 import { Modal } from '@/shared/components/ui/Modal';
+import { Button } from '@/shared/components/ui/Button';
 import type { ReservationDetail, ReservationStatus } from '@/types';
 import { 
   Inbox, 
@@ -347,20 +348,20 @@ export const ReservationInboxView: React.FC<{
 
                 {reservation.status === 'requested' && (
                   <div className="flex sm:flex-col gap-2">
-                    <button
+                    <Button
                       onClick={() => handleConfirm(reservation)}
-                      className="flex-1 sm:flex-none px-4 py-2 bg-green-600 text-white rounded-lg font-semibold hover:bg-green-700 transition-colors flex items-center justify-center gap-2"
+                      variant="success" size="md" className="flex-1 sm:flex-none"
                     >
                       <CheckCircle2 className="w-4 h-4" />
                       확정
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                       onClick={() => handleOpenCancelModal(reservation)}
-                      className="flex-1 sm:flex-none px-4 py-2 bg-slate-100 text-slate-700 rounded-lg font-semibold hover:bg-slate-200 transition-colors flex items-center justify-center gap-2"
+                      variant="secondary" size="md" className="flex-1 sm:flex-none"
                     >
                       <XCircle className="w-4 h-4" />
                       취소
-                    </button>
+                    </Button>
                   </div>
                 )}
 
@@ -403,18 +404,18 @@ export const ReservationInboxView: React.FC<{
               </div>
 
               <div className="flex gap-3">
-                <button
+                <Button
                   onClick={() => setShowCancelModal(false)}
-                  className="flex-1 py-3 bg-slate-100 text-slate-700 rounded-xl font-semibold hover:bg-slate-200 transition-colors"
+                  variant="secondary" size="lg" className="flex-1"
                 >
                   닫기
-                </button>
-                <button
+                </Button>
+                <Button
                   onClick={handleCancelSubmit}
-                  className="flex-1 py-3 bg-red-600 text-white rounded-xl font-semibold hover:bg-red-700 transition-colors"
+                  variant="destructive" size="lg" className="flex-1"
                 >
                   취소 확정
-                </button>
+                </Button>
               </div>
             </div>
         )}
@@ -477,12 +478,12 @@ export const ReservationInboxView: React.FC<{
                 )}
               </div>
 
-              <button
+              <Button
                 onClick={() => setShowDetailModal(false)}
-                className="w-full py-3 bg-slate-100 text-slate-700 rounded-xl font-semibold hover:bg-slate-200 transition-colors"
+                variant="secondary" size="lg" className="w-full"
               >
                 닫기
-              </button>
+              </Button>
             </div>
         )}
       </Modal>

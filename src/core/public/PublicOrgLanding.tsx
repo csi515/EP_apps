@@ -19,6 +19,7 @@ import { ConsultationForm } from './ConsultationForm';
 import { PublicBookingSection } from './PublicBookingSection';
 import { AdSlotPlaceholder } from '@/components/ads/AdSlotPlaceholder';
 import { LoadingScreen } from '@/shared/components/LoadingScreen';
+import { Button } from '@/shared/components/ui/Button';
 
 interface PublicOrgLandingProps {
   code: string;
@@ -73,12 +74,12 @@ export function PublicOrgLanding({ code, mode = 'default' }: PublicOrgLandingPro
           </div>
           <h2 className="text-2xl font-bold text-slate-900 mb-2">조직을 찾을 수 없습니다</h2>
           <p className="text-slate-600 mb-6">{error || '입력하신 코드가 올바르지 않습니다'}</p>
-          <button
+          <Button
             onClick={() => navigate('/')}
-            className="w-full py-3 bg-indigo-600 text-white rounded-xl font-medium hover:bg-indigo-700 transition-colors"
+            variant="primary" size="lg" className="w-full"
           >
             홈으로 돌아가기
-          </button>
+          </Button>
         </div>
       </div>
     );

@@ -1,6 +1,7 @@
 import type { Dispatch, FC, FormEvent, SetStateAction } from 'react';
 import { Modal } from '@/shared/components';
 import { FormField, FORM_CONTROL_CLASS, SegmentedControl } from '@/shared/components/ui';
+import { Button } from '@/shared/components/ui/Button';
 import { FileText, Save, CheckCircle2 } from 'lucide-react';
 import type { ClassItem, Student } from '@/types';
 import type { ModuleLabels } from '@/core/labels';
@@ -183,14 +184,14 @@ export const NoticeFormModal: FC<NoticeFormModalProps> = ({
         >
           취소
         </button>
-        <button
+        <Button
           type="button"
           onClick={onSaveDraft}
-          className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl border border-slate-200 text-slate-700 text-xs font-bold hover:bg-slate-50"
+          variant="outline" size="md"
         >
           <Save className="w-4 h-4" />
           임시저장
-        </button>
+        </Button>
         <button
           type="submit"
           className={`inline-flex items-center gap-2 px-5 py-2.5 min-h-[44px] rounded-xl ${accent.btn} ${accent.btnHover} text-white text-xs font-bold`}

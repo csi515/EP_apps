@@ -11,6 +11,7 @@ import {
   FORM_CONTROL_CLASS,
   SettingsCard,
 } from '@/shared/components/ui';
+import { Button } from '@/shared/components/ui/Button';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 import type { AcademySettings, AcademyRoomKind } from '../settingsTypes';
 import { IndustryFeatureGuidePanel } from '@/core/help';
@@ -358,13 +359,13 @@ export const WorkplaceSettingsView: FC = () => {
                   <p className="text-[11px] text-slate-500">현재 업종에 맞추어 불필요한 사이드바 메뉴를 숨기거나 표시합니다</p>
                 </div>
               </div>
-              <button
+              <Button
                 type="button"
                 onClick={() => setActiveTab('capabilities')}
-                className="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl transition-all shadow-xs"
+                variant="primary" size="sm"
               >
                 메뉴 설정 열기
-              </button>
+              </Button>
             </div>
           </div>
 
@@ -380,13 +381,13 @@ export const WorkplaceSettingsView: FC = () => {
                   <p className="text-[11px] text-slate-500">대표이사·관리자 권한 위임, 직급 신설 및 세부 권한을 제어합니다</p>
                 </div>
               </div>
-              <button
+              <Button
                 type="button"
                 onClick={() => navigate('/workspace/org-admin/roles')}
-                className="px-3.5 py-2 bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs rounded-xl transition-all shadow-xs"
+                variant="primary" size="sm"
               >
                 직급 관리 열기
-              </button>
+              </Button>
             </div>
           </div>
 

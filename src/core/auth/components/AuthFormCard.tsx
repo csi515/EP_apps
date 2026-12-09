@@ -2,6 +2,7 @@ import React, { useState, type FormEvent } from 'react';
 import { Eye, EyeOff, Loader2, Lock, User } from 'lucide-react';
 import { LegalModal } from '@/core/legal';
 import type { AuthMode } from '../hooks/useAuthForm';
+import { Button } from '@/shared/components/ui/Button';
 
 interface AuthFormCardProps {
   mode: AuthMode;
@@ -193,16 +194,16 @@ export function AuthFormCard({
           </div>
         )}
 
-        <button
+        <Button
           type="submit"
           disabled={loading}
-          className="w-full py-3.5 bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-400 text-white font-bold rounded-xl transition-colors flex items-center justify-center gap-2 min-h-[44px]"
+          variant="primary" size="lg" className="w-full"
         >
           {loading && <Loader2 className="w-4 h-4 animate-spin" />}
           {mode === 'login' && '로그인'}
           {mode === 'signup' && '가입하기'}
           {mode === 'forgot' && '재설정 링크 보내기'}
-        </button>
+        </Button>
       </form>
 
       {/* 약관 및 개인정보처리방침 팝업 모달 */}

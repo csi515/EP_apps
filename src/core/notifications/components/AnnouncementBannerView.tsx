@@ -6,6 +6,7 @@ import {
   type AudienceType,
 } from '../domain/announcementEngine';
 import { Modal } from '@/shared/components/ui/Modal';
+import { Button } from '@/shared/components/ui/Button';
 
 interface AnnouncementBannerViewProps {
   announcements: TenantAnnouncement[];
@@ -106,12 +107,12 @@ export const AnnouncementBannerView: React.FC<AnnouncementBannerViewProps> = ({
 
             <div className="flex items-center justify-between pt-2 border-t text-xs text-slate-500">
               <span>게시 기간: {popupList[0].startDate} ~ {popupList[0].endDate}</span>
-              <button
+              <Button
                 onClick={() => handleDismissPopup(popupList[0].id)}
-                className="px-4 py-2 bg-indigo-600 text-white rounded-lg font-semibold hover:bg-indigo-700 transition-colors"
+                variant="primary" size="md"
               >
                 확인 (닫기)
-              </button>
+              </Button>
             </div>
           </Modal>
       )}

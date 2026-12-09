@@ -1,4 +1,5 @@
 import React from 'react';
+import { Button } from '@/shared/components/ui/Button';
 import './printReceipt.css';
 
 export interface ReceiptItem {
@@ -59,21 +60,21 @@ export const PrintReceipt: React.FC<ReceiptProps> = ({
     <div className="flex flex-col items-center">
       {/* 화면 상단 조작 버튼 (인쇄 시 자동 숨김) */}
       <div className="no-print mb-4 flex items-center gap-2">
-        <button
+        <Button
           type="button"
           onClick={handlePrint}
-          className="px-4 py-2 bg-blue-600 text-white rounded-md text-sm font-medium hover:bg-blue-700 transition shadow"
+          variant="primary" size="md"
         >
           영수증 인쇄 (Ctrl+P)
-        </button>
+        </Button>
         {onClose && (
-          <button
+          <Button
             type="button"
             onClick={onClose}
-            className="px-3 py-2 bg-slate-100 text-slate-700 rounded-md text-sm font-medium hover:bg-slate-200 transition"
+            variant="secondary" size="md"
           >
             닫기
-          </button>
+          </Button>
         )}
       </div>
 

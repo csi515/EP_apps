@@ -1,5 +1,6 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { Building2 } from 'lucide-react';
+import { Button } from '@/shared/components/ui/Button';
 
 interface Props {
   children: ReactNode;
@@ -36,13 +37,13 @@ export class PublicRouteErrorBoundary extends Component<Props, State> {
             <h2 className="text-xl font-bold text-slate-900 mb-2">페이지를 불러오지 못했습니다</h2>
             <p className="text-sm text-slate-600 mb-6">{this.state.message}</p>
             <div className="flex flex-col gap-2">
-              <button
+              <Button
                 type="button"
                 onClick={() => window.location.reload()}
-                className="w-full py-3 min-h-[44px] bg-indigo-600 text-white rounded-xl font-bold hover:bg-indigo-700"
+                variant="primary" size="lg" className="w-full"
               >
                 다시 시도
-              </button>
+              </Button>
               <a
                 href="/"
                 className="w-full py-3 min-h-[44px] bg-slate-100 text-slate-700 rounded-xl font-bold hover:bg-slate-200 inline-flex items-center justify-center"

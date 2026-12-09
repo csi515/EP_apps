@@ -4,6 +4,7 @@ import { useAuth } from '@/core/auth/AuthProvider';
 import { changePassword } from '@/core/auth/services/authService';
 import { useWorkUi as useApp } from '@/shared/navigation/useWorkUi';
 import { FORM_CONTROL_CLASS, FormField, SettingsCard } from '@/shared/components/ui';
+import { Button } from '@/shared/components/ui/Button';
 
 /** 로그인 사용자 비밀번호 변경 */
 export const PasswordChangeCard: React.FC = () => {
@@ -74,14 +75,14 @@ export const PasswordChangeCard: React.FC = () => {
             className={FORM_CONTROL_CLASS}
           />
         </FormField>
-        <button
+        <Button
           type="submit"
           disabled={saving}
-          className="w-full py-3 min-h-[44px] rounded-2xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700 disabled:opacity-60 flex items-center justify-center gap-2"
+          variant="primary" size="lg" className="w-full"
         >
           {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <KeyRound className="w-4 h-4" />}
           {saving ? '변경 중…' : '비밀번호 변경'}
-        </button>
+        </Button>
       </form>
     </SettingsCard>
   );

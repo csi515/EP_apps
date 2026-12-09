@@ -5,6 +5,7 @@ import { LoadingScreen } from './shared/components/LoadingScreen';
 import { isNativeApp } from './core/platform/capacitorPlatform';
 import { registerForegroundStep } from './core/platform/foregroundCoordinator';
 import { userFacingErrorMessage } from './shared/errors/userFacingError';
+import { Button } from '@/shared/components/ui/Button';
 
 interface StorageHydratorProps {
   organizationId: string;
@@ -93,14 +94,14 @@ export const StorageHydrator: React.FC<StorageHydratorProps> = ({
         data-testid="storage-hydrate-error"
       >
         <p className="text-sm text-rose-600 max-w-sm">{error}</p>
-        <button
+        <Button
           type="button"
           onClick={() => setAttempt((n) => n + 1)}
-          className="inline-flex items-center gap-2 px-4 py-2.5 bg-indigo-600 text-white text-sm font-bold rounded-xl min-h-[44px] hover:bg-indigo-700 transition-colors"
+          variant="primary" size="md"
         >
           <RefreshCw className="w-4 h-4" />
           다시 시도
-        </button>
+        </Button>
       </div>
     );
   }
