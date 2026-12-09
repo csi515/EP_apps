@@ -297,6 +297,17 @@ export function createAccessControlProvider(
         };
       }
 
+      // 소유권 이전 기능은 제품에서 제거됨 — owner/admin 등 최고 관리자 단축 경로보다 먼저 평가해 전원 차단
+      if (
+        (resource === "organization" || resource === "organizations" || resource === "ownership") &&
+        (action === "transfer_ownership" || action === "transferOwnership")
+      ) {
+        return {
+          can: false,
+          reason: "사업자 소유권 이전 기능은 제공하지 않습니다.",
+        };
+      }
+
       // 최고 관리자(owner/admin/director/super_admin)는 모든 권한 보유
       if (isOmnipotentOrgRole(role)) {
         return { can: true };
@@ -315,17 +326,6 @@ export function createAccessControlProvider(
         return {
           can: allowed,
           reason: allowed ? undefined : "직원의 직급 및 권한을 부여하거나 회수할 권한이 없습니다.",
-        };
-      }
-
-      // 소유권 이전 기능은 제품에서 제거됨
-      if (
-        (resource === "organization" || resource === "organizations" || resource === "ownership") &&
-        (action === "transfer_ownership" || action === "transferOwnership")
-      ) {
-        return {
-          can: false,
-          reason: "사업자 소유권 이전 기능은 제공하지 않습니다.",
         };
       }
 

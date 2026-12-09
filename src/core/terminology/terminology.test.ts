@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import {
   DEFAULT_TERMINOLOGY_DICTIONARY,
   CATEGORY_DICTIONARIES,
+  GENERIC_BUSINESS_TERMINOLOGY_DICTIONARY,
   INDUSTRY_DICTIONARIES,
   getTerminologyDictionary,
 } from './dictionaries';
@@ -80,33 +81,28 @@ function run() {
   assert.equal(bathDict.service.singular, '시설');
   assert.equal(bathDict.facility.place, '사우나');
 
-  // 3. 업종 카탈로그 카테고리 기반 자동 상속 (Extensibility)
-  // 미술학원(art_academy) -> education 카테고리 자동 상속
-  const artAcademyDict = getTerminologyDictionary('art_academy');
-  assert.equal(artAcademyDict.customer.singular, '학생');
-  assert.equal(artAcademyDict.staff.singular, '선생님');
-  assert.equal(artAcademyDict.billing.fee, '수강료');
-  assert.equal(artAcademyDict.facility.place, '학원');
+  // 3. 카탈로그 카테고리 기반 상속은 카탈로그에 등록된 업종에만 적용된다.
+  // EP_apps 카탈로그는 personal_plant_ops(category: other) 하나뿐이므로
+  // 제거된 업종 id(art_academy·crossfit·thai_massage 등)는 category를 알 수 없어
+  // 학원 용어(학생·학원·수강료)로 상속되지 않고 중립 범용 사전으로 풀려야 한다.
+  assert.equal(getTerminologyDictionary('personal_plant_ops'), GENERIC_BUSINESS_TERMINOLOGY_DICTIONARY);
+  assert.equal(getTerminologyDictionary('ep_apps'), GENERIC_BUSINESS_TERMINOLOGY_DICTIONARY);
+  for (const removedId of ['art_academy', 'crossfit', 'thai_massage', 'academy']) {
+    const dict = getTerminologyDictionary(removedId);
+    assert.equal(dict, GENERIC_BUSINESS_TERMINOLOGY_DICTIONARY, `${removedId}: 중립 범용 사전이어야 함`);
+    assert.equal(dict.customer.singular, '고객');
+    assert.equal(dict.staff.singular, '직원');
+    assert.equal(dict.billing.fee, '이용료');
+    assert.equal(dict.facility.place, '사업장');
+    assert.equal(dict.facility.owner, '대표');
+  }
 
-  // 크로스핏(crossfit) -> fitness 카테고리 자동 상속
-  const crossfitDict = getTerminologyDictionary('crossfit');
-  assert.equal(crossfitDict.customer.singular, '회원');
-  assert.equal(crossfitDict.staff.singular, '강사');
-  assert.equal(crossfitDict.billing.fee, '회비');
-  assert.equal(crossfitDict.facility.place, '센터');
-
-  // 네일샵(nail_salon) -> beauty 카테고리 자동 상속
+  // 업종 사전에 직접 등록된 id는 카탈로그와 무관하게 해당 사전을 쓴다.
   const nailDict = getTerminologyDictionary('nail_salon');
   assert.equal(nailDict.customer.singular, '고객');
   assert.equal(nailDict.staff.singular, '관리사');
   assert.equal(nailDict.billing.fee, '시술비');
   assert.equal(nailDict.facility.place, '샵');
-
-  // 타이마사지(thai_massage) -> wellness 카테고리 자동 상속
-  const massageDict = getTerminologyDictionary('thai_massage');
-  assert.equal(massageDict.customer.singular, '고객');
-  assert.equal(massageDict.staff.singular, '테라피스트');
-  assert.equal(massageDict.billing.fee, '이용료');
 
   // 4. translateTerm 및 dot-notation 번역 검증
   assert.equal(translateTerm(gymDict, 'customer.singular'), '회원');

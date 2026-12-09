@@ -1,5 +1,5 @@
 /**
- * 40대 전방위 업종 프리셋 조립 엔진 무결성 단위 테스트
+ * 프리셋 조립 엔진 무결성 단위 테스트 (등록 프리셋 personal_plant_ops + 확장 프리셋 정의 전수)
  * 실행: npx tsx src/app/presets/presetAssembler.test.ts
  */
 
@@ -11,6 +11,7 @@ import {
 import {
   assemblePreset,
   assembleAdHocCapabilities,
+  PresetAssemblyError,
 } from './presetAssembler';
 import type { PresetCapabilityId } from '@/core/presets/types';
 import { PRESET_DEFINITIONS } from '@/core/presets/definitions';
@@ -19,64 +20,13 @@ import { getResolvedTerm } from '@/core/i18n/termEngine';
 
 function run() {
   const presets = listIndustryPresets();
-  assert.ok(presets.length >= 40, `최소 40개 업종 프리셋이 등록되어야 합니다. 현재: ${presets.length}`);
-
-  // 40개 대표 업종 ID 목록 검증
-  const REQUIRED_40_PRESET_IDS = [
-    // Group 1: 학원·교육 (8종)
-    'piano',
-    'general_academy',
-    'language_academy',
-    'art_academy',
-    'taekwondo_academy',
-    'dance_academy',
-    'coding_academy',
-    'exam_tutoring',
-    // Group 2: 체육·피트니스 (8종)
-    'pilates',
-    'yoga_studio',
-    'gym_fitness',
-    'pt_fitness',
-    'indoor_golf',
-    'swim_school',
-    'climbing_activity',
-    'boxing_mma',
-    // Group 3: 뷰티·웰빙 (8종)
-    'hair_salon',
-    'barber_shop',
-    'nail_salon',
-    'skin_clinic',
-    'massage_spa',
-    'tattoo_studio',
-    'photo_studio',
-    'pet_grooming',
-    // Group 4: 공간·대여·숙박 (6종)
-    'study_cafe',
-    'shared_office',
-    'space_rental',
-    'locker_storage',
-    'guesthouse',
-    'small_hotel',
-    // Group 5: 도소매·외식 (6종)
-    'retail',
-    'apparel_store',
-    'convenience_store',
-    'pet_supplies',
-    'cafe',
-    'restaurant',
-    // Group 6: 생활서비스·정비·특수 (4종)
-    'auto_repair',
-    'cleaning_service',
-    'pet_hotel',
-    'equipment_rental',
-  ];
-
-  for (const requiredId of REQUIRED_40_PRESET_IDS) {
-    assert.ok(
-      INDUSTRY_PRESETS[requiredId],
-      `필수 40대 업종 프리셋 [${requiredId}]가 누락되었습니다.`
-    );
-  }
+  // EP_apps는 personal_plant_ops 단일 프리셋만 등록한다 (구 40대 업종 프리셋은 제거됨).
+  assert.deepEqual(
+    presets.map((p) => p.id),
+    ['personal_plant_ops'],
+    `등록된 프리셋은 personal_plant_ops 하나여야 합니다. 현재: ${presets.map((p) => p.id).join(', ')}`
+  );
+  assert.ok(INDUSTRY_PRESETS.personal_plant_ops, '필수 프리셋 [personal_plant_ops]가 누락되었습니다.');
 
   // 모든 등록된 프리셋에 대해 조립 무결성 전수 검증
   for (const preset of presets) {
@@ -96,7 +46,9 @@ function run() {
     for (const capId of preset.capabilities) {
       const foundSchema = assembled.setupSchemas.find((s) => s.capabilityId === capId);
       assert.ok(foundSchema, `${preset.id}: capability [${capId}]의 setupSchema 누락`);
-      assert.ok(foundSchema.fields.length > 0, `${preset.id}: [${capId}] 필드가 비어있음`);
+      // 런타임에서 읽지 않는 자리표시 설정은 두지 않는다(5d5b639) — 필드가 없는 capability도 허용하되 배열이어야 한다.
+      assert.ok(Array.isArray(foundSchema.fields), `${preset.id}: [${capId}] fields는 배열이어야 함`);
+      assert.equal(foundSchema.title.length > 0, true, `${preset.id}: [${capId}] setupSchema title 필수`);
     }
 
     // 3. resources 누락 없는 결합 검증
@@ -145,34 +97,36 @@ function run() {
     }
   }
 
-  // 6. ad-hoc 임의 조합 테스트
-  const adHoc = assembleAdHocCapabilities(['seat_room', 'credit_wallet']);
+  // 6. ad-hoc 임의 조합 테스트 (EP 번들만 등록되어 있다)
+  const adHoc = assembleAdHocCapabilities(['seat_room', 'rental_equipment']);
   assert.equal(adHoc.setupSchemas.length, 2);
   assert.equal(adHoc.resources.length, 2);
   assert.ok(adHoc.resources.some((r) => r.name === 'seat_rooms'));
-  assert.ok(adHoc.resources.some((r) => r.name === 'credit_wallets'));
+  assert.ok(adHoc.resources.some((r) => r.name === 'rental_equipments'));
+
+  // 6-1. 제거된 업종 번들(credit_wallet 등)은 조용히 건너뛰지 않고 명시적으로 조립 실패해야 한다.
+  assert.throws(
+    () => assembleAdHocCapabilities(['seat_room', 'credit_wallet']),
+    (err: unknown) => err instanceof PresetAssemblyError && err.capabilityId === 'credit_wallet'
+  );
 
   // 7. 존재하지 않는 프리셋 에러 방어
   assert.throws(() => {
     assemblePreset('unknown_preset_123');
   }, /미등록된 업종 프리셋 ID/);
 
-  // 8. Core Capability Alias 자동 해석 조립 검증 (CAP-001)
-  const aliasAssembly = assembleAdHocCapabilities([
-    'billing',
-    'consultation',
-    'commerce',
-    'scheduling',
-    'resources',
-  ]);
-  assert.equal(aliasAssembly.setupSchemas.length, 5);
+  // 8. Core Capability Alias 자동 해석 조립 검증 (CAP-001) — 등록된 EP 번들로 해석되는 별칭만 조립 가능
+  const aliasAssembly = assembleAdHocCapabilities(['commerce', 'scheduling', 'resources']);
+  assert.equal(aliasAssembly.setupSchemas.length, 3);
   const schemaCapIds = aliasAssembly.setupSchemas.map((s) => s.capabilityId);
-  assert.ok(schemaCapIds.includes('billing_invoicing'), 'billing -> billing_invoicing 번들 조립 실패');
-  assert.ok(schemaCapIds.includes('consultation_crm'), 'consultation -> consultation_crm 번들 조립 실패');
   assert.ok(schemaCapIds.includes('inventory'), 'commerce -> inventory 번들 조립 실패');
   assert.ok(schemaCapIds.includes('booking'), 'scheduling -> booking 번들 조립 실패');
   assert.ok(schemaCapIds.includes('seat_room'), 'resources -> seat_room 번들 조립 실패');
-  assert.ok(aliasAssembly.resources.length >= 5, '리소스 병합 실패');
+  assert.ok(aliasAssembly.resources.length >= 3, '리소스 병합 실패');
+
+  // 8-1. 별칭 대상 번들이 제거된 경우(billing -> billing_invoicing)는 조립 실패여야 한다.
+  assert.throws(() => assembleAdHocCapabilities(['billing']), PresetAssemblyError);
+  assert.throws(() => assembleAdHocCapabilities(['consultation']), PresetAssemblyError);
 
   // 9. 확장 프리셋 정의 무결성 검증 (definitions.ts)
   assert.ok(PRESET_DEFINITIONS.length >= 31, `업종 프리셋 정의가 최소 31개 이상이어야 합니다. 현재: ${PRESET_DEFINITIONS.length}`);
@@ -184,11 +138,18 @@ function run() {
     assert.ok(p.recommendedCapabilities.length > 0, `추천 기능 1개 이상 필수: ${p.id}`);
     assert.ok(p.defaultTerms.customer, `기본 고객 호칭 필수: ${p.id}`);
 
-    // 추천 Capability가 모두 실제로 조립 가능한지 검증
-    const assembled = assembleAdHocCapabilities(p.recommendedCapabilities);
-    assert.ok(assembled.setupSchemas.length > 0, `${p.id}의 추천 기능 조립 실패`);
+    // 확장 프리셋 레시피는 카탈로그 데이터다. EP_apps 레지스트리에는 업종 번들이 없으므로
+    // 조립은 하지 않고(등록된 번들로는 조립 불가), 추천 기능 id가 중복 없는 문자열 목록인지만 검증한다.
+    assert.equal(
+      new Set(p.recommendedCapabilities).size,
+      p.recommendedCapabilities.length,
+      `추천 기능 중복: ${p.id}`
+    );
+    for (const cap of p.recommendedCapabilities) {
+      assert.ok(typeof cap === 'string' && cap.length > 0, `${p.id}: 추천 기능 id 필수`);
+    }
   }
-  console.log(`✓ 업종 프리셋 레시피 무결성 검증 완료 (${PRESET_DEFINITIONS.length}개 프리셋 전수 검증)`);
+  console.log(`✓ 업종 프리셋 레시피 구조 검증 완료 (${PRESET_DEFINITIONS.length}개 프리셋 전수 검증)`);
 
   // 10. orchid_nursery (난초·희귀식물 배양 및 분양원) 프리셋 계약 검증
   const orchid = PRESET_DEFINITIONS.find((p) => p.id === 'orchid_nursery');
@@ -209,9 +170,7 @@ function run() {
     instructor: '재배관리사',
     pass: '분양/보증서',
   });
-  const orchidAssembled = assembleAdHocCapabilities(orchid.recommendedCapabilities);
-  assert.equal(orchidAssembled.setupSchemas.length, 6, 'orchid_nursery 6대 추천 Capability 번들 조립 성공');
-  console.log('✓ orchid_nursery 프리셋 정의 및 조립 계약 검증 완료');
+  console.log('✓ orchid_nursery 프리셋 정의 계약 검증 완료');
 
   // 10-1. baby_food_coop (이유식 품앗이) COMMUNITY 프리셋 계약 검증
   const babyFoodPreset = PRESET_DEFINITIONS.find((p) => p.id === 'baby_food_coop');
@@ -222,29 +181,32 @@ function run() {
   assert.ok(babyFoodPreset.recommendedCapabilities.includes('baby_food_coop'));
   assert.ok(babyFoodPreset.recommendedCapabilities.includes('booking'));
   assert.ok(babyFoodPreset.recommendedCapabilities.includes('rental_equipment'));
-  console.log('✓ baby_food_coop (COMMUNITY) 프리셋 정의 및 조립 계약 검증 완료');
+  console.log('✓ baby_food_coop (COMMUNITY) 프리셋 정의 계약 검증 완료');
 
   // 11. Zero-Condition 온보딩 추천값 검증 (getStandardPresetsForIndustry)
-  const golf = getStandardPresetsForIndustry('indoor_golf');
-  assert.equal(golf.roles[0].name, '점장');
-  assert.equal(golf.locker_count, 50);
-  assert.equal(golf.operating_hours.slot_minutes, 60);
+  const plant = getStandardPresetsForIndustry('personal_plant_ops');
+  assert.equal(plant.roles[0].name, '대표이사');
+  assert.deepEqual(
+    plant.roles.map((r) => r.name),
+    ['대표이사', '부장', '차장', '과장', '대리', '사원']
+  );
+  assert.deepEqual(plant.roles[0].permissions, ['*']);
+  assert.equal(plant.locker_count, undefined);
+  assert.ok(plant.rooms && plant.rooms.length > 0, 'personal_plant_ops 공용자원(rooms) 추천값 필요');
+  assert.equal(plant.operating_hours.start_time, '09:00');
+  assert.equal(plant.operating_hours.slot_minutes, 60);
 
-  const hair = getStandardPresetsForIndustry('hair_salon');
-  assert.equal(hair.roles[0].name, '원장');
-  assert.equal(hair.roles[1].name, '디자이너');
-  assert.equal(hair.locker_count, undefined);
-
-  const study = getStandardPresetsForIndustry('study_cafe');
-  assert.equal(study.roles[0].name, '관리자');
-  assert.equal(study.locker_count, 30);
-  assert.equal(study.operating_hours.start_time, '00:00');
-
-  const taekwondo = getStandardPresetsForIndustry('taekwondo_academy');
-  assert.equal(taekwondo.roles[0].name, '관장');
-  assert.equal(taekwondo.roles[1].name, '사범');
-  assert.equal(taekwondo.locker_count, undefined);
-  assert.equal(taekwondo.operating_hours.slot_minutes, 50);
+  // 등록되지 않은 업종(구 업종 프리셋 포함)은 대표 단일 역할의 중립 기본값으로 폴백한다.
+  for (const legacy of ['indoor_golf', 'hair_salon', 'study_cafe', 'taekwondo_academy', 'unknown_xyz']) {
+    const fallback = getStandardPresetsForIndustry(legacy);
+    assert.deepEqual(
+      fallback.roles.map((r) => r.name),
+      ['대표'],
+      `${legacy}: 미등록 업종은 대표 단일 역할 폴백`
+    );
+    assert.equal(fallback.locker_count, undefined);
+    assert.equal(fallback.operating_hours.slot_minutes, 60);
+  }
   console.log('✓ Zero-Condition 온보딩 추천값 무결성 검증 완료');
 
   // 12. 53대 프리셋 런타임 용어 치환 전수 무결성 검증 (termEngine)
@@ -256,6 +218,11 @@ function run() {
   assert.equal(getResolvedTerm('customer', undefined, 'baby_food_coop'), '참여 가족 (아기)');
   assert.equal(getResolvedTerm('tenant', undefined, 'baby_food_coop'), '우리 품앗이 모임');
   assert.equal(getResolvedTerm('billing', undefined, 'baby_food_coop'), '재료비 1/N 정산');
+  // 등록 프리셋 personal_plant_ops 용어 + 미등록 프리셋은 공통 기본값
+  assert.equal(getResolvedTerm('customer', undefined, 'personal_plant_ops'), '운영자');
+  assert.equal(getResolvedTerm('instructor', undefined, 'personal_plant_ops'), '작업자');
+  assert.equal(getResolvedTerm('space', undefined, 'personal_plant_ops'), '운영베이');
+  assert.equal(getResolvedTerm('customer', undefined, 'unknown_preset_xyz'), '고객');
   console.log('✓ 런타임 도메인 용어 엔진 전수 치환 검증 완료');
 
   console.log(`presetAssembler.test.ts: ok (${presets.length} industry presets verified successfully)`);
