@@ -322,12 +322,12 @@ export const PurchaseRequisitionFormModal: React.FC<PurchaseRequisitionFormModal
                         품목번호(Part No/SKU)
                       </label>
                       <div className="flex gap-1">
-                        <input
+                        <Input
                           type="text"
                           value={item.sku}
                           onChange={(e) => handleItemChange(idx, 'sku', e.target.value)}
                           placeholder="예: BOLT-M8-SUS"
-                          className="w-full px-2 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-hidden focus:ring-1 focus:ring-amber-500"
+                          inputSize="sm"
                         />
                         <Button
                           type="button"
@@ -346,24 +346,24 @@ export const PurchaseRequisitionFormModal: React.FC<PurchaseRequisitionFormModal
                       <label className="block text-[11px] text-slate-500 mb-0.5">
                         품목명 <span className="text-rose-500">*</span>
                       </label>
-                      <input
+                      <Input
                         type="text"
                         value={item.itemName}
                         onChange={(e) => handleItemChange(idx, 'itemName', e.target.value)}
                         placeholder="예: 고장력 육각볼트 M8"
-                        className="w-full px-2 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-hidden focus:ring-1 focus:ring-amber-500"
+                        inputSize="sm"
                       />
                     </div>
 
                     <div className="md:col-span-2">
                       <label className="block text-[11px] text-slate-500 mb-0.5">수량 / 단위</label>
                       <div className="flex gap-1">
-                        <input
+                        <Input
                           type="number"
                           min="1"
                           value={item.quantity}
                           onChange={(e) => handleItemChange(idx, 'quantity', Number(e.target.value))}
-                          className="w-full px-2 py-1.5 text-xs bg-white border border-slate-200 rounded-lg text-right focus:outline-hidden focus:ring-1 focus:ring-amber-500"
+                          inputSize="sm" className="text-right"
                         />
                         <input
                           type="text"
@@ -376,7 +376,7 @@ export const PurchaseRequisitionFormModal: React.FC<PurchaseRequisitionFormModal
 
                     <div className="md:col-span-3">
                       <label className="block text-[11px] text-slate-500 mb-0.5">추정 단가(원)</label>
-                      <input
+                      <Input
                         type="number"
                         min="0"
                         step="100"
@@ -384,7 +384,7 @@ export const PurchaseRequisitionFormModal: React.FC<PurchaseRequisitionFormModal
                         onChange={(e) =>
                           handleItemChange(idx, 'estimatedUnitPrice', Number(e.target.value))
                         }
-                        className="w-full px-2 py-1.5 text-xs bg-white border border-slate-200 rounded-lg text-right font-medium focus:outline-hidden focus:ring-1 focus:ring-amber-500"
+                        inputSize="sm" className="text-right font-medium"
                       />
                     </div>
                   </div>

@@ -2,6 +2,7 @@ import React from 'react';
 import type { ServiceOffering } from '@/core/types/schedule';
 import type { SlotCapacityInfo } from '@/capabilities/scheduling/capacity';
 import { Modal } from '@/shared/components';
+import { Input } from '@/shared/components/ui/Input';
 
 type Party = { id: string; name: string };
 type Room = { id: string; name: string };
@@ -189,13 +190,13 @@ export const BookingFormModal: React.FC<BookingFormModalProps> = ({
         {!skin && selectedService && resolvedFormStaffId && (
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">이 시간대 정원</label>
-            <input
+            <Input
               type="number"
               min={1}
               value={slotCapacity}
               onChange={(e) => onSlotCapacityChange(e.target.value)}
               aria-label="이 시간대 정원"
-              className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl min-h-[44px]"
+              inputSize="md"
             />
             <p className="text-[11px] text-slate-500 mt-1">
               수업 종류 기본 정원은 {selectedService.maxCapacity}명입니다. 회원이 없어도 저장할 수
@@ -249,10 +250,10 @@ export const BookingFormModal: React.FC<BookingFormModalProps> = ({
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">피부 상태</label>
-              <input
+              <Input
                 value={skinCondition}
                 onChange={(e) => onSkinConditionChange(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl min-h-[44px]"
+                inputSize="md"
               />
             </div>
             <div>

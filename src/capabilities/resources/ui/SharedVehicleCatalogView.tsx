@@ -7,6 +7,7 @@ import { listResources, setResourceActive, upsertBookableResource } from '../res
 import type { Resource } from '../types';
 import { showToast } from '@/shared/feedback/uiFeedback';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
+import { Input } from '@/shared/components/ui/Input';
 import { InlineBusy } from '@/shared/components/ui/Skeleton';
 import { EmptyState } from '@/shared/components/ui/EmptyState';
 import { PageHeader } from '@/shared/components/ui/PageHeader';
@@ -121,8 +122,8 @@ export function SharedVehicleCatalogView() {
         <form onSubmit={handleCreate} className="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
           <label className="block text-sm font-medium text-slate-700">
             차량명
-            <input
-              className="mt-1 w-full min-h-11 rounded-lg border border-slate-300 px-3"
+            <Input
+              inputSize="md" className="mt-1"
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="예: 1호 업무용 승용차"
@@ -131,8 +132,8 @@ export function SharedVehicleCatalogView() {
           </label>
           <label className="block text-sm font-medium text-slate-700">
             메모 (선택)
-            <input
-              className="mt-1 w-full min-h-11 rounded-lg border border-slate-300 px-3"
+            <Input
+              inputSize="md" className="mt-1"
               value={memo}
               onChange={(e) => setMemo(e.target.value)}
               placeholder="번호판·비고"

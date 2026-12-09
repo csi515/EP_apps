@@ -36,6 +36,7 @@ import {
 import { MAINTENANCE_CAPA_UI_COPY } from './maintenanceCapaUiCopy';
 import { useBusinessRule } from '@/app/presets/presetBusinessRules';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
+import { Input } from '@/shared/components/ui/Input';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 import { PageHeader } from '@/shared/components/ui/PageHeader';
@@ -563,12 +564,12 @@ const NewChecklistItemModal: React.FC<{
         <form onSubmit={handleSubmit} className="space-y-3.5">
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1">점검 항목명</label>
-            <input
+            <Input
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="예: 공기청정기 필터 먼지 상태 점검"
-              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800"
+              inputSize="sm"
               required
             />
           </div>
@@ -597,24 +598,24 @@ const NewChecklistItemModal: React.FC<{
             <div className="grid grid-cols-2 gap-2 pt-1">
               <div>
                 <label className="block text-[11px] text-slate-500 mb-1">최소 허용치</label>
-                <input
+                <Input
                   type="number"
                   step="0.1"
                   value={minThreshold}
                   onChange={(e) => setMinThreshold(e.target.value)}
                   placeholder="예: 40.0"
-                  className="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs"
+                  inputSize="sm"
                 />
               </div>
               <div>
                 <label className="block text-[11px] text-slate-500 mb-1">최대 허용치</label>
-                <input
+                <Input
                   type="number"
                   step="0.1"
                   value={maxThreshold}
                   onChange={(e) => setMaxThreshold(e.target.value)}
                   placeholder="예: 43.0"
-                  className="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs"
+                  inputSize="sm"
                 />
               </div>
             </div>

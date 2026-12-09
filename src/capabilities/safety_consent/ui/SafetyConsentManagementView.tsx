@@ -28,6 +28,7 @@ import { SAFETY_CONSENT_DEFAULT_TEMPLATES } from './safetyConsentTemplates';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 import { PageHeader } from '@/shared/components/ui/PageHeader';
 import { Badge } from '@/shared/components/ui/Badge';
+import { Input } from '@/shared/components/ui/Input';
 import { Modal } from '@/shared/components/ui/Modal';
 import { ResponsiveTable, type ResponsiveColumn } from '@/shared/components/ui/ResponsiveTable';
 
@@ -450,23 +451,23 @@ const SafetyConsentSigningModal: React.FC<SigningModalProps> = ({ templates, onC
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1.5">서명자 성명</label>
-              <input
+              <Input
                 type="text"
                 value={signerName}
                 onChange={(e) => setSignerName(e.target.value)}
                 placeholder="홍길동"
-                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                inputSize="sm"
                 required
               />
             </div>
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1.5">연락처</label>
-              <input
+              <Input
                 type="text"
                 value={signerPhone}
                 onChange={(e) => setSignerPhone(e.target.value)}
                 placeholder="010-1234-5678"
-                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                inputSize="sm"
                 required
               />
             </div>

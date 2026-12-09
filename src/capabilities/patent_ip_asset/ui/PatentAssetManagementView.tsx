@@ -33,6 +33,7 @@ import { usePermissions } from '@/core/auth/usePermissions';
 import { usePatentWorkspace } from '../hooks/usePatentWorkspace';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 import { InlineBusy } from '@/shared/components/ui/Skeleton';
+import { Input } from '@/shared/components/ui/Input';
 import { Modal } from '@/shared/components/ui/Modal';
 
 export const PatentAssetManagementView: React.FC = () => {
@@ -464,12 +465,12 @@ export const PatentAssetManagementView: React.FC = () => {
                 <label className="block text-xs font-bold text-slate-700 mb-1">
                   발명 명칭 <span className="text-rose-500">*</span>
                 </label>
-                <input
+                <Input
                   type="text"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="예: 고효율 이차전지 전극 코팅 장치 및 공정"
-                  className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-amber-500"
+                  inputSize="sm"
                 />
               </div>
 
@@ -478,11 +479,11 @@ export const PatentAssetManagementView: React.FC = () => {
                   <label className="block text-xs font-bold text-slate-700 mb-1">
                     기술 분야 <span className="text-rose-500">*</span>
                   </label>
-                  <input
+                  <Input
                     type="text"
                     value={techField}
                     onChange={(e) => setTechField(e.target.value)}
-                    className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl"
+                    inputSize="sm"
                   />
                 </div>
                 <div>
@@ -530,12 +531,12 @@ export const PatentAssetManagementView: React.FC = () => {
                 <div className="space-y-2">
                   {inventors.map((inv, idx) => (
                     <div key={idx} className="flex gap-2 items-center bg-slate-50 p-2 rounded-xl border border-slate-200">
-                      <input
+                      <Input
                         type="text"
                         placeholder="발명자 성명"
                         value={inv.inventorName}
                         onChange={(e) => handleInventorChange(idx, 'inventorName', e.target.value)}
-                        className="w-full px-2 py-1 text-xs bg-white border border-slate-200 rounded-lg"
+                        inputSize="sm"
                       />
                       <input
                         type="text"
@@ -660,12 +661,12 @@ export const PatentAssetManagementView: React.FC = () => {
 
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1">총 지급 보상금 (원)</label>
-              <input
+              <Input
                 type="number"
                 step="100000"
                 value={rewardAmount}
                 onChange={(e) => setRewardAmount(Number(e.target.value))}
-                className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl font-bold text-right"
+                inputSize="sm" className="font-bold text-right"
               />
             </div>
 

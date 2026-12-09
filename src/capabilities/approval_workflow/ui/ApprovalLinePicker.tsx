@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Input } from '@/shared/components/ui/Input';
 import type { SavedApprovalLine } from '../services/approvalWorkflowService';
 
 type Props = {
@@ -69,10 +70,10 @@ export const ApprovalLinePicker: React.FC<Props> = ({
         <div className="space-y-2 rounded-lg border border-indigo-100 bg-white p-3">
           <label className="block text-xs font-semibold text-slate-700">
             결재선 이름
-            <input
+            <Input
               value={lineTitle}
               onChange={(e) => setLineTitle(e.target.value)}
-              className="mt-1 h-11 w-full rounded-lg border border-slate-200 px-3 text-sm"
+              inputSize="md" className="mt-1"
               placeholder="예: 구매 기본 결재선"
               maxLength={80}
             />

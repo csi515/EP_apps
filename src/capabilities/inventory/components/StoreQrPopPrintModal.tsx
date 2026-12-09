@@ -3,6 +3,7 @@ import { Printer, Smartphone, CheckCircle, Sparkles, Building2, QrCode } from 'l
 import { appBrand } from '@/core/brand';
 import { getPublicAppBaseUrl } from '@/core/platform/appBaseUrl';
 import { Modal } from '@/shared/components';
+import { Input } from '@/shared/components/ui/Input';
 import { QrCodeSvg } from './BarcodeQrSvg';
 
 export interface StoreQrPopPrintModalProps {
@@ -80,11 +81,11 @@ export const StoreQrPopPrintModal: React.FC<StoreQrPopPrintModalProps> = ({
             <label className="block text-xs font-bold text-slate-600 mb-1">
               안내 문구 수정:
             </label>
-            <input
+            <Input
               type="text"
               value={customWelcomeText}
               onChange={(e) => setCustomWelcomeText(e.target.value)}
-              className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-xl bg-white"
+              inputSize="sm"
             />
           </div>
         </div>

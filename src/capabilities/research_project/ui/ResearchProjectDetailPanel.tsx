@@ -390,12 +390,12 @@ export const ResearchProjectDetailPanel: React.FC<ResearchProjectDetailPanelProp
                 className="rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs sm:col-span-2"
               />
             </div>
-            <input
+            <Input
               type="url"
               value={newEvidenceUrl}
               onChange={(e) => setNewEvidenceUrl(e.target.value)}
               placeholder={RESEARCH_COPY.evidenceUrlPlaceholder}
-              className="min-h-[40px] w-full rounded-lg border border-slate-200 bg-white px-2 text-xs"
+              inputSize="sm"
             />
             <div className="flex items-center justify-between gap-2 pt-1">
               <div className="flex items-center gap-2">

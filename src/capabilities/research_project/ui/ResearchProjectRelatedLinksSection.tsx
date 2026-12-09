@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ExternalLink, Link2, Plus, Trash2 } from 'lucide-react';
 import { Pagination } from '@/shared/components/ui/Pagination';
 import { useClientPagination } from '@/shared/hooks/useClientPagination';
+import { Input } from '@/shared/components/ui/Input';
 import { validateHttpUrl, type ResearchProjectLink } from '../domain/researchProjectEngine';
 import { confirmAction, showToast } from '@/shared/feedback/uiFeedback';
 import { RESEARCH_COPY } from './researchUiCopy';
@@ -87,19 +88,19 @@ export const ResearchProjectRelatedLinksSection: React.FC<Props> = ({
 
       {open ? (
         <div className="space-y-2 rounded-lg border border-indigo-100 bg-indigo-50/50 p-3">
-          <input
+          <Input
             type="text"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder={RESEARCH_COPY.relatedLinksTitlePlaceholder}
-            className="min-h-[44px] w-full rounded-lg border border-slate-200 bg-white px-3 text-sm"
+            inputSize="md"
           />
-          <input
+          <Input
             type="url"
             value={url}
             onChange={(e) => setUrl(e.target.value)}
             placeholder={RESEARCH_COPY.relatedLinksUrlPlaceholder}
-            className="min-h-[44px] w-full rounded-lg border border-slate-200 bg-white px-3 text-sm"
+            inputSize="md"
           />
           <div className="flex justify-end gap-2">
             <button

@@ -6,6 +6,7 @@ import { useModuleLabels } from '@/core/labels';
 import { ScheduleService } from '@/core/services/scheduleService';
 import type { ServiceOffering } from '@/core/types/schedule';
 import { EmptyState, Modal, PageHeader } from '@/shared/components';
+import { Input } from '@/shared/components/ui/Input';
 import { formatCurrency } from '@/utils/formatters';
 import { Calendar, Dumbbell, Sparkles, Trash2 } from 'lucide-react';
 import { resolveBookingUi } from './bookingIndustryAdapter';
@@ -138,35 +139,35 @@ export const ServiceManagementView: React.FC = () => {
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
           <div>
             <label className="block text-xs font-semibold mb-1">{labels.service.singular}명 *</label>
-            <input value={name} onChange={(e) => setName(e.target.value)} className="w-full px-3 py-2 text-sm border rounded-xl" placeholder={bookingUi.serviceNamePlaceholder} required />
+            <Input value={name} onChange={(e) => setName(e.target.value)} inputSize="md" placeholder={bookingUi.serviceNamePlaceholder} required />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-semibold mb-1">시간(분)</label>
-              <input type="number" min={15} value={duration} onChange={(e) => setDuration(Number(e.target.value))} className="w-full px-3 py-2 text-sm border rounded-xl" />
+              <Input type="number" min={15} value={duration} onChange={(e) => setDuration(Number(e.target.value))} inputSize="md" />
             </div>
             <div>
               <label className="block text-xs font-semibold mb-1">정원</label>
-              <input type="number" min={1} value={capacity} onChange={(e) => setCapacity(Number(e.target.value))} className="w-full px-3 py-2 text-sm border rounded-xl" />
+              <Input type="number" min={1} value={capacity} onChange={(e) => setCapacity(Number(e.target.value))} inputSize="md" />
             </div>
           </div>
           {bookingUi.careIntervalLabel && (
             <div>
               <label className="block text-xs font-semibold mb-1">{bookingUi.careIntervalLabel}</label>
-              <input
+              <Input
                 type="number"
                 min={0}
                 value={careDays}
                 onChange={(e) => setCareDays(e.target.value)}
                 placeholder="없으면 비움"
-                className="w-full px-3 py-2 text-sm border rounded-xl min-h-[44px]"
+                inputSize="md"
               />
             </div>
           )}
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-semibold mb-1">요금</label>
-              <input type="number" min={0} step={1000} value={price} onChange={(e) => setPrice(Number(e.target.value))} className="w-full px-3 py-2 text-sm border rounded-xl" />
+              <Input type="number" min={0} step={1000} value={price} onChange={(e) => setPrice(Number(e.target.value))} inputSize="md" />
             </div>
             <div>
               <label className="block text-xs font-semibold mb-1">분류</label>

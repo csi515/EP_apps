@@ -20,6 +20,7 @@ import type {
 import { upsertBookableResource } from '../resourceService';
 import { Modal } from '@/shared/components/ui/Modal';
 import { Button } from '@/shared/components/ui/Button';
+import { Input } from '@/shared/components/ui/Input';
 import { FORM_CONTROL_CLASS } from '@/shared/components/ui/FormField';
 
 interface StaffOption {
@@ -488,22 +489,22 @@ export const ResourceMasterSettingsModal: React.FC<ResourceMasterSettingsModalPr
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[11px] text-slate-600 mb-1">차량 번호</label>
-                  <input
+                  <Input
                     type="text"
                     value={plateNumber}
                     onChange={(e) => setPlateNumber(e.target.value)}
                     placeholder="예: 12가 3456"
-                    className="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs bg-white"
+                    inputSize="sm"
                   />
                 </div>
                 <div>
                   <label className="block text-[11px] text-slate-600 mb-1">차종 / 모델</label>
-                  <input
+                  <Input
                     type="text"
                     value={vehicleModel}
                     onChange={(e) => setVehicleModel(e.target.value)}
                     placeholder="예: 카니발 9인승"
-                    className="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs bg-white"
+                    inputSize="sm"
                   />
                 </div>
                 <div>
@@ -521,32 +522,32 @@ export const ResourceMasterSettingsModal: React.FC<ResourceMasterSettingsModalPr
                 </div>
                 <div>
                   <label className="block text-[11px] text-slate-600 mb-1">주차 위치</label>
-                  <input
+                  <Input
                     type="text"
                     value={parkingLocation}
                     onChange={(e) => setParkingLocation(e.target.value)}
                     placeholder="예: 지하 2층 B-04"
-                    className="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs bg-white"
+                    inputSize="sm"
                   />
                 </div>
                 <div>
                   <label className="block text-[11px] text-slate-600 mb-1">전용 주유카드 번호</label>
-                  <input
+                  <Input
                     type="text"
                     value={fuelCardNumber}
                     onChange={(e) => setFuelCardNumber(e.target.value)}
                     placeholder="예: 9410-****-****-1234"
-                    className="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs bg-white"
+                    inputSize="sm"
                   />
                 </div>
                 <div>
                   <label className="block text-[11px] text-slate-600 mb-1">현재 주행거리 (km)</label>
-                  <input
+                  <Input
                     type="number"
                     value={initialOdometerKm}
                     onChange={(e) => setInitialOdometerKm(Number(e.target.value) || 0)}
                     placeholder="예: 42500"
-                    className="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs bg-white"
+                    inputSize="sm"
                   />
                 </div>
               </div>
@@ -562,22 +563,22 @@ export const ResourceMasterSettingsModal: React.FC<ResourceMasterSettingsModalPr
               <div className="grid grid-cols-2 gap-3 mb-2">
                 <div>
                   <label className="block text-[11px] text-slate-600 mb-1">시리얼 번호 (S/N)</label>
-                  <input
+                  <Input
                     type="text"
                     value={serialNumber}
                     onChange={(e) => setSerialNumber(e.target.value)}
                     placeholder="예: SN-2026-IT-9821"
-                    className="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs bg-white"
+                    inputSize="sm"
                   />
                 </div>
                 <div>
                   <label className="block text-[11px] text-slate-600 mb-1">고유 자산 번호 (Asset Tag)</label>
-                  <input
+                  <Input
                     type="text"
                     value={assetTag}
                     onChange={(e) => setAssetTag(e.target.value)}
                     placeholder="예: AST-MOA-0042"
-                    className="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs bg-white"
+                    inputSize="sm"
                   />
                 </div>
               </div>
@@ -674,22 +675,22 @@ export const ResourceMasterSettingsModal: React.FC<ResourceMasterSettingsModalPr
               <div className="grid grid-cols-2 gap-3 text-xs">
                 <div>
                   <label className="block text-[11px] text-slate-600 mb-1">해상도 / 규격</label>
-                  <input
+                  <Input
                     type="text"
                     value={screenResolution}
                     onChange={(e) => setScreenResolution(e.target.value)}
                     placeholder="예: 4K UHD (3840x2160)"
-                    className="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs bg-white"
+                    inputSize="sm"
                   />
                 </div>
                 <div>
                   <label className="block text-[11px] text-slate-600 mb-1">설치 위치</label>
-                  <input
+                  <Input
                     type="text"
                     value={displayLocation}
                     onChange={(e) => setDisplayLocation(e.target.value)}
                     placeholder="예: 1층 로비 정문 전광판"
-                    className="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs bg-white"
+                    inputSize="sm"
                   />
                 </div>
               </div>
