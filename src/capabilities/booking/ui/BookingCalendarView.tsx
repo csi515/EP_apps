@@ -51,7 +51,6 @@ export const BookingCalendarView: React.FC = () => {
   const staffLabel = labels.staff.singular;
   const customerLabel = labels.customer.singular;
   const serviceLabel = labels.service.management;
-  const accentBtn = bookingUi.calendarAccentBtn;
   const accentTab = bookingUi.calendarAccentTab;
   const accentText = bookingUi.calendarAccentText;
   const refreshKey = useStorageRefresh('bookings');
@@ -852,7 +851,7 @@ export const BookingCalendarView: React.FC = () => {
                 목록
               </ToggleButton>
             </div>
-            <button
+            <Button
               type="button"
               onClick={() => {
                 if (!classSlots && !appointment) {
@@ -861,10 +860,10 @@ export const BookingCalendarView: React.FC = () => {
                 }
                 form.openCreateModal();
               }}
-              className={`px-4 py-2.5 ${accentBtn} text-white text-sm font-bold rounded-xl min-h-[44px] cursor-pointer`}
+              variant="solid" accent={bookingUi.accent}
             >
               + 예약 등록
-            </button>
+            </Button>
           </div>
         }
       />
@@ -1171,13 +1170,13 @@ export const BookingCalendarView: React.FC = () => {
                       </Button>
                     )}
                     {b.status === 'scheduled' && (
-                      <button
+                      <Button 
                         type="button"
                         onClick={() => updateStatus(b, 'confirmed')}
-                        className={`px-2 py-1 text-xs font-bold ${bookingUi.statusConfirmBtnClass} text-white rounded-lg min-h-[44px]`}
+                        variant="solid" accent={bookingUi.accent} size="sm" className="min-h-[44px]"
                       >
                         확정
-                      </button>
+                      </Button>
                     )}
                     {(b.status === 'scheduled' || b.status === 'confirmed') && (
                       <>
@@ -1225,13 +1224,13 @@ export const BookingCalendarView: React.FC = () => {
                     {BOOKING_STATUS_LABEL[b.status]}
                   </Badge>
                   {b.status === 'scheduled' && (
-                    <button
+                    <Button 
                       type="button"
                       onClick={() => updateStatus(b, 'confirmed')}
-                      className={`px-2 py-1 text-xs font-bold ${bookingUi.statusConfirmBtnClass} text-white rounded-lg min-h-[44px]`}
+                      variant="solid" accent={bookingUi.accent} size="sm" className="min-h-[44px]"
                     >
                       확정
-                    </button>
+                    </Button>
                   )}
                   {(b.status === 'scheduled' || b.status === 'confirmed') && (
                     <>
@@ -1359,16 +1358,16 @@ export const BookingCalendarView: React.FC = () => {
               )}
 
               {selectedBookingForDetail.status === 'scheduled' && (
-                <button
+                <Button 
                   type="button"
                   onClick={() => {
                     updateStatus(selectedBookingForDetail, 'confirmed');
                     setSelectedBookingForDetail(null);
                   }}
-                  className={`px-3 py-1.5 text-xs font-bold ${bookingUi.statusConfirmBtnClass} text-white rounded-lg min-h-[44px]`}
+                  variant="solid" accent={bookingUi.accent} size="sm" className="min-h-[44px]"
                 >
                   확정
-                </button>
+                </Button>
               )}
 
               {(selectedBookingForDetail.status === 'scheduled' || selectedBookingForDetail.status === 'confirmed') && (
@@ -1408,7 +1407,7 @@ export const BookingCalendarView: React.FC = () => {
         staffLabel={staffLabel}
         customerLabel={customerLabel}
         serviceLabel={serviceLabel}
-        accentBtn={accentBtn}
+        accent={bookingUi.accent}
         instructors={instructors}
         members={members}
         memberRemainingLabel={(id) =>

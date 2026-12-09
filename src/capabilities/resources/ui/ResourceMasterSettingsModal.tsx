@@ -22,6 +22,7 @@ import { Modal } from '@/shared/components/ui/Modal';
 import { Button } from '@/shared/components/ui/Button';
 import { Input } from '@/shared/components/ui/Input';
 import { Checkbox } from '@/shared/components/ui/Checkbox';
+import { SelectableCard } from '@/shared/components/ui/SelectableCard';
 import { ToggleSwitch } from '@/shared/components/ui/ToggleSwitch';
 import { Radio } from '@/shared/components/ui/Checkbox';
 import { Select } from '@/shared/components/ui/Select';
@@ -288,19 +289,15 @@ export const ResourceMasterSettingsModal: React.FC<ResourceMasterSettingsModalPr
                 const Icon = cat.icon;
                 const isSelected = category === cat.id;
                 return (
-                  <button
+                  <SelectableCard
                     key={cat.id}
                     type="button"
                     onClick={() => setCategory(cat.id)}
-                    className={`flex flex-col items-center justify-center p-3 rounded-xl border text-center transition-all ${
-                      isSelected
-                        ? 'border-indigo-600 bg-indigo-50/60 text-indigo-900 font-bold shadow-2xs ring-1 ring-indigo-500'
-                        : 'border-slate-200 hover:border-slate-300 text-slate-600 bg-white'
-                    }`}
+                    selectionMode="radio" selected={isSelected} className="flex flex-col items-center justify-center text-center"
                   >
                     <Icon className={`w-5 h-5 mb-1.5 ${isSelected ? 'text-indigo-600' : 'text-slate-400'}`} />
                     <span className="text-[11px] leading-tight">{cat.label}</span>
-                  </button>
+                  </SelectableCard>
                 );
               })}
             </div>

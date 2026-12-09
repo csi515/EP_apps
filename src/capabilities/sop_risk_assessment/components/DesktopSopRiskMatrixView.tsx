@@ -131,8 +131,11 @@ export const DesktopSopRiskMatrixView: React.FC = () => {
         <div className="flex flex-wrap items-center gap-2">
           <label className="inline-flex h-11 items-center gap-2 rounded-xl border border-slate-300 bg-slate-50 px-3 text-xs font-bold text-slate-700">
             부서
-            <select
-              className="max-w-[12rem] bg-transparent text-sm font-bold text-slate-900"
+            <Select
+              variant="ghost"
+              selectSize="sm"
+              fullWidth={false}
+              wrapperClassName="max-w-[12rem]"
               aria-label="부서 필터"
               value={workspace.departmentFilter}
               onChange={(event) =>
@@ -150,7 +153,7 @@ export const DesktopSopRiskMatrixView: React.FC = () => {
                   부서 미지정 ({workspace.departmentCounts.unassigned})
                 </option>
               ) : null}
-            </select>
+            </Select>
           </label>
           <Select
             fullWidth={false} wrapperClassName="min-w-[14rem]" className="font-bold"
@@ -189,8 +192,11 @@ export const DesktopSopRiskMatrixView: React.FC = () => {
           <label className="inline-flex h-11 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-bold">
             <History className="h-4 w-4" />
             이력
-            <select
-              className="bg-transparent"
+            <Select
+              variant="ghost"
+              selectSize="sm"
+              fullWidth={false}
+              aria-label="이력 버전"
               value={workspace.viewVersion === 'live' ? 'live' : String(workspace.viewVersion)}
               onChange={(event) =>
                 workspace.setViewVersion(event.target.value === 'live' ? 'live' : Number(event.target.value))
@@ -204,7 +210,7 @@ export const DesktopSopRiskMatrixView: React.FC = () => {
                   v{revision.version} {formatRevisionNo(revision.version - 1)} 승인본
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
           <Button type="button" variant="outline" leftIcon={<Eye className="h-3.5 w-3.5" />} onClick={() => setShowHistory(true)}>
             제·개정 이력 카드

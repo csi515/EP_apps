@@ -3,6 +3,7 @@ import type {
   BookingIndustryAdapter,
   ServiceCategoryLabels,
 } from '@/core/industry/bookingIndustryAdapter';
+import type { ModuleAccent } from '@/shared/components/ui/uiTone';
 
 /** 훅이 없을 때의 분류. 필라테스(기구)나 피부(집중) 라벨이 아니다. */
 export const NEUTRAL_SERVICE_CATEGORY_LABELS: ServiceCategoryLabels = {
@@ -21,6 +22,8 @@ export interface ResolvedBookingUi {
   notifyOnStatus: readonly BookingIndustryAdapter['notifyOnStatus'][number][];
   sessionNoun: string;
   consumePassOnNoShow: boolean;
+  /** 버튼 모듈 액센트 (Button accent) */
+  accent: ModuleAccent;
   calendarAccentBtn: string;
   calendarAccentTab: string;
   calendarAccentText: string;
@@ -38,6 +41,7 @@ const NEUTRAL_BOOKING_UI: ResolvedBookingUi = {
   notifyOnStatus: [],
   sessionNoun: '',
   consumePassOnNoShow: false,
+  accent: 'slate',
   calendarAccentBtn: 'bg-slate-700 hover:bg-slate-800',
   calendarAccentTab: 'bg-slate-700 text-white',
   calendarAccentText: 'text-slate-700',
@@ -66,6 +70,7 @@ export function resolveBookingUi(industry: string | null | undefined): ResolvedB
     notifyOnStatus: adapter.notifyOnStatus,
     sessionNoun: adapter.sessionNoun,
     consumePassOnNoShow: adapter.consumePassOnNoShow,
+    accent: adapter.accent ?? 'slate',
     calendarAccentBtn: adapter.calendarAccentBtn,
     calendarAccentTab: adapter.calendarAccentTab,
     calendarAccentText: adapter.calendarAccentText,

@@ -403,15 +403,15 @@ export const InventoryScannerModal: React.FC<InventoryScannerModalProps> = ({
                 <Minus className="w-4 h-4" />
                 1개 즉시 출고 (소진)
               </Button>
-              <button
+              <Button
                 type="button"
                 disabled={isProcessing}
                 onClick={() => handleQuickInbound(matchedItem)}
-                className="py-2.5 px-3 bg-teal-700 hover:bg-teal-800 text-white font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 shadow-sm transition-all cursor-pointer"
+                variant="solid" accent="teal" size="sm"
               >
                 <Plus className="w-4 h-4" />
                 1개 즉시 입고
-              </button>
+              </Button>
             </div>
           </div>
         )}
