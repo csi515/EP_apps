@@ -1,0 +1,195 @@
+{
+  "description": "의도적으로 남겨 둔 raw UI 패턴(파일·규칙·사유별 개수). scripts/check-ui-consistency.mjs 가 실제 개수보다 많으면 실패한다. 남은 부채 = 기준치 합계 − 이 파일 합계. 사유는 docs/EP_UI_INTERACTION.md §4 및 공용 컴포넌트 범위 밖(도메인 데이터 색·외부 브랜드 색 등)을 기준으로 한다.",
+  "reasons": {
+    "barcode": "바코드·QR SVG 인쇄 색(흑백 고정)",
+    "brand": "외부 브랜드 색 버튼(카카오·네이버·토스 가이드 색)",
+    "canvas": "§4 서명 패드 canvas 선 색",
+    "dark": "다크 테마 슈퍼어드민 콘솔(slate-900 배경 전용 스타일)",
+    "dataColor": "사용자 지정 데이터 색(수업·강사·카테고리 색 기본값·팔레트)",
+    "dismissLayer": "드롭다운 바깥 클릭 닫기용 투명 레이어(모달 오버레이 아님)",
+    "domain": "§4 도메인 인터랙션 셀(캘린더·타임테이블·매트릭스·간트·칸반·월 달력)",
+    "palette": "명령 팔레트(OmniSearch) — 테두리 없는 검색창과 상단 정렬 전용 오버레이",
+    "role": "§4 메뉴·옵션·스위치 역할(menuitem/option/switch 등) — 메뉴 항목 모양 유지"
+  },
+  "files": {
+    "src/capabilities/booking/pages/ScheduleCalendarPage.tsx": {
+      "rawButton": {
+        "domain": 1
+      }
+    },
+    "src/capabilities/inventory/components/BarcodeQrSvg.tsx": {
+      "inlineHex": {
+        "barcode": 4
+      }
+    },
+    "src/capabilities/mbo/ui/MboFrappeGanttChart.tsx": {
+      "rawButton": {
+        "domain": 1
+      }
+    },
+    "src/capabilities/mbo/ui/MboPlanActualMatrixCell.tsx": {
+      "rawButton": {
+        "domain": 1
+      },
+      "rawTextInput": {
+        "domain": 1
+      }
+    },
+    "src/capabilities/mbo/ui/ProjectCategoryManager.tsx": {
+      "inlineHex": {
+        "dataColor": 2
+      }
+    },
+    "src/capabilities/resources/ui/UniversalResourceCalendarView.tsx": {
+      "rawButton": {
+        "domain": 2
+      }
+    },
+    "src/capabilities/safety_consent/ui/SafetyConsentManagementView.tsx": {
+      "inlineHex": {
+        "canvas": 1
+      }
+    },
+    "src/capabilities/scheduling/components/classes/ClassManagementView.tsx": {
+      "inlineHex": {
+        "dataColor": 4
+      }
+    },
+    "src/capabilities/scheduling/components/timetable/TimetableDayTimeline.tsx": {
+      "inlineHex": {
+        "dataColor": 1
+      }
+    },
+    "src/capabilities/scheduling/components/timetable/WeeklyTimetableView.tsx": {
+      "inlineHex": {
+        "dataColor": 1
+      },
+      "rawButton": {
+        "domain": 2
+      }
+    },
+    "src/capabilities/sop_risk_assessment/components/ApprovalActionModal.tsx": {
+      "inlineHex": {
+        "canvas": 1
+      }
+    },
+    "src/capabilities/sop_risk_assessment/components/DesktopSopRiskMatrixView.tsx": {
+      "rawButton": {
+        "domain": 1
+      }
+    },
+    "src/capabilities/task_pipeline/ui/TaskPipelineKanbanView.tsx": {
+      "rawButton": {
+        "domain": 2
+      }
+    },
+    "src/components/auth/LoginForm.tsx": {
+      "inlineHex": {
+        "brand": 3
+      },
+      "rawButton": {
+        "brand": 1
+      }
+    },
+    "src/components/layout/Header.tsx": {
+      "rawButton": {
+        "role": 1
+      }
+    },
+    "src/core/address/components/AddressSearchModal.tsx": {
+      "inlineHex": {
+        "brand": 4
+      },
+      "rawButton": {
+        "brand": 1,
+        "role": 1
+      }
+    },
+    "src/core/auth/components/KakaoAuthButton.tsx": {
+      "inlineHex": {
+        "brand": 3
+      },
+      "rawButton": {
+        "brand": 1
+      }
+    },
+    "src/core/auth/components/NaverAuthButton.tsx": {
+      "inlineHex": {
+        "brand": 3
+      },
+      "rawButton": {
+        "brand": 1
+      }
+    },
+    "src/core/locations/HeaderLocationControl.tsx": {
+      "fixedInset": {
+        "dismissLayer": 1
+      },
+      "rawButton": {
+        "role": 2
+      }
+    },
+    "src/core/organizations/RoleContextSwitcher.tsx": {
+      "fixedInset": {
+        "dismissLayer": 1
+      },
+      "rawButton": {
+        "role": 5
+      }
+    },
+    "src/core/search/components/OmniSearchModal.tsx": {
+      "fixedInset": {
+        "palette": 1
+      },
+      "rawTextInput": {
+        "palette": 1
+      }
+    },
+    "src/core/staff/components/TeacherManagementView.tsx": {
+      "inlineHex": {
+        "dataColor": 10
+      }
+    },
+    "src/pages/admin/SuperAdminTenantsPage.tsx": {
+      "rawButton": {
+        "dark": 2
+      },
+      "rawSelect": {
+        "dark": 1
+      },
+      "rawTextInput": {
+        "dark": 1
+      }
+    },
+    "src/pages/admin/components/TenantAddonManagerModal.tsx": {
+      "rawButton": {
+        "dark": 1
+      }
+    },
+    "src/pages/members/MemberListRowActions.tsx": {
+      "rawButton": {
+        "role": 5
+      }
+    },
+    "src/pages/members/memberFeaturePermissionShared.tsx": {
+      "rawButton": {
+        "role": 1
+      }
+    },
+    "src/pages/organization/OrgDepartmentBoard.tsx": {
+      "rawButton": {
+        "domain": 1
+      }
+    },
+    "src/pages/organization/OrganizationDiagramView.tsx": {
+      "rawButton": {
+        "domain": 2
+      }
+    },
+    "src/shared/components/calendar/components/CalendarWeekStrip.tsx": {
+      "rawButton": {
+        "domain": 1
+      }
+    }
+  }
+}

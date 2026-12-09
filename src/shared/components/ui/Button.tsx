@@ -1,6 +1,6 @@
 import React, { forwardRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { Loader2 } from 'lucide-react';
-import { LINK_TONE_CLASSES, OUTLINE_TONE_CLASSES, SOFT_TONE_CLASSES, SOLID_TONE_CLASSES, type UiTone } from './uiTone';
+import { GHOST_TONE_CLASSES, LINK_TONE_CLASSES, OUTLINE_TONE_CLASSES, SOFT_TONE_CLASSES, SOLID_TONE_CLASSES, type UiTone } from './uiTone';
 
 export type ButtonVariant =
   | 'primary'
@@ -23,8 +23,8 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   size?: ButtonSize;
   isLoading?: boolean;
   /**
-   * 의미 색 톤. `soft`·`solid`·`link`(기본 brand)와 `outline`(지정 시 색 테두리)에만 적용된다.
-   * 다른 variant 는 무시. tone 없는 outline 은 기존 slate outline 그대로.
+   * 의미 색 톤. `soft`·`solid`·`link`(기본 brand)와 `outline`·`ghost`(지정 시에만)에 적용된다.
+   * 다른 variant 는 무시. tone 없는 outline / ghost 는 기존 그대로.
    */
   tone?: UiTone;
   leftIcon?: ReactNode;
@@ -56,6 +56,7 @@ export function buttonVariantClass(variant: ButtonVariant, tone?: UiTone): strin
   if (variant === 'solid') return SOLID_TONE_CLASSES[tone ?? 'brand'];
   if (variant === 'link') return LINK_TONE_CLASSES[tone ?? 'brand'];
   if (variant === 'outline' && tone) return OUTLINE_TONE_CLASSES[tone];
+  if (variant === 'ghost' && tone) return GHOST_TONE_CLASSES[tone];
   return VARIANT_CLASSES[variant];
 }
 

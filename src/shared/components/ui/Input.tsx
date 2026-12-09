@@ -6,13 +6,19 @@ export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   rightIcon?: ReactNode;
   hasError?: boolean;
   onClear?: () => void;
-  inputSize?: 'sm' | 'md' | 'lg';
+  /** xs 28px(표 셀·행 안 밀집 숫자) · sm 36px · md 44px(기본) · lg 48px */
+  inputSize?: 'xs' | 'sm' | 'md' | 'lg';
+  /** false 면 래퍼가 w-full 이 아니다 (wrapperClassName 의 폭을 따른다). 기본 true */
+  fullWidth?: boolean;
+  /** 바깥 래퍼 클래스 (폭·flex-1·여백 등 레이아웃) */
+  wrapperClassName?: string;
 }
 
 const SIZE_CLASSES = {
-  sm: 'min-h-[36px] h-9 text-xs px-3',
-  md: 'min-h-[44px] h-11 text-sm px-3.5',
-  lg: 'min-h-[48px] h-12 text-sm sm:text-base px-4',
+  xs: 'min-h-[28px] h-7 text-xs px-2 rounded-lg',
+  sm: 'min-h-[36px] h-9 text-xs px-3 rounded-xl',
+  md: 'min-h-[44px] h-11 text-sm px-3.5 rounded-xl',
+  lg: 'min-h-[48px] h-12 text-sm sm:text-base px-4 rounded-xl',
 };
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(
@@ -23,6 +29,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
       hasError = false,
       onClear,
       inputSize = 'md',
+      fullWidth = true,
+      wrapperClassName = '',
       className = '',
       value,
       disabled,
@@ -33,7 +41,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
     const showClear = Boolean(onClear && value && !disabled);
 
     return (
-      <div className="relative w-full flex items-center">
+      <div className={['relative flex items-center', fullWidth ? 'w-full' : '', wrapperClassName].filter(Boolean).join(' ')}>
         {leftIcon && (
           <div className="absolute left-3.5 flex items-center pointer-events-none text-slate-400">
             {leftIcon}
@@ -44,7 +52,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           ref={ref}
           value={value}
           disabled={disabled}
-          className={`w-full bg-slate-50 border rounded-xl placeholder:text-slate-400 text-slate-900 transition-all focus:bg-white focus:outline-none focus:ring-2 disabled:opacity-50 disabled:bg-slate-100 disabled:pointer-events-none ${
+          className={`w-full bg-slate-50 border placeholder:text-slate-400 text-slate-900 transition-all focus:bg-white focus:outline-none focus:ring-2 disabled:opacity-50 disabled:bg-slate-100 disabled:pointer-events-none ${
             leftIcon ? 'pl-10' : ''
           } ${rightIcon || showClear ? 'pr-10' : ''} ${
             hasError

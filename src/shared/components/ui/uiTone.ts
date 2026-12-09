@@ -26,6 +26,16 @@ export const OUTLINE_TONE_CLASSES: Record<UiTone, string> = {
   info: 'border border-info-200 bg-white text-info-700 hover:bg-info-50 hover:border-info-300 active:bg-info-100 shadow-2xs focus-visible:ring-info-500',
 };
 
+/** ghost + tone — 평소엔 회색, 호버 때 의미 색 (예: 행 안 삭제 아이콘). neutral 은 기본 ghost 와 같은 계열 */
+export const GHOST_TONE_CLASSES: Record<UiTone, string> = {
+  brand: 'text-slate-500 hover:text-brand-700 hover:bg-brand-50 active:bg-brand-100 focus-visible:ring-brand-500',
+  neutral: 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 active:bg-slate-200 focus-visible:ring-slate-400',
+  success: 'text-slate-500 hover:text-success-700 hover:bg-success-50 active:bg-success-100 focus-visible:ring-success-500',
+  warning: 'text-slate-500 hover:text-warning-800 hover:bg-warning-50 active:bg-warning-100 focus-visible:ring-warning-500',
+  danger: 'text-slate-400 hover:text-danger-600 hover:bg-danger-50 active:bg-danger-100 focus-visible:ring-danger-500',
+  info: 'text-slate-500 hover:text-info-700 hover:bg-info-50 active:bg-info-100 focus-visible:ring-info-500',
+};
+
 /** 진한 단색(solid) 버튼 — neutral 은 slate-900 (다크 CTA) */
 export const SOLID_TONE_CLASSES: Record<UiTone, string> = {
   brand: 'bg-brand-600 hover:bg-brand-700 active:bg-brand-800 text-white shadow-xs focus-visible:ring-brand-600',

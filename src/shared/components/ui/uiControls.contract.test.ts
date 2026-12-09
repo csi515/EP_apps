@@ -9,8 +9,9 @@ import { Button, buttonVariantClass, BUTTON_SIZE_CLASSES } from './Button';
 import { IconButton } from './IconButton';
 import { ToggleButton, ToggleGroup } from './ToggleButton';
 import { Select } from './Select';
+import { Input } from './Input';
 import { Checkbox, Radio, RadioGroup } from './Checkbox';
-import { PILL_SELECTED_TONE_CLASSES, UNDERLINE_SELECTED_TONE_CLASSES, LINK_TONE_CLASSES, OUTLINE_TONE_CLASSES, SOFT_TONE_CLASSES, SOLID_TONE_CLASSES, UI_TONES } from './uiTone';
+import { GHOST_TONE_CLASSES, PILL_SELECTED_TONE_CLASSES, UNDERLINE_SELECTED_TONE_CLASSES, LINK_TONE_CLASSES, OUTLINE_TONE_CLASSES, SOFT_TONE_CLASSES, SOLID_TONE_CLASSES, UI_TONES } from './uiTone';
 
 const h = React.createElement;
 const html = (el: React.ReactElement) => renderToStaticMarkup(el);
@@ -28,6 +29,8 @@ for (const tone of UI_TONES) {
 }
 assert.ok(!html(h(Button, { variant: 'soft', tone: 'success' }, 'x')).includes('tone='), 'tone not forwarded to DOM');
 assert.match(BUTTON_SIZE_CLASSES['icon-xs'], /w-7 h-7/);
+assert.equal(buttonVariantClass('ghost'), buttonVariantClass('ghost', undefined), 'plain ghost unchanged');
+assert.equal(buttonVariantClass('ghost', 'danger'), GHOST_TONE_CLASSES.danger, 'ghost danger = hover rose');
 // solid / link + tone, inline size
 assert.equal(buttonVariantClass('solid', 'neutral'), SOLID_TONE_CLASSES.neutral, 'solid neutral = dark');
 assert.match(SOLID_TONE_CLASSES.neutral, /bg-slate-900/);
@@ -51,6 +54,12 @@ assert.match(ulOff, /border-transparent/);
 assert.match(ulOff, /aria-selected="false"/);
 assert.ok(html(h(ToggleButton, { selected: true, appearance: 'underline' }, 'x')).includes(UNDERLINE_SELECTED_TONE_CLASSES.brand));
 assert.match(html(h(ToggleGroup, { appearance: 'pill', 'aria-label': '보기' }, 'x')), /bg-slate-100/);
+
+// --- Input: xs 밀집 크기 · fullWidth=false 이면 래퍼 폭 지정 ---
+const xsInput = html(h(Input, { inputSize: 'xs', fullWidth: false, wrapperClassName: 'w-16', 'aria-label': '수량' }));
+assert.match(xsInput, /h-7/);
+assert.match(xsInput, /class="relative flex items-center w-16"/);
+assert.match(html(h(Input, { 'aria-label': '이름' })), /relative flex items-center w-full/);
 
 // --- IconButton: aria-label 필수, 아이콘 aria-hidden ---
 const icon = html(h(IconButton, { 'aria-label': '삭제', icon: h('svg'), size: 'sm' }));

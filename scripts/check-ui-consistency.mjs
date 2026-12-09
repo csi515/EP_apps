@@ -11,6 +11,9 @@
  *   rawChoice      : checkbox/radio <input> → Checkbox / Radio / RadioGroup 사용
  *
  * 기준치: scripts/ui-consistency-baseline.json (현재 남은 부채의 파일별 개수).
+ * 의도된 예외: scripts/ui-consistency-exceptions.json — 기준치 안에서 "남겨 두기로 한" 개수와 사유(§4 도메인 셀,
+ *   메뉴 역할, 외부 브랜드 색 등). 예외 개수가 실제 개수보다 많으면 실패한다(고쳤으면 예외도 줄인다).
+ *   출력의 debt = 전체 − 의도된 예외.
  * 줄이는 것은 언제나 허용되며, 줄인 뒤 `--update`로 기준치를 낮춘다.
  * 합계는 파일에 저장하지 않는다(여러 PR이 동시에 기준치를 낮출 때 같은 줄 충돌 방지). 실행 결과에 출력된다.
  * 신규 파일의 기준치는 0이다. 기준치를 올리는 커밋은 리뷰에서 사유를 적는다.
@@ -18,6 +21,7 @@
  *   npm run check:ui-consistency
  *   npm run check:ui-consistency -- --update      # 기준치를 현재 개수로 다시 쓴다
  *   npm run check:ui-consistency -- --self-test
+ *   npm run check:ui-consistency -- --json         # 현재 파일별 개수(JSON)
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -26,6 +30,7 @@ import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(here, '..');
 const baselinePath = path.join(here, 'ui-consistency-baseline.json');
+const exceptionsPath = path.join(here, 'ui-consistency-exceptions.json');
 
 export const RULES = ['rawButton', 'rawTextInput', 'fixedInset', 'nativeDialog', 'inlineHex', 'rawSelect', 'rawChoice'];
 const EXEMPT_DIRS = ['src/shared/components/ui/'];
@@ -154,6 +159,35 @@ function totals(map) {
   return t;
 }
 
+function loadExceptions() {
+  if (!fs.existsSync(exceptionsPath)) return { reasons: {}, files: {} };
+  const raw = JSON.parse(fs.readFileSync(exceptionsPath, 'utf8'));
+  return { reasons: raw.reasons ?? {}, files: raw.files ?? {} };
+}
+
+/** 예외 검증: 사유 키가 정의돼 있고, 파일·규칙별 예외 합계가 현재 개수를 넘지 않아야 한다. */
+export function validateExceptions(current, exceptions) {
+  const problems = [];
+  const intentional = Object.fromEntries(RULES.map((r) => [r, 0]));
+  for (const [file, rules] of Object.entries(exceptions.files)) {
+    for (const [rule, byReason] of Object.entries(rules)) {
+      if (!RULES.includes(rule)) {
+        problems.push(`${file}: 알 수 없는 규칙 ${rule}`);
+        continue;
+      }
+      let sum = 0;
+      for (const [reason, n] of Object.entries(byReason)) {
+        if (!exceptions.reasons[reason]) problems.push(`${file} ${rule}: 정의되지 않은 사유 '${reason}'`);
+        sum += n;
+      }
+      const now = current[file]?.[rule] ?? 0;
+      if (sum > now) problems.push(`${file} ${rule}: 예외 ${sum}개 > 실제 ${now}개 — 고쳤다면 예외 기록도 줄이세요`);
+      intentional[rule] += Math.min(sum, now);
+    }
+  }
+  return { problems, intentional };
+}
+
 function loadBaseline() {
   const raw = JSON.parse(fs.readFileSync(baselinePath, 'utf8'));
   return raw.files ?? {};
@@ -215,6 +249,14 @@ function selfTest() {
   );
   assert(regressions.length === 1 && regressions[0].file === 'new.tsx', 'new file regression');
   assert(improvements.length === 1 && improvements[0].rule === 'inlineHex', 'improvement detected');
+  const exc = {
+    reasons: { domain: '§4 셀' },
+    files: { 'a.tsx': { rawButton: { domain: 2 } }, 'b.tsx': { rawButton: { nope: 1 } } },
+  };
+  const v = validateExceptions({ 'a.tsx': { rawButton: 3 }, 'b.tsx': { rawButton: 1 } }, exc);
+  assert(v.intentional.rawButton === 3 && v.problems.length === 1 && v.problems[0].includes('nope'), 'undefined reason reported');
+  const stale = validateExceptions({ 'a.tsx': { rawButton: 1 } }, { reasons: exc.reasons, files: { 'a.tsx': { rawButton: { domain: 2 } } } });
+  assert(stale.problems.length === 1 && stale.problems[0].includes('예외 2개 > 실제 1개'), 'stale exception reported');
   console.log('check-ui-consistency: self-test ok');
 }
 
@@ -225,6 +267,10 @@ function main() {
     return;
   }
   const current = scan();
+  if (args.includes('--json')) {
+    console.log(JSON.stringify(current, null, 2));
+    return;
+  }
   if (args.includes('--update')) {
     writeBaseline(current);
     console.log('check-ui-consistency: baseline updated', JSON.stringify(totals(current)));
@@ -240,8 +286,17 @@ function main() {
     console.error('  → docs/EP_UI_INTERACTION.md의 공용 컴포넌트를 사용하세요. 의도한 예외라면 사유와 함께 기준치를 갱신하세요.');
     process.exit(1);
   }
+  const { problems, intentional } = validateExceptions(current, loadExceptions());
+  if (problems.length > 0) {
+    console.error('check-ui-consistency: FAIL — scripts/ui-consistency-exceptions.json 이 실제와 맞지 않습니다.');
+    for (const p of problems) console.error(`  ${p}`);
+    process.exit(1);
+  }
   const t = totals(current);
+  const debt = Object.fromEntries(RULES.map((r) => [r, t[r] - intentional[r]]));
   console.log(`check-ui-consistency: ok ${JSON.stringify(t)}`);
+  console.log(`  의도된 예외 ${JSON.stringify(intentional)}`);
+  console.log(`  남은 부채   ${JSON.stringify(debt)}`);
   if (improvements.length > 0) {
     console.log(`  ${improvements.length}개 항목이 기준치보다 줄었습니다. \`npm run check:ui-consistency -- --update\`로 기준치를 낮추세요.`);
   }
