@@ -25,6 +25,7 @@ import { Badge } from '@/shared/components/ui/Badge';
 import { PageListSkeleton } from '@/shared/components/ui/Skeleton';
 import { Input } from '@/shared/components/ui/Input';
 import { IconButton } from '@/shared/components/ui/IconButton';
+import { SelectableCard } from '@/shared/components/ui/SelectableCard';
 import { Button } from '@/shared/components/ui/Button';
 import { Modal } from '@/shared/components/ui/Modal';
 import { PageHeader } from '@/shared/components/ui/PageHeader';
@@ -616,21 +617,17 @@ export const RolesPage: React.FC = () => {
                           {group.items.map((item) => {
                             const isChecked = selectedPermissions.includes(item.key);
                             return (
-                              <button
+                              <SelectableCard
                                 key={item.key}
                                 type="button"
                                 onClick={() => handleTogglePermission(item.key)}
-                                className={`h-11 px-3 flex items-center justify-between rounded-xl border text-xs font-medium transition ${
-                                  isChecked
-                                    ? "bg-indigo-50/80 border-indigo-200 text-indigo-900 font-semibold"
-                                    : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50"
-                                }`}
+                                selectionMode="checkbox" selected={isChecked} padding="none" className="h-11 px-3 flex items-center justify-between text-xs font-medium"
                               >
                                 <span>{item.label}</span>
                                 {isChecked && (
                                   <Check className="w-3.5 h-3.5 text-indigo-600 shrink-0 ml-1" />
                                 )}
-                              </button>
+                              </SelectableCard>
                             );
                           })}
                         </div>

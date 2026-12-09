@@ -15,6 +15,7 @@ import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 import { WorkAppShell } from '@/shared/components/layout/WorkAppShell';
 import { Badge, Button, Card, EmptyState, PageHeader } from '@/shared/components/ui';
 import { Checkbox } from '@/shared/components/ui/Checkbox';
+import { SelectableCard } from '@/shared/components/ui/SelectableCard';
 import { Select } from '@/shared/components/ui/Select';
 import { Input } from '@/shared/components/ui/Input';
 import { FORM_CONTROL_CLASS, FormField } from '@/shared/components/ui/FormField';
@@ -304,11 +305,11 @@ const ResourcesView: React.FC<ResourcesViewProps> = ({ tab }) => {
           {!bookingEntry ? (
             <div className="grid grid-cols-2 gap-4">
               {BOOKING_ENTRIES.map((entry) => (
-                <button
+                <SelectableCard
                   key={entry.id}
                   type="button"
                   onClick={() => openBookingEntry(entry.id)}
-                  className="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 rounded-2xl"
+                  appearance="plain"
                 >
                   <Card variant="interactive" className="flex min-h-[120px] flex-col items-start justify-between p-5">
                     <div className="flex w-full items-start justify-between gap-2">
@@ -326,7 +327,7 @@ const ResourcesView: React.FC<ResourcesViewProps> = ({ tab }) => {
                       </span>
                     </span>
                   </Card>
-                </button>
+                </SelectableCard>
               ))}
             </div>
           ) : (

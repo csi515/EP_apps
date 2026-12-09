@@ -23,6 +23,7 @@ import { useAuth } from '@/core/auth/AuthProvider';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 import { Modal } from '@/shared/components/ui/Modal';
 import { Button } from '@/shared/components/ui/Button';
+import { SelectableCard } from '@/shared/components/ui/SelectableCard';
 import { ContentFadeIn } from '@/shared/components/ui/ContentFadeIn';
 import { Badge } from '@/shared/components/ui/Badge';
 
@@ -308,10 +309,10 @@ export const CompanyAppLauncherDashboard: React.FC<{
             </div>
 
             {pendingApprovals.length > 0 ? (
-              <button
+              <SelectableCard
                 type="button"
                 onClick={() => setShowApprovalModal(true)}
-                className="group flex items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50/80 p-3.5 text-left transition-all hover:bg-amber-100/80 hover:shadow-sm"
+                selectionMode="none" selected tone="warning" className="group flex items-center gap-3"
                 title={translate('ep.launcher.pendingApprovals', { count: pendingApprovals.length })}
               >
                 <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-500 text-white shadow-xs">
@@ -327,7 +328,7 @@ export const CompanyAppLauncherDashboard: React.FC<{
                   <p className="text-[11px] text-amber-700">{translate('ep.launcher.pendingHint')}</p>
                 </div>
                 <ChevronRight className="h-4 w-4 text-amber-500 transition-transform group-hover:translate-x-0.5" />
-              </button>
+              </SelectableCard>
             ) : null}
           </div>
         </section>

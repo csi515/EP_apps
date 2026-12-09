@@ -197,15 +197,15 @@ export const GettingStartedQuestWidget: FC<GettingStartedQuestWidgetProps> = ({
               </p>
             </div>
           </div>
-          <button
+          <Button
             type="button"
             onClick={handleReset}
-            className="text-xs text-white/80 hover:text-white flex items-center gap-1 shrink-0 px-2.5 py-1 rounded-lg bg-black/10 hover:bg-black/20 transition-colors"
+            variant="translucent" size="xs" className="shrink-0"
             title="퀘스트 초기화"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>다시하기</span>
-          </button>
+          </Button>
         </div>
       )}
 

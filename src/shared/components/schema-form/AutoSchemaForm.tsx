@@ -20,6 +20,7 @@ import { FormField, FORM_CONTROL_CLASS, FORM_CONTROL_ERROR_CLASS } from '@/share
 import { ToggleSwitch } from '@/shared/components/ui/ToggleSwitch';
 import { IconButton } from '@/shared/components/ui/IconButton';
 import { Input } from '@/shared/components/ui/Input';
+import { Badge } from '@/shared/components/ui/Badge';
 import { Select } from '@/shared/components/ui/Select';
 import { Button } from '@/shared/components/ui/Button';
 import {
@@ -389,22 +390,16 @@ const TagEditorField: React.FC<{
             <span className="text-xs text-slate-400 py-1">등록된 태그가 없습니다.</span>
           ) : (
             tags.map((tag) => (
-              <span
+              <Badge
                 key={tag}
-                className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium bg-indigo-50 text-indigo-700 rounded-lg border border-indigo-100"
+                variant="brand"
+                size="md"
+                className="font-medium"
+                onRemove={disabled ? undefined : () => handleRemoveTag(tag)}
+                removeLabel={`${tag} 제거`}
               >
-                <span>{tag}</span>
-                {!disabled && (
-                  <button
-                    type="button"
-                    aria-label={`${tag} 제거`}
-                    onClick={() => handleRemoveTag(tag)}
-                    className="hover:text-indigo-900 transition-colors"
-                  >
-                    <X className="w-3 h-3" />
-                  </button>
-                )}
-              </span>
+                {tag}
+              </Badge>
             ))
           )}
         </div>
