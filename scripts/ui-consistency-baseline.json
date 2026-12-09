@@ -7,13 +7,6 @@
     "nativeDialog": "alert/confirm/prompt 대신 showToast / useConfirmDialog / Modal",
     "inlineHex": "hex 색 대신 Tailwind 클래스(의미 토큰 brand/success/warning/danger/info)"
   },
-  "totals": {
-    "rawButton": 533,
-    "rawTextInput": 184,
-    "fixedInset": 7,
-    "nativeDialog": 1,
-    "inlineHex": 40
-  },
   "files": {
     "src/app/industry/DriverDedicatedShell.tsx": {
       "rawButton": 1
