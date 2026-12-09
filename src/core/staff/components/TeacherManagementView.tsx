@@ -30,12 +30,12 @@ import {
   Phone,
   Mail,
   Calendar,
-  X,
   UserPlus,
   Link2,
   Clock,
   Loader2,
 } from 'lucide-react';
+import { Modal } from '@/shared/components/ui/Modal';
 
 export const TeacherManagementView: React.FC = () => {
   const { showToast, openConfirmDialog } = useApp();
@@ -493,21 +493,9 @@ export const TeacherManagementView: React.FC = () => {
 
       {/* Teacher Form Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-          <div className="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-100 bg-slate-50 flex items-center justify-between">
-              <h3 className="font-bold text-slate-900 text-base">
-                {editingTeacher ? `${labels.staff.singular} 정보 수정` : `신규 ${labels.staff.singular} 등록`}
-              </h3>
-              <button
-                onClick={() => setIsModalOpen(false)}
-                className="text-slate-400 hover:text-slate-600"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
+        <Modal isOpen onClose={() => setIsModalOpen(false)} title={editingTeacher ? `${labels.staff.singular} 정보 수정` : `신규 ${labels.staff.singular} 등록`} maxWidth="md" closeOnBackdrop={false}>
 
-            <form onSubmit={handleSubmit} className="p-6 space-y-4">
+            <form onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
                   선생님 성명 <span className="text-rose-500">*</span>
@@ -608,8 +596,7 @@ export const TeacherManagementView: React.FC = () => {
                 </button>
               </div>
             </form>
-          </div>
-        </div>
+          </Modal>
       )}
     </div>
   );

@@ -21,12 +21,12 @@ import {
   Users,
   Edit,
   Trash2,
-  X,
   Save,
   BookOpen,
   CalendarDays
 } from 'lucide-react';
 import { Badge } from '@/shared/components/ui/Badge';
+import { Modal } from '@/shared/components/ui/Modal';
 
 const DAYS_OF_WEEK: DayOfWeek[] = ['월', '화', '수', '목', '금', '토'];
 
@@ -340,21 +340,9 @@ export const ClassManagementView: React.FC = () => {
 
       {/* Class Form Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-          <div className="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-100 bg-slate-50 flex items-center justify-between">
-              <h3 className="font-bold text-slate-900 text-base">
-                {editingClass ? `${serviceLabel} 수정` : `${serviceLabel} 추가`}
-              </h3>
-              <button
-                onClick={() => setIsModalOpen(false)}
-                className="text-slate-400 hover:text-slate-600 p-1"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
+        <Modal isOpen onClose={() => setIsModalOpen(false)} title={editingClass ? `${serviceLabel} 수정` : `${serviceLabel} 추가`} maxWidth="lg" closeOnBackdrop={false}>
 
-            <form onSubmit={handleSubmit} className="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
+            <form onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
                   {serviceLabel} 이름 <span className="text-rose-500">*</span>
@@ -553,8 +541,7 @@ export const ClassManagementView: React.FC = () => {
                 </button>
               </div>
             </form>
-          </div>
-        </div>
+          </Modal>
       )}
     </div>
   );

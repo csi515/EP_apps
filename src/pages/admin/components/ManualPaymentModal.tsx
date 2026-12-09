@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import {
-  X,
   CreditCard,
   Calendar,
   User,
@@ -11,6 +10,7 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import type { AdminTenantSummary } from '@/services/admin/adminTenantService';
+import { Modal } from '@/shared/components/ui/Modal';
 
 interface ManualPaymentModalProps {
   tenant: AdminTenantSummary | null;
@@ -83,30 +83,9 @@ export const ManualPaymentModal: React.FC<ManualPaymentModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200">
-      <div className="relative w-full max-w-lg bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
-        {/* 모달 헤더 */}
-        <div className="flex items-center justify-between px-6 py-4 bg-slate-50 border-b border-slate-200">
-          <div className="flex items-center gap-2.5">
-            <div className="p-2 bg-indigo-100 text-indigo-700 rounded-xl">
-              <CreditCard className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="text-base font-bold text-slate-900">계좌이체 수동 납부 확인</h3>
-              <p className="text-xs text-slate-500">
-                {tenant.name} ({tenant.publicCode})
-              </p>
-            </div>
-          </div>
-          <button
-            onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-200/60 transition-colors"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
+    <Modal isOpen onClose={onClose} title="계좌이체 수동 납부 확인" description={`${tenant.name} (${tenant.publicCode})`} maxWidth="lg" closeOnBackdrop={false}>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-5">
+        <form onSubmit={handleSubmit} className="space-y-5">
           {error && (
             <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-700 text-xs flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
@@ -269,7 +248,6 @@ export const ManualPaymentModal: React.FC<ManualPaymentModalProps> = ({
             </button>
           </div>
         </form>
-      </div>
-    </div>
+      </Modal>
   );
 };

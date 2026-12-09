@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
-import { X, Plus, Trash2, Clock, CheckCircle2, User, Users, RefreshCw } from 'lucide-react';
+import { Plus, Trash2, Clock, CheckCircle2, User, Users, RefreshCw } from 'lucide-react';
 import { supabase, getCoreClient, isSupabaseConfigured } from '@/lib/supabase';
 import { buildEnrollmentPayload, type ChildEnrollmentInput } from '../domain/claimEngine';
 import { normalizeToE164 } from '@/shared/utils/phoneValidation';
+import { Modal } from '@/shared/components/ui/Modal';
 
 export interface CustomerQrDrawerProps {
   isOpen: boolean;
@@ -173,25 +174,10 @@ export const CustomerQrDrawer: React.FC<CustomerQrDrawerProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs transition-opacity">
-      <div className="w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden border border-slate-100 flex flex-col max-h-[90vh] animate-in slide-in-from-bottom duration-200">
-        {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100">
-          <div>
-            <h2 className="text-lg font-bold text-slate-900">내 정보 등록 QR</h2>
-            <p className="text-xs text-slate-500">카운터에 제시하여 1초 만에 회원 등록</p>
-          </div>
-          <button
-            onClick={onClose}
-            className="w-10 h-10 inline-flex items-center justify-center rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-700"
-            aria-label="닫기"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
+    <Modal isOpen onClose={onClose} title="내 정보 등록 QR" description="카운터에 제시하여 1초 만에 회원 등록" maxWidth="md" closeOnBackdrop={false}>
 
         {/* Body */}
-        <div className="p-6 overflow-y-auto">
+        <div>
           {errorMsg && (
             <div className="mb-4 px-3 py-2 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl font-medium">
               {errorMsg}
@@ -413,7 +399,6 @@ export const CustomerQrDrawer: React.FC<CustomerQrDrawerProps> = ({
             </div>
           )}
         </div>
-      </div>
-    </div>
+      </Modal>
   );
 };

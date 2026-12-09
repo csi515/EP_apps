@@ -15,6 +15,7 @@ import { supabase, getCoreClient, isSupabaseConfigured } from "@/lib/supabase";
 import { useOrganization } from "@/core/organizations/OrganizationProvider";
 import { shareLink } from "@/core/utils/shareLink";
 import type { TenantRoleRecord } from "@/pages/settings/RolesPage";
+import { Modal } from '@/shared/components/ui/Modal';
 
 export interface StaffInviteQrModalProps {
   isOpen: boolean;
@@ -197,30 +198,7 @@ export const StaffInviteQrModal: React.FC<StaffInviteQrModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fade-in">
-      <div className="relative w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-100 overflow-hidden flex flex-col max-h-[90vh]">
-        {/* 모달 헤더 */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100">
-          <div className="flex items-center space-x-2">
-            <div className="w-9 h-9 rounded-xl bg-indigo-50 flex items-center justify-center text-indigo-600">
-              <QrCode className="w-5 h-5" />
-            </div>
-            <div>
-              <h2 className="text-base font-bold text-slate-900">현장 직원 초대 QR</h2>
-              <p className="text-xs text-slate-500">
-                {currentOrganization?.name || "매장"}
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="w-9 h-9 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 flex items-center justify-center transition"
-            aria-label="닫기"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
+    <Modal isOpen onClose={onClose} title="현장 직원 초대 QR" description={currentOrganization?.name || "매장"} maxWidth="md" closeOnBackdrop={false}>
 
         {/* 피드백 토스트 */}
         {toastMsg && (
@@ -311,7 +289,7 @@ export const StaffInviteQrModal: React.FC<StaffInviteQrModalProps> = ({
           {tokenRecord && !isUsed && (
             <div className="flex flex-col items-center justify-center space-y-4 pt-2">
               {/* QR 코드 디스플레이 */}
-              <div className="relative p-5 bg-white rounded-2xl border border-slate-200 shadow-sm flex items-center justify-center">
+              <div className="relative bg-white rounded-2xl border border-slate-200 shadow-sm flex items-center justify-center">
                 {remainingSeconds > 0 ? (
                   <QRCodeSVG
                     value={inviteUrl}
@@ -391,7 +369,6 @@ export const StaffInviteQrModal: React.FC<StaffInviteQrModalProps> = ({
           </div>
           <span>비용 0원 P2P 방식</span>
         </div>
-      </div>
-    </div>
+      </Modal>
   );
 };
