@@ -25,6 +25,7 @@ import { validateScheduleConstraints } from '@/capabilities/scheduling/domain/ca
 import { EmptyState, FilterTabs, Modal, PageHeader, UnifiedScheduleCalendar, type CalendarEventItem, type CalendarResourceColumn, type CalendarSlotTarget } from '@/shared/components';
 import { Input } from '@/shared/components/ui/Input';
 import { Select } from '@/shared/components/ui/Select';
+import { ToggleButton } from '@/shared/components/ui/ToggleButton';
 import { Button } from '@/shared/components/ui/Button';
 import { Calendar, List, Users, Eye, EyeOff, UserCheck, ShieldAlert } from 'lucide-react';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
@@ -834,30 +835,22 @@ export const BookingCalendarView: React.FC = () => {
         actions={
           <div className="flex items-center gap-2 flex-wrap">
             <div className="bg-slate-100 p-1 rounded-xl flex items-center gap-1 text-xs font-bold text-slate-600">
-              <button
+              <ToggleButton
                 type="button"
                 onClick={() => setDisplayMode('calendar')}
-                className={`px-3 py-1.5 min-h-[36px] rounded-lg transition-all cursor-pointer flex items-center gap-1.5 ${
-                  displayMode === 'calendar'
-                    ? 'bg-white text-indigo-700 shadow-2xs font-extrabold'
-                    : 'hover:text-slate-900'
-                }`}
+                selected={displayMode === 'calendar'} appearance="pill" size="sm"
               >
                 <Calendar className="w-4 h-4" />
                 캘린더
-              </button>
-              <button
+              </ToggleButton>
+              <ToggleButton
                 type="button"
                 onClick={() => setDisplayMode('list')}
-                className={`px-3 py-1.5 min-h-[36px] rounded-lg transition-all cursor-pointer flex items-center gap-1.5 ${
-                  displayMode === 'list'
-                    ? 'bg-white text-indigo-700 shadow-2xs font-extrabold'
-                    : 'hover:text-slate-900'
-                }`}
+                selected={displayMode === 'list'} appearance="pill" size="sm"
               >
                 <List className="w-4 h-4" />
                 목록
-              </button>
+              </ToggleButton>
             </div>
             <button
               type="button"
@@ -892,49 +885,37 @@ export const BookingCalendarView: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl flex-wrap">
-            <button
+            <ToggleButton
               type="button"
               onClick={() => {
                 setScheduleScopeMode('my_only');
               }}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1 ${
-                scheduleScopeMode === 'my_only'
-                  ? 'bg-white text-indigo-700 shadow-2xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
+              selected={scheduleScopeMode === 'my_only'} appearance="pill" size="sm"
             >
               <UserCheck className="w-3.5 h-3.5" />
               내 일정만 보기
-            </button>
-            <button
+            </ToggleButton>
+            <ToggleButton
               type="button"
               onClick={() => {
                 setScheduleScopeMode('all');
               }}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1 ${
-                scheduleScopeMode === 'all'
-                  ? 'bg-white text-indigo-700 shadow-2xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
+              selected={scheduleScopeMode === 'all'} appearance="pill" size="sm"
             >
               <Eye className="w-3.5 h-3.5" />
               전체 동료 일정 함께 보기
-            </button>
-            <button
+            </ToggleButton>
+            <ToggleButton
               type="button"
               onClick={() => {
                 setScheduleScopeMode('custom_staff');
               }}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1 ${
-                scheduleScopeMode === 'custom_staff'
-                  ? 'bg-white text-indigo-700 shadow-2xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
+              selected={scheduleScopeMode === 'custom_staff'} appearance="pill" size="sm"
             >
               <Users className="w-3.5 h-3.5" />
               직원 다중 선택
               {selectedStaffIds.length > 0 && ` (${selectedStaffIds.length}명)`}
-            </button>
+            </ToggleButton>
           </div>
         </div>
 
@@ -945,7 +926,7 @@ export const BookingCalendarView: React.FC = () => {
             {instructors.map((inst) => {
               const isSelected = selectedStaffIds.includes(inst.id);
               return (
-                <button
+                <ToggleButton
                   key={inst.id}
                   type="button"
                   onClick={() => {
@@ -953,11 +934,7 @@ export const BookingCalendarView: React.FC = () => {
                       isSelected ? prev.filter((id) => id !== inst.id) : [...prev, inst.id]
                     );
                   }}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
-                    isSelected
-                      ? 'bg-indigo-600 text-white shadow-2xs'
-                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200/80'
-                  }`}
+                  selected={isSelected} size="sm"
                 >
                   <span
                     className={`w-2 h-2 rounded-full ${
@@ -974,11 +951,11 @@ export const BookingCalendarView: React.FC = () => {
                       ({inst.roleTitle})
                     </span>
                   )}
-                </button>
+                </ToggleButton>
               );
             })}
             {instructors.length > 0 && (
-              <button
+              <Button
                 type="button"
                 onClick={() => {
                   if (selectedStaffIds.length === instructors.length) {
@@ -987,10 +964,10 @@ export const BookingCalendarView: React.FC = () => {
                     setSelectedStaffIds(instructors.map((i) => i.id));
                   }
                 }}
-                className="text-[11px] text-indigo-600 hover:underline font-bold ml-1.5 cursor-pointer"
+                variant="link" tone="brand" size="inline" className="text-[11px] ml-1.5"
               >
                 {selectedStaffIds.length === instructors.length ? '전체 해제' : '전체 선택'}
-              </button>
+              </Button>
             )}
           </div>
         )}
@@ -1320,13 +1297,13 @@ export const BookingCalendarView: React.FC = () => {
                 </div>
 
                 <div className="pt-2 flex justify-end">
-                  <button
+                  <Button
                     type="button"
                     onClick={() => setSelectedBookingForDetail(null)}
-                    className="px-4 py-2 bg-slate-900 text-white rounded-xl text-xs font-bold"
+                    variant="solid" tone="neutral" size="sm"
                   >
                     확인
-                  </button>
+                  </Button>
                 </div>
               </div>
             ) : (

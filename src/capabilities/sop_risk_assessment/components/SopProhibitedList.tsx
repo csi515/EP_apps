@@ -1,7 +1,7 @@
 import React from 'react';
 import { ShieldAlert } from 'lucide-react';
 import { Button } from '@/shared/components/ui/Button';
-import { FORM_CONTROL_CLASS } from '@/shared/components/ui/FormField';
+import { Input } from '@/shared/components/ui/Input';
 
 type Props = {
   actions: string[];
@@ -23,8 +23,8 @@ export const SopProhibitedList: React.FC<Props> = ({ actions, editable, onChange
             className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white p-2"
           >
             {editable ? (
-              <input
-                className={`${FORM_CONTROL_CLASS} min-w-0 flex-1`}
+              <Input
+                wrapperClassName="min-w-0 flex-1"
                 aria-label={`금지 행위 ${index + 1}`}
                 value={action}
                 onChange={(event) =>

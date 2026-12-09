@@ -2,7 +2,7 @@ import React from 'react';
 import { Card } from '@/shared/components/ui/Card';
 import { Button } from '@/shared/components/ui/Button';
 import { Radio } from '@/shared/components/ui/Checkbox';
-import { FORM_CONTROL_CLASS } from '@/shared/components/ui/FormField';
+import { Select } from '@/shared/components/ui/Select';
 import {
   formatShuttleClock,
   shuttleDirectionLabel,
@@ -78,8 +78,8 @@ export const ShuttleRegisterFormCard: React.FC<Props> = ({
     <div className={`mt-4 space-y-3 ${useShuttle ? '' : 'pointer-events-none opacity-40'}`}>
       <label className="block text-sm">
         이용 노선
-        <select
-          className={`mt-1 min-h-11 ${FORM_CONTROL_CLASS}`}
+        <Select
+          wrapperClassName="mt-1"
           value={routeId}
           onChange={(e) => onRouteIdChange(e.target.value)}
         >
@@ -90,7 +90,7 @@ export const ShuttleRegisterFormCard: React.FC<Props> = ({
               {myRegistrations.some((r) => r.route_id === route.id) ? ' · 등록됨' : ''}
             </option>
           ))}
-        </select>
+        </Select>
       </label>
 
       {selectedRoute ? (
@@ -102,8 +102,8 @@ export const ShuttleRegisterFormCard: React.FC<Props> = ({
 
       <label className="block text-sm">
         승차 정류장
-        <select
-          className={`mt-1 min-h-11 ${FORM_CONTROL_CLASS}`}
+        <Select
+          wrapperClassName="mt-1"
           value={pickupStopId}
           onChange={(e) => onPickupChange(e.target.value)}
           disabled={!routeId}
@@ -115,13 +115,13 @@ export const ShuttleRegisterFormCard: React.FC<Props> = ({
               {formatShuttleClock(stop.pickup_time, '승차')}
             </option>
           ))}
-        </select>
+        </Select>
       </label>
 
       <label className="block text-sm">
         하차 정류장
-        <select
-          className={`mt-1 min-h-11 ${FORM_CONTROL_CLASS}`}
+        <Select
+          wrapperClassName="mt-1"
           value={dropoffStopId}
           onChange={(e) => onDropoffChange(e.target.value)}
           disabled={!routeId}
@@ -133,7 +133,7 @@ export const ShuttleRegisterFormCard: React.FC<Props> = ({
               {formatShuttleClock(stop.dropoff_time, '하차')}
             </option>
           ))}
-        </select>
+        </Select>
       </label>
     </div>
 

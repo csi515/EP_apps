@@ -12,6 +12,7 @@ import { Modal } from '@/shared/components/ui/Modal';
 import { Button } from '@/shared/components/ui/Button';
 import { Input } from '@/shared/components/ui/Input';
 import { Radio } from '@/shared/components/ui/Checkbox';
+import { IconButton } from '@/shared/components/ui/IconButton';
 import { Select } from '@/shared/components/ui/Select';
 import { FORM_CONTROL_CLASS, FormField } from '@/shared/components/ui/FormField';
 import {
@@ -299,18 +300,14 @@ export const PurchaseContractPackageModal: React.FC<PurchaseContractPackageModal
                   >
                     <div className="grid grid-cols-1 md:grid-cols-12 gap-2 items-center">
                       <div className="md:col-span-1 text-center">
-                        <button
+                        <Button
                           type="button"
                           onClick={() => handleSelectWinner(idx)}
-                          className={`p-1.5 rounded-lg text-xs font-bold transition ${
-                            q.isSelectedWinner
-                              ? 'bg-indigo-600 text-white'
-                              : 'bg-slate-100 text-slate-400 hover:text-indigo-600'
-                          }`}
+                          variant={q.isSelectedWinner ? 'primary' : 'secondary'} size="sm"
                           title="낙찰 업체로 지정"
                         >
                           <CheckCircle2 className="w-4 h-4" />
-                        </button>
+                        </Button>
                       </div>
 
                       <div className="md:col-span-3">
@@ -358,25 +355,23 @@ export const PurchaseContractPackageModal: React.FC<PurchaseContractPackageModal
                             최종 낙찰
                           </span>
                         ) : (
-                          <button
+                          <Button
                             type="button"
                             onClick={() => handleSelectWinner(idx)}
-                            className="text-[11px] text-indigo-600 hover:underline"
+                            variant="link" tone="brand" size="inline" className="text-[11px]"
                           >
                             선택
-                          </button>
+                          </Button>
                         )}
                       </div>
 
                       <div className="md:col-span-1 text-right">
                         {quotes.length > 2 && (
-                          <button
+                          <IconButton
+                            aria-label="삭제"
                             type="button"
                             onClick={() => handleRemoveQuote(idx)}
-                            className="text-slate-300 hover:text-rose-500 transition p-1"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
+                            variant="ghost" tone="danger" size="xs" icon={<Trash2 className="w-3.5 h-3.5" />} />
                         )}
                       </div>
                     </div>
@@ -441,13 +436,12 @@ export const PurchaseContractPackageModal: React.FC<PurchaseContractPackageModal
                   첨부 증빙 서류명 (독점공급확인서, 제조사공문 등)
                 </label>
                 <div className="relative">
-                  <Paperclip className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
-                  <input
+                  <Input
                     type="text"
                     value={supportingDocumentName}
                     onChange={(e) => setSupportingDocumentName(e.target.value)}
                     placeholder="예: 독점공급확인서_한국정밀.pdf"
-                    className="w-full pl-9 pr-3 py-2 text-xs border border-slate-200 rounded-xl bg-white"
+                    inputSize="sm" leftIcon={<Paperclip className="w-4 h-4" />}
                   />
                 </div>
               </div>

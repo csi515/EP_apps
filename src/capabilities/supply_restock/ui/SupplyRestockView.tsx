@@ -343,14 +343,14 @@ export const SupplyRestockView: React.FC = () => {
             </div>
 
             {activeTab === 'restock_po' && (
-              <button
+              <Button
                 type="button"
                 onClick={() => setIsModalOpen(true)}
-                className="inline-flex items-center gap-1.5 px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-bold shadow-xs transition-colors"
+                variant="solid" tone="warning" size="sm"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>품목 등록</span>
-              </button>
+              </Button>
             )}
             {activeTab === 'pr_quotes' && (
               <Button
@@ -427,14 +427,14 @@ export const SupplyRestockView: React.FC = () => {
                           ))}
                         </ul>
                       </div>
-                      <button
+                      <Button
                         type="button"
                         onClick={() => handleGeneratePo(vendor, groupItems)}
-                        className="mt-3 w-full py-2 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl text-xs flex items-center justify-center gap-1 shadow-xs"
+                        variant="solid" tone="warning" size="sm" className="mt-3 w-full"
                       >
                         <Share2 className="w-3.5 h-3.5" />
                         <span>발주서 생성 및 전송</span>
-                      </button>
+                      </Button>
                     </div>
                   );
                 })}
@@ -565,13 +565,13 @@ export const SupplyRestockView: React.FC = () => {
                                 </div>
 
                                 {!q.isSelected && (
-                                  <button
+                                  <Button
                                     type="button"
                                     onClick={() => handleSelectQuote(pr.id, q.id)}
-                                    className="mt-2 py-1 px-2 bg-slate-100 hover:bg-emerald-600 hover:text-white rounded text-[10px] font-bold transition-colors"
+                                    variant="soft" tone="success" size="sm" className="mt-2"
                                   >
                                     이 견적 채택
-                                  </button>
+                                  </Button>
                                 )}
                               </div>
                             ))}

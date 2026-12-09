@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { Printer, Copy, Check, X, FileText, Settings2 } from 'lucide-react';
 import { Modal } from '@/shared/components';
 import { Checkbox } from '@/shared/components/ui/Checkbox';
+import { Input } from '@/shared/components/ui/Input';
 import {
   type InventoryItem,
   type LabelSheetLayoutType,
@@ -65,13 +66,13 @@ export const BarcodeLabelPrintModal: React.FC<BarcodeLabelPrintModalProps> = ({
 
             <div className="flex items-center gap-2">
               <label className="text-xs font-bold text-slate-600">인쇄 매수:</label>
-              <input
+              <Input
                 type="number"
                 min={1}
                 max={500}
                 value={quantity}
                 onChange={(e) => setQuantity(Math.max(1, parseInt(e.target.value, 10) || 1))}
-                className="w-20 px-2.5 py-1.5 text-sm font-bold border border-slate-300 rounded-xl bg-white text-center"
+                inputSize="sm" fullWidth={false} wrapperClassName="w-20" className="font-bold text-center"
               />
               <span className="text-xs text-slate-500 font-medium">장</span>
             </div>

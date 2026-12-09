@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { Plus, Archive, RotateCcw, Tag } from 'lucide-react';
 import { Button } from '@/shared/components/ui/Button';
 import { Modal } from '@/shared/components/ui/Modal';
-import { FORM_CONTROL_CLASS, FormField } from '@/shared/components/ui/FormField';
+import { FormField } from '@/shared/components/ui/FormField';
+import { Input } from '@/shared/components/ui/Input';
 import {
   listActiveCategories,
   validateCategoryDraft,
@@ -97,8 +98,8 @@ export const ProjectCategoryManager: React.FC<Props> = ({
         </div>
 
         <div className="flex flex-col gap-2 sm:flex-row">
-          <input
-            className={`${FORM_CONTROL_CLASS} flex-1`}
+          <Input
+            wrapperClassName="flex-1"
             placeholder="새 분류 이름 (예: 기술대응)"
             value={label}
             onChange={(e) => setLabel(e.target.value)}
@@ -130,9 +131,8 @@ export const ProjectCategoryManager: React.FC<Props> = ({
                 />
                 {renameId === cat.id ? (
                   <FormField label="이름 변경" htmlFor={`rename-${cat.id}`} className="min-w-0 flex-1">
-                    <input
+                    <Input
                       id={`rename-${cat.id}`}
-                      className={FORM_CONTROL_CLASS}
                       value={renameValue}
                       onChange={(e) => setRenameValue(e.target.value)}
                     />

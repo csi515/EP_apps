@@ -363,13 +363,13 @@ export const ShuttleRoutesPage: React.FC = () => {
           title="셔틀 노선·정류장 관리"
           description="시간·정류장·비고 표와 퇴근 안내를 한 번에 등록합니다"
           actions={
-            <button
+            <Button
               type="button"
-              className="min-h-11 rounded-xl bg-slate-900 px-4 text-sm font-bold text-white"
+              variant="solid" tone="neutral" size="md"
               onClick={openCreateRoute}
             >
               + 새 노선 만들기
-            </button>
+            </Button>
           }
         />
 

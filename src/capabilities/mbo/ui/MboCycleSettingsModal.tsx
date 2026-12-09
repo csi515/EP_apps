@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Modal } from '@/shared/components/ui/Modal';
 import { showToast } from '@/shared/feedback/uiFeedback';
+import { Button } from '@/shared/components/ui/Button';
 import {
   DEFAULT_MBO_CYCLE,
   type MboCycleSettings,
@@ -73,22 +74,22 @@ export function MboCycleSettingsModal({
       description={MBO_COPY.cycleSettingsDesc}
       footer={
         <div className="flex flex-wrap justify-end gap-2">
-          <button
+          <Button
             type="button"
-            className="min-h-12 rounded-xl px-4 text-sm font-semibold text-slate-600"
+            variant="ghost" size="lg"
             onClick={onClose}
           >
             취소
-          </button>
+          </Button>
           {canEdit ? (
-            <button
+            <Button
               type="button"
               disabled={busy}
-              className="min-h-12 rounded-xl bg-slate-900 px-4 text-sm font-bold text-white disabled:opacity-50"
+              variant="solid" tone="neutral" size="lg"
               onClick={() => void save()}
             >
               저장
-            </button>
+            </Button>
           ) : null}
         </div>
       }
@@ -115,9 +116,9 @@ export function MboCycleSettingsModal({
         </FieldBlock>
 
         {canEdit ? (
-          <button
+          <Button
             type="button"
-            className="min-h-12 w-full rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700"
+            variant="outline" size="lg" className="w-full"
             onClick={() =>
               setSettings((c) => ({
                 ...c,
@@ -129,7 +130,7 @@ export function MboCycleSettingsModal({
             }
           >
             {MBO_COPY.cycleSettingsDefault}
-          </button>
+          </Button>
         ) : (
           <p className="text-xs text-slate-500">사업주·관리자만 변경할 수 있습니다.</p>
         )}

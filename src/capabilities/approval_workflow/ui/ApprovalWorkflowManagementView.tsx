@@ -20,6 +20,7 @@ import {
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 import { Modal } from '@/shared/components/ui/Modal';
 import { Button } from '@/shared/components/ui/Button';
+import { Input } from '@/shared/components/ui/Input';
 import { ToggleButton } from '@/shared/components/ui/ToggleButton';
 import { APPROVAL_WORKFLOW_COPY } from './approvalWorkflowCopy';
 import { PageListSkeleton } from '@/shared/components/ui/Skeleton';
@@ -243,12 +244,11 @@ export const ApprovalWorkflowManagementView: React.FC<Props> = ({
           ))}
         </div>
         <div className="relative w-full sm:w-64">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-          <input
+          <Input
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="기안 제목 검색..."
-            className="h-10 w-full rounded-lg border border-slate-200 pl-9 pr-3 text-xs"
+            inputSize="sm" leftIcon={<Search className="h-4 w-4" />}
           />
         </div>
       </div>
