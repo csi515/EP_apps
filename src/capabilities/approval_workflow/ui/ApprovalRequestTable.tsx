@@ -149,32 +149,32 @@ export const ApprovalRequestTable: React.FC<Props> = ({
         <div className="flex justify-end gap-1.5">
           {canAct && pending ? (
             <>
-              <button
+              <Button
                 type="button"
                 disabled={processingId === req.id}
                 onClick={() => onApprove(req)}
-                className="rounded bg-emerald-50 px-2 py-1 text-xs font-semibold text-emerald-700 disabled:opacity-50"
+                variant="soft" tone="success" size="sm"
               >
                 승인
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
                 disabled={processingId === req.id}
                 onClick={() => onReject(req, pending.id)}
-                className="rounded bg-rose-50 px-2 py-1 text-xs font-semibold text-rose-700 disabled:opacity-50"
+                variant="soft" tone="danger" size="sm"
               >
                 반려
-              </button>
+              </Button>
             </>
           ) : null}
           {canResubmit ? (
-            <button
+            <Button
               type="button"
               onClick={() => onResubmit(req)}
-              className="rounded bg-indigo-50 px-2 py-1 text-xs font-semibold text-indigo-700"
+              variant="soft" tone="brand" size="sm"
             >
               수정·재상신
-            </button>
+            </Button>
           ) : null}
           {canCancel ? (
             <Button

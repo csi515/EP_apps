@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Button } from '@/shared/components/ui/Button';
 import { Modal } from '@/shared/components/ui/Modal';
 import { FORM_CONTROL_CLASS, FormField } from '@/shared/components/ui/FormField';
+import { Select } from '@/shared/components/ui/Select';
 import {
   createApprovalWithChosenLine,
   listApprovalOrgMembers,
@@ -142,11 +143,10 @@ export const MboPlanApprovalModal: React.FC<Props> = ({
         {requirePlanApproval && hasApprovalWorkflow ? (
           <div className="grid gap-3">
             <FormField label="검토자" htmlFor="mbo-plan-reviewer">
-              <select
+              <Select
                 id="mbo-plan-reviewer"
                 value={reviewerId}
                 onChange={(e) => setReviewerId(e.target.value)}
-                className={FORM_CONTROL_CLASS}
               >
                 <option value="">선택</option>
                 {members.map((m) => (
@@ -154,14 +154,13 @@ export const MboPlanApprovalModal: React.FC<Props> = ({
                     {m.name}
                   </option>
                 ))}
-              </select>
+              </Select>
             </FormField>
             <FormField label="최종 승인자" htmlFor="mbo-plan-approver">
-              <select
+              <Select
                 id="mbo-plan-approver"
                 value={approverId}
                 onChange={(e) => setApproverId(e.target.value)}
-                className={FORM_CONTROL_CLASS}
               >
                 <option value="">선택</option>
                 {members.map((m) => (
@@ -169,7 +168,7 @@ export const MboPlanApprovalModal: React.FC<Props> = ({
                     {m.name}
                   </option>
                 ))}
-              </select>
+              </Select>
             </FormField>
           </div>
         ) : (

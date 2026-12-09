@@ -7,6 +7,7 @@ import { ShuttleManageGate } from './ShuttleAccessGate';
 import { aggregateStopHeadcounts, type ShuttleRegistration, type ShuttleStop } from '../domain/shuttleRosterEngine';
 import { downloadCsv } from '@/shared/utils/csvDownload';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
+import { Select } from '@/shared/components/ui/Select';
 import { Button } from '@/shared/components/ui/Button';
 import { PageHeader } from '@/shared/components/ui/PageHeader';
 import './shuttlePrint.css';
@@ -164,15 +165,15 @@ export const ShuttleRosterPage: React.FC = () => {
         <Card className="shuttle-no-print space-y-2 p-4">
           <label className="block text-sm">
             노선 선택
-            <select
-              className="mt-1 min-h-11 w-full rounded-lg border px-3 md:max-w-md"
+            <Select
+              wrapperClassName="mt-1 md:max-w-md"
               value={selectedRoute?.id ?? ''}
               onChange={(e) => setRouteId(e.target.value)}
             >
               {routes.map((route) => (
                 <option key={route.id} value={route.id}>{route.name}</option>
               ))}
-            </select>
+            </Select>
           </label>
           <div>
             <p className="text-sm text-slate-600">

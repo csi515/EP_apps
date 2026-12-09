@@ -35,6 +35,8 @@ import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 import { PageHeader } from '@/shared/components/ui/PageHeader';
 import { ContentFadeIn } from '@/shared/components/ui/ContentFadeIn';
 import { Modal } from '@/shared/components/ui/Modal';
+import { Select } from '@/shared/components/ui/Select';
+import { ToggleButton } from '@/shared/components/ui/ToggleButton';
 import { Button } from '@/shared/components/ui/Button';
 import { Input } from '@/shared/components/ui/Input';
 import { FORM_CONTROL_CLASS, FormField } from '@/shared/components/ui/FormField';
@@ -324,28 +326,20 @@ export const SupplyRestockView: React.FC = () => {
         actions={
           <div className="flex items-center gap-2">
             <div className="flex bg-slate-100 p-1 rounded-2xl gap-1">
-              <button
+              <ToggleButton
                 type="button"
                 onClick={() => setActiveTab('restock_po')}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
-                  activeTab === 'restock_po'
-                    ? 'bg-white text-amber-800 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
+                selected={activeTab === 'restock_po'} appearance="segment" size="sm"
               >
                 안전재고 & 발주서
-              </button>
-              <button
+              </ToggleButton>
+              <ToggleButton
                 type="button"
                 onClick={() => setActiveTab('pr_quotes')}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
-                  activeTab === 'pr_quotes'
-                    ? 'bg-white text-indigo-700 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
+                selected={activeTab === 'pr_quotes'} appearance="segment" size="sm"
               >
                 간이 PR & 결재 상신
-              </button>
+              </ToggleButton>
             </div>
 
             {activeTab === 'restock_po' && (
@@ -719,11 +713,10 @@ export const SupplyRestockView: React.FC = () => {
       >
         <div className="space-y-3">
           <FormField label="검토자" htmlFor="supply-approval-reviewer">
-            <select
+            <Select
               id="supply-approval-reviewer"
               value={approvalReviewerId}
               onChange={(e) => setApprovalReviewerId(e.target.value)}
-              className={FORM_CONTROL_CLASS}
             >
               <option value="">검토자 선택</option>
               {approvalMembers.map((member) => (
@@ -731,14 +724,13 @@ export const SupplyRestockView: React.FC = () => {
                   {member.name}
                 </option>
               ))}
-            </select>
+            </Select>
           </FormField>
           <FormField label="최종 승인자" htmlFor="supply-approval-approver">
-            <select
+            <Select
               id="supply-approval-approver"
               value={approvalApproverId}
               onChange={(e) => setApprovalApproverId(e.target.value)}
-              className={FORM_CONTROL_CLASS}
             >
               <option value="">최종 승인자 선택</option>
               {approvalMembers.map((member) => (
@@ -746,7 +738,7 @@ export const SupplyRestockView: React.FC = () => {
                   {member.name}
                 </option>
               ))}
-            </select>
+            </Select>
           </FormField>
         </div>
       </Modal>

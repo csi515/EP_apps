@@ -15,6 +15,8 @@ import type { RevisionRow } from '../services/riskAssessmentApprovalService';
 import { Button, Modal } from '@/shared/components/ui';
 import { FORM_CONTROL_CLASS, FormField } from '@/shared/components/ui/FormField';
 import { Input } from '@/shared/components/ui/Input';
+import { Radio } from '@/shared/components/ui/Checkbox';
+import { Select } from '@/shared/components/ui/Select';
 import { userFacingErrorMessage } from '@/shared/errors/userFacingError';
 import { SOP_RISK_UI_COPY } from '../ui/sopRiskUiCopy';
 
@@ -133,9 +135,8 @@ export const SopNewDocumentModal: React.FC<NewDocProps> = ({
         }}
       >
         <FormField label="소속 부서" htmlFor="sop-create-dept">
-          <select
+          <Select
             id="sop-create-dept"
-            className={FORM_CONTROL_CLASS}
             value={departmentId}
             onChange={(event) => setDepartmentId(event.target.value)}
             required
@@ -145,7 +146,7 @@ export const SopNewDocumentModal: React.FC<NewDocProps> = ({
                 [{codeById.get(item.id) ?? deriveDepartmentCode(item)}] {item.name}
               </option>
             ))}
-          </select>
+          </Select>
         </FormField>
         {departments.length === 0 ? (
           <p className="text-xs text-amber-700">
@@ -240,21 +241,19 @@ export const SopReviseModal: React.FC<ReviseProps> = ({
         <fieldset className="space-y-2">
           <legend className="text-xs font-bold text-slate-600">개정 유형</legend>
           <label className="flex min-h-[44px] items-center gap-2 text-sm font-semibold text-slate-800">
-            <input
-              type="radio"
+            <Radio
               name="revision-type"
               checked={!occasional}
               onChange={() => setOccasional(false)}
-            />
+ />
             {SOP_RISK_UI_COPY.revisionPeriodic}
           </label>
           <label className="flex min-h-[44px] items-center gap-2 text-sm font-semibold text-slate-800">
-            <input
-              type="radio"
+            <Radio
               name="revision-type"
               checked={occasional}
               onChange={() => setOccasional(true)}
-            />
+ />
             {SOP_RISK_UI_COPY.revisionOccasional}
           </label>
         </fieldset>

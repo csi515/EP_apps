@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { Printer, Copy, Check, X, FileText, Settings2 } from 'lucide-react';
 import { Modal } from '@/shared/components';
+import { Checkbox } from '@/shared/components/ui/Checkbox';
 import {
   type InventoryItem,
   type LabelSheetLayoutType,
@@ -108,21 +109,17 @@ export const BarcodeLabelPrintModal: React.FC<BarcodeLabelPrintModalProps> = ({
           <div className="flex flex-wrap items-center justify-between gap-3 pt-2 text-xs text-slate-600">
             <div className="flex items-center gap-4">
               <label className="inline-flex items-center gap-1.5 cursor-pointer">
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={includePrice}
                   onChange={(e) => setIncludePrice(e.target.checked)}
-                  className="rounded border-slate-300 text-teal-600 focus:ring-teal-500"
-                />
+ />
                 <span>판매 단가 표기</span>
               </label>
               <label className="inline-flex items-center gap-1.5 cursor-pointer">
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={includeQr}
                   onChange={(e) => setIncludeQr(e.target.checked)}
-                  className="rounded border-slate-300 text-teal-600 focus:ring-teal-500"
-                />
+ />
                 <span>QR 코드 함께 표기</span>
               </label>
             </div>

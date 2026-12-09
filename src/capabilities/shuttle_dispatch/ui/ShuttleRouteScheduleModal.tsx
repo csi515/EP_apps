@@ -4,6 +4,8 @@ import type { ShuttleDirection } from '../domain/shuttleRosterEngine';
 import { Modal } from '@/shared/components/ui/Modal';
 import { Button } from '@/shared/components/ui/Button';
 import { Input } from '@/shared/components/ui/Input';
+import { Checkbox } from '@/shared/components/ui/Checkbox';
+import { Select } from '@/shared/components/ui/Select';
 import { FORM_CONTROL_CLASS, FormField } from '@/shared/components/ui/FormField';
 
 export type ScheduleStopDraft = {
@@ -140,9 +142,8 @@ export const ShuttleRouteScheduleModal: React.FC<ShuttleRouteScheduleModalProps>
               />
             </FormField>
             <FormField label="방향" htmlFor="shuttle-direction">
-              <select
+              <Select
                 id="shuttle-direction"
-                className={FORM_CONTROL_CLASS}
                 value={draft.direction}
                 onChange={(e) =>
                   setDraft({ ...draft, direction: e.target.value as ShuttleDirection })
@@ -150,7 +151,7 @@ export const ShuttleRouteScheduleModal: React.FC<ShuttleRouteScheduleModalProps>
               >
                 <option value="TO_WORK">출근</option>
                 <option value="FROM_WORK">퇴근</option>
-              </select>
+              </Select>
             </FormField>
             <FormField label="탑승 정원" htmlFor="shuttle-capacity">
               <Input
@@ -239,11 +240,10 @@ export const ShuttleRouteScheduleModal: React.FC<ShuttleRouteScheduleModalProps>
           <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/80 p-3">
             <p className="text-xs font-bold text-slate-600">퇴근 안내</p>
             <label className="flex min-h-11 items-center gap-2 text-sm font-semibold text-slate-800">
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={draft.returnIsReverse}
                 onChange={(e) => setDraft({ ...draft, returnIsReverse: e.target.checked })}
-              />
+ />
               퇴근은 역순
             </label>
             <div className="grid gap-3 sm:grid-cols-2">
@@ -284,11 +284,10 @@ export const ShuttleRouteScheduleModal: React.FC<ShuttleRouteScheduleModalProps>
           </div>
 
           <label className="flex min-h-11 items-center gap-2 text-sm text-slate-700">
-            <input
-              type="checkbox"
+            <Checkbox
               checked={draft.is_active}
               onChange={(e) => setDraft({ ...draft, is_active: e.target.checked })}
-            />
+ />
             활성 노선
           </label>
       </div>

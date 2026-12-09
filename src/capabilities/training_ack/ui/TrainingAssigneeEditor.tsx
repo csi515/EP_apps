@@ -1,6 +1,7 @@
 import React from 'react';
 import { showToast } from '@/shared/feedback/uiFeedback';
 import { Button } from '@/shared/components/ui/Button';
+import { Select } from '@/shared/components/ui/Select';
 import { FORM_CONTROL_CLASS } from '@/shared/components/ui/FormField';
 import type { TrainingAssigneeTarget } from '../domain/trainingAckEngine';
 import { TRAINING_COPY } from './trainingUiCopy';
@@ -50,8 +51,7 @@ export function TrainingAssigneeEditor({
     <div className="space-y-2">
       <p className="text-xs font-semibold text-slate-600">{TRAINING_COPY.assignDept}</p>
       <div className="flex flex-wrap gap-2">
-        <select
-          className={FORM_CONTROL_CLASS}
+        <Select
           value={pickDept}
           onChange={(e) => setPickDept(e.target.value)}
         >
@@ -61,15 +61,14 @@ export function TrainingAssigneeEditor({
               {d.name}
             </option>
           ))}
-        </select>
+        </Select>
         <Button size="sm" variant="secondary" onClick={addDept}>
           {TRAINING_COPY.addDept}
         </Button>
       </div>
       <p className="text-xs font-semibold text-slate-600">{TRAINING_COPY.assignMember}</p>
       <div className="flex flex-wrap gap-2">
-        <select
-          className={FORM_CONTROL_CLASS}
+        <Select
           value={pickMember}
           onChange={(e) => setPickMember(e.target.value)}
         >
@@ -79,7 +78,7 @@ export function TrainingAssigneeEditor({
               {m.name}
             </option>
           ))}
-        </select>
+        </Select>
         <Button size="sm" variant="secondary" onClick={addMember}>
           {TRAINING_COPY.addMember}
         </Button>

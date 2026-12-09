@@ -34,6 +34,8 @@ import { usePatentWorkspace } from '../hooks/usePatentWorkspace';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 import { InlineBusy } from '@/shared/components/ui/Skeleton';
 import { Button } from '@/shared/components/ui/Button';
+import { ToggleButton } from '@/shared/components/ui/ToggleButton';
+import { Select } from '@/shared/components/ui/Select';
 import { Input } from '@/shared/components/ui/Input';
 import { Modal } from '@/shared/components/ui/Modal';
 
@@ -213,42 +215,34 @@ export const PatentAssetManagementView: React.FC = () => {
       {/* 필터 탭 */}
       <div className="flex items-center gap-2">
         <div className="flex bg-slate-100 p-1 rounded-xl text-xs font-semibold">
-          <button
+          <ToggleButton
             type="button"
             onClick={() => setActiveTab('all')}
-            className={`px-3 py-1.5 rounded-lg transition ${
-              activeTab === 'all' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'
-            }`}
+            selected={activeTab === 'all'} appearance="segment" size="sm"
           >
             전체 ({patents.length})
-          </button>
-          <button
+          </ToggleButton>
+          <ToggleButton
             type="button"
             onClick={() => setActiveTab('pending')}
-            className={`px-3 py-1.5 rounded-lg transition ${
-              activeTab === 'pending' ? 'bg-white text-amber-800 shadow-xs' : 'text-slate-600 hover:text-slate-900'
-            }`}
+            selected={activeTab === 'pending'} appearance="segment" size="sm"
           >
             심의 대기 ({patents.filter((p) => p.status === 'review_pending').length})
-          </button>
-          <button
+          </ToggleButton>
+          <ToggleButton
             type="button"
             onClick={() => setActiveTab('applied')}
-            className={`px-3 py-1.5 rounded-lg transition ${
-              activeTab === 'applied' ? 'bg-white text-indigo-700 shadow-xs' : 'text-slate-600 hover:text-slate-900'
-            }`}
+            selected={activeTab === 'applied'} appearance="segment" size="sm"
           >
             출원/심의완료 ({patents.filter((p) => p.status === 'review_completed' || p.status === 'applied').length})
-          </button>
-          <button
+          </ToggleButton>
+          <ToggleButton
             type="button"
             onClick={() => setActiveTab('rewarded')}
-            className={`px-3 py-1.5 rounded-lg transition ${
-              activeTab === 'rewarded' ? 'bg-white text-emerald-800 shadow-xs' : 'text-slate-600 hover:text-slate-900'
-            }`}
+            selected={activeTab === 'rewarded'} appearance="segment" size="sm"
           >
             보상금 지급 완료 ({patents.filter((p) => p.applicationReward?.isPaid || p.registrationReward?.isPaid).length})
-          </button>
+          </ToggleButton>
         </div>
       </div>
 
@@ -429,17 +423,17 @@ export const PatentAssetManagementView: React.FC = () => {
                 )}
 
                 {isApproved && !hasAppReward && canReviewOrReward && (
-                  <button
+                  <Button
                     type="button"
                     onClick={() => {
                       setRewardingPatent({ patent, type: 'application' });
                       setRewardAmount(1000000);
                     }}
-                    className="inline-flex items-center gap-1 px-3.5 py-1.5 text-xs font-bold text-emerald-800 bg-emerald-100 hover:bg-emerald-200 rounded-xl transition"
+                    variant="soft" tone="success" size="sm"
                   >
                     <Coins className="w-3.5 h-3.5" />
                     출원 보상금 지급 처리
-                  </button>
+                  </Button>
                 )}
                 {isApproved && !hasAppReward && !canReviewOrReward && (
                   <span className="text-xs text-slate-400">보상금 지급 권한이 없습니다 (읽기 전용)</span>
@@ -598,14 +592,14 @@ export const PatentAssetManagementView: React.FC = () => {
             <div className="space-y-3">
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">심의 결과</label>
-                <select
+                <Select
                   value={reviewStatus}
                   onChange={(e) => setReviewStatus(e.target.value as PatentReviewStatus)}
-                  className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl"
+                  selectSize="sm"
                 >
                   <option value="approved">승인 (출원 추진)</option>
                   <option value="rejected">반려 (노하우보관/진보성 미달)</option>
-                </select>
+                </Select>
               </div>
 
               {reviewStatus === 'approved' && (
@@ -613,15 +607,15 @@ export const PatentAssetManagementView: React.FC = () => {
                   <label className="block text-xs font-bold text-slate-700 mb-1">
                     부여 등급 (A/B/C) <span className="text-rose-500">*</span>
                   </label>
-                  <select
+                  <Select
                     value={reviewGrade}
                     onChange={(e) => setReviewGrade(e.target.value as PatentReviewGrade)}
-                    className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl font-bold"
+                    selectSize="sm" className="font-bold"
                   >
                     <option value="A">A등급: 해외출원 추진 (PCT/해외 개별국)</option>
                     <option value="B">B등급: 국내출원 추진 (국내 단독 권리화)</option>
                     <option value="C">C등급: 노하우 보관 (영업비밀 사내화)</option>
-                  </select>
+                  </Select>
                 </div>
               )}
 

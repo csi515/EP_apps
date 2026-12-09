@@ -24,6 +24,8 @@ import {
 } from '../domain/rentalEquipmentEngine';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 import { PageHeader } from '@/shared/components/ui/PageHeader';
+import { Select } from '@/shared/components/ui/Select';
+import { ToggleButton } from '@/shared/components/ui/ToggleButton';
 import { Modal } from '@/shared/components/ui/Modal';
 import { Button } from '@/shared/components/ui/Button';
 import { Input } from '@/shared/components/ui/Input';
@@ -179,31 +181,31 @@ export const RentalEquipmentManagementView: React.FC = () => {
       render: (item) => (
         <div className="inline-flex items-center gap-1.5">
           {item.status === 'AVAILABLE' && (
-            <button
+            <Button
               type="button"
               onClick={() => setRentModalItem(item)}
-              className="px-2.5 py-1.5 rounded-lg bg-cyan-50 hover:bg-cyan-100 text-cyan-700 font-bold transition-colors"
+              variant="soft" tone="info" size="sm"
             >
               대여 등록
-            </button>
+            </Button>
           )}
 
           {item.status === 'RENTED' && (
             <>
-              <button
+              <Button
                 type="button"
                 onClick={() => handleAction(item, 'RETURN')}
-                className="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold transition-colors"
+                variant="soft" tone="success" size="sm"
               >
                 반납 완료
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
                 onClick={() => setDamageItem(item)}
-                className="px-2 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold transition-colors"
+                variant="soft" tone="danger" size="sm"
               >
                 파손
-              </button>
+              </Button>
             </>
           )}
 
@@ -274,15 +276,11 @@ export const RentalEquipmentManagementView: React.FC = () => {
 
         <div className="flex items-center gap-1.5 overflow-x-auto w-full sm:w-auto">
           {['ALL', 'AVAILABLE', 'RENTED', 'DAMAGED'].map((st) => (
-            <button
+            <ToggleButton
               key={st}
               type="button"
               onClick={() => setStatusFilter(st)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors ${
-                statusFilter === st
-                  ? 'bg-slate-900 text-white'
-                  : 'bg-slate-50 text-slate-600 hover:bg-slate-100'
-              }`}
+              selected={statusFilter === st} size="sm" tone="neutral"
             >
               {st === 'ALL'
                 ? '전체'
@@ -291,7 +289,7 @@ export const RentalEquipmentManagementView: React.FC = () => {
                 : st === 'RENTED'
                 ? '대여중'
                 : '파손/점검'}
-            </button>
+            </ToggleButton>
           ))}
         </div>
       </div>
@@ -379,17 +377,17 @@ const RentActionModal: React.FC<{
           </div>
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1">대여 기간 (일)</label>
-            <select
+            <Select
               value={dueDays}
               onChange={(e) => setDueDays(e.target.value)}
-              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800"
+              selectSize="sm"
             >
               <option value="1">당일 / 1일</option>
               <option value="2">2일</option>
               <option value="3">3일</option>
               <option value="7">1주일 (7일)</option>
               <option value="14">2주일 (14일)</option>
-            </select>
+            </Select>
           </div>
         </div>
 

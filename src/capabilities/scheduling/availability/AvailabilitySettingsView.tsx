@@ -4,6 +4,9 @@ import { showToast } from '@/shared/feedback/uiFeedback';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { PageHeader, EmptyState } from '@/shared/components';
 import { Button } from '@/shared/components/ui/Button';
+import { Checkbox } from '@/shared/components/ui/Checkbox';
+import { IconButton } from '@/shared/components/ui/IconButton';
+import { Select } from '@/shared/components/ui/Select';
 import { availabilityCapability } from './availabilityCapability';
 import {
   DAY_OF_WEEK_LABELS,
@@ -310,13 +313,13 @@ export const AvailabilitySettingsView: FC<AvailabilitySettingsViewProps> = ({
             <h3 className="text-sm font-bold text-slate-900">매주 반복되는 상담 가능시간</h3>
             <p className="text-xs text-slate-500 mt-0.5">활성화된 요일 {enabledCount}개</p>
           </div>
-          <button
+          <Button
             type="button"
             onClick={applyWeekdaySame}
-            className="min-h-[44px] px-3 py-2 text-xs font-bold rounded-xl border border-indigo-200 text-indigo-700 bg-indigo-50 hover:bg-indigo-100"
+            variant="soft" tone="brand" size="md"
           >
             평일 동일 시간 적용
-          </button>
+          </Button>
         </div>
 
         <div className="space-y-3">
@@ -331,12 +334,10 @@ export const AvailabilitySettingsView: FC<AvailabilitySettingsViewProps> = ({
               >
                 <div className="flex items-center gap-3">
                   <label className="inline-flex items-center gap-2 min-h-[44px] cursor-pointer">
-                    <input
-                      type="checkbox"
+                    <Checkbox
                       checked={draft.enabled}
                       onChange={(e) => updateDay(day, { enabled: e.target.checked })}
-                      className="w-4 h-4 rounded border-slate-300 text-indigo-600"
-                    />
+ />
                     <span className="text-sm font-bold text-slate-800 w-6">
                       {DAY_OF_WEEK_LABELS[day]}
                     </span>
@@ -364,18 +365,15 @@ export const AvailabilitySettingsView: FC<AvailabilitySettingsViewProps> = ({
                           className="px-2.5 py-2 min-h-[40px] text-sm rounded-lg border border-slate-200 bg-white"
                         />
                         {draft.windows.length > 1 && (
-                          <button
+                          <IconButton
                             type="button"
                             onClick={() =>
                               updateDay(day, {
                                 windows: draft.windows.filter((_, i) => i !== idx),
                               })
                             }
-                            className="min-h-[40px] min-w-[40px] flex items-center justify-center text-slate-400 hover:text-rose-600"
-                            aria-label="구간 삭제"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
+                            size="sm" icon={<Trash2 className="w-4 h-4" />}
+                            aria-label="구간 삭제" />
                         )}
                       </div>
                     ))}
@@ -404,35 +402,33 @@ export const AvailabilitySettingsView: FC<AvailabilitySettingsViewProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-100">
           <label className="block space-y-1">
             <span className="text-xs font-bold text-slate-500">상담 시간</span>
-            <select
+            <Select
               value={slotMinutes}
               onChange={(e) => {
                 const v = Number(e.target.value) as AvailabilitySlotMinutes;
                 setSlotMinutes(v);
                 if (intervalMinutes === slotMinutes) setIntervalMinutes(v);
               }}
-              className="w-full px-3 py-2.5 min-h-[44px] text-sm rounded-xl border border-slate-200 bg-slate-50"
             >
               {SLOT_OPTIONS.map((m) => (
                 <option key={m} value={m}>
                   {m}분
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
           <label className="block space-y-1">
             <span className="text-xs font-bold text-slate-500">예약 시작 간격</span>
-            <select
+            <Select
               value={intervalMinutes}
               onChange={(e) => setIntervalMinutes(Number(e.target.value) as AvailabilitySlotMinutes)}
-              className="w-full px-3 py-2.5 min-h-[44px] text-sm rounded-xl border border-slate-200 bg-slate-50"
             >
               {SLOT_OPTIONS.map((m) => (
                 <option key={m} value={m}>
                   {m}분
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
         </div>
 
@@ -465,14 +461,13 @@ export const AvailabilitySettingsView: FC<AvailabilitySettingsViewProps> = ({
           </label>
           <label className="block space-y-1">
             <span className="text-xs font-bold text-slate-500">유형</span>
-            <select
+            <Select
               value={overrideClosed ? 'closed' : 'open'}
               onChange={(e) => setOverrideClosed(e.target.value === 'closed')}
-              className="w-full px-3 py-2.5 min-h-[44px] text-sm rounded-xl border border-slate-200 bg-slate-50"
             >
               <option value="closed">상담 불가</option>
               <option value="open">임시 상담 가능</option>
-            </select>
+            </Select>
           </label>
         </div>
 
@@ -502,16 +497,13 @@ export const AvailabilitySettingsView: FC<AvailabilitySettingsViewProps> = ({
                   className="px-2.5 py-2 min-h-[40px] text-sm rounded-lg border border-slate-200"
                 />
                 {overrideWindows.length > 1 && (
-                  <button
+                  <IconButton
                     type="button"
                     onClick={() =>
                       setOverrideWindows((prev) => prev.filter((_, i) => i !== idx))
                     }
-                    className="min-h-[40px] min-w-[40px] text-slate-400 hover:text-rose-600"
-                    aria-label="구간 삭제"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
+                    size="sm" icon={<Trash2 className="w-4 h-4" />}
+                    aria-label="구간 삭제" />
                 )}
               </div>
             ))}
@@ -562,14 +554,11 @@ export const AvailabilitySettingsView: FC<AvailabilitySettingsViewProps> = ({
                         : wins.map((w) => `${toHm(w.start_time)} ~ ${toHm(w.end_time)}`).join(', ')}
                     </p>
                   </div>
-                  <button
+                  <IconButton
                     type="button"
                     onClick={() => void handleRemoveOverride(o.id)}
-                    className="min-h-[44px] min-w-[44px] flex items-center justify-center text-slate-400 hover:text-rose-600"
-                    aria-label="예외 삭제"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
+                    size="md" icon={<Trash2 className="w-4 h-4" />}
+                    aria-label="예외 삭제" />
                 </li>
               );
             })}

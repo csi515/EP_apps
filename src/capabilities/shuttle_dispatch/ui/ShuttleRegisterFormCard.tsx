@@ -1,6 +1,7 @@
 import React from 'react';
 import { Card } from '@/shared/components/ui/Card';
 import { Button } from '@/shared/components/ui/Button';
+import { Radio } from '@/shared/components/ui/Checkbox';
 import { FORM_CONTROL_CLASS } from '@/shared/components/ui/FormField';
 import {
   formatShuttleClock,
@@ -57,21 +58,19 @@ export const ShuttleRegisterFormCard: React.FC<Props> = ({
     <fieldset className="space-y-3">
       <legend className="text-sm font-semibold text-slate-800">노선별 이용 설정</legend>
       <label className="flex min-h-11 items-center gap-2 text-sm">
-        <input
-          type="radio"
+        <Radio
           name="shuttle-use"
           checked={useShuttle}
           onChange={() => onUseShuttleChange(true)}
-        />
+ />
         이 노선 이용함
       </label>
       <label className="flex min-h-11 items-center gap-2 text-sm">
-        <input
-          type="radio"
+        <Radio
           name="shuttle-use"
           checked={!useShuttle}
           onChange={() => onUseShuttleChange(false)}
-        />
+ />
         이 노선 이용 안 함
       </label>
     </fieldset>

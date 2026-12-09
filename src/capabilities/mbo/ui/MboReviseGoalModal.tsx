@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Button } from '@/shared/components/ui/Button';
 import { Modal } from '@/shared/components/ui/Modal';
 import { FORM_CONTROL_CLASS, FormField } from '@/shared/components/ui/FormField';
+import { Select } from '@/shared/components/ui/Select';
 import { Input } from '@/shared/components/ui/Input';
 import type { MboLevel } from '../domain/mboEngine';
 import {
@@ -170,9 +171,8 @@ export const MboReviseGoalModal: React.FC<Props> = ({
             htmlFor="mbo-revise-parent"
             hint={MBO_COPY.parentGoalHint}
           >
-            <select
+            <Select
               id="mbo-revise-parent"
-              className={FORM_CONTROL_CLASS}
               value={parentId}
               onChange={(event) => setParentId(event.target.value)}
               data-testid="mbo-revise-objective-parent"
@@ -186,7 +186,7 @@ export const MboReviseGoalModal: React.FC<Props> = ({
                   </option>
                 );
               })}
-            </select>
+            </Select>
           </FormField>
         ) : null}
         <FormField label={MBO_COPY.reviseDueLabel} htmlFor="mbo-revise-due">

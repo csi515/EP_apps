@@ -417,13 +417,13 @@ export const ShuttleRoutesPage: React.FC = () => {
                   >
                     노선·시간표 편집
                   </Button>
-                  <button
+                  <Button
                     type="button"
-                    className="min-h-11 rounded-lg border border-rose-300 px-3 text-sm text-rose-700"
+                    variant="outline" tone="danger" size="md"
                     onClick={() => setDeleteConfirm(selectedRoute)}
                   >
                     노선 삭제
-                  </button>
+                  </Button>
                 </div>
 
                 <div className="mb-4 rounded-xl border border-slate-100 bg-slate-50 px-3 py-2.5 text-sm text-slate-800">

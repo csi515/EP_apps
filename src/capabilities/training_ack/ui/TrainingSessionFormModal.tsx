@@ -3,6 +3,8 @@ import { confirmAction } from '@/shared/feedback/uiFeedback';
 import { X } from 'lucide-react';
 import { Button } from '@/shared/components/ui/Button';
 import { FORM_CONTROL_CLASS, FormField } from '@/shared/components/ui/FormField';
+import { Select } from '@/shared/components/ui/Select';
+import { IconButton } from '@/shared/components/ui/IconButton';
 import { Modal } from '@/shared/components/ui/Modal';
 import { OrgTreeMemberPickerModal } from '@/shared/components/org/OrgTreeMemberPickerModal';
 import { nextStatusAfterSubmit } from '../domain/trainingAckEngine';
@@ -234,8 +236,7 @@ export const TrainingSessionFormModal: React.FC<Props> = ({
         </FormField>
         <div className="grid gap-3 sm:grid-cols-2">
           <FormField label={TRAINING_COPY.sessionInstructorLabel}>
-            <select
-              className={FORM_CONTROL_CLASS}
+            <Select
               value={instructorMemberId}
               onChange={(e) => {
                 markDirty();
@@ -248,7 +249,7 @@ export const TrainingSessionFormModal: React.FC<Props> = ({
                   {m.name}
                 </option>
               ))}
-            </select>
+            </Select>
           </FormField>
           <FormField label={TRAINING_COPY.sessionInstructorNameLabel}>
             <input
@@ -273,8 +274,7 @@ export const TrainingSessionFormModal: React.FC<Props> = ({
           />
         </FormField>
         <FormField label={TRAINING_COPY.sessionCourseLinkLabel}>
-          <select
-            className={FORM_CONTROL_CLASS}
+          <Select
             value={courseId}
             onChange={(e) => {
               markDirty();
@@ -287,12 +287,11 @@ export const TrainingSessionFormModal: React.FC<Props> = ({
                 {c.title}
               </option>
             ))}
-          </select>
+          </Select>
         </FormField>
         <div className="grid gap-3 sm:grid-cols-2">
           <FormField label={TRAINING_COPY.sessionReviewerLabel}>
-            <select
-              className={FORM_CONTROL_CLASS}
+            <Select
               value={reviewerId}
               onChange={(e) => {
                 markDirty();
@@ -305,11 +304,10 @@ export const TrainingSessionFormModal: React.FC<Props> = ({
                   {m.name}
                 </option>
               ))}
-            </select>
+            </Select>
           </FormField>
           <FormField label={TRAINING_COPY.sessionApproverLabel}>
-            <select
-              className={FORM_CONTROL_CLASS}
+            <Select
               value={approverId}
               onChange={(e) => {
                 markDirty();
@@ -322,7 +320,7 @@ export const TrainingSessionFormModal: React.FC<Props> = ({
                   {m.name}
                 </option>
               ))}
-            </select>
+            </Select>
           </FormField>
         </div>
 
@@ -342,17 +340,14 @@ export const TrainingSessionFormModal: React.FC<Props> = ({
                   className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-700"
                 >
                   {n.name}
-                  <button
+                  <IconButton
                     type="button"
-                    className="rounded p-0.5 hover:bg-slate-200"
+                    size="xs" icon={<X className="h-3 w-3" />}
                     onClick={() => {
                       markDirty();
                       setNomineeIds((prev) => prev.filter((id) => id !== n.id));
                     }}
-                    aria-label={`${n.name} 해제`}
-                  >
-                    <X className="h-3 w-3" />
-                  </button>
+                    aria-label={`${n.name} 해제`} />
                 </span>
               ))}
             </div>

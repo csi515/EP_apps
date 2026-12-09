@@ -41,6 +41,7 @@ import { ResourceMasterSettingsModal } from './ResourceMasterSettingsModal';
 import { ResourceReservationRequestModal } from './ResourceReservationRequestModal';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 import { Modal } from '@/shared/components/ui/Modal';
+import { IconButton } from '@/shared/components/ui/IconButton';
 import { Button } from '@/shared/components/ui/Button';
 import { ResourceApprovalInboxView } from './ResourceApprovalInboxView';
 import { showToast } from '@/shared/feedback/uiFeedback';
@@ -394,20 +395,14 @@ export const UniversalResourceCalendarView: React.FC<UniversalResourceCalendarVi
           <Card className="p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
             {/* 날짜 조작 */}
             <div className="flex items-center gap-2">
-              <button
+              <IconButton
                 onClick={handlePrev}
-                className="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors"
-                title="이전"
-              >
-                <ChevronLeft className="w-4 h-4" />
-              </button>
-              <button
+                size="xs" aria-label="이전" icon={<ChevronLeft className="w-4 h-4" />}
+                title="이전" />
+              <IconButton
                 onClick={handleNext}
-                className="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors"
-                title="다음"
-              >
-                <ChevronRight className="w-4 h-4" />
-              </button>
+                size="xs" aria-label="다음" icon={<ChevronRight className="w-4 h-4" />}
+                title="다음" />
               <Button
                 onClick={handleToday}
                 variant="outline" size="sm"
