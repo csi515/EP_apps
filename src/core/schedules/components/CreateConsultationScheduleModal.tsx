@@ -4,6 +4,7 @@ import { useWorkUi as useApp } from '@/shared/navigation/useWorkUi';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { Modal } from '@/shared/components/ui/Modal';
 import { FormField, FORM_CONTROL_CLASS, FORM_CONTROL_ERROR_CLASS } from '@/shared/components/ui/FormField';
+import { Input } from '@/shared/components/ui/Input';
 import { todayIsoLocal } from '@/shared/utils/localDate';
 import { coreScheduleService } from '../services/coreScheduleService';
 
@@ -102,10 +103,10 @@ export const CreateConsultationScheduleModal: FC<CreateConsultationScheduleModal
         <form onSubmit={(e) => void handleSubmit(e)} className="p-5 space-y-3">
           <label className="block space-y-1">
             <span className="text-xs font-bold text-slate-500">제목</span>
-            <input
+            <Input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="w-full px-3 py-2.5 min-h-[44px] text-sm rounded-xl border border-slate-200 bg-slate-50"
+              inputSize="md"
             />
           </label>
           <div className="grid grid-cols-2 gap-2">

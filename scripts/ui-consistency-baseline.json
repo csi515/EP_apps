@@ -264,8 +264,7 @@
       "inlineHex": 3
     },
     "src/components/counter/CounterSearchPanel.tsx": {
-      "rawButton": 2,
-      "rawTextInput": 1
+      "rawButton": 2
     },
     "src/components/dashboard/OnboardingQuestCard.tsx": {
       "rawButton": 2
@@ -307,12 +306,11 @@
       "rawTextInput": 3
     },
     "src/core/auth/components/CounterClaimScanner.tsx": {
-      "rawButton": 1,
-      "rawTextInput": 1
+      "rawButton": 1
     },
     "src/core/auth/components/CustomerQrDrawer.tsx": {
       "rawButton": 7,
-      "rawTextInput": 6
+      "rawTextInput": 2
     },
     "src/core/auth/components/KakaoAuthButton.tsx": {
       "rawButton": 1,
@@ -363,7 +361,7 @@
     },
     "src/core/organizations/components/OrganizationSettingsCards.tsx": {
       "rawButton": 5,
-      "rawTextInput": 5
+      "rawTextInput": 4
     },
     "src/core/organizations/components/SettingsHubView.tsx": {
       "rawButton": 1
@@ -378,7 +376,6 @@
     },
     "src/core/organizations/CreateOrganizationWizard.tsx": {
       "rawButton": 4,
-      "rawTextInput": 1,
       "fixedInset": 1
     },
     "src/core/organizations/OrganizationSelector.tsx": {
@@ -395,8 +392,7 @@
       "rawButton": 1
     },
     "src/core/public/ConsultationForm.tsx": {
-      "rawButton": 2,
-      "rawTextInput": 4
+      "rawButton": 2
     },
     "src/core/public/PublicBookingSection.tsx": {
       "rawButton": 3
@@ -408,15 +404,13 @@
       "rawButton": 1
     },
     "src/core/public/ReservationModal.tsx": {
-      "rawButton": 5,
-      "rawTextInput": 3
+      "rawButton": 5
     },
     "src/core/schedules/components/ConsultationQrModal.tsx": {
       "rawButton": 2
     },
     "src/core/schedules/components/CreateConsultationScheduleModal.tsx": {
-      "rawButton": 1,
-      "rawTextInput": 1
+      "rawButton": 1
     },
     "src/core/schedules/components/ReservationInboxView.tsx": {
       "rawButton": 10
@@ -427,20 +421,17 @@
       "fixedInset": 1
     },
     "src/core/staff/components/StaffInviteAcceptModal.tsx": {
-      "rawButton": 3,
-      "rawTextInput": 1
+      "rawButton": 3
     },
     "src/core/staff/components/StaffInviteResultModal.tsx": {
       "rawButton": 3
     },
     "src/core/staff/components/TeacherManagementView.tsx": {
       "rawButton": 9,
-      "rawTextInput": 4,
       "inlineHex": 10
     },
     "src/pages/admin/components/ManualPaymentModal.tsx": {
-      "rawButton": 3,
-      "rawTextInput": 3
+      "rawButton": 3
     },
     "src/pages/admin/components/TenantAddonManagerModal.tsx": {
       "rawButton": 5,
@@ -479,7 +470,7 @@
     },
     "src/pages/onboarding/EpZeroSetupWizard.tsx": {
       "rawButton": 10,
-      "rawTextInput": 8
+      "rawTextInput": 4
     },
     "src/pages/organization/DepartmentTreeView.tsx": {
       "rawButton": 4,
@@ -498,15 +489,13 @@
       "rawButton": 1
     },
     "src/pages/settings/CustomTermsSettingCard.tsx": {
-      "rawButton": 2,
-      "rawTextInput": 1
+      "rawButton": 2
     },
     "src/pages/settings/MenuVisibilitySettingsView.tsx": {
       "rawButton": 1
     },
     "src/pages/settings/RolesPage.tsx": {
-      "rawButton": 13,
-      "rawTextInput": 2
+      "rawButton": 13
     },
     "src/pages/workspace/CompanyAppLauncherDashboard.tsx": {
       "rawButton": 1

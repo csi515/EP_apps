@@ -9,6 +9,7 @@ import {
   type StandardTermKey,
 } from '@/core/i18n/termEngine';
 import { resolveIndustryId } from '@/core/industry/resolveIndustry';
+import { Input } from '@/shared/components/ui/Input';
 
 const TERM_META: Record<StandardTermKey, { label: string; placeholder: string; helper: string }> = {
   'term.customer': {
@@ -179,12 +180,12 @@ export const CustomTermsSettingCard: React.FC = () => {
                 <span>{meta.label}</span>
                 <span className="text-[10px] text-slate-400 font-mono">기본: {placeholderVal}</span>
               </label>
-              <input
+              <Input
                 type="text"
                 value={currentVal}
                 onChange={(e) => handleChange(key, e.target.value)}
                 placeholder={placeholderVal}
-                className="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-sm text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all placeholder:text-slate-300"
+                inputSize="md"
               />
               <p className="text-[11px] text-slate-400">{meta.helper}</p>
             </div>

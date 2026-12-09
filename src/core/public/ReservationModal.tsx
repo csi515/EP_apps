@@ -4,6 +4,7 @@ import { CheckCircle2 } from 'lucide-react';
 import type { BookableSchedule, ReservationRequest } from '@/types';
 import { reservationService } from '@/core/schedules';
 import { Modal } from '@/shared/components/ui/Modal';
+import { Input } from '@/shared/components/ui/Input';
 import { getPublicMyBookingsView } from './publicMyBookingsSlot';
 
 interface ReservationModalProps {
@@ -124,12 +125,12 @@ export function ReservationModal({
                 <label className="block text-sm font-semibold text-slate-700 mb-2">
                   이름 <span className="text-red-500">*</span>
                 </label>
-                <input
+                <Input
                   type="text"
                   required
                   value={bookingForm.applicant_name}
                   onChange={(e) => setBookingForm({ ...bookingForm, applicant_name: e.target.value })}
-                  className="w-full px-4 py-3 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  inputSize="md"
                   placeholder="이름을 입력하세요"
                 />
               </div>
@@ -138,23 +139,23 @@ export function ReservationModal({
                 <label className="block text-sm font-semibold text-slate-700 mb-2">
                   연락처 <span className="text-red-500">*</span>
                 </label>
-                <input
+                <Input
                   type="tel"
                   required
                   value={bookingForm.applicant_phone}
                   onChange={(e) => setBookingForm({ ...bookingForm, applicant_phone: e.target.value })}
-                  className="w-full px-4 py-3 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  inputSize="md"
                   placeholder="010-0000-0000"
                 />
               </div>
 
               <div>
                 <label className="block text-sm font-semibold text-slate-700 mb-2">이메일 (선택)</label>
-                <input
+                <Input
                   type="email"
                   value={bookingForm.applicant_email}
                   onChange={(e) => setBookingForm({ ...bookingForm, applicant_email: e.target.value })}
-                  className="w-full px-4 py-3 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  inputSize="md"
                   placeholder="예: name@example.com"
                 />
               </div>

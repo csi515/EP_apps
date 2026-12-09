@@ -5,6 +5,7 @@ import { supabase, getCoreClient, isSupabaseConfigured } from '@/lib/supabase';
 import { buildEnrollmentPayload, type ChildEnrollmentInput } from '../domain/claimEngine';
 import { normalizeToE164 } from '@/shared/utils/phoneValidation';
 import { Modal } from '@/shared/components/ui/Modal';
+import { Input } from '@/shared/components/ui/Input';
 
 export interface CustomerQrDrawerProps {
   isOpen: boolean;
@@ -226,12 +227,12 @@ export const CustomerQrDrawer: React.FC<CustomerQrDrawerProps> = ({
                   <label className="block text-xs font-semibold text-slate-700 mb-1">
                     {isSelf ? '성함' : '학부모/보호자 성함'} <span className="text-rose-500">*</span>
                   </label>
-                  <input
+                  <Input
                     type="text"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="홍길동"
-                    className="w-full h-12 px-4 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm"
+                    inputSize="md"
                   />
                 </div>
 
@@ -239,13 +240,13 @@ export const CustomerQrDrawer: React.FC<CustomerQrDrawerProps> = ({
                   <label className="block text-xs font-semibold text-slate-700 mb-1">
                     연락처 <span className="text-rose-500">*</span>
                   </label>
-                  <input
+                  <Input
                     type="tel"
                     inputMode="tel"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="01012345678"
-                    className="w-full h-12 px-4 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm"
+                    inputSize="md"
                   />
                 </div>
 
@@ -253,12 +254,12 @@ export const CustomerQrDrawer: React.FC<CustomerQrDrawerProps> = ({
                   <label className="block text-xs font-semibold text-slate-700 mb-1">
                     이메일 (선택)
                   </label>
-                  <input
+                  <Input
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="moa@example.com"
-                    className="w-full h-12 px-4 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm"
+                    inputSize="md"
                   />
                 </div>
               </div>
@@ -295,12 +296,12 @@ export const CustomerQrDrawer: React.FC<CustomerQrDrawerProps> = ({
                         </button>
                       )}
                       <div>
-                        <input
+                        <Input
                           type="text"
                           value={child.name}
                           onChange={(e) => handleChildChange(index, 'name', e.target.value)}
                           placeholder="자녀 이름"
-                          className="w-full h-10 px-3 bg-white rounded-lg border border-slate-200 text-sm"
+                          inputSize="md"
                         />
                       </div>
                       <div className="grid grid-cols-2 gap-2">

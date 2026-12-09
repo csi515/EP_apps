@@ -1,5 +1,6 @@
 import { FormEvent, useState } from 'react';
 import { showErrorToast } from '@/shared/feedback/uiFeedback';
+import { Input } from '@/shared/components/ui/Input';
 import { CheckCircle2 } from 'lucide-react';
 import type { ConsultationSubmission } from '@/types';
 import { publicOrgService } from './services/publicOrgService';
@@ -72,12 +73,12 @@ export function ConsultationForm({
               <label className="block text-sm font-medium text-slate-700 mb-2">
                 신청자 이름 <span className="text-red-500">*</span>
               </label>
-              <input
+              <Input
                 type="text"
                 required
                 value={consultForm.contact_name}
                 onChange={(e) => setConsultForm({ ...consultForm, contact_name: e.target.value })}
-                className="w-full px-4 py-3 min-h-[44px] border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                inputSize="md"
                 placeholder="이름"
               />
             </div>
@@ -85,12 +86,12 @@ export function ConsultationForm({
               <label className="block text-sm font-medium text-slate-700 mb-2">
                 연락처 <span className="text-red-500">*</span>
               </label>
-              <input
+              <Input
                 type="tel"
                 required
                 value={consultForm.contact_phone}
                 onChange={(e) => setConsultForm({ ...consultForm, contact_phone: e.target.value })}
-                className="w-full px-4 py-3 min-h-[44px] border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                inputSize="md"
                 placeholder="010-0000-0000"
               />
             </div>
@@ -98,21 +99,21 @@ export function ConsultationForm({
               <label className="block text-sm font-medium text-slate-700 mb-2">
                 수강 희망자 이름 (선택)
               </label>
-              <input
+              <Input
                 type="text"
                 value={studentName}
                 onChange={(e) => setStudentName(e.target.value)}
-                className="w-full px-4 py-3 min-h-[44px] border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                inputSize="md"
                 placeholder="본인 또는 자녀 이름"
               />
             </div>
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-2">희망 시간</label>
-              <input
+              <Input
                 type="text"
                 value={consultForm.preferred_time}
                 onChange={(e) => setConsultForm({ ...consultForm, preferred_time: e.target.value })}
-                className="w-full px-4 py-3 min-h-[44px] border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                inputSize="md"
                 placeholder="예: 평일 오후 3시 이후"
               />
             </div>

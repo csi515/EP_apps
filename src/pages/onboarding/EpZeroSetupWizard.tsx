@@ -19,6 +19,7 @@ import { getIndustryPreset } from '@/app/presets/presetRegistry';
 import { isLocalAuthEnabled } from '@/core/auth/localAuth/isLocalAuth';
 import { localUpdateOrganization } from '@/core/auth/localAuth/localAuthApi';
 import { showToast } from '@/shared/feedback/uiFeedback';
+import { Input } from '@/shared/components/ui/Input';
 import {
   RANK_VS_POSITION_GUIDE_KO,
   RECOMMENDED_POSITION_EXAMPLES,
@@ -271,11 +272,11 @@ export const EpZeroSetupWizard: React.FC = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
               <div>
                 <label className="block font-bold text-slate-700 mb-1">회사명 / 사업장명 *</label>
-                <input
+                <Input
                   type="text"
                   value={companyName}
                   onChange={(e) => setCompanyName(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 font-semibold"
+                  inputSize="md" className="font-semibold"
                   placeholder="예: (주)에이펙스 배터리 화성 기가팩토리"
                   required
                 />
@@ -283,33 +284,33 @@ export const EpZeroSetupWizard: React.FC = () => {
 
               <div>
                 <label className="block font-bold text-slate-700 mb-1">사업자 등록번호</label>
-                <input
+                <Input
                   type="text"
                   value={businessNumber}
                   onChange={(e) => setBusinessNumber(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900"
+                  inputSize="md"
                   placeholder="000-00-00000"
                 />
               </div>
 
               <div>
                 <label className="block font-bold text-slate-700 mb-1">공장장 / 사업장 대표자명</label>
-                <input
+                <Input
                   type="text"
                   value={managerName}
                   onChange={(e) => setManagerName(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900"
+                  inputSize="md"
                   placeholder="대표자 성명"
                 />
               </div>
 
               <div>
                 <label className="block font-bold text-slate-700 mb-1">사업장 소재지 (주소)</label>
-                <input
+                <Input
                   type="text"
                   value={plantLocation}
                   onChange={(e) => setPlantLocation(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900"
+                  inputSize="md"
                   placeholder="공장 또는 사옥 도로명 주소"
                 />
               </div>

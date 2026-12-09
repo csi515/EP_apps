@@ -23,6 +23,7 @@ import { getZeroConfigRoleTemplates } from "@/core/authorization/roleMatrix";
 import { WorkPageFrame } from "@/shared/components/ui/WorkPageFrame";
 import { Badge } from '@/shared/components/ui/Badge';
 import { PageListSkeleton } from '@/shared/components/ui/Skeleton';
+import { Input } from '@/shared/components/ui/Input';
 import { Modal } from '@/shared/components/ui/Modal';
 
 export interface TenantRoleRecord {
@@ -538,11 +539,11 @@ export const RolesPage: React.FC = () => {
                   <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                     직급명 <span className="text-rose-500">*</span>
                   </label>
-                  <input
+                  <Input
                     type="text"
                     {...register("name", { required: "직급명을 입력하세요." })}
                     placeholder="예: 수석강사, 매니저, 알바"
-                    className="w-full h-12 px-4 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                    inputSize="md"
                   />
                   {errors.name && (
                     <span className="text-xs text-rose-600 mt-1 block">
@@ -555,12 +556,12 @@ export const RolesPage: React.FC = () => {
                   <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                     우선순위 (정렬 번호)
                   </label>
-                  <input
+                  <Input
                     type="number"
                     inputMode="numeric"
                     {...register("rank_order", { valueAsNumber: true })}
                     placeholder="10"
-                    className="w-full h-12 px-4 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                    inputSize="md"
                   />
                 </div>
               </div>
