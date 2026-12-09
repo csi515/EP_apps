@@ -11,9 +11,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: 24
           cache: npm
@@ -36,15 +36,15 @@ jobs:
       actions: read
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
       - name: Initialize CodeQL
-        uses: github/codeql-action/init@v3
+        uses: github/codeql-action/init@v4
         with:
           languages: javascript-typescript
       - name: Autobuild
-        uses: github/codeql-action/autobuild@v3
+        uses: github/codeql-action/autobuild@v4
       - name: Perform CodeQL Analysis
-        uses: github/codeql-action/analyze@v3
+        uses: github/codeql-action/analyze@v4
         with:
           category: "/language:javascript-typescript"
 
@@ -67,7 +67,7 @@ jobs:
       DATABASE_URL: postgresql://ep:ep@127.0.0.1:54329/ep_local
       EP_LOCAL_AUTH_SEED_MODE: dev
       EP_MIGRATE_STRICT: '1'
-      # Auth 기본값(.env.example)과 동일·32자+ — Vite Auth와 PostgREST 서명 일치
+      # Auth 기본�?.env.example)�??�일·32?? ??Vite Auth?� PostgREST ?�명 ?�치
       EP_JWT_SECRET: ep-local-dev-jwt-secret-change-me
       AUTH_API_PORT: '8787'
       EP_AUTH_API_BASE: http://127.0.0.1:8787/api/local-auth
@@ -75,9 +75,9 @@ jobs:
       VITE_SUPABASE_ANON_KEY: ep-anon
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: 24
           cache: npm
@@ -128,7 +128,7 @@ jobs:
       DATABASE_URL: postgresql://ep:ep@127.0.0.1:54329/ep_local
       EP_LOCAL_AUTH_SEED_MODE: dev
       EP_MIGRATE_STRICT: '1'
-      # Auth 기본값(.env.example)과 동일·32자+ — Vite Auth와 PostgREST 서명 일치
+      # Auth 기본�?.env.example)�??�일·32?? ??Vite Auth?� PostgREST ?�명 ?�치
       EP_JWT_SECRET: ep-local-dev-jwt-secret-change-me
       VITE_LOCAL_AUTH: 'true'
       VITE_CORP_DOMAIN: 'true'
@@ -138,9 +138,9 @@ jobs:
       EP_POSTGREST_URL: http://127.0.0.1:3001
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: 24
           cache: npm
@@ -180,7 +180,7 @@ jobs:
       - name: Run E2E tests
         run: npm run test:e2e
       - name: Upload build artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: dist-build
           path: dist
@@ -191,9 +191,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: 24
           cache: npm
@@ -227,9 +227,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
       - name: Download build artifact
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v5
         with:
           name: dist-build
           path: dist

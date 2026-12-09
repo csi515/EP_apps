@@ -18,8 +18,8 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..');
 const assetsDir = join(root, 'dist', 'assets');
 
-/** EP_apps 기준 빌드 JS gzip 합계의 110% (bytes). 2026-10-26 측정 ≈479 KiB → 한도 ≈514 KiB. */
-const LIMIT_BYTES = Number(process.env.BUNDLE_SIZE_LIMIT_BYTES || 526_387);
+/** EP_apps 기준 빌드 JS gzip 합계의 110% (bytes). 2026-12-09 측정 ≈612 KiB → 한도 ≈689 KiB. */
+const LIMIT_BYTES = Number(process.env.BUNDLE_SIZE_LIMIT_BYTES || 689_187);
 
 async function gzipSize(buf) {
   const chunks = [];

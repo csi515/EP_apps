@@ -62,15 +62,31 @@ function assertOk(label, result, allowStatuses = [200, 201]) {
   console.info(label, result.res.status);
 }
 
-const login = await auth('/login', {
-  method: 'POST',
-  body: JSON.stringify({ email, password }),
-});
-if (!login.res.ok || !login.body.access_token) {
-  fail('login failed', login.body);
+async function loginAs(loginId) {
+  const result = await auth('/login', {
+    method: 'POST',
+    body: JSON.stringify({ email: loginId, password }),
+  });
+  if (!result.res.ok || !result.body.access_token || !result.body.user?.id) {
+    fail(`login failed (${loginId})`, result.body);
+  }
+  return {
+    token: result.body.access_token,
+    userId: String(result.body.user.id),
+    loginId,
+  };
 }
-const token = login.body.access_token;
-console.info('login ok', login.body.user?.email, 'jwt_len=', token.length);
+
+const login = await loginAs(email);
+const token = login.token;
+const userId = login.userId;
+console.info('login ok', login.loginId, 'jwt_len=', token.length);
+
+/** SOP 검토자 — 승인자(대표)와 달라야 함 (041 harden) */
+const reviewerLogin = await loginAs(process.env.EP_STAGING_REVIEWER || 'rndhead');
+const reviewerToken = reviewerLogin.token;
+const reviewerUserId = reviewerLogin.userId;
+console.info('reviewer login ok', reviewerLogin.loginId);
 
 const memberships = await auth('/memberships', {
   headers: { Authorization: `Bearer ${token}` },
@@ -101,60 +117,77 @@ const approval = await pgrst('/approval_requests', token, {
   body: JSON.stringify({
     organization_id: orgId,
     title: 'domain-smoke-approval',
+    requester_id: userId,
     requester_name: 'smoke',
     status: 'draft',
     content: {},
+    total_steps: 1,
+    current_step_order: 1,
   }),
 });
 assertOk('approval insert', approval, [200, 201]);
 
-const approvalPending = await pgrst('/approval_requests', token, {
-  method: 'POST',
-  body: JSON.stringify({
-    organization_id: orgId,
-    title: `domain-smoke-approval-pending-${Date.now().toString().slice(-6)}`,
-    requester_name: 'smoke',
-    status: 'pending',
-    content: {},
-  }),
-});
-assertOk('approval pending insert', approvalPending, [200, 201]);
-const approvalPendingId = Array.isArray(approvalPending.body)
-  ? approvalPending.body[0]?.id
-  : approvalPending.body?.id;
-if (!approvalPendingId) fail('approval pending id missing', approvalPending.body);
+async function insertPendingApprovalWithStep(title) {
+  const req = await pgrst('/approval_requests', token, {
+    method: 'POST',
+    body: JSON.stringify({
+      organization_id: orgId,
+      title,
+      requester_id: userId,
+      requester_name: 'smoke',
+      status: 'pending',
+      content: {},
+      total_steps: 1,
+      current_step_order: 1,
+    }),
+  });
+  assertOk(`approval pending insert ${title}`, req, [200, 201]);
+  const requestId = Array.isArray(req.body) ? req.body[0]?.id : req.body?.id;
+  if (!requestId) fail('approval pending id missing', req.body);
+  const step = await pgrst('/approval_steps', token, {
+    method: 'POST',
+    body: JSON.stringify({
+      organization_id: orgId,
+      request_id: requestId,
+      step_order: 1,
+      step_type: 'approval',
+      approver_id: userId,
+      approver_name: 'smoke',
+      status: 'pending',
+    }),
+  });
+  assertOk(`approval step insert ${title}`, step, [200, 201]);
+  const stepId = Array.isArray(step.body) ? step.body[0]?.id : step.body?.id;
+  if (!stepId) fail('approval step id missing', step.body);
+  return { requestId, stepId };
+}
 
+const approvalPending = await insertPendingApprovalWithStep(
+  `domain-smoke-approval-pending-${Date.now().toString().slice(-6)}`,
+);
 const approvalApprove = await pgrst('/rpc/process_approval_step_atomic', token, {
   method: 'POST',
   body: JSON.stringify({
-    p_request_id: approvalPendingId,
+    p_request_id: approvalPending.requestId,
+    p_step_id: approvalPending.stepId,
     p_action: 'approve',
     p_comment: 'domain-smoke approve',
+    p_signature_url: null,
   }),
 });
 assertOk('approval approve rpc', approvalApprove, [200, 201]);
 
-const approvalRejectSeed = await pgrst('/approval_requests', token, {
-  method: 'POST',
-  body: JSON.stringify({
-    organization_id: orgId,
-    title: `domain-smoke-approval-reject-${Date.now().toString().slice(-6)}`,
-    requester_name: 'smoke',
-    status: 'pending',
-    content: {},
-  }),
-});
-assertOk('approval reject seed', approvalRejectSeed, [200, 201]);
-const approvalRejectId = Array.isArray(approvalRejectSeed.body)
-  ? approvalRejectSeed.body[0]?.id
-  : approvalRejectSeed.body?.id;
-if (!approvalRejectId) fail('approval reject id missing', approvalRejectSeed.body);
+const approvalRejectSeed = await insertPendingApprovalWithStep(
+  `domain-smoke-approval-reject-${Date.now().toString().slice(-6)}`,
+);
 const approvalReject = await pgrst('/rpc/process_approval_step_atomic', token, {
   method: 'POST',
   body: JSON.stringify({
-    p_request_id: approvalRejectId,
+    p_request_id: approvalRejectSeed.requestId,
+    p_step_id: approvalRejectSeed.stepId,
     p_action: 'reject',
     p_comment: 'domain-smoke reject',
+    p_signature_url: null,
   }),
 });
 assertOk('approval reject rpc', approvalReject, [200, 201]);
@@ -186,6 +219,8 @@ const mboProject = await pgrst('/mbo_projects', token, {
     owner_name: 'smoke',
     start_date: today,
     target_date: today,
+    baseline_start_date: today,
+    baseline_target_date: today,
     status: 'in_progress',
     progress_rate: 0,
   }),
@@ -366,7 +401,7 @@ const grInsert = await pgrst('/anonymous_grievances', token, {
     subject_title: 'domain-smoke grievance',
     incident_content: 'domain smoke grievance content with enough length.',
     status: 'SUBMITTED',
-    author_user_id: login.body.user?.id ?? null,
+    author_user_id: userId,
   }),
 });
 assertOk('grievance insert', grInsert, [200, 201]);
@@ -390,11 +425,8 @@ assertOk('grievance resolve', grResolve, [200, 204]);
 // ---------------------------------------------------------------------------
 // SOP·위험성평가: 초안 → 검토 → 승인 → 개정 → 재서약
 // ---------------------------------------------------------------------------
-const userId = login.body.user?.id;
-if (!userId) fail('login user id missing', login.body.user);
-
-// 단일 JWT로 전 구간 검증: 검토·승인 담당을 로그인 사용자로 둔다.
-const reviewerId = userId;
+// 검토자·승인자는 서로 달라야 함. 검토 단계는 검토자 JWT, 승인 단계는 대표 JWT.
+const reviewerId = reviewerUserId;
 const approverId = userId;
 
 const sopDocNo = `SOP-SMK-${Date.now().toString().slice(-6)}`;
@@ -456,7 +488,7 @@ const sopSubmit = await pgrst('/rpc/submit_risk_assessment_for_review', token, {
 });
 assertOk('sop submit for review rpc', sopSubmit, [200, 204]);
 
-const sopApproveReview = await pgrst('/rpc/approve_risk_assessment_step', token, {
+const sopApproveReview = await pgrst('/rpc/approve_risk_assessment_step', reviewerToken, {
   method: 'POST',
   body: JSON.stringify({
     p_assessment_id: assessmentId,
@@ -536,7 +568,7 @@ const sopResubmit = await pgrst('/rpc/submit_risk_assessment_for_review', token,
 });
 assertOk('sop resubmit after revise rpc', sopResubmit, [200, 204]);
 
-const sopReApproveReview = await pgrst('/rpc/approve_risk_assessment_step', token, {
+const sopReApproveReview = await pgrst('/rpc/approve_risk_assessment_step', reviewerToken, {
   method: 'POST',
   body: JSON.stringify({
     p_assessment_id: assessmentId,

@@ -4,7 +4,7 @@ CREATE TABLE IF NOT EXISTS core.organization_position_titles (
   organization_id uuid NOT NULL REFERENCES core.organizations(id) ON DELETE CASCADE,
   name varchar(32) NOT NULL,
   is_org_leader boolean NOT NULL DEFAULT false,
-  /** SELF_ONLY | DESCENDANTS | GLOBAL — 부여 시 scope. is_org_leader true면 DESCENDANTS 권장 */
+  -- SELF_ONLY | DESCENDANTS | GLOBAL (부여 시 scope). is_org_leader true면 DESCENDANTS 권장
   scope_hint varchar(16) NOT NULL DEFAULT 'SELF_ONLY'
     CHECK (scope_hint IN ('SELF_ONLY', 'DESCENDANTS', 'GLOBAL')),
   sort_order integer NOT NULL DEFAULT 100,
