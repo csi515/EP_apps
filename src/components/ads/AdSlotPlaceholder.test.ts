@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
+import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../../..');
@@ -49,7 +49,7 @@ async function runTests() {
     'AdSlotPlaceholder must isolate CSS layout paint containment'
   );
 
-  // 4. Placed only on Public Landing and Customer MyPage
+  // 4. Placed only on Public Landing (고객/학부모 마이페이지 화면은 EP_apps에서 제거됨)
   const landingPath = join(root, 'src/core/public/PublicOrgLanding.tsx');
   const landingContent = readFileSync(landingPath, 'utf8');
   assert.match(
@@ -57,30 +57,45 @@ async function runTests() {
     /<AdSlotPlaceholder/,
     'PublicOrgLanding must render AdSlotPlaceholder'
   );
-
-  const myPagePath = join(root, 'src/modules/parent/views/ParentMoreView.tsx');
-  const myPageContent = readFileSync(myPagePath, 'utf8');
-  assert.match(
-    myPageContent,
-    /<AdSlotPlaceholder/,
-    'ParentMoreView must render AdSlotPlaceholder'
+  assert.equal(
+    existsSync(join(root, 'src/modules/parent')),
+    false,
+    'src/modules/parent was removed; ad placement test must not depend on it'
   );
 
-  // 5. Zero exposure in Admin workspace
-  const adminFiles = [
-    'src/pages/dashboard/index.tsx',
-    'src/pages/students/index.tsx',
-    'src/components/layout/Header.tsx',
-    'src/components/layout/Layout.tsx',
-    'src/capabilities/billing/TuitionManagementView.tsx',
-  ];
+  // 5. Zero exposure outside the public landing: 앱 소스 전체를 스캔해 허용 목록 밖 사용을 막는다.
+  const ALLOWED_AD_USERS = new Set([
+    'src/core/public/PublicOrgLanding.tsx', // 유일한 노출 위치
+    'src/components/ads/AdSlotPlaceholder.tsx', // 컴포넌트 정의
+    'src/components/ads/AdSlotPlaceholder.test.ts', // 이 테스트
+  ]);
+  const offenders: string[] = [];
+  const walk = (dir: string): void => {
+    for (const name of readdirSync(dir)) {
+      const full = join(dir, name);
+      if (statSync(full).isDirectory()) {
+        walk(full);
+        continue;
+      }
+      if (!/\.(ts|tsx)$/.test(name)) continue;
+      const rel = relative(root, full).split(sep).join('/');
+      if (ALLOWED_AD_USERS.has(rel)) continue;
+      if (/AdSlotPlaceholder/i.test(readFileSync(full, 'utf8'))) offenders.push(rel);
+    }
+  };
+  walk(join(root, 'src'));
+  assert.deepEqual(
+    offenders,
+    [],
+    `AdSlotPlaceholder must only appear on the public landing, found in: ${offenders.join(', ')}`
+  );
 
-  for (const rel of adminFiles) {
+  // 관리자 워크스페이스 레이아웃은 반드시 광고 없음 (존재하는 파일만 확인).
+  for (const rel of ['src/components/layout/Header.tsx', 'src/components/layout/Layout.tsx']) {
     const full = join(root, rel);
     if (existsSync(full)) {
-      const content = readFileSync(full, 'utf8');
       assert.doesNotMatch(
-        content,
+        readFileSync(full, 'utf8'),
         /AdSlotPlaceholder/i,
         `Admin workspace file ${rel} must NOT contain AdSlotPlaceholder!`
       );

@@ -7,6 +7,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CAPABILITY_IDS } from '@/capabilities';
 import { INDUSTRY_DEFINITIONS, MODULE_INDUSTRY_IDS } from '@/core/industry/catalog';
+import { INDUSTRY_PRESETS } from '@/app/presets/presetRegistry';
 import {
   INDUSTRY_CAPABILITY_COMPOSITION,
   getIndustryCapabilities,
@@ -33,47 +34,37 @@ const allowed: IndustryRuntimeCapabilityComposition['capabilities'] = {
 // @ts-expect-error 허용되지 않은 capability id
 const unknownKey: IndustryRuntimeCapabilityComposition['capabilities'] = { attendnce: true };
 
-/** Industry가 켜는 capability. 구현 세부사항이 아니라 runtime 계약. */
-const EXPECTED: Record<string, { on: string[]; attendanceDefault: boolean }> = {
-  piano: {
-    on: [
-      'attendance',
-      'billing',
-      'booking',
-      'consultation',
-      'enrollment',
-      'parent',
-      'resources',
-      'roster',
-      'scheduling',
-    ],
-    attendanceDefault: false,
-  },
-  pilates: {
-    on: ['attendance', 'billing', 'booking', 'roster', 'scheduling'],
-    attendanceDefault: false,
-  },
-  gym: {
-    on: ['attendance', 'billing', 'enrollment', 'parent', 'roster', 'scheduling', 'transport'],
-    attendanceDefault: true,
-  },
-  daycare: {
-    on: ['attendance', 'billing', 'consultation', 'enrollment', 'parent', 'roster', 'scheduling'],
-    attendanceDefault: true,
-  },
-  skin_clinic: {
-    on: ['attendance', 'billing', 'booking', 'commerce', 'roster', 'scheduling'],
-    attendanceDefault: false,
-  },
-  retail: {
-    on: ['commerce', 'roster'],
-    attendanceDefault: false,
-  },
-  sauna_jjimjilbang: {
-    on: ['booking', 'roster', 'scheduling'],
-    attendanceDefault: false,
-  },
-};
+/**
+ * EP_apps는 personal_plant_ops 단일 프리셋이다.
+ * 이 업종이 켜는 capability(프리셋 번들 + 코어 파생)와 출석 기본값은 runtime 계약으로 고정한다.
+ */
+const PERSONAL_PLANT_OPS_ON = [
+  'approval_workflow',
+  'booking',
+  'commerce',
+  'equipment_lifecycle',
+  'facility_incident_report',
+  'inventory',
+  'maintenance_checklist',
+  'mbo',
+  'office_supply_request',
+  'patent_ip_asset',
+  'recipe_bom',
+  'rental_equipment',
+  'research_project',
+  'resources',
+  'roster',
+  'safety_consent',
+  'scheduling',
+  'seat_room',
+  'shuttle_dispatch',
+  'sop_risk_assessment',
+  'supply_restock',
+  'task_pipeline',
+  'training_ack',
+  'volunteer_activity',
+  'whistleblower_grievance',
+];
 
 function enabledIds(industry: string): string[] {
   return Object.entries(getIndustryCapabilities(industry))
@@ -99,42 +90,51 @@ function run(): void {
   assert.doesNotMatch(definitionsSrc, /from ['"]@\/app\/industry/);
   assert.doesNotMatch(definitionsSrc, /from ['"]@\/industries/);
 
+  const def = INDUSTRY_DEFINITIONS.personal_plant_ops;
   const catalog: IndustryCatalogMetadata = {
-    id: INDUSTRY_DEFINITIONS.piano.id,
-    label: INDUSTRY_DEFINITIONS.piano.label,
-    description: INDUSTRY_DEFINITIONS.piano.description,
-    category: INDUSTRY_DEFINITIONS.piano.category,
-    moduleId: INDUSTRY_DEFINITIONS.piano.moduleId,
-    selectable: INDUSTRY_DEFINITIONS.piano.selectable,
+    id: def.id,
+    label: def.label,
+    description: def.description,
+    category: def.category,
+    moduleId: def.moduleId,
+    selectable: def.selectable,
   };
-  assert.equal(catalog.id, 'piano');
-  assert.equal('capabilities' in INDUSTRY_DEFINITIONS.piano, false);
+  assert.equal(catalog.id, 'personal_plant_ops');
+  assert.equal('capabilities' in def, false);
 
+  // 카탈로그·프리셋은 personal_plant_ops 하나뿐이다.
+  assert.deepEqual(Object.keys(INDUSTRY_DEFINITIONS), ['personal_plant_ops']);
+  assert.deepEqual(Object.keys(INDUSTRY_PRESETS), ['personal_plant_ops']);
+  assert.deepEqual([...MODULE_INDUSTRY_IDS], []);
+
+  // personal_plant_ops runtime 계약 + 별칭.
+  assert.deepEqual(enabledIds('personal_plant_ops'), PERSONAL_PLANT_OPS_ON);
+  assert.deepEqual(enabledIds('ep_apps'), PERSONAL_PLANT_OPS_ON);
+  assert.deepEqual(enabledIds('plant_ops'), PERSONAL_PLANT_OPS_ON);
+  assert.equal(hasIndustryCapabilityDefault('personal_plant_ops', 'attendance'), false);
+  assert.equal(hasIndustryCapability('personal_plant_ops', 'roster'), true);
+  assert.equal(hasIndustryCapability('personal_plant_ops', 'billing'), false);
+  assert.equal(hasIndustryCapability('personal_plant_ops', 'attendance'), false);
+  assert.equal(hasIndustryCapability('personal_plant_ops', 'parent'), false);
+
+  // 프리셋에 선언된 모든 capability 번들은 runtime에서도 켜져 있어야 한다.
+  const preset = INDUSTRY_PRESETS.personal_plant_ops;
+  for (const cap of preset.capabilities) {
+    assert.equal(hasIndustryCapability('personal_plant_ops', cap), true, `preset capability off: ${cap}`);
+  }
+
+  // 등록되지 않은 업종(구 Moa 업종 포함)은 어떤 capability도 켜지 않는다.
+  for (const legacy of ['skin', 'bath', 'academy', 'taekwondo', 'sauna_jjimjbang', 'not_a_real_type', '']) {
+    assert.deepEqual(enabledIds(legacy), [], `${JSON.stringify(legacy)} must not enable capabilities`);
+  }
+
+  // 남아 있는 composition 항목도 허용된 capability id만 선언해야 한다.
   const allowedIds = new Set<string>(CAPABILITY_IDS);
-  assert.deepEqual(Object.keys(INDUSTRY_CAPABILITY_COMPOSITION).sort(), [...MODULE_INDUSTRY_IDS].sort());
-  assert.deepEqual([...MODULE_INDUSTRY_IDS].sort(), Object.keys(EXPECTED).sort());
-
-  for (const id of MODULE_INDUSTRY_IDS) {
-    const composition = INDUSTRY_CAPABILITY_COMPOSITION[id];
-    assert.ok(composition, `missing composition: ${id}`);
-    const expected = EXPECTED[id];
-    assert.ok(expected, `missing expected snapshot: ${id}`);
-    assert.deepEqual(enabledIds(id), expected.on);
-    assert.equal(hasIndustryCapabilityDefault(id, 'attendance'), expected.attendanceDefault);
+  for (const [id, composition] of Object.entries(INDUSTRY_CAPABILITY_COMPOSITION)) {
     for (const cap of [...Object.keys(composition.capabilities), ...Object.keys(composition.defaults)]) {
       assert.ok(allowedIds.has(cap), `${id} capability "${cap}" is not in CAPABILITY_IDS`);
     }
   }
-
-  assert.deepEqual(enabledIds('skin_clinic'), EXPECTED.skin_clinic.on);
-  assert.deepEqual(enabledIds('skin'), []);
-  assert.deepEqual(enabledIds('sauna_jjimjilbang'), EXPECTED.sauna_jjimjilbang.on);
-  assert.deepEqual(enabledIds('sauna_jjimjbang'), EXPECTED.sauna_jjimjilbang.on);
-  assert.deepEqual(enabledIds('bath'), []);
-  assert.deepEqual(enabledIds('taekwondo'), EXPECTED.gym.on);
-  assert.equal(hasIndustryCapability('piano', 'billing'), true);
-  assert.equal(hasIndustryCapability('retail', 'billing'), false);
-  assert.deepEqual(enabledIds('academy'), []);
 
   console.log('industryCapabilityMap.test.ts: ok');
 }

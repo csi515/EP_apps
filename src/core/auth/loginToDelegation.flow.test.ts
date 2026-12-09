@@ -186,10 +186,10 @@ console.log('[test:login-to-delegation] start');
   });
 
   assert.equal((await ownerProvider.can({ resource: 'members', action: 'assign_role' })).can, true);
-  assert.equal(
-    (await ownerProvider.can({ resource: 'organization', action: 'transfer_ownership' })).can,
-    true
-  );
+  // 소유권 이전은 제품에서 제거됨 — owner도 차단 (최고 관리자 단축 경로보다 먼저 평가된다)
+  const ownerTransfer = await ownerProvider.can({ resource: 'organization', action: 'transfer_ownership' });
+  assert.equal(ownerTransfer.can, false);
+  assert.match(String(ownerTransfer.reason ?? ''), /소유권 이전 기능은 제공하지 않습니다/);
   assert.equal((await ownerProvider.can({ resource: 'members', action: 'list' })).can, true);
 
   const delegated = createAccessControlProvider({

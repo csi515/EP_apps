@@ -32,7 +32,7 @@ const FORMAT_DIMENSIONS: Record<string, string> = {
 /**
  * CLS(Cumulative Layout Shift) 0% 보장을 위한 AdSense 사전 예약 슬롯 컴포넌트
  * 규격별 고정 높이와 레이아웃을 선확보하여 광고 로딩 전후 화면 흔들림을 방지합니다.
- * 규칙: 공개 랜딩 페이지 및 고객 마이페이지 하단에만 배치 (관리자 워크스페이스 노출 금지)
+ * 규칙: 공개 랜딩 페이지 하단에만 배치 (관리자 워크스페이스 노출 금지)
  */
 export const AdSlotPlaceholder: React.FC<AdSlotPlaceholderProps> = ({
   format = 'auto',
