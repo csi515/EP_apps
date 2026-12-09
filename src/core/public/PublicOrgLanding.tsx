@@ -189,18 +189,14 @@ export function PublicOrgLanding({ code, mode = 'default' }: PublicOrgLandingPro
               if (kind === 'parent') {
                 return (
                   <div key="parent" className="space-y-1">
-                    <button
+                    <Button
                       type="button"
                       onClick={handleParentConnect}
-                      className={`w-full py-4 rounded-xl font-semibold text-lg transition-all duration-200 active:scale-[0.98] flex items-center justify-center gap-2 min-h-[44px] ${
-                        adultFirst
-                          ? 'bg-white text-slate-800 border-2 border-slate-200 hover:bg-slate-50'
-                          : 'bg-indigo-600 text-white hover:bg-indigo-700 shadow-lg shadow-indigo-200'
-                      }`}
+                      variant={adultFirst ? 'outline' : 'primary'} size="xl" className="w-full"
                     >
                       <Link2 className="w-6 h-6" />
                       학부모 · 우리 아이 {placeLabel} 연결
-                    </button>
+                    </Button>
                     <p className="text-xs text-slate-500 text-center">
                       자녀 프로필을 등록한 뒤 {placeLabel}에 연결 요청합니다 (본인 회원 가입 아님)
                     </p>
@@ -210,18 +206,14 @@ export function PublicOrgLanding({ code, mode = 'default' }: PublicOrgLandingPro
               if (kind === 'adult') {
                 return (
                   <div key="adult" className="space-y-1">
-                    <button
+                    <Button
                       type="button"
                       onClick={handleJoinRequest}
-                      className={`w-full py-4 rounded-xl font-semibold text-lg transition-all duration-200 active:scale-[0.98] flex items-center justify-center gap-2 min-h-[44px] ${
-                        adultFirst
-                          ? 'bg-indigo-600 text-white hover:bg-indigo-700 shadow-lg shadow-indigo-200'
-                          : 'bg-white text-slate-800 border-2 border-slate-200 hover:bg-slate-50'
-                      }`}
+                      variant={adultFirst ? 'primary' : 'outline'} size="xl" className="w-full"
                     >
                       <CheckCircle2 className={`w-6 h-6 ${adultFirst ? '' : 'text-indigo-600'}`} />
                       성인 수강생 · 회원 가입
-                    </button>
+                    </Button>
                     <p className="text-xs text-slate-500 text-center">
                       본인 {appBrand.shortName} 계정으로 {placeLabel} 회원 가입을 신청합니다 (자녀 연결 아님)
                     </p>
@@ -230,17 +222,17 @@ export function PublicOrgLanding({ code, mode = 'default' }: PublicOrgLandingPro
               }
               return (
                 <div key="consult" className="space-y-1">
-                  <button
+                  <Button
                     type="button"
                     onClick={() => {
                       setShowConsultForm(true);
                       setConsultSubmitted(false);
                     }}
-                    className="w-full py-4 bg-white text-indigo-600 border-2 border-indigo-600 rounded-xl font-semibold text-lg hover:bg-indigo-50 transition-all duration-200 active:scale-[0.98] flex items-center justify-center gap-2 min-h-[44px]"
+                    variant="outline" tone="brand" size="xl" className="w-full"
                   >
                     <MessageSquare className="w-6 h-6" />
                     상담만 문의
-                  </button>
+                  </Button>
                 </div>
               );
             })}

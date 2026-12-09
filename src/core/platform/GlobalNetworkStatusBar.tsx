@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { WifiOff, RefreshCw, CheckCircle2 } from 'lucide-react';
+import { Button } from '@/shared/components/ui/Button';
 
 export const GlobalNetworkStatusBar: React.FC = () => {
   const [isOnline, setIsOnline] = useState<boolean>(() => {
@@ -51,13 +52,13 @@ export const GlobalNetworkStatusBar: React.FC = () => {
           <WifiOff className="w-4 h-4 shrink-0 animate-pulse text-rose-200" />
           <span>인터넷 연결이 원활하지 않습니다. 오프라인 모드로 로컬 캐시를 사용 중입니다.</span>
         </div>
-        <button
+        <Button
           onClick={handleManualRetry}
-          className="flex items-center gap-1.5 px-2.5 py-1 rounded bg-white/20 hover:bg-white/30 text-white text-[11px] font-bold transition-colors"
+          variant="translucent" size="xs"
         >
           <RefreshCw className="w-3 h-3" />
           재연결 시도
-        </button>
+        </Button>
       </aside>
     );
   }

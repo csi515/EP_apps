@@ -1,3 +1,4 @@
+import type { ModuleAccent } from '@/shared/components/ui/uiTone';
 import type { FC } from 'react';
 import { EmptyState } from '@/shared/components';
 import { Button } from '@/shared/components/ui/Button';
@@ -10,9 +11,8 @@ import { NOTICE_COPY } from '../noticeUi';
 interface NoticeListProps {
   items: AppNotification[];
   softClass: string;
-  editClass: string;
-  btnClass: string;
-  btnHoverClass: string;
+  /** 작성 버튼 모듈 액센트 */
+  accent?: ModuleAccent;
   targetLabel: (item: AppNotification) => string;
   onCreate: () => void;
   onEdit: (item: AppNotification) => void;
@@ -25,9 +25,7 @@ interface NoticeListProps {
 export const NoticeList: FC<NoticeListProps> = ({
   items,
   softClass,
-  editClass,
-  btnClass,
-  btnHoverClass,
+  accent = 'slate',
   targetLabel,
   onCreate,
   onEdit,
@@ -44,13 +42,13 @@ export const NoticeList: FC<NoticeListProps> = ({
         description={NOTICE_COPY.emptyDescription}
         action={
           canWrite ? (
-          <button
+          <Button
             type="button"
             onClick={onCreate}
-            className={`inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl ${btnClass} ${btnHoverClass} text-white text-xs font-bold`}
+            variant="solid" accent={accent}
           >
             작성
-          </button>
+          </Button>
           ) : undefined
         }
         className="border-0 shadow-none rounded-none"
@@ -106,13 +104,13 @@ export const NoticeList: FC<NoticeListProps> = ({
                 </Button>
               )}
               {canWrite && (
-              <button
+              <Button
                 type="button"
                 onClick={() => onEdit(item)}
-                className={`px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold ${editClass}`}
+                variant="link" tone="brand" size="sm" className="min-h-[44px]"
               >
                 수정
-              </button>
+              </Button>
               )}
               {canDelete && (
               <IconButton
