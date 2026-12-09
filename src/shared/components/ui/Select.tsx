@@ -7,7 +7,7 @@ export interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
   /** Input 의 inputSize 와 같은 높이: sm 36px · md 44px · lg 48px */
   selectSize?: SelectSize;
   hasError?: boolean;
-  /** false 면 내용 폭(inline). 기본 true(w-full) */
+  /** false 면 래퍼가 inline-flex (내용 폭 또는 wrapperClassName 의 폭). 기본 true(w-full) */
   fullWidth?: boolean;
   /** 바깥 래퍼 클래스 (폭·여백 등 레이아웃) */
   wrapperClassName?: string;
@@ -42,7 +42,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
         ref={ref}
         disabled={disabled}
         aria-invalid={hasError || undefined}
-        className={`${fullWidth ? 'w-full' : ''} appearance-none bg-slate-50 border rounded-xl text-slate-900 transition-all cursor-pointer focus:bg-white focus:outline-none focus:ring-2 disabled:opacity-50 disabled:bg-slate-100 disabled:cursor-not-allowed ${
+        className={`w-full appearance-none bg-slate-50 border rounded-xl text-slate-900 transition-all cursor-pointer focus:bg-white focus:outline-none focus:ring-2 disabled:opacity-50 disabled:bg-slate-100 disabled:cursor-not-allowed ${
           hasError
             ? 'border-danger-300 bg-danger-50/20 focus:ring-danger-500 focus:border-danger-400'
             : 'border-slate-200 focus:ring-brand-600 focus:border-transparent'
