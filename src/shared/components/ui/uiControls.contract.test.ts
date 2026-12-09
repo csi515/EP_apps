@@ -10,6 +10,12 @@ import { IconButton } from './IconButton';
 import { ToggleButton, ToggleGroup } from './ToggleButton';
 import { Select } from './Select';
 import { Input } from './Input';
+import { PasswordInput } from './PasswordInput';
+import { SelectableCard, SelectableCardGroup, selectableCardStateClass } from './SelectableCard';
+import { ButtonGroup } from './ButtonGroup';
+import { ColorSwatch } from './ColorSwatch';
+import { Badge } from './Badge';
+import { CARD_SELECTED_TONE_CLASSES, ROW_SELECTED_TONE_CLASSES, SELECTED_TONE_CLASSES, MODULE_ACCENTS, accentScope } from './uiTone';
 import { Checkbox, Radio, RadioGroup } from './Checkbox';
 import { GHOST_TONE_CLASSES, PILL_SELECTED_TONE_CLASSES, UNDERLINE_SELECTED_TONE_CLASSES, LINK_TONE_CLASSES, OUTLINE_TONE_CLASSES, SOFT_TONE_CLASSES, SOLID_TONE_CLASSES, UI_TONES } from './uiTone';
 
@@ -121,5 +127,98 @@ const rg = html(
 assert.match(rg, /role="radiogroup"/);
 assert.equal((rg.match(/type="radio"/g) || []).length, 2);
 assert.equal((rg.match(/checked=""/g) || []).length, 1);
+
+// --- module 액센트 tone ---
+for (const tone of UI_TONES) {
+  assert.ok(CARD_SELECTED_TONE_CLASSES[tone] && ROW_SELECTED_TONE_CLASSES[tone], `card/row classes for ${tone}`);
+}
+assert.match(buttonVariantClass('solid', 'module'), /bg-module-600/);
+const accentBtn = html(h(Button, { variant: 'solid', accent: 'teal' }, '저장'));
+assert.match(accentBtn, /data-accent="teal"/, 'accent prop sets data-accent');
+assert.match(accentBtn, /bg-module-600/, 'accent implies tone=module');
+assert.ok(!html(h(Button, { variant: 'solid' }, 'x')).includes('data-accent'), 'no accent attr by default');
+assert.match(html(h(Button, { variant: 'solid', tone: 'neutral', accent: 'cyan' }, 'x')), /bg-slate-900/, 'explicit tone wins over accent');
+assert.match(html(h(ToggleButton, { selected: true, accent: 'cyan' }, 'x')), /bg-module-600/);
+assert.deepEqual(accentScope('teal'), { 'data-accent': 'teal' });
+assert.deepEqual(accentScope(undefined), {});
+assert.ok(MODULE_ACCENTS.includes('teal') && MODULE_ACCENTS.includes('cyan') && MODULE_ACCENTS.includes('slate'));
+// index.css 에 모든 액센트 스코프가 있다
+{
+  const fs = await import('node:fs');
+  const css = fs.readFileSync(new URL('../../../index.css', import.meta.url), 'utf8');
+  for (const a of MODULE_ACCENTS) assert.ok(css.includes(`[data-accent="${a}"]`), `css scope for ${a}`);
+  assert.match(css, /--color-module-600: var\(--ep-module-600\)/);
+}
+
+// --- Button xl / xs / inverse / translucent ---
+assert.match(BUTTON_SIZE_CLASSES.xl, /text-lg/);
+assert.match(BUTTON_SIZE_CLASSES.xs, /h-7/);
+assert.match(buttonVariantClass('inverse'), /bg-white text-slate-900/);
+assert.match(buttonVariantClass('translucent'), /bg-white\/20 text-white/);
+
+// --- SelectableCard ---
+const cardIdle = html(h(SelectableCard, null, '내용'));
+assert.match(cardIdle, /type="button"/);
+assert.ok(!cardIdle.includes('aria-pressed'), 'no state attrs without selected');
+assert.match(cardIdle, /border-slate-200/);
+const cardOn = html(h(SelectableCard, { selected: true }, '내용'));
+assert.match(cardOn, /aria-pressed="true"/, 'toggle by default');
+assert.ok(cardOn.includes(CARD_SELECTED_TONE_CLASSES.brand), 'soft brand selected');
+const radioCard = html(h(SelectableCard, { selected: false, selectionMode: 'radio' }, 'a'));
+assert.match(radioCard, /role="radio"/);
+assert.match(radioCard, /aria-checked="false"/);
+assert.match(html(h(SelectableCard, { selected: true, selectionMode: 'checkbox' }, 'a')), /role="checkbox"[^>]*aria-checked="true"/);
+assert.match(html(h(SelectableCard, { selected: true, selectionMode: 'current', appearance: 'row' }, 'a')), /aria-current="page"/);
+assert.ok(!html(h(SelectableCard, { selected: false, selectionMode: 'current' }, 'a')).includes('aria-current'));
+assert.ok(!html(h(SelectableCard, { selected: true, selectionMode: 'none' }, 'a')).includes('aria-'), 'none = visual only');
+assert.match(html(h(SelectableCard, { disabled: true }, 'a')), /disabled=""/);
+assert.equal(
+  selectableCardStateClass('row', true, 'neutral', 'solid'),
+  SELECTED_TONE_CLASSES.neutral,
+  'solid row = selected tone'
+);
+assert.equal(selectableCardStateClass('plain', true, 'brand', 'soft'), '', 'plain has no visual state');
+assert.match(html(h(SelectableCard, { selected: true, accent: 'teal' }, 'a')), /data-accent="teal"[\s\S]*border-module-500/);
+assert.match(html(h(SelectableCardGroup, { 'aria-label': '옵션' }, h(SelectableCard, { selectionMode: 'radio', selected: true }, 'a'))), /role="radiogroup"/);
+
+assert.equal(selectableCardStateClass('flush', false, 'brand', 'soft'), 'enabled:hover:bg-slate-50');
+assert.ok(!html(h(SelectableCard, { appearance: 'flush' }, 'a')).includes('min-h-[44px]'), 'flush has no min height');
+const accentCb = html(h(Checkbox, { accent: 'teal', 'aria-label': '완료' }));
+assert.match(accentCb, /data-accent="teal"/);
+assert.match(accentCb, /accent-module-600/);
+assert.match(html(h(Checkbox, { 'aria-label': '완료' })), /accent-brand-600/);
+
+// --- ToggleButton circle ---
+const circleOn = html(h(ToggleButton, { selected: true, appearance: 'circle', tone: 'neutral' }, '월'));
+assert.match(circleOn, /rounded-full/);
+assert.match(circleOn, /h-11 w-11/);
+assert.match(circleOn, /bg-slate-900/);
+assert.match(html(h(ToggleButton, { selected: false, appearance: 'circle' }, '화')), /border-slate-200 bg-white/);
+
+// --- Select ghost ---
+const ghostSel = html(h(Select, { variant: 'ghost', 'aria-label': '부서' }, h('option', { value: 'a' }, 'A')));
+assert.match(ghostSel, /bg-transparent/);
+assert.match(ghostSel, /border-transparent/);
+assert.ok(!ghostSel.includes('bg-slate-50'), 'ghost has no field bg');
+
+// --- Input highlight / rightSlot, PasswordInput ---
+const hi = html(h(Input, { highlight: true, 'aria-label': '단가' }));
+assert.match(hi, /border-warning-400 bg-warning-50/);
+assert.ok(!hi.includes('bg-slate-50'), 'highlight replaces field bg');
+const pw = html(h(PasswordInput, { 'aria-label': '비밀번호' }));
+assert.match(pw, /type="password"/);
+assert.match(pw, /aria-label="비밀번호 보기"/);
+assert.match(pw, /aria-pressed="false"/);
+assert.match(html(h(PasswordInput, { visible: true, 'aria-label': '비밀번호' })), /type="text"[\s\S]*비밀번호 숨기기/);
+
+// --- ButtonGroup / ColorSwatch / Badge onRemove ---
+assert.match(html(h(ButtonGroup, { 'aria-label': '날짜 이동' }, h(Button, { variant: 'ghost' }, '오늘'))), /role="group"[^>]*divide-x/);
+const sw = html(h(ColorSwatch, { color: 'rgb(1, 2, 3)', selected: true, 'aria-label': '파랑' }));
+assert.match(sw, /aria-pressed="true"/);
+assert.match(sw, /background-color:rgb\(1, 2, 3\)/);
+assert.match(sw, /scale-110/);
+const chip = html(h(Badge, { variant: 'brand', onRemove: () => {} }, '태그'));
+assert.match(chip, /aria-label="태그 제거"/);
+assert.ok(!html(h(Badge, { variant: 'brand' }, '태그')).includes('<button'), 'no remove button by default');
 
 console.log('✓ [test:ui-controls] passed');

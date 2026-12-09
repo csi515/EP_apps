@@ -1,6 +1,9 @@
 import React, { forwardRef, useId, type InputHTMLAttributes, type ReactNode } from 'react';
+import { accentScope, type ModuleAccent } from './uiTone';
 
 type ChoiceBaseProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'size'> & {
+  /** 모듈 액센트 색으로 칠한다 (기본 brand) */
+  accent?: ModuleAccent;
   /** 보이는 라벨. 없으면 aria-label 을 꼭 넘긴다 */
   label?: ReactNode;
   /** 라벨 아래 보조 설명 (aria-describedby 로 연결) */
@@ -13,11 +16,13 @@ export type CheckboxProps = ChoiceBaseProps;
 export type RadioProps = ChoiceBaseProps;
 
 const CONTROL_CLASS =
-  'shrink-0 h-4 w-4 border-slate-300 accent-brand-600 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-1 disabled:cursor-not-allowed';
+  'shrink-0 h-4 w-4 border-slate-300 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 disabled:cursor-not-allowed';
+const BRAND_CONTROL = 'accent-brand-600 focus-visible:ring-brand-500';
+const MODULE_CONTROL = 'accent-module-600 focus-visible:ring-module-500';
 
 function Choice(
   type: 'checkbox' | 'radio',
-  { label, description, wrapperClassName = '', className = '', id, disabled, ...rest }: ChoiceBaseProps,
+  { label, description, wrapperClassName = '', className = '', id, disabled, accent, ...rest }: ChoiceBaseProps,
   ref: React.ForwardedRef<HTMLInputElement>,
   autoId: string
 ) {
@@ -30,7 +35,8 @@ function Choice(
       type={type}
       disabled={disabled}
       aria-describedby={descId}
-      className={`${CONTROL_CLASS} ${type === 'checkbox' ? 'rounded' : 'rounded-full'} ${
+      {...accentScope(accent)}
+      className={`${CONTROL_CLASS} ${accent ? MODULE_CONTROL : BRAND_CONTROL} ${type === 'checkbox' ? 'rounded' : 'rounded-full'} ${
         label || description ? 'mt-0.5' : ''
       } ${className}`}
       {...rest}

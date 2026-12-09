@@ -1,4 +1,5 @@
 import React, { type HTMLAttributes, type ReactNode } from 'react';
+import { X } from 'lucide-react';
 
 export type BadgeVariant =
   | 'brand'
@@ -16,6 +17,10 @@ export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
   size?: BadgeSize;
   pill?: boolean;
   icon?: ReactNode;
+  /** 있으면 끝에 × 제거 버튼 (태그 칩) */
+  onRemove?: () => void;
+  /** 제거 버튼 스크린리더 이름 (기본 "<내용> 제거") */
+  removeLabel?: string;
   children: ReactNode;
 }
 
@@ -39,6 +44,8 @@ export const Badge: React.FC<BadgeProps> = ({
   size = 'sm',
   pill = false,
   icon,
+  onRemove,
+  removeLabel,
   className = '',
   children,
   ...rest
@@ -52,6 +59,16 @@ export const Badge: React.FC<BadgeProps> = ({
     >
       {icon && <span className="shrink-0">{icon}</span>}
       <span>{children}</span>
+      {onRemove ? (
+        <button
+          type="button"
+          onClick={onRemove}
+          aria-label={removeLabel ?? (typeof children === 'string' ? `${children} 제거` : '제거')}
+          className="-mr-1 inline-flex h-4 w-4 items-center justify-center rounded opacity-70 hover:opacity-100 hover:bg-black/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current cursor-pointer"
+        >
+          <X className="w-3 h-3" aria-hidden />
+        </button>
+      ) : null}
     </span>
   );
 };
