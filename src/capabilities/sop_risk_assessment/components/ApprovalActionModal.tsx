@@ -3,6 +3,7 @@ import { validateRejectReason } from '../domain/approvalEngine';
 import { userFacingErrorMessage } from '@/shared/errors/userFacingError';
 import { Button } from '@/shared/components/ui/Button';
 import { Modal } from '@/shared/components/ui/Modal';
+import { Select } from '@/shared/components/ui/Select';
 import { FORM_CONTROL_CLASS, FormField } from '@/shared/components/ui/FormField';
 import { Input } from '@/shared/components/ui/Input';
 
@@ -195,9 +196,8 @@ export const ApprovalActionModal: React.FC<Props> = ({
                     '기안자가 지정한 승인자'}
                 </p>
               ) : nextAssigneeOptions.length > 0 ? (
-                <select
+                <Select
                   id="sop-approval-next"
-                  className={FORM_CONTROL_CLASS}
                   value={nextAssigneeId}
                   onChange={(event) => setNextAssigneeId(event.target.value)}
                 >
@@ -207,7 +207,7 @@ export const ApprovalActionModal: React.FC<Props> = ({
                       {option.label}
                     </option>
                   ))}
-                </select>
+                </Select>
               ) : (
                 <Input
                   id="sop-approval-next"

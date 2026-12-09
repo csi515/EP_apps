@@ -4,6 +4,7 @@ import { Modal } from '@/shared/components/ui/Modal';
 import { Button } from '@/shared/components/ui/Button';
 import { Input } from '@/shared/components/ui/Input';
 import { FORM_CONTROL_CLASS, FormField } from '@/shared/components/ui/FormField';
+import { Select } from '@/shared/components/ui/Select';
 import type { Resource, ResourceReservation } from '../types';
 import { resourceRangesOverlap, isBlockingReservationStatus } from '../overlap';
 import {
@@ -268,11 +269,10 @@ export const ResourceReservationRequestModal: React.FC<ResourceReservationReques
           {needsApprovalLine ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <FormField label="검토자" htmlFor="resource-reviewer">
-                <select
+                <Select
                   id="resource-reviewer"
                   value={reviewerId}
                   onChange={(e) => setReviewerId(e.target.value)}
-                  className={FORM_CONTROL_CLASS}
                   required
                 >
                   <option value="">선택</option>
@@ -281,14 +281,13 @@ export const ResourceReservationRequestModal: React.FC<ResourceReservationReques
                       {m.name}
                     </option>
                   ))}
-                </select>
+                </Select>
               </FormField>
               <FormField label="최종 승인자" htmlFor="resource-approver">
-                <select
+                <Select
                   id="resource-approver"
                   value={approverId}
                   onChange={(e) => setApproverId(e.target.value)}
-                  className={FORM_CONTROL_CLASS}
                   required
                 >
                   <option value="">선택</option>
@@ -297,7 +296,7 @@ export const ResourceReservationRequestModal: React.FC<ResourceReservationReques
                       {m.name}
                     </option>
                   ))}
-                </select>
+                </Select>
               </FormField>
               <p className="sm:col-span-2 text-[11px] text-slate-500">
                 결재함에서 승인되면 예약이 확정됩니다. 기본 승인권자 안내: {approverLabel}

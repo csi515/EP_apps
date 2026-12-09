@@ -9,6 +9,7 @@ import {
 import { Modal } from '@/shared/components/ui/Modal';
 import { Button } from '@/shared/components/ui/Button';
 import { Input } from '@/shared/components/ui/Input';
+import { Select } from '@/shared/components/ui/Select';
 import { FORM_CONTROL_CLASS, FormField } from '@/shared/components/ui/FormField';
 import {
   createPurchaseRequisition,
@@ -225,18 +226,17 @@ export const PurchaseRequisitionFormModal: React.FC<PurchaseRequisitionFormModal
           {/* 1. 기본 요청 정보 */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             <FormField label="신청 부서" htmlFor="pr-department" required>
-              <select
+              <Select
                 id="pr-department"
                 value={department}
                 onChange={(e) => setDepartment(e.target.value)}
-                className={FORM_CONTROL_CLASS}
               >
                 {DEFAULT_DEPARTMENTS.map((dept) => (
                   <option key={dept} value={dept}>
                     {dept}
                   </option>
                 ))}
-              </select>
+              </Select>
             </FormField>
 
             <FormField label="신청자 성명" htmlFor="pr-requester" required>

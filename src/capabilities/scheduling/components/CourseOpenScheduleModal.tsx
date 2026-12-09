@@ -12,6 +12,8 @@ import {
 } from 'lucide-react';
 import { Modal } from '@/shared/components/ui/Modal';
 import { Button } from '@/shared/components/ui/Button';
+import { ToggleButton } from '@/shared/components/ui/ToggleButton';
+import { Select } from '@/shared/components/ui/Select';
 import { Input } from '@/shared/components/ui/Input';
 
 export interface CultureCourseSchedule {
@@ -187,17 +189,16 @@ export const CourseOpenScheduleModal: React.FC<CourseOpenScheduleModalProps> = (
                 <DoorOpen className="w-3.5 h-3.5 text-indigo-600" />
                 배정 강의실 (seat_room 자원) *
               </label>
-              <select
+              <Select
                 value={roomId}
                 onChange={(e) => setRoomId(e.target.value)}
-                className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 text-slate-900 bg-white"
               >
                 {DEFAULT_ROOMS.map((r) => (
                   <option key={r.id} value={r.id}>
                     {r.name} (최대 {r.maxCapacity}명)
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
 
             <div>
@@ -205,17 +206,16 @@ export const CourseOpenScheduleModal: React.FC<CourseOpenScheduleModalProps> = (
                 <User className="w-3.5 h-3.5 text-indigo-600" />
                 담당 강사 지정 *
               </label>
-              <select
+              <Select
                 value={instructorId}
                 onChange={(e) => setInstructorId(e.target.value)}
-                className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 text-slate-900 bg-white"
               >
                 {DEFAULT_INSTRUCTORS.map((i) => (
                   <option key={i.id} value={i.id}>
                     {i.name} ({i.specialty})
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
           </div>
 
@@ -226,18 +226,14 @@ export const CourseOpenScheduleModal: React.FC<CourseOpenScheduleModalProps> = (
               {DAYS.map((day) => {
                 const isSelected = selectedDays.includes(day);
                 return (
-                  <button
+                  <ToggleButton
                     key={day}
                     type="button"
                     onClick={() => toggleDay(day)}
-                    className={`flex-1 py-1.5 rounded-lg font-bold text-xs transition-colors ${
-                      isSelected
-                        ? 'bg-indigo-600 text-white shadow-xs'
-                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                    }`}
+                    selected={isSelected} size="sm" className="flex-1"
                   >
                     {day}
-                  </button>
+                  </ToggleButton>
                 );
               })}
             </div>

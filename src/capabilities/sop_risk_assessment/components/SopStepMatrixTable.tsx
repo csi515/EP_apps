@@ -5,6 +5,8 @@ import { HAZARD_CATEGORIES, moveStep, moveStepByOffset, removeStep, updateStep }
 import { SopStepPpeField } from './SopStepPpeField';
 import { Badge, Button } from '@/shared/components/ui';
 import { FORM_CONTROL_CLASS } from '@/shared/components/ui/FormField';
+import { IconButton } from '@/shared/components/ui/IconButton';
+import { Select } from '@/shared/components/ui/Select';
 
 type Props = {
   docNo: string;
@@ -42,16 +44,13 @@ function StepOrderControls({
   }
   return (
     <div className="flex items-center gap-1">
-      <button
+      <IconButton
         type="button"
         draggable
         aria-label={`${step.stepNumber}단계 끌어 이동`}
-        className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-slate-200 bg-white"
+        size="md" icon={<GripVertical className="h-4 w-4" />}
         onDragStart={() => setDragIndex(index)}
-        onDragEnd={() => setDragIndex(null)}
-      >
-        <GripVertical className="h-4 w-4" />
-      </button>
+        onDragEnd={() => setDragIndex(null)} />
       <Button
         type="button"
         variant="outline"
@@ -163,8 +162,7 @@ export const SopStepMatrixTable: React.FC<Props> = ({ docNo, steps, editable, on
                         value={step.hazardDesc}
                         onChange={(event) => change(step.id, { hazardDesc: event.target.value })}
                       />
-                      <select
-                        className={FORM_CONTROL_CLASS}
+                      <Select
                         aria-label={`${step.stepNumber}단계 위험 분류`}
                         value={step.hazardCategory}
                         onChange={(event) => change(step.id, { hazardCategory: event.target.value })}
@@ -174,7 +172,7 @@ export const SopStepMatrixTable: React.FC<Props> = ({ docNo, steps, editable, on
                             {category}
                           </option>
                         ))}
-                      </select>
+                      </Select>
                     </div>
                   ) : (
                     <p className="font-semibold">{step.hazardDesc}</p>

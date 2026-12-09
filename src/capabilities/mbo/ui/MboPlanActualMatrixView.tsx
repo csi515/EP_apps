@@ -2,6 +2,8 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { showToast } from '@/shared/feedback/uiFeedback';
 import { Pagination } from '@/shared/components/ui/Pagination';
 import { InlineBusy } from '@/shared/components/ui/Skeleton';
+import { Checkbox } from '@/shared/components/ui/Checkbox';
+import { Select } from '@/shared/components/ui/Select';
 import { useClientPagination } from '@/shared/hooks/useClientPagination';
 import type { PortfolioProject } from '../domain/projectPortfolioEngine';
 import {
@@ -195,8 +197,8 @@ export function MboPlanActualMatrixView({
       <div className="flex flex-wrap items-end gap-2 border border-slate-200 bg-white p-2.5">
         <label className="flex flex-col gap-0.5 text-[11px] font-semibold text-slate-500">
           {MBO_COPY.matrixYearLabel}
-          <select
-            className="h-9 min-w-[5.5rem] border border-slate-200 bg-white px-2 text-sm text-slate-800"
+          <Select
+            selectSize="sm" fullWidth={false} wrapperClassName="min-w-[5.5rem]"
             value={year}
             onChange={(e) => onYearChange(Number(e.target.value))}
           >
@@ -205,14 +207,13 @@ export function MboPlanActualMatrixView({
                 {y}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
         <label className="flex h-9 items-center gap-1.5 text-xs text-slate-700">
-          <input
-            type="checkbox"
+          <Checkbox
             checked={hidePlanRows}
             onChange={(e) => setHidePlanRows(e.target.checked)}
-          />
+ />
           {MBO_COPY.matrixHidePlanRows}
         </label>
         {loading ? (

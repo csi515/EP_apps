@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Input } from '@/shared/components/ui/Input';
 import { Button } from '@/shared/components/ui/Button';
+import { Select } from '@/shared/components/ui/Select';
 import type { SavedApprovalLine } from '../services/approvalWorkflowService';
 
 type Props = {
@@ -30,23 +31,22 @@ export const ApprovalLinePicker: React.FC<Props> = ({
     <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
       <div className="flex items-center justify-between gap-2">
         <p className="text-xs font-semibold text-slate-700">저장된 결재선</p>
-        <button
+        <Button
           type="button"
           disabled={busy || !canSave}
           onClick={() => {
             setLineTitle('');
             setSaveOpen(true);
           }}
-          className="h-9 rounded-lg bg-white px-3 text-xs font-semibold text-indigo-700 border border-indigo-200 disabled:opacity-50"
+          variant="outline" tone="brand" size="sm"
         >
           현재 결재선 저장
-        </button>
+        </Button>
       </div>
-      <select
+      <Select
         aria-label="저장된 결재선"
         value={selectedId}
         onChange={(e) => onSelect(e.target.value)}
-        className="h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm"
         disabled={busy}
       >
         <option value="">직접 선택</option>
@@ -55,7 +55,7 @@ export const ApprovalLinePicker: React.FC<Props> = ({
             {line.title} ({line.reviewer.name} → {line.approver.name})
           </option>
         ))}
-      </select>
+      </Select>
       {selectedId && onDelete ? (
         <button
           type="button"

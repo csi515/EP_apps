@@ -24,6 +24,7 @@ import { notifyBookingChange } from '@/capabilities/booking';
 import { validateScheduleConstraints } from '@/capabilities/scheduling/domain/calendarConstraintEngine';
 import { EmptyState, FilterTabs, Modal, PageHeader, UnifiedScheduleCalendar, type CalendarEventItem, type CalendarResourceColumn, type CalendarSlotTarget } from '@/shared/components';
 import { Input } from '@/shared/components/ui/Input';
+import { Select } from '@/shared/components/ui/Select';
 import { Button } from '@/shared/components/ui/Button';
 import { Calendar, List, Users, Eye, EyeOff, UserCheck, ShieldAlert } from 'lucide-react';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
@@ -1108,16 +1109,16 @@ export const BookingCalendarView: React.FC = () => {
                       </Badge>
                     )}
                     {appointment && b.depositStatus && b.depositStatus !== 'confirmed' && (
-                      <button
+                      <Button
                         type="button"
                         onClick={() => {
                           confirmBookingDeposit(b);
                           showToast('예약금 입금을 확인했습니다.', 'success');
                         }}
-                        className="px-2 py-1 text-xs font-bold bg-rose-50 text-rose-700 rounded-lg min-h-[44px]"
+                        variant="soft" tone="danger" size="md"
                       >
                         입금 확인
-                      </button>
+                      </Button>
                     )}
                     {appointment && b.waitlist && (
                       <Button
@@ -1152,10 +1153,10 @@ export const BookingCalendarView: React.FC = () => {
                     )}
                     {appointment && b.requestedBy === 'customer' && b.status === 'scheduled' && (
                       <div className="flex flex-wrap gap-2 w-full">
-                        <select
+                        <Select
                           value={b.staffId || ''}
                           onChange={(e) => assignCustomerRequest(b, { staffId: e.target.value })}
-                          className="px-2 py-1 text-xs border border-slate-200 rounded-lg min-h-[44px] flex-1 min-w-[8rem]"
+                          fullWidth={false} wrapperClassName="flex-1 min-w-[8rem]"
                           aria-label="희망 관리사"
                         >
                           <option value="">관리사 미지정</option>
@@ -1167,11 +1168,11 @@ export const BookingCalendarView: React.FC = () => {
                               {t.name}
                             </option>
                           ))}
-                        </select>
-                        <select
+                        </Select>
+                        <Select
                           value={b.roomId || ''}
                           onChange={(e) => assignCustomerRequest(b, { roomId: e.target.value })}
-                          className="px-2 py-1 text-xs border border-slate-200 rounded-lg min-h-[44px] flex-1 min-w-[8rem]"
+                          fullWidth={false} wrapperClassName="flex-1 min-w-[8rem]"
                           aria-label="관리실"
                         >
                           <option value="">관리실 미지정</option>
@@ -1180,17 +1181,17 @@ export const BookingCalendarView: React.FC = () => {
                               {room.name}
                             </option>
                           ))}
-                        </select>
+                        </Select>
                       </div>
                     )}
                     {appointment && (
-                      <button
+                      <Button
                         type="button"
                         onClick={() => form.openChart(b)}
-                        className="px-2 py-1 text-xs font-bold bg-rose-50 text-rose-700 rounded-lg min-h-[44px]"
+                        variant="soft" tone="danger" size="md"
                       >
                         기록
-                      </button>
+                      </Button>
                     )}
                     {b.status === 'scheduled' && (
                       <button
@@ -1210,13 +1211,13 @@ export const BookingCalendarView: React.FC = () => {
                         >
                           완료
                         </Button>
-                        <button
+                        <Button
                           type="button"
                           onClick={() => updateStatus(b, 'cancelled')}
-                          className="px-2 py-1 text-xs font-bold bg-rose-100 text-rose-700 rounded-lg min-h-[44px]"
+                          variant="soft" tone="danger" size="md"
                         >
                           취소
-                        </button>
+                        </Button>
                       </>
                     )}
                   </div>
@@ -1264,13 +1265,13 @@ export const BookingCalendarView: React.FC = () => {
                       >
                         완료
                       </Button>
-                      <button
+                      <Button
                         type="button"
                         onClick={() => updateStatus(b, 'cancelled')}
-                        className="px-2 py-1 text-xs font-bold bg-rose-100 text-rose-700 rounded-lg min-h-[44px]"
+                        variant="soft" tone="danger" size="md"
                       >
                         취소
-                      </button>
+                      </Button>
                     </>
                   )}
                 </div>
@@ -1354,17 +1355,17 @@ export const BookingCalendarView: React.FC = () => {
               </Badge>
 
               {appointment && selectedBookingForDetail.depositStatus && selectedBookingForDetail.depositStatus !== 'confirmed' && (
-                <button
+                <Button
                   type="button"
                   onClick={() => {
                     confirmBookingDeposit(selectedBookingForDetail);
                     showToast('예약금 입금을 확인했습니다.', 'success');
                     setSelectedBookingForDetail(null);
                   }}
-                  className="px-3 py-1.5 text-xs font-bold bg-rose-50 text-rose-700 rounded-lg min-h-[44px]"
+                  variant="soft" tone="danger" size="md"
                 >
                   입금 확인
-                </button>
+                </Button>
               )}
 
               {appointment && selectedBookingForDetail.waitlist && (
@@ -1405,16 +1406,16 @@ export const BookingCalendarView: React.FC = () => {
                   >
                     완료
                   </Button>
-                  <button
+                  <Button
                     type="button"
                     onClick={() => {
                       updateStatus(selectedBookingForDetail, 'cancelled');
                       setSelectedBookingForDetail(null);
                     }}
-                    className="px-3 py-1.5 text-xs font-bold bg-rose-100 text-rose-700 rounded-lg min-h-[44px]"
+                    variant="soft" tone="danger" size="md"
                   >
                     취소
-                  </button>
+                  </Button>
                 </>
               )}
             </div>

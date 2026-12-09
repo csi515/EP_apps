@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Button } from '@/shared/components/ui/Button';
 import { Modal } from '@/shared/components/ui/Modal';
 import { FORM_CONTROL_CLASS, FormField } from '@/shared/components/ui/FormField';
+import { Select } from '@/shared/components/ui/Select';
 import { SegmentedControl } from '@/shared/components/ui/SegmentedControl';
 import { showToast } from '@/shared/feedback/uiFeedback';
 import {
@@ -198,9 +199,8 @@ export function MboProjectSheetModal({
         <section className="space-y-2">
           <FormField label={MBO_COPY.projectProgressLabel} htmlFor="mbo-project-progress">
             {canEdit ? (
-              <select
+              <Select
                 id="mbo-project-progress"
-                className={FORM_CONTROL_CLASS}
                 value={progressRate}
                 onChange={(e) => setProgressRate(Number(e.target.value))}
               >
@@ -209,7 +209,7 @@ export function MboProjectSheetModal({
                     {step}%
                   </option>
                 ))}
-              </select>
+              </Select>
             ) : (
               <p className="rounded-lg bg-slate-50 px-3 py-2 text-sm font-semibold tabular-nums text-slate-800">
                 {snapProgressToStep(project.progressRate)}%

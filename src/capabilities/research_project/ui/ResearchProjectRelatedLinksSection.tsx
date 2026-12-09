@@ -3,6 +3,7 @@ import { ExternalLink, Link2, Plus, Trash2 } from 'lucide-react';
 import { Pagination } from '@/shared/components/ui/Pagination';
 import { useClientPagination } from '@/shared/hooks/useClientPagination';
 import { Input } from '@/shared/components/ui/Input';
+import { IconButton } from '@/shared/components/ui/IconButton';
 import { Button } from '@/shared/components/ui/Button';
 import { validateHttpUrl, type ResearchProjectLink } from '../domain/researchProjectEngine';
 import { confirmAction, showToast } from '@/shared/feedback/uiFeedback';
@@ -139,14 +140,11 @@ export const ResearchProjectRelatedLinksSection: React.FC<Props> = ({
               <span className="truncate font-medium">{link.title}</span>
             </a>
             {onDelete ? (
-              <button
+              <IconButton
                 type="button"
                 aria-label={RESEARCH_COPY.relatedLinksDelete}
                 onClick={() => void handleDelete(link.id)}
-                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center text-slate-400 hover:text-rose-600"
-              >
-                <Trash2 className="h-3.5 w-3.5" />
-              </button>
+                size="md" icon={<Trash2 className="h-3.5 w-3.5" />} />
             ) : null}
           </li>
         ))}

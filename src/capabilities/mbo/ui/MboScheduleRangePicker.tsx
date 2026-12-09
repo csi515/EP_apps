@@ -1,5 +1,6 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { IconButton } from '@/shared/components/ui/IconButton';
 
 const MONTH_LABELS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'] as const;
 
@@ -132,25 +133,19 @@ export const MboScheduleRangePicker: React.FC<MboScheduleRangePickerProps> = ({
       <div className="flex items-center justify-between gap-2">
         <label className="text-xs font-bold text-slate-700">일정</label>
         <div className="flex items-center gap-1">
-          <button
+          <IconButton
             type="button"
-            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50"
+            size="sm" icon={<ChevronLeft className="h-4 w-4" />}
             onClick={() => setViewYear((y) => y - 1)}
-            aria-label="이전 해"
-          >
-            <ChevronLeft className="h-4 w-4" />
-          </button>
+            aria-label="이전 해" />
           <span className="min-w-[4.5rem] text-center text-sm font-bold text-slate-900">
             {viewYear}년
           </span>
-          <button
+          <IconButton
             type="button"
-            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50"
+            size="sm" icon={<ChevronRight className="h-4 w-4" />}
             onClick={() => setViewYear((y) => y + 1)}
-            aria-label="다음 해"
-          >
-            <ChevronRight className="h-4 w-4" />
-          </button>
+            aria-label="다음 해" />
         </div>
       </div>
 

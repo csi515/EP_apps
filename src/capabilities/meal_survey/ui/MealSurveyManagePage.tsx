@@ -29,6 +29,7 @@ import { MealSurveyManageGate } from './MealSurveyAccessGate';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 import { MealSurveyMonthCalendar } from './MealSurveyMonthCalendar';
 import { Badge } from '@/shared/components/ui/Badge';
+import { IconButton } from '@/shared/components/ui/IconButton';
 import { InlineBusy } from '@/shared/components/ui/Skeleton';
 import { PageHeader } from '@/shared/components/ui/PageHeader';
 
@@ -126,14 +127,11 @@ const MealSurveyManageInner: React.FC = () => {
       />
 
       <div className="flex items-center justify-between gap-2">
-        <button
+        <IconButton
           type="button"
-          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-slate-200"
+          size="sm" icon={<ChevronLeft className="h-5 w-5" />}
           onClick={() => setAnchor((prev) => new Date(prev.getFullYear(), prev.getMonth() - 1, 1))}
-          aria-label="이전 달"
-        >
-          <ChevronLeft className="h-5 w-5" />
-        </button>
+          aria-label="이전 달" />
         <div className="text-center">
           <p className="text-base font-semibold text-slate-900">
             {anchor.getFullYear()}년 {anchor.getMonth() + 1}월
@@ -150,14 +148,11 @@ const MealSurveyManageInner: React.FC = () => {
             오늘
           </button>
         </div>
-        <button
+        <IconButton
           type="button"
-          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-slate-200"
+          size="sm" icon={<ChevronRight className="h-5 w-5" />}
           onClick={() => setAnchor((prev) => new Date(prev.getFullYear(), prev.getMonth() + 1, 1))}
-          aria-label="다음 달"
-        >
-          <ChevronRight className="h-5 w-5" />
-        </button>
+          aria-label="다음 달" />
       </div>
 
       {loading && !overview ? (

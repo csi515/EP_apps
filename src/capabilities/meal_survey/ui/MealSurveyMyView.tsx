@@ -36,6 +36,7 @@ import {
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 import { ContentFadeIn } from '@/shared/components/ui/ContentFadeIn';
 import { Button } from '@/shared/components/ui/Button';
+import { IconButton } from '@/shared/components/ui/IconButton';
 import { MealSurveyMonthCalendar } from './MealSurveyMonthCalendar';
 import { Badge } from '@/shared/components/ui/Badge';
 import { PageHeader } from '@/shared/components/ui/PageHeader';
@@ -256,14 +257,14 @@ export const MealSurveyMyView: React.FC = () => {
         description={`날짜를 탭해 체크(식사)하거나 해제(미식사)하세요. 하단에서 끼니별로도 조정할 수 있습니다.${settings?.defaultEating ? ' 미응답은 조리 식수에 식사로 집계되니, 불참 시 체크를 해제해 주세요.' : ' 미응답은 조리 식수에 포함되지 않습니다.'}`}
         actions={
           <div className="flex flex-wrap gap-2 text-sm">
-            <button
+            <Button
               type="button"
               disabled={monthBusy || loading || !settings}
-              className="min-h-11 rounded-lg border border-emerald-200 bg-emerald-50 px-3 font-medium text-emerald-800 hover:bg-emerald-100 disabled:opacity-50"
+              variant="soft" tone="success" size="md"
               onClick={() => void handleMonthApply('eating')}
             >
               월 전체 선택
-            </button>
+            </Button>
             <Button
               type="button"
               disabled={monthBusy || loading || !settings}
@@ -277,14 +278,11 @@ export const MealSurveyMyView: React.FC = () => {
       />
 
       <div className="flex items-center justify-between gap-2">
-        <button
+        <IconButton
           type="button"
-          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-slate-200"
+          size="sm" icon={<ChevronLeft className="h-5 w-5" />}
           onClick={() => shiftMonth(-1)}
-          aria-label="이전 달"
-        >
-          <ChevronLeft className="h-5 w-5" />
-        </button>
+          aria-label="이전 달" />
         <div className="text-center">
           <p className="text-base font-semibold text-slate-900">{title}</p>
           <button
@@ -299,14 +297,11 @@ export const MealSurveyMyView: React.FC = () => {
             오늘로 이동
           </button>
         </div>
-        <button
+        <IconButton
           type="button"
-          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-slate-200"
+          size="sm" icon={<ChevronRight className="h-5 w-5" />}
           onClick={() => shiftMonth(1)}
-          aria-label="다음 달"
-        >
-          <ChevronRight className="h-5 w-5" />
-        </button>
+          aria-label="다음 달" />
       </div>
 
       <ContentFadeIn motionKey={`${year}-${monthIndex}`} className="space-y-6">

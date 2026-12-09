@@ -36,6 +36,7 @@ import {
   type ApprovalMemberOption,
 } from '@/capabilities/approval_workflow/services/approvalWorkflowService';
 import { showToast } from '@/shared/feedback/uiFeedback';
+import { Select } from '@/shared/components/ui/Select';
 import { Button } from '@/shared/components/ui/Button';
 import { Input } from '@/shared/components/ui/Input';
 import { ResearchProjectRelatedLinksSection } from './ResearchProjectRelatedLinksSection';
@@ -371,17 +372,17 @@ export const ResearchProjectDetailPanel: React.FC<ResearchProjectDetailPanelProp
           <div className="space-y-2 rounded-lg border border-indigo-100 bg-indigo-50/50 p-3">
             <div className="text-xs font-semibold text-indigo-900">신규 산출물 등록</div>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-              <select
+              <Select
                 value={newType}
                 onChange={(e) => setNewType(e.target.value as DeliverableType)}
-                className="rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs font-medium"
+                selectSize="sm" fullWidth={false}
               >
                 {Object.entries(DELIVERABLE_TYPE_LABELS).map(([k, label]) => (
                   <option key={k} value={k}>
                     {label}
                   </option>
                 ))}
-              </select>
+              </Select>
               <input
                 type="text"
                 placeholder="산출물 명칭 (예: 저널 투고 논문, 디펜스 논문)"
@@ -458,7 +459,7 @@ export const ResearchProjectDetailPanel: React.FC<ResearchProjectDetailPanelProp
                       </a>
                     )}
                   </div>
-                  <select
+                  <Select
                     value={d.status}
                     disabled={readOnly}
                     onChange={(e) =>
@@ -467,14 +468,14 @@ export const ResearchProjectDetailPanel: React.FC<ResearchProjectDetailPanelProp
                         e.target.value as typeof d.status
                       )
                     }
-                    className="min-h-[34px] rounded-lg border border-slate-200 bg-white px-2 text-xs font-medium text-slate-700 disabled:opacity-60"
+                    selectSize="sm" fullWidth={false}
                   >
                     {Object.entries(DELIVERABLE_STATUS_LABELS).map(([statusKey, statusLabel]) => (
                       <option key={statusKey} value={statusKey}>
                         {statusLabel}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </div>
                 {onUpdateDeliverableEvidence && !readOnly ? (
                   <div className="flex flex-wrap items-center gap-2">
@@ -595,11 +596,11 @@ export const ResearchProjectDetailPanel: React.FC<ResearchProjectDetailPanelProp
                 />
                 {hasApprovalWorkflow && currentGate.status === 'pending' ? (
                   <div className="grid gap-2 sm:grid-cols-2">
-                    <select
+                    <Select
                       aria-label="검토자"
                       value={reviewerId}
                       onChange={(e) => setReviewerId(e.target.value)}
-                      className="h-11 rounded-lg border border-slate-200 bg-white px-2 text-xs"
+                      fullWidth={false}
                     >
                       <option value="">검토자 선택</option>
                       {members.map((member) => (
@@ -607,12 +608,12 @@ export const ResearchProjectDetailPanel: React.FC<ResearchProjectDetailPanelProp
                           {member.name}
                         </option>
                       ))}
-                    </select>
-                    <select
+                    </Select>
+                    <Select
                       aria-label="최종 승인자"
                       value={approverId}
                       onChange={(e) => setApproverId(e.target.value)}
-                      className="h-11 rounded-lg border border-slate-200 bg-white px-2 text-xs"
+                      fullWidth={false}
                     >
                       <option value="">최종 승인자 선택</option>
                       {members.map((member) => (
@@ -620,7 +621,7 @@ export const ResearchProjectDetailPanel: React.FC<ResearchProjectDetailPanelProp
                           {member.name}
                         </option>
                       ))}
-                    </select>
+                    </Select>
                   </div>
                 ) : null}
                 <div className="flex flex-wrap items-center gap-2">

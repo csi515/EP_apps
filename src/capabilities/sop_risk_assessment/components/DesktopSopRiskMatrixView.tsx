@@ -16,6 +16,7 @@ import { Button } from '@/shared/components/ui';
 import { EmptyState } from '@/shared/components/ui/EmptyState';
 import { Pagination } from '@/shared/components/ui/Pagination';
 import { Input } from '@/shared/components/ui/Input';
+import { Select } from '@/shared/components/ui/Select';
 import { ContentFadeIn } from '@/shared/components/ui/ContentFadeIn';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 import { useClientPagination } from '@/shared/hooks/useClientPagination';
@@ -151,8 +152,8 @@ export const DesktopSopRiskMatrixView: React.FC = () => {
               ) : null}
             </select>
           </label>
-          <select
-            className="h-11 min-w-[14rem] rounded-xl border border-slate-300 px-3 text-sm font-bold"
+          <Select
+            fullWidth={false} wrapperClassName="min-w-[14rem]" className="font-bold"
             aria-label="작업표준 문서"
             value={doc?.document_no ?? ''}
             onChange={(event) => {
@@ -170,7 +171,7 @@ export const DesktopSopRiskMatrixView: React.FC = () => {
                 {item.document_no} - {item.process_name}
               </option>
             ))}
-          </select>
+          </Select>
           {canCreate ? (
             <Button
               type="button"
@@ -361,8 +362,8 @@ export const DesktopSopRiskMatrixView: React.FC = () => {
             </div>
             {workspace.editable ? (
               <div className="mt-4 grid gap-2 lg:grid-cols-[1fr_1fr_auto_auto_auto]">
-                <select
-                  className="h-12 rounded-xl border border-slate-300 px-3 text-sm"
+                <Select
+                  selectSize="lg" fullWidth={false}
                   aria-label="검토자"
                   value={workspace.body.intendedReviewerId ?? ''}
                   onChange={(event) => workspace.setReviewer(event.target.value)}
@@ -373,9 +374,9 @@ export const DesktopSopRiskMatrixView: React.FC = () => {
                       {member.name} · {member.role}
                     </option>
                   ))}
-                </select>
-                <select
-                  className="h-12 rounded-xl border border-slate-300 px-3 text-sm"
+                </Select>
+                <Select
+                  selectSize="lg" fullWidth={false}
                   aria-label="최종 승인자"
                   value={workspace.body.intendedApproverId ?? ''}
                   onChange={(event) => workspace.setApprover(event.target.value)}
@@ -386,7 +387,7 @@ export const DesktopSopRiskMatrixView: React.FC = () => {
                       {member.name} · {member.role}
                     </option>
                   ))}
-                </select>
+                </Select>
                 <Button type="button" variant="outline" onClick={() => void workspace.save()} isLoading={workspace.busy}>
                   초안 저장
                 </Button>

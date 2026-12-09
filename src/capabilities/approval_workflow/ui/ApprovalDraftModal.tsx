@@ -4,6 +4,7 @@ import { readRejectionHistory } from '../domain/approvalLine';
 import { ApprovalLinePicker } from './ApprovalLinePicker';
 import { Modal } from '@/shared/components/ui/Modal';
 import { Input } from '@/shared/components/ui/Input';
+import { Select } from '@/shared/components/ui/Select';
 import { Button } from '@/shared/components/ui/Button';
 
 type Props = {
@@ -149,14 +150,14 @@ export const ApprovalDraftModal: React.FC<Props> = ({
 
           <label className="block text-xs font-semibold text-slate-700">
             검토자 *
-            <select
+            <Select
               required
               value={reviewerId}
               onChange={(e) => {
                 setSelectedLineId('');
                 setReviewerId(e.target.value);
               }}
-              className="mt-1 h-12 w-full rounded-lg border border-slate-200 px-3 text-sm"
+              selectSize="lg" wrapperClassName="mt-1"
               aria-label="검토자"
             >
               <option value="">검토자 선택</option>
@@ -165,18 +166,18 @@ export const ApprovalDraftModal: React.FC<Props> = ({
                   {member.name}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
           <label className="block text-xs font-semibold text-slate-700">
             최종 승인자 *
-            <select
+            <Select
               required
               value={approverId}
               onChange={(e) => {
                 setSelectedLineId('');
                 setApproverId(e.target.value);
               }}
-              className="mt-1 h-12 w-full rounded-lg border border-slate-200 px-3 text-sm"
+              selectSize="lg" wrapperClassName="mt-1"
               aria-label="최종 승인자"
             >
               <option value="">최종 승인자 선택</option>
@@ -185,7 +186,7 @@ export const ApprovalDraftModal: React.FC<Props> = ({
                   {member.name}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
           <div className="flex gap-2 pt-2">
             <Button

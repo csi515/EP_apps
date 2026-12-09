@@ -39,6 +39,7 @@ import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { Input } from '@/shared/components/ui/Input';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
+import { Checkbox } from '@/shared/components/ui/Checkbox';
 import { Button } from '@/shared/components/ui/Button';
 import { PageHeader } from '@/shared/components/ui/PageHeader';
 import { Modal } from '@/shared/components/ui/Modal';
@@ -576,22 +577,18 @@ const NewChecklistItemModal: React.FC<{
           </div>
 
           <label className="flex items-center gap-2 cursor-pointer">
-            <input
-              type="checkbox"
+            <Checkbox
               checked={isRequired}
               onChange={(e) => setIsRequired(e.target.checked)}
-              className="w-4 h-4 text-teal-600 rounded"
-            />
+ />
             <span className="text-xs font-bold text-slate-700">매일 필수 점검 여부</span>
           </label>
 
           <label className="flex items-center gap-2 cursor-pointer">
-            <input
-              type="checkbox"
+            <Checkbox
               checked={isNumeric}
               onChange={(e) => setIsNumeric(e.target.checked)}
-              className="w-4 h-4 text-teal-600 rounded"
-            />
+ />
             <span className="text-xs font-bold text-slate-700">수치 측정값 임계치 설정 (온도/수질 등)</span>
           </label>
 

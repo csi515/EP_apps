@@ -26,6 +26,7 @@ import { showToast } from '@/shared/feedback/uiFeedback';
 import { getTenantStorageKey } from '@/shared/utils/tenantStorage';
 import { Input } from '@/shared/components/ui/Input';
 import { Button } from '@/shared/components/ui/Button';
+import { Select } from '@/shared/components/ui/Select';
 import {
   applyStockMovement,
   checkSafetyStockWarning,
@@ -514,17 +515,17 @@ export const InventoryManagementView: React.FC<InventoryManagementViewProps> = (
       header: 'FEFO 출고 액션',
       align: 'right',
       render: (it) => (
-        <button
+        <Button
           type="button"
           onClick={() => {
             setSelectedItemForFefo(it);
             setIsStockOutFefoModalOpen(true);
           }}
-          className="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold transition-colors inline-flex items-center gap-1"
+          variant="soft" tone="info" size="sm"
         >
           <span>FEFO 출고 추천</span>
           <ArrowDownRight className="w-3 h-3" />
-        </button>
+        </Button>
       ),
     },
   ];
@@ -774,18 +775,18 @@ export const InventoryManagementView: React.FC<InventoryManagementViewProps> = (
 
             <div className="flex items-center gap-2 w-full sm:w-auto">
               <Filter className="w-4 h-4 text-slate-400" />
-              <select
+              <Select
                 value={expiryFilter}
                 onChange={(e) => setExpiryFilter(e.target.value)}
                 aria-label="유효기간 필터"
-                className="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                selectSize="sm" fullWidth={false}
               >
                 <option value="ALL">전체 유효기간 상태</option>
                 <option value="CRITICAL_7_DAYS">7일 이내 임박 (위험)</option>
                 <option value="WARNING_30_DAYS">30일 이내 임박 (경고)</option>
                 <option value="EXPIRED">만료됨 (폐기 대상)</option>
                 <option value="NORMAL">정상</option>
-              </select>
+              </Select>
             </div>
           </div>
 
@@ -1109,17 +1110,17 @@ const StockInLotModal: React.FC<StockInLotModalProps> = ({ items, onClose, onCre
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">입고 대상 품목</label>
-            <select
+            <Select
               value={selectedItemId}
               onChange={(e) => setSelectedItemId(e.target.value)}
-              className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500"
+              selectSize="sm"
             >
               {items.map((it) => (
                 <option key={it.id} value={it.id}>
                   {it.name} ({it.sku})
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
 
           <div>
