@@ -60,7 +60,7 @@
       "inlineHex": 4
     },
     "src/capabilities/inventory/components/InventoryManagementView.tsx": {
-      "rawButton": 11,
+      "rawButton": 7,
       "rawTextInput": 3
     },
     "src/capabilities/inventory/components/InventoryScannerModal.tsx": {
@@ -134,8 +134,8 @@
       "rawTextInput": 4
     },
     "src/capabilities/rental_equipment/ui/RentalEquipmentManagementView.tsx": {
-      "rawButton": 10,
-      "rawTextInput": 4
+      "rawButton": 9,
+      "rawTextInput": 1
     },
     "src/capabilities/research_project/ui/ResearchProjectDetailPanel.tsx": {
       "rawButton": 4,
@@ -227,7 +227,7 @@
       "rawTextInput": 1
     },
     "src/capabilities/supply_restock/ui/SupplyRestockView.tsx": {
-      "rawButton": 7
+      "rawButton": 5
     },
     "src/capabilities/task_pipeline/ui/TaskPipelineKanbanView.tsx": {
       "rawButton": 12,
@@ -354,8 +354,7 @@
       "rawTextInput": 3
     },
     "src/core/organizations/CreateOrganizationWizard.tsx": {
-      "rawButton": 3,
-      "rawTextInput": 1
+      "rawButton": 1
     },
     "src/core/organizations/OrganizationSelector.tsx": {
       "rawButton": 9

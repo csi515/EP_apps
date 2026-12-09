@@ -15,6 +15,8 @@ import {
 import { StorageService } from '@/services/storage';
 import { Modal } from '@/shared/components/ui/Modal';
 import { userFacingErrorMessage } from '@/shared/errors/userFacingError';
+import { Button } from '@/shared/components/ui/Button';
+import { Input } from '@/shared/components/ui/Input';
 import {
   OrganizationLocationSetupError,
   ensureOrganizationDefaultLocation,
@@ -210,14 +212,14 @@ export const CreateOrganizationWizard: React.FC<CreateOrganizationWizardProps> =
               <label className="block text-xs font-semibold text-slate-700 mb-1">
                 {placeLabel} 이름 <span className="text-rose-500">*</span>
               </label>
-              <input
+              <Input
                 type="text"
                 required
                 data-testid="input-org-name"
                 placeholder={getPlaceNamePlaceholder(formData.industryType)}
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                className="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none font-bold min-h-[44px]"
+                inputSize="md" className="font-bold"
                 autoFocus
               />
             </div>
@@ -243,11 +245,11 @@ export const CreateOrganizationWizard: React.FC<CreateOrganizationWizardProps> =
               >
                 취소
               </button>
-              <button
+              <Button
                 type="submit"
                 disabled={isSaving}
                 data-testid="btn-wizard-next"
-                className="px-5 py-2.5 text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl min-h-[44px] disabled:opacity-50 inline-flex items-center gap-1.5 shadow-xs"
+                variant="primary" size="md"
               >
                 {isSaving ? (
                   <>
@@ -260,7 +262,7 @@ export const CreateOrganizationWizard: React.FC<CreateOrganizationWizardProps> =
                     <CheckCircle2 className="w-4 h-4" />
                   </>
                 )}
-              </button>
+              </Button>
             </div>
           </form>
         )}
@@ -285,12 +287,12 @@ export const CreateOrganizationWizard: React.FC<CreateOrganizationWizardProps> =
                 {error}
               </div>
             )}
-            <button
+            <Button
               type="button"
               disabled={isEntering || !createdOrgId}
               data-testid="btn-wizard-enter"
               onClick={() => void handleEnterOrganization()}
-              className="w-full px-5 py-3 text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl flex items-center justify-center gap-2 min-h-[44px] disabled:opacity-50"
+              variant="primary" size="lg" className="w-full"
             >
               {isEntering ? (
                 <>
@@ -301,7 +303,7 @@ export const CreateOrganizationWizard: React.FC<CreateOrganizationWizardProps> =
                   사업장으로 들어가기 <CheckCircle2 className="w-4 h-4" />
                 </>
               )}
-            </button>
+            </Button>
           </div>
         )}
     </Modal>

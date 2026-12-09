@@ -25,6 +25,7 @@ import {
 import { showToast } from '@/shared/feedback/uiFeedback';
 import { getTenantStorageKey } from '@/shared/utils/tenantStorage';
 import { Input } from '@/shared/components/ui/Input';
+import { Button } from '@/shared/components/ui/Button';
 import {
   applyStockMovement,
   checkSafetyStockWarning,
@@ -591,14 +592,14 @@ export const InventoryManagementView: React.FC<InventoryManagementViewProps> = (
         description={subtitle}
         actions={
           <div className="flex items-center gap-2">
-            <button
+            <Button
               type="button"
               onClick={() => setIsStockInModalOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition-colors shadow-xs"
+              variant="primary" size="sm"
             >
               <Plus className="w-4 h-4" />
               <span>로트 정밀 입고</span>
-            </button>
+            </Button>
           </div>
         }
       />
@@ -735,7 +736,7 @@ export const InventoryManagementView: React.FC<InventoryManagementViewProps> = (
             </div>
           </div>
 
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <Card>
             <ResponsiveTable
               data={itemsPager.pagedItems}
               columns={itemColumns}
@@ -752,7 +753,7 @@ export const InventoryManagementView: React.FC<InventoryManagementViewProps> = (
                 onPageSizeChange={itemsPager.setPageSize}
               />
             </div>
-          </div>
+          </Card>
         </div>
       )}
 
@@ -788,7 +789,7 @@ export const InventoryManagementView: React.FC<InventoryManagementViewProps> = (
             </div>
           </div>
 
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <Card>
             <ResponsiveTable
               data={lotsPager.pagedItems}
               columns={lotColumns}
@@ -805,14 +806,14 @@ export const InventoryManagementView: React.FC<InventoryManagementViewProps> = (
                 onPageSizeChange={lotsPager.setPageSize}
               />
             </div>
-          </div>
+          </Card>
         </div>
       )}
 
       {/* 탭 3: 정기 재고 실사 대사표 */}
       {activeTab === 'audit' && (
         <div className="space-y-4">
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <Card>
             <div className="p-4 bg-slate-50/70 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <div>
                 <h3 className="text-xs font-bold text-slate-800">
@@ -827,14 +828,14 @@ export const InventoryManagementView: React.FC<InventoryManagementViewProps> = (
                 </p>
               </div>
 
-              <button
+              <Button
                 type="button"
                 onClick={handleCreateAuditAuditSlipClick}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition-colors shadow-xs"
+                variant="primary" size="sm"
               >
                 <FileCheck2 className="w-4 h-4" />
                 <span>감모 승인 전표 발행</span>
-              </button>
+              </Button>
             </div>
 
             <div className="overflow-x-auto">
@@ -915,7 +916,7 @@ export const InventoryManagementView: React.FC<InventoryManagementViewProps> = (
                 onPageSizeChange={auditPager.setPageSize}
               />
             </div>
-          </div>
+          </Card>
         </div>
       )}
 
@@ -1042,14 +1043,14 @@ const FefoStockOutModal: React.FC<FefoStockOutModalProps> = ({ item, lots, onClo
           <button type="button" onClick={onClose} className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">
             취소
           </button>
-          <button
+          <Button
             type="button"
             disabled={!fefoResult.isFullyAllocated}
             onClick={() => onDeducted(fefoResult.allocatedLots, fefoResult.totalAllocated)}
-            className="px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white disabled:opacity-50 shadow-xs"
+            variant="primary" size="sm"
           >
             권고 로트로 즉시 출고 확정
-          </button>
+          </Button>
         </div>
       </div></Modal>
   );
@@ -1161,12 +1162,12 @@ const StockInLotModal: React.FC<StockInLotModalProps> = ({ items, onClose, onCre
             <button type="button" onClick={onClose} className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">
               취소
             </button>
-            <button
+            <Button
               type="submit"
-              className="px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-xs"
+              variant="primary" size="sm"
             >
               입고 처리 완료
-            </button>
+            </Button>
           </div>
         </form>
       </div></Modal>
