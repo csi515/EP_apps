@@ -5,6 +5,7 @@ import { useStaffScope, useIsDesktop, useStorageRefresh } from '@/hooks';
 import { StorageService } from '@/services/storage';
 import { PageHeader, UnifiedScheduleCalendar, type CalendarEventItem } from '@/shared/components';
 import { Button } from '@/shared/components/ui/Button';
+import { Select } from '@/shared/components/ui/Select';
 import { ClassItem, DayOfWeek } from '@/types';
 import {
   Clock,
@@ -290,10 +291,10 @@ export const WeeklyTimetableView: React.FC<WeeklyTimetableViewProps> = ({
           </div>
 
           {!isScoped && (
-            <select
+            <Select
               value={teacherFilter}
               onChange={(e) => setTeacherFilter(e.target.value)}
-              className="px-3 py-2 min-h-[44px] text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 font-medium"
+              fullWidth={false}
               aria-label="선생님별 필터"
             >
               <option value="ALL">전체 선생님</option>
@@ -302,13 +303,13 @@ export const WeeklyTimetableView: React.FC<WeeklyTimetableViewProps> = ({
                   {t.name} 선생님
                 </option>
               ))}
-            </select>
+            </Select>
           )}
 
-          <select
+          <Select
             value={roomFilter}
             onChange={(e) => setRoomFilter(e.target.value)}
-            className="px-3 py-2 min-h-[44px] text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 font-medium"
+            fullWidth={false}
             aria-label="강의실 필터"
           >
             <option value="ALL">전체 강의실</option>
@@ -317,7 +318,7 @@ export const WeeklyTimetableView: React.FC<WeeklyTimetableViewProps> = ({
                 {r}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
 
         <span className="text-xs text-slate-500 font-semibold tabular-nums">
@@ -329,13 +330,13 @@ export const WeeklyTimetableView: React.FC<WeeklyTimetableViewProps> = ({
       <div className="space-y-4">
         <div className="flex items-center gap-1 sm:gap-1.5 overflow-x-auto pb-1 no-scrollbar">
           {todayDay && selectedDay !== todayDay && (
-            <button
+            <Button
               type="button"
               onClick={() => setSelectedDay(todayDay)}
-              className="px-2.5 py-2 rounded-xl text-xs font-bold shrink-0 min-h-[44px] bg-indigo-50 text-indigo-700 border border-indigo-200 cursor-pointer"
+              variant="soft" tone="brand" size="md" className="shrink-0"
             >
               오늘로
-            </button>
+            </Button>
           )}
           {DAYS.map((day) => {
             const count = filteredClasses.filter((c) => c.daysOfWeek.includes(day)).length;

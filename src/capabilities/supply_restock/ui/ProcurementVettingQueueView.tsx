@@ -21,6 +21,8 @@ import {
 } from '../domain/procurementPipelineEngine';
 import { showToast } from '@/shared/feedback/uiFeedback';
 import { Button } from '@/shared/components/ui/Button';
+import { Checkbox } from '@/shared/components/ui/Checkbox';
+import { ToggleButton } from '@/shared/components/ui/ToggleButton';
 import { FORM_CONTROL_CLASS, FormField } from '@/shared/components/ui/FormField';
 import { Modal } from '@/shared/components/ui/Modal';
 
@@ -122,50 +124,34 @@ export const ProcurementVettingQueueView: React.FC<ProcurementVettingQueueViewPr
 
         <div className="flex items-center gap-2">
           <div className="flex bg-slate-800 p-1 rounded-xl text-xs font-semibold">
-            <button
+            <ToggleButton
               type="button"
               onClick={() => setSelectedFilter('submitted')}
-              className={`px-3 py-1.5 rounded-lg transition ${
-                selectedFilter === 'submitted'
-                  ? 'bg-amber-500 text-slate-950 font-bold'
-                  : 'text-slate-400 hover:text-white'
-              }`}
+              selected={selectedFilter === 'submitted'} appearance="segment" size="sm" tone="warning"
             >
               검수 대기 ({requisitions.filter((p) => p.status === 'submitted').length})
-            </button>
-            <button
+            </ToggleButton>
+            <ToggleButton
               type="button"
               onClick={() => setSelectedFilter('vetted_approved')}
-              className={`px-3 py-1.5 rounded-lg transition ${
-                selectedFilter === 'vetted_approved'
-                  ? 'bg-emerald-500 text-slate-950 font-bold'
-                  : 'text-slate-400 hover:text-white'
-              }`}
+              selected={selectedFilter === 'vetted_approved'} appearance="segment" size="sm" tone="success"
             >
               검수 승인 ({requisitions.filter((p) => p.status === 'vetted_approved').length})
-            </button>
-            <button
+            </ToggleButton>
+            <ToggleButton
               type="button"
               onClick={() => setSelectedFilter('rejected')}
-              className={`px-3 py-1.5 rounded-lg transition ${
-                selectedFilter === 'rejected'
-                  ? 'bg-rose-500 text-white font-bold'
-                  : 'text-slate-400 hover:text-white'
-              }`}
+              selected={selectedFilter === 'rejected'} appearance="segment" size="sm" tone="danger"
             >
               반려 ({requisitions.filter((p) => p.status === 'rejected').length})
-            </button>
-            <button
+            </ToggleButton>
+            <ToggleButton
               type="button"
               onClick={() => setSelectedFilter('all')}
-              className={`px-3 py-1.5 rounded-lg transition ${
-                selectedFilter === 'all'
-                  ? 'bg-slate-700 text-white font-bold'
-                  : 'text-slate-400 hover:text-white'
-              }`}
+              selected={selectedFilter === 'all'} appearance="segment" size="sm" tone="neutral"
             >
               전체 ({requisitions.length})
-            </button>
+            </ToggleButton>
           </div>
 
           {selectedForContractIds.length > 0 && (
@@ -210,13 +196,11 @@ export const ProcurementVettingQueueView: React.FC<ProcurementVettingQueueViewPr
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
                   <div className="flex items-center gap-3">
                     {isApproved && (
-                      <input
-                        type="checkbox"
+                      <Checkbox
                         checked={selectedForContractIds.includes(pr.id)}
                         onChange={() => handleToggleSelectContract(pr.id)}
-                        className="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500"
                         title="계약 묶음 패키지 선택"
-                      />
+ />
                     )}
                     <div>
                       <div className="flex items-center gap-2">

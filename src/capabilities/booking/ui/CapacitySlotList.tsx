@@ -1,5 +1,6 @@
 import React from 'react';
 import { showToast } from '@/shared/feedback/uiFeedback';
+import { Button } from '@/shared/components/ui/Button';
 import { useTerminology } from '@/core/terminology';
 import type { Booking, BookingStatus, ServiceOffering, SlotRecruitment } from '@/core/types/schedule';
 import { BOOKING_STATUS_LABEL } from '@/core/schedules/bookingStatusLabel';
@@ -154,13 +155,13 @@ export const CapacitySlotList: React.FC<CapacitySlotListProps> = ({
                     </button>
                   )}
                   {openBookings.length > 0 && (
-                    <button
+                    <Button
                       type="button"
                       onClick={() => onCompleteClass(group)}
-                      className="px-3 py-1 text-xs font-bold rounded-lg border border-teal-200 bg-teal-50 text-teal-700 hover:bg-teal-100"
+                      variant="soft" tone="success" size="sm"
                     >
                       {serviceWord} 완료(전원 출석)
-                    </button>
+                    </Button>
                   )}
                 </div>
               )}
@@ -184,22 +185,22 @@ export const CapacitySlotList: React.FC<CapacitySlotListProps> = ({
                     </div>
                     <div className="flex items-center gap-1.5 self-end sm:self-auto">
                       {booking.status !== 'completed' && (
-                        <button
+                        <Button
                           type="button"
                           onClick={() => onUpdateStatus(booking, 'completed')}
-                          className="px-2 py-1 text-[11px] font-bold rounded-lg bg-white border border-teal-200 text-teal-700 hover:bg-teal-50"
+                          variant="outline" tone="success" size="sm"
                         >
                           출석
-                        </button>
+                        </Button>
                       )}
                       {booking.status !== 'no_show' && (
-                        <button
+                        <Button
                           type="button"
                           onClick={() => onUpdateStatus(booking, 'no_show')}
-                          className="px-2 py-1 text-[11px] font-bold rounded-lg bg-white border border-rose-200 text-rose-700 hover:bg-rose-50"
+                          variant="outline" tone="danger" size="sm"
                         >
                           결석
-                        </button>
+                        </Button>
                       )}
                       {booking.status !== 'cancelled' && (
                         <button

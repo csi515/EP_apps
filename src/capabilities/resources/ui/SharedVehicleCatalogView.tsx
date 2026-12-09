@@ -9,6 +9,7 @@ import { showToast } from '@/shared/feedback/uiFeedback';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 import { Input } from '@/shared/components/ui/Input';
 import { Button } from '@/shared/components/ui/Button';
+import { IconButton } from '@/shared/components/ui/IconButton';
 import { InlineBusy } from '@/shared/components/ui/Skeleton';
 import { EmptyState } from '@/shared/components/ui/EmptyState';
 import { PageHeader } from '@/shared/components/ui/PageHeader';
@@ -164,14 +165,11 @@ export function SharedVehicleCatalogView() {
                 <p className="text-xs text-slate-400">{row.active ? '이용 가능' : '비활성'}</p>
               </div>
               {canWrite ? (
-                <button
+                <IconButton
                   type="button"
-                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-slate-200 text-slate-600"
+                  size="sm" icon={<Power className={`h-4 w-4 ${row.active ? 'text-emerald-600' : 'text-slate-400'}`} />}
                   onClick={() => void toggleActive(row)}
-                  aria-label={row.active ? '비활성화' : '활성화'}
-                >
-                  <Power className={`h-4 w-4 ${row.active ? 'text-emerald-600' : 'text-slate-400'}`} />
-                </button>
+                  aria-label={row.active ? '비활성화' : '활성화'} />
               ) : null}
             </li>
           ))}

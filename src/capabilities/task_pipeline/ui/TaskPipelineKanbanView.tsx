@@ -33,6 +33,7 @@ import {
 import { Input } from '@/shared/components/ui/Input';
 import { Pagination } from '@/shared/components/ui/Pagination';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
+import { Select } from '@/shared/components/ui/Select';
 import { Button } from '@/shared/components/ui/Button';
 import { PageHeader } from '@/shared/components/ui/PageHeader';
 import { useClientPagination } from '@/shared/hooks/useClientPagination';
@@ -446,78 +447,78 @@ export const TaskPipelineKanbanView: React.FC<TaskPipelineKanbanViewProps> = ({
                           {/* 단계 전이 액션 버튼들 */}
                           <div className="flex flex-col gap-1 pt-1">
                             {col.stage === 'RECEIVED' && (
-                              <button
+                              <Button
                                 type="button"
                                 onClick={() => handleStageTransition(order, 'IN_PROGRESS')}
-                                className="w-full py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-[11px] font-bold flex items-center justify-center gap-1"
+                                variant="soft" tone="info" size="sm" className="w-full"
                               >
                                 <span>작업 착수</span>
                                 <ChevronRight className="w-3 h-3" />
-                              </button>
+                              </Button>
                             )}
 
                             {col.stage === 'IN_PROGRESS' && (
                               <div className="grid grid-cols-2 gap-1">
-                                <button
+                                <Button
                                   type="button"
                                   onClick={() => handleStageTransition(order, 'PARTS_WAITING')}
-                                  className="py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 text-[10px] font-bold flex items-center justify-center gap-0.5"
+                                  variant="soft" tone="warning" size="sm"
                                 >
                                   <Package className="w-2.5 h-2.5" />
                                   <span>부품 대기</span>
-                                </button>
-                                <button
+                                </Button>
+                                <Button
                                   type="button"
                                   onClick={() => handleStageTransition(order, 'INSPECTION')}
-                                  className="py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[10px] font-bold flex items-center justify-center gap-0.5"
+                                  variant="soft" tone="brand" size="sm"
                                 >
                                   <span>검수 요청</span>
                                   <ChevronRight className="w-2.5 h-2.5" />
-                                </button>
+                                </Button>
                               </div>
                             )}
 
                             {col.stage === 'PARTS_WAITING' && (
-                              <button
+                              <Button
                                 type="button"
                                 onClick={() => handleStageTransition(order, 'IN_PROGRESS')}
-                                className="w-full py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-[11px] font-bold flex items-center justify-center gap-1"
+                                variant="soft" tone="info" size="sm" className="w-full"
                               >
                                 <span>작업 재개</span>
                                 <ChevronRight className="w-3 h-3" />
-                              </button>
+                              </Button>
                             )}
 
                             {col.stage === 'INSPECTION' && (
                               <div className="grid grid-cols-2 gap-1">
-                                <button
+                                <Button
                                   type="button"
                                   onClick={() => handleStageTransition(order, 'IN_PROGRESS')}
-                                  className="py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-[10px] font-bold flex items-center justify-center gap-0.5"
+                                  variant="soft" tone="danger" size="sm"
                                 >
                                   <RotateCcw className="w-2.5 h-2.5" />
                                   <span>재작업</span>
-                                </button>
-                                <button
+                                </Button>
+                                <Button
                                   type="button"
                                   onClick={() => handleStageTransition(order, 'READY_FOR_PICKUP')}
-                                  className="py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[10px] font-bold flex items-center justify-center gap-0.5"
+                                  variant="soft" tone="success" size="sm"
                                 >
                                   <span>검수 합격</span>
                                   <ChevronRight className="w-2.5 h-2.5" />
-                                </button>
+                                </Button>
                               </div>
                             )}
 
                             {col.stage === 'READY_FOR_PICKUP' && (
-                              <button
+                              <Button
                                 type="button"
                                 onClick={() => handleStageTransition(order, 'COMPLETED')}
-                                className="w-full py-1.5 rounded-lg bg-brand-50 hover:bg-brand-100 text-brand-700 text-[11px] font-bold flex items-center justify-center gap-1"
+                                variant="soft" tone="brand" size="sm" className="w-full"
                               >
                                 <CheckCircle2 className="w-3 h-3" />
                                 <span>고객 인도 완료</span>
-                              </button>
+                              </Button>
                             )}
 
                             {col.stage === 'COMPLETED' && (
@@ -782,17 +783,17 @@ const NewTaskOrderModal: React.FC<NewModalProps> = ({ defaultOrderType, onClose,
 
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1.5">기본 목표 완료 시간 (SLA)</label>
-            <select
+            <Select
               value={slaHours}
               onChange={(e) => setSlaHours(e.target.value)}
-              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500"
+              selectSize="sm"
             >
               <option value="4">4시간 이내 (당일 특급)</option>
               <option value="12">12시간 이내</option>
               <option value="24">24시간 이내 (1일)</option>
               <option value="48">48시간 이내 (2일)</option>
               <option value="72">72시간 이내 (3일)</option>
-            </select>
+            </Select>
           </div>
 
           <div className="flex justify-end gap-2.5 pt-2">

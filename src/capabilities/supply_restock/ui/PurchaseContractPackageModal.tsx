@@ -11,6 +11,8 @@ import {
 import { Modal } from '@/shared/components/ui/Modal';
 import { Button } from '@/shared/components/ui/Button';
 import { Input } from '@/shared/components/ui/Input';
+import { Radio } from '@/shared/components/ui/Checkbox';
+import { Select } from '@/shared/components/ui/Select';
 import { FORM_CONTROL_CLASS, FormField } from '@/shared/components/ui/FormField';
 import {
   createPurchaseContractPackage,
@@ -216,14 +218,13 @@ export const PurchaseContractPackageModal: React.FC<PurchaseContractPackageModal
                     : 'border-slate-200 bg-white hover:border-slate-300'
                 }`}
               >
-                <input
-                  type="radio"
+                <Radio
                   name="contractType"
                   value="bidding"
                   checked={contractType === 'bidding'}
                   onChange={() => setContractType('bidding')}
-                  className="mt-0.5 text-indigo-600 focus:ring-indigo-500"
-                />
+                  className="mt-0.5"
+ />
                 <div>
                   <div className="flex items-center gap-1.5 font-bold text-xs text-slate-900">
                     <Scale className="w-3.5 h-3.5 text-indigo-600" />
@@ -242,14 +243,13 @@ export const PurchaseContractPackageModal: React.FC<PurchaseContractPackageModal
                     : 'border-slate-200 bg-white hover:border-slate-300'
                 }`}
               >
-                <input
-                  type="radio"
+                <Radio
                   name="contractType"
                   value="sole_source"
                   checked={contractType === 'sole_source'}
                   onChange={() => setContractType('sole_source')}
-                  className="mt-0.5 text-amber-600 focus:ring-amber-500"
-                />
+                  className="mt-0.5"
+ />
                 <div>
                   <div className="flex items-center gap-1.5 font-bold text-xs text-slate-900">
                     <Award className="w-3.5 h-3.5 text-amber-600" />
@@ -409,18 +409,17 @@ export const PurchaseContractPackageModal: React.FC<PurchaseContractPackageModal
                 </FormField>
 
                 <FormField label="수의계약 사유 유형" htmlFor="sole-reason-type" required>
-                  <select
+                  <Select
                     id="sole-reason-type"
                     value={soleSourceReasonType}
                     onChange={(e) => setSoleSourceReasonType(e.target.value as SoleSourceReasonType)}
-                    className={FORM_CONTROL_CLASS}
                   >
                     {Object.entries(SOLE_SOURCE_REASON_LABELS).map(([k, label]) => (
                       <option key={k} value={k}>
                         {label}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </FormField>
               </div>
 

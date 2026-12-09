@@ -3,6 +3,7 @@ import type { ServiceOffering } from '@/core/types/schedule';
 import type { SlotCapacityInfo } from '@/capabilities/scheduling/capacity';
 import { Modal } from '@/shared/components';
 import { Input } from '@/shared/components/ui/Input';
+import { Select } from '@/shared/components/ui/Select';
 import { Button } from '@/shared/components/ui/Button';
 
 type Party = { id: string; name: string };
@@ -104,11 +105,10 @@ export const BookingFormModal: React.FC<BookingFormModalProps> = ({
               {instructors.find((i) => i.id === formStaffId)?.name || '본인'}
             </p>
           ) : (
-            <select
+            <Select
               required
               value={formStaffId}
               onChange={(e) => onFormStaffIdChange(e.target.value)}
-              className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl min-h-[44px]"
             >
               <option value="">선택</option>
               {instructors.map((i) => (
@@ -116,7 +116,7 @@ export const BookingFormModal: React.FC<BookingFormModalProps> = ({
                   {i.name}
                 </option>
               ))}
-            </select>
+            </Select>
           )}
           <p className="text-[11px] text-slate-500 mt-1">
             {staffLabel}마다 같은 시간도 따로 모집·정원 관리됩니다
@@ -124,11 +124,10 @@ export const BookingFormModal: React.FC<BookingFormModalProps> = ({
         </div>
         <div>
           <label className="block text-xs font-semibold text-slate-700 mb-1">{customerLabel} *</label>
-          <select
+          <Select
             required
             value={memberId}
             onChange={(e) => onMemberIdChange(e.target.value)}
-            className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl min-h-[44px]"
           >
             <option value="">선택</option>
             {members.map((m) => (
@@ -137,7 +136,7 @@ export const BookingFormModal: React.FC<BookingFormModalProps> = ({
                 {memberRemainingLabel(m.id)}
               </option>
             ))}
-          </select>
+          </Select>
           {memberRemaining !== null && (
             <p className="text-[11px] text-slate-500 mt-1">
               선택 {customerLabel} {skin ? '관리권' : '이용권'} 잔여 {memberRemaining}회
@@ -146,11 +145,10 @@ export const BookingFormModal: React.FC<BookingFormModalProps> = ({
         </div>
         <div>
           <label className="block text-xs font-semibold text-slate-700 mb-1">{serviceLabel} *</label>
-          <select
+          <Select
             required
             value={serviceId}
             onChange={(e) => onServiceIdChange(e.target.value)}
-            className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl min-h-[44px]"
           >
             <option value="">선택</option>
             {services.map((s) => (
@@ -158,7 +156,7 @@ export const BookingFormModal: React.FC<BookingFormModalProps> = ({
                 {s.name} ({s.durationMinutes}분 · 정원 {s.maxCapacity})
               </option>
             ))}
-          </select>
+          </Select>
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div>
@@ -236,10 +234,9 @@ export const BookingFormModal: React.FC<BookingFormModalProps> = ({
           <>
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">관리실</label>
-              <select
+              <Select
                 value={roomId}
                 onChange={(e) => onRoomIdChange(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl min-h-[44px]"
               >
                 <option value="">미지정</option>
                 {treatmentRooms.map((room) => (
@@ -247,7 +244,7 @@ export const BookingFormModal: React.FC<BookingFormModalProps> = ({
                     {room.name}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">피부 상태</label>

@@ -16,6 +16,7 @@ import {
   Keyboard,
 } from 'lucide-react';
 import { Modal } from '@/shared/components';
+import { Checkbox } from '@/shared/components/ui/Checkbox';
 import { Button } from '@/shared/components/ui/Button';
 import {
   type InventoryItem,
@@ -314,12 +315,10 @@ export const InventoryScannerModal: React.FC<InventoryScannerModalProps> = ({
           </div>
 
           <label className="inline-flex items-center gap-1.5 cursor-pointer font-bold">
-            <input
-              type="checkbox"
+            <Checkbox
               checked={continuousMode}
               onChange={(e) => setContinuousMode(e.target.checked)}
-              className="rounded border-slate-300 text-teal-600 focus:ring-teal-500"
-            />
+ />
             <span>연속 스캔 모드 (자동 다음 스캔)</span>
           </label>
         </div>

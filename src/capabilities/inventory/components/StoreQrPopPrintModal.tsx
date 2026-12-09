@@ -4,6 +4,7 @@ import { appBrand } from '@/core/brand';
 import { getPublicAppBaseUrl } from '@/core/platform/appBaseUrl';
 import { Modal } from '@/shared/components';
 import { Input } from '@/shared/components/ui/Input';
+import { ToggleButton } from '@/shared/components/ui/ToggleButton';
 import { Button } from '@/shared/components/ui/Button';
 import { QrCodeSvg } from './BarcodeQrSvg';
 
@@ -43,28 +44,20 @@ export const StoreQrPopPrintModal: React.FC<StoreQrPopPrintModalProps> = ({
             <div className="flex items-center gap-2">
               <span className="text-xs font-bold text-slate-700">용지 규격:</span>
               <div className="flex gap-1.5 bg-white p-1 rounded-xl border border-slate-200 text-xs font-bold">
-                <button
+                <ToggleButton
                   type="button"
                   onClick={() => setPopPaperSize('A4')}
-                  className={`px-3 py-1 rounded-lg transition-all ${
-                    popPaperSize === 'A4'
-                      ? 'bg-indigo-600 text-white shadow-2xs'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
+                  selected={popPaperSize === 'A4'} appearance="segment" size="sm"
                 >
                   A4 거치용
-                </button>
-                <button
+                </ToggleButton>
+                <ToggleButton
                   type="button"
                   onClick={() => setPopPaperSize('A5')}
-                  className={`px-3 py-1 rounded-lg transition-all ${
-                    popPaperSize === 'A5'
-                      ? 'bg-indigo-600 text-white shadow-2xs'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
+                  selected={popPaperSize === 'A5'} appearance="segment" size="sm"
                 >
                   A5 미니 스탠드용
-                </button>
+                </ToggleButton>
               </div>
             </div>
 

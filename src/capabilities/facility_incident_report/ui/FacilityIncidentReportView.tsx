@@ -15,6 +15,7 @@ import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 import { PageHeader } from '@/shared/components/ui/PageHeader';
 import { Card } from '@/shared/components/ui/Card';
 import { Badge, type BadgeVariant } from '@/shared/components/ui/Badge';
+import { Checkbox } from '@/shared/components/ui/Checkbox';
 import { Button } from '@/shared/components/ui/Button';
 import { Modal } from '@/shared/components/ui/Modal';
 import { FormField, FORM_CONTROL_CLASS } from '@/shared/components/ui/FormField';
@@ -457,12 +458,11 @@ export const FacilityIncidentReportView: React.FC = () => {
           </FormField>
 
           <div className="flex items-center gap-2 pt-1">
-            <input
-              type="checkbox"
+            <Checkbox
               id="hospitalTransport"
               checked={hospitalTransported}
               onChange={(e) => handleHospitalChange(e.target.checked)}
-            />
+ />
             <label htmlFor="hospitalTransport" className="text-sm font-bold text-rose-600">
               병원 후송/진료 동행 여부 (체크 시 Severe 자동 판정)
             </label>

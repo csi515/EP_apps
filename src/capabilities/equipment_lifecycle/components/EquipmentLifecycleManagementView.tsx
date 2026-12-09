@@ -214,13 +214,13 @@ export function EquipmentLifecycleManagementView() {
                         <CheckCircle2 className="w-3.5 h-3.5" /> 점검/수리 완료
                       </Button>
                     ) : (
-                      <button
+                      <Button
                         type="button"
                         onClick={() => handleOpenReport(asset)}
-                        className="px-3.5 py-2 bg-rose-50 text-rose-600 hover:bg-rose-100 rounded-xl text-xs font-bold transition-colors flex items-center gap-1.5"
+                        variant="soft" tone="danger" size="sm"
                       >
                         <AlertTriangle className="w-3.5 h-3.5" /> 고장 즉각 신고
-                      </button>
+                      </Button>
                     )}
                   </div>
                 </div>

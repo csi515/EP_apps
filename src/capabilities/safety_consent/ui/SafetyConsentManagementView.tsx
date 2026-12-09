@@ -28,6 +28,8 @@ import { SAFETY_CONSENT_DEFAULT_TEMPLATES } from './safetyConsentTemplates';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 import { PageHeader } from '@/shared/components/ui/PageHeader';
 import { Badge } from '@/shared/components/ui/Badge';
+import { Select } from '@/shared/components/ui/Select';
+import { Checkbox } from '@/shared/components/ui/Checkbox';
 import { Button } from '@/shared/components/ui/Button';
 import { Input } from '@/shared/components/ui/Input';
 import { Modal } from '@/shared/components/ui/Modal';
@@ -435,17 +437,17 @@ const SafetyConsentSigningModal: React.FC<SigningModalProps> = ({ templates, onC
           {/* 템플릿 선택 */}
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1.5">서약서 양식</label>
-            <select
+            <Select
               value={selectedTemplateId}
               onChange={(e) => setSelectedTemplateId(e.target.value)}
-              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500"
+              selectSize="sm"
             >
               {templates.map((t) => (
                 <option key={t.id} value={t.id}>
                   {t.title} (v{t.version})
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
 
           {/* 서약자 기본 정보 */}
@@ -490,14 +492,12 @@ const SafetyConsentSigningModal: React.FC<SigningModalProps> = ({ templates, onC
                 key={clause.id}
                 className="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition-colors"
               >
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={!!agreedClauses[clause.id]}
                   onChange={(e) =>
                     setAgreedClauses({ ...agreedClauses, [clause.id]: e.target.checked })
                   }
-                  className="w-4 h-4 text-amber-600 rounded border-slate-300 focus:ring-amber-500"
-                />
+ />
                 <span className="text-xs text-slate-700 font-medium">{clause.text}</span>
               </label>
             ))}

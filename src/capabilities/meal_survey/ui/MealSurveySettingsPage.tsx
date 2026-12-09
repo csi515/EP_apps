@@ -20,6 +20,8 @@ import { MealSurveyManageGate } from './MealSurveyAccessGate';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 import { MealSurveyMonthCalendar } from './MealSurveyMonthCalendar';
 import { InlineBusy } from '@/shared/components/ui/Skeleton';
+import { IconButton } from '@/shared/components/ui/IconButton';
+import { Checkbox } from '@/shared/components/ui/Checkbox';
 import { PageHeader } from '@/shared/components/ui/PageHeader';
 
 const WEEKDAY_ORDER: WeekdayIndex[] = [1, 2, 3, 4, 5, 6, 0];
@@ -108,33 +110,27 @@ const MealSurveySettingsInner: React.FC = () => {
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-sm font-semibold text-slate-800">예외 휴무·개장 달력</h2>
               <div className="flex items-center gap-1">
-                <button
+                <IconButton
                   type="button"
-                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-slate-200"
+                  size="sm" icon={<ChevronLeft className="h-5 w-5" />}
                   onClick={() =>
                     setCalendarAnchor(
                       (prev) => new Date(prev.getFullYear(), prev.getMonth() - 1, 1)
                     )
                   }
-                  aria-label="이전 달"
-                >
-                  <ChevronLeft className="h-5 w-5" />
-                </button>
+                  aria-label="이전 달" />
                 <span className="min-w-[6.5rem] text-center text-sm font-medium text-slate-800">
                   {calendarAnchor.getFullYear()}.{calendarAnchor.getMonth() + 1}
                 </span>
-                <button
+                <IconButton
                   type="button"
-                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-slate-200"
+                  size="sm" icon={<ChevronRight className="h-5 w-5" />}
                   onClick={() =>
                     setCalendarAnchor(
                       (prev) => new Date(prev.getFullYear(), prev.getMonth() + 1, 1)
                     )
                   }
-                  aria-label="다음 달"
-                >
-                  <ChevronRight className="h-5 w-5" />
-                </button>
+                  aria-label="다음 달" />
               </div>
             </div>
             <MealSurveyMonthCalendar
@@ -173,22 +169,18 @@ const MealSurveySettingsInner: React.FC = () => {
               ] as const
             ).map(([key, label]) => (
               <label key={key} className="flex min-h-11 items-center gap-3 text-sm text-slate-800">
-                <input
-                  type="checkbox"
-                  className="h-5 w-5"
+                <Checkbox
                   checked={draft[key]}
                   onChange={(e) => setDraft((prev) => ({ ...prev, [key]: e.target.checked }))}
-                />
+ />
                 {label}
               </label>
             ))}
             <label className="flex min-h-11 items-center gap-3 text-sm text-slate-800">
-              <input
-                type="checkbox"
-                className="h-5 w-5"
+              <Checkbox
                 checked={draft.defaultEating}
                 onChange={(e) => setDraft((prev) => ({ ...prev, defaultEating: e.target.checked }))}
-              />
+ />
               운영일 기본 식사(기본 이용)
             </label>
           </fieldset>
@@ -213,12 +205,10 @@ const MealSurveySettingsInner: React.FC = () => {
                   />
                 </label>
                 <label className="flex min-h-11 items-center gap-2 pb-2 text-xs text-slate-600">
-                  <input
-                    type="checkbox"
-                    className="h-4 w-4"
+                  <Checkbox
                     checked={draft[prevKey]}
                     onChange={(e) => setDraft((prev) => ({ ...prev, [prevKey]: e.target.checked }))}
-                  />
+ />
                   전일 기준
                 </label>
               </div>

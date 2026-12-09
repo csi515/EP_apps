@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Modal } from '@/shared/components/ui/Modal';
 import { FormField } from '@/shared/components/ui/FormField';
 import { Input } from '@/shared/components/ui/Input';
+import { Select } from '@/shared/components/ui/Select';
 import { Button } from '@/shared/components/ui/Button';
 import type { ApprovalMemberOption } from '@/capabilities/approval_workflow/services/approvalWorkflowService';
 import type { ResearchMember, ResearchProject } from '../domain/researchProjectEngine';
@@ -223,14 +224,13 @@ export const ResearchProjectEditModal: React.FC<Props> = ({
           />
         </FormField>
         <FormField label={RESEARCH_COPY.fieldLead} htmlFor="rp-edit-lead" required>
-          <select
+          <Select
             id="rp-edit-lead"
             value={leadUserId}
             onChange={(e) => {
               markDirty();
               setLeadUserId(e.target.value);
             }}
-            className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm"
           >
             <option value="">{RESEARCH_COPY.pickMember}</option>
             {members.map((m) => (
@@ -238,21 +238,20 @@ export const ResearchProjectEditModal: React.FC<Props> = ({
                 {m.name}
               </option>
             ))}
-          </select>
+          </Select>
         </FormField>
         <FormField
           label={requireCoLead ? RESEARCH_COPY.fieldCoLeadRequired : RESEARCH_COPY.fieldCoLead}
           htmlFor="rp-edit-colead"
           required={requireCoLead}
         >
-          <select
+          <Select
             id="rp-edit-colead"
             value={coLeadUserId}
             onChange={(e) => {
               markDirty();
               setCoLeadUserId(e.target.value);
             }}
-            className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm"
           >
             <option value="">{RESEARCH_COPY.pickMember}</option>
             {members.map((m) => (
@@ -260,7 +259,7 @@ export const ResearchProjectEditModal: React.FC<Props> = ({
                 {m.name}
               </option>
             ))}
-          </select>
+          </Select>
         </FormField>
         {formError ? <p className="text-sm text-rose-600">{formError}</p> : null}
       </div>

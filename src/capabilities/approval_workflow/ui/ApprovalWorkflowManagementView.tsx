@@ -20,6 +20,7 @@ import {
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 import { Modal } from '@/shared/components/ui/Modal';
 import { Button } from '@/shared/components/ui/Button';
+import { ToggleButton } from '@/shared/components/ui/ToggleButton';
 import { APPROVAL_WORKFLOW_COPY } from './approvalWorkflowCopy';
 import { PageListSkeleton } from '@/shared/components/ui/Skeleton';
 import { PageHeader } from '@/shared/components/ui/PageHeader';
@@ -231,16 +232,14 @@ export const ApprovalWorkflowManagementView: React.FC<Props> = ({
             ['approved', '승인 완료'],
             ['rejected', '반려·초안'],
           ].map(([value, label]) => (
-            <button
+            <ToggleButton
               key={value}
               type="button"
               onClick={() => setSelectedStatus(value)}
-              className={`rounded-lg px-3 py-1.5 text-xs font-medium ${
-                selectedStatus === value ? 'bg-indigo-600 text-white' : 'text-slate-600 hover:bg-slate-100'
-              }`}
+              selected={selectedStatus === value} appearance="segment" size="sm"
             >
               {label}
-            </button>
+            </ToggleButton>
           ))}
         </div>
         <div className="relative w-full sm:w-64">

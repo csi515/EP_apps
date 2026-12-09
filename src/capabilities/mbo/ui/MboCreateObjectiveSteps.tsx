@@ -11,6 +11,7 @@ import {
 import type { MboPickerMember } from '../services/mboOrgScopeService';
 import { Button } from '@/shared/components/ui/Button';
 import { FormField, FORM_CONTROL_CLASS } from '@/shared/components/ui/FormField';
+import { Select } from '@/shared/components/ui/Select';
 import { Input } from '@/shared/components/ui/Input';
 import { MBO_COPY } from './mboUiCopy';
 import type { ObjectiveNode } from '../domain/mboObjectiveNode';
@@ -46,12 +47,11 @@ function ParentGoalSelect({
       htmlFor={id}
       hint={MBO_COPY.parentGoalHint}
     >
-      <select
+      <Select
         id={id}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         disabled={disabled}
-        className={FORM_CONTROL_CLASS}
         data-testid={id}
       >
         <option value="">{MBO_COPY.parentGoalNone}</option>
@@ -63,7 +63,7 @@ function ParentGoalSelect({
             </option>
           );
         })}
-      </select>
+      </Select>
     </FormField>
   );
 }
@@ -95,7 +95,7 @@ function LevelSelectField({
           : undefined
       }
     >
-      <select
+      <Select
         id="mbo-create-level"
         value={newLevel}
         onChange={(e) => {
@@ -109,7 +109,6 @@ function LevelSelectField({
             onParentIdChange(parents.some((p) => p.id === newParentId) ? newParentId : '');
           }
         }}
-        className={FORM_CONTROL_CLASS}
         data-testid="mbo-create-objective-level"
       >
         {creatableLevels.map((level) => (
@@ -117,7 +116,7 @@ function LevelSelectField({
             {levelLabelKo(level)}
           </option>
         ))}
-      </select>
+      </Select>
     </FormField>
   );
 }
@@ -362,7 +361,7 @@ export function CreateStepHierarchy({
 
       {newLevel === 'department' ? (
         <FormField label="대상 조직" htmlFor="mbo-create-department" required>
-          <select
+          <Select
             id="mbo-create-department"
             value={newDepartmentId}
             onChange={(e) => {
@@ -371,7 +370,6 @@ export function CreateStepHierarchy({
               onDepartmentIdChange(id, name);
             }}
             required
-            className={FORM_CONTROL_CLASS}
             data-testid="mbo-create-objective-department"
           >
             <option value="">조직 선택</option>
@@ -380,7 +378,7 @@ export function CreateStepHierarchy({
                 {d.name}
               </option>
             ))}
-          </select>
+          </Select>
         </FormField>
       ) : null}
     </>
@@ -426,16 +424,15 @@ export function CreateStepAccess({
       </FormField>
 
       <FormField label="공개범위" htmlFor="mbo-create-visibility">
-        <select
+        <Select
           id="mbo-create-visibility"
           value={newVisibility}
           onChange={(e) => onVisibilityChange(e.target.value as MboVisibilityType)}
-          className={FORM_CONTROL_CLASS}
         >
           <option value="PRIVATE">비공개 (본인·부서장·관리자)</option>
           <option value="PUBLIC">전체 공개 (조직 멤버)</option>
           <option value="PARTIAL">선택 공개</option>
-        </select>
+        </Select>
         {newVisibility === 'PARTIAL' ? (
           <Button
             type="button"

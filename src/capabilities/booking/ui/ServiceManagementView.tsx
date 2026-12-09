@@ -7,6 +7,7 @@ import { ScheduleService } from '@/core/services/scheduleService';
 import type { ServiceOffering } from '@/core/types/schedule';
 import { EmptyState, Modal, PageHeader } from '@/shared/components';
 import { Input } from '@/shared/components/ui/Input';
+import { Select } from '@/shared/components/ui/Select';
 import { formatCurrency } from '@/utils/formatters';
 import { Calendar, Dumbbell, Sparkles, Trash2 } from 'lucide-react';
 import { resolveBookingUi } from './bookingIndustryAdapter';
@@ -171,12 +172,12 @@ export const ServiceManagementView: React.FC = () => {
             </div>
             <div>
               <label className="block text-xs font-semibold mb-1">분류</label>
-              <select value={category} onChange={(e) => setCategory(e.target.value as ServiceOffering['category'])} className="w-full px-3 py-2 text-sm border rounded-xl">
+              <Select value={category} onChange={(e) => setCategory(e.target.value as ServiceOffering['category'])}>
                 <option value="private">{categoryLabel.private}</option>
                 <option value="group">{categoryLabel.group}</option>
                 <option value="reformer">{categoryLabel.reformer}</option>
                 <option value="other">{categoryLabel.other}</option>
-              </select>
+              </Select>
             </div>
           </div>
           <button type="submit" className={`w-full py-2.5 text-white font-bold rounded-xl text-sm ${bookingUi.serviceSubmitBtn}`}>저장</button>
