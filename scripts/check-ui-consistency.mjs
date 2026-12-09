@@ -10,6 +10,7 @@
  *
  * 기준치: scripts/ui-consistency-baseline.json (현재 남은 부채의 파일별 개수).
  * 줄이는 것은 언제나 허용되며, 줄인 뒤 `--update`로 기준치를 낮춘다.
+ * 합계는 파일에 저장하지 않는다(여러 PR이 동시에 기준치를 낮출 때 같은 줄 충돌 방지). 실행 결과에 출력된다.
  * 신규 파일의 기준치는 0이다. 기준치를 올리는 커밋은 리뷰에서 사유를 적는다.
  *
  *   npm run check:ui-consistency
@@ -165,7 +166,6 @@ function writeBaseline(files) {
       nativeDialog: 'alert/confirm/prompt 대신 showToast / useConfirmDialog / Modal',
       inlineHex: 'hex 색 대신 Tailwind 클래스(의미 토큰 brand/success/warning/danger/info)',
     },
-    totals: totals(files),
     files,
   };
   fs.writeFileSync(baselinePath, `${JSON.stringify(doc, null, 2)}\n`);
