@@ -55,3 +55,23 @@ export const SELECTED_TONE_CLASSES: Record<UiTone, string> = {
   danger: 'bg-danger-600 text-white shadow-xs',
   info: 'bg-info-600 text-white shadow-xs',
 };
+
+/** 회색 트랙 위 흰 알약(pill) 토글의 선택 상태 */
+export const PILL_SELECTED_TONE_CLASSES: Record<UiTone, string> = {
+  brand: 'bg-white text-brand-700 shadow-2xs',
+  neutral: 'bg-white text-slate-900 shadow-2xs',
+  success: 'bg-white text-success-700 shadow-2xs',
+  warning: 'bg-white text-warning-800 shadow-2xs',
+  danger: 'bg-white text-danger-700 shadow-2xs',
+  info: 'bg-white text-info-700 shadow-2xs',
+};
+
+/** 밑줄 탭(underline)의 선택 상태 */
+export const UNDERLINE_SELECTED_TONE_CLASSES: Record<UiTone, string> = {
+  brand: 'text-brand-600 border-brand-600',
+  neutral: 'text-slate-900 border-slate-900',
+  success: 'text-success-700 border-success-600',
+  warning: 'text-warning-800 border-warning-500',
+  danger: 'text-danger-700 border-danger-600',
+  info: 'text-info-600 border-info-600',
+};

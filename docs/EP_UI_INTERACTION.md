@@ -42,7 +42,7 @@
 | 텍스트 입력 | `Input` + `FormField` |
 | select | `Select` (스타일드 native select, `selectSize` sm/md/lg = Input 높이) + `FormField` |
 | 체크박스 · 라디오 | `Checkbox` \| `Radio` \| `RadioGroup` (`label`·`description`, 라벨 없으면 `aria-label`) |
-| 탭 / 모드 | `SegmentedControl` \| `FilterTabs` (고정 옵션) · `ToggleButton` + `ToggleGroup` (아이콘·개수 등 자유 내용, `selected` → aria-pressed / role=tab 이면 aria-selected) · 앱 구간은 `WorkAppShell` 사이드 메뉴 |
+| 탭 / 모드 | `SegmentedControl` \| `FilterTabs` (고정 옵션) · `ToggleButton` + `ToggleGroup` (아이콘·개수 등 자유 내용, `selected` → aria-pressed / role=tab 이면 aria-selected; `appearance` chip·segment·pill(회색 트랙 위 흰 알약)·underline(밑줄 탭)) · 앱 구간은 `WorkAppShell` 사이드 메뉴 |
 | 검색 | `SearchField` |
 | 최초 로딩 | `PageListSkeleton` \| `Skeleton` |
 | refetch | `InlineBusy` |

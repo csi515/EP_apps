@@ -10,7 +10,7 @@ import { IconButton } from './IconButton';
 import { ToggleButton, ToggleGroup } from './ToggleButton';
 import { Select } from './Select';
 import { Checkbox, Radio, RadioGroup } from './Checkbox';
-import { LINK_TONE_CLASSES, OUTLINE_TONE_CLASSES, SOFT_TONE_CLASSES, SOLID_TONE_CLASSES, UI_TONES } from './uiTone';
+import { PILL_SELECTED_TONE_CLASSES, UNDERLINE_SELECTED_TONE_CLASSES, LINK_TONE_CLASSES, OUTLINE_TONE_CLASSES, SOFT_TONE_CLASSES, SOLID_TONE_CLASSES, UI_TONES } from './uiTone';
 
 const h = React.createElement;
 const html = (el: React.ReactElement) => renderToStaticMarkup(el);
@@ -41,6 +41,16 @@ assert.ok(!/\bh-\d/.test(BUTTON_SIZE_CLASSES.inline), 'inline size has no fixed 
 const linkHtml = html(h(Button, { variant: 'link', size: 'inline', tone: 'neutral' }, '더보기'));
 assert.match(linkHtml, /type="button"/);
 assert.match(linkHtml, /text-slate-500/);
+
+// --- ToggleButton pill / underline ---
+const pillOn = html(h(ToggleButton, { selected: true, appearance: 'pill', tone: 'info' }, '목록'));
+assert.ok(pillOn.includes(PILL_SELECTED_TONE_CLASSES.info), 'pill selected = white on track');
+const ulOff = html(h(ToggleButton, { selected: false, appearance: 'underline', role: 'tab' }, '품목'));
+assert.match(ulOff, /border-b-2/);
+assert.match(ulOff, /border-transparent/);
+assert.match(ulOff, /aria-selected="false"/);
+assert.ok(html(h(ToggleButton, { selected: true, appearance: 'underline' }, 'x')).includes(UNDERLINE_SELECTED_TONE_CLASSES.brand));
+assert.match(html(h(ToggleGroup, { appearance: 'pill', 'aria-label': '보기' }, 'x')), /bg-slate-100/);
 
 // --- IconButton: aria-label 필수, 아이콘 aria-hidden ---
 const icon = html(h(IconButton, { 'aria-label': '삭제', icon: h('svg'), size: 'sm' }));

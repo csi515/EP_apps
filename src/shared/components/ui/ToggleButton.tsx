@@ -1,13 +1,21 @@
 import React, { forwardRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
-import { SELECTED_TONE_CLASSES, type UiTone } from './uiTone';
+import {
+  PILL_SELECTED_TONE_CLASSES,
+  SELECTED_TONE_CLASSES,
+  UNDERLINE_SELECTED_TONE_CLASSES,
+  type UiTone,
+} from './uiTone';
 
-export type ToggleButtonAppearance = 'chip' | 'segment';
+export type ToggleButtonAppearance = 'chip' | 'segment' | 'pill' | 'underline';
 export type ToggleButtonSize = 'sm' | 'md';
 
 export interface ToggleButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'aria-pressed'> {
   /** 선택 상태. role="tab" 이면 aria-selected, 아니면 aria-pressed 로 노출 */
   selected: boolean;
-  /** chip: 떨어진 필터 칩(FilterTabs 모양) · segment: ToggleGroup 안 세그먼트(SegmentedControl 모양) */
+  /**
+   * chip: 떨어진 필터 칩(FilterTabs 모양) · segment: ToggleGroup 안 세그먼트(SegmentedControl 모양)
+   * · pill: 회색 트랙(bg-slate-100) 위 흰 알약 · underline: 밑줄 탭
+   */
   appearance?: ToggleButtonAppearance;
   /** sm 36px · md 44px(기본) */
   size?: ToggleButtonSize;
@@ -26,7 +34,22 @@ const SIZE: Record<ToggleButtonSize, string> = {
 const UNSELECTED: Record<ToggleButtonAppearance, string> = {
   chip: 'bg-slate-100 text-slate-600 hover:bg-slate-200/80',
   segment: 'text-slate-600 hover:text-slate-900 hover:bg-slate-50',
+  pill: 'text-slate-600 hover:text-slate-900',
+  underline: 'text-slate-500 hover:text-slate-900 border-transparent',
 };
+
+const SHAPE: Record<ToggleButtonAppearance, string> = {
+  chip: 'rounded-xl',
+  segment: 'rounded-lg',
+  pill: 'rounded-lg',
+  underline: 'rounded-none border-b-2 -mb-px',
+};
+
+function selectedClass(appearance: ToggleButtonAppearance, tone: UiTone): string {
+  if (appearance === 'pill') return PILL_SELECTED_TONE_CLASSES[tone];
+  if (appearance === 'underline') return UNDERLINE_SELECTED_TONE_CLASSES[tone];
+  return SELECTED_TONE_CLASSES[tone];
+}
 
 /**
  * 탭·필터·모드 전환용 토글 버튼 (docs/EP_UI_INTERACTION.md §1 탭/모드).
@@ -58,8 +81,8 @@ export const ToggleButton = forwardRef<HTMLButtonElement, ToggleButtonProps>(
         {...stateAttrs}
         data-selected={selected ? 'true' : 'false'}
         className={`inline-flex items-center justify-center gap-1.5 font-bold whitespace-nowrap transition-all active:scale-[0.98] select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-1 disabled:opacity-50 disabled:pointer-events-none cursor-pointer ${
-          appearance === 'segment' ? 'rounded-lg' : 'rounded-xl'
-        } ${SIZE[size]} ${selected ? SELECTED_TONE_CLASSES[tone] : UNSELECTED[appearance]} ${className}`}
+          SHAPE[appearance]
+        } ${SIZE[size]} ${selected ? selectedClass(appearance, tone) : UNSELECTED[appearance]} ${className}`}
         {...rest}
       >
         {leftIcon ? <span className="shrink-0" aria-hidden>{leftIcon}</span> : null}
@@ -72,13 +95,20 @@ export const ToggleButton = forwardRef<HTMLButtonElement, ToggleButtonProps>(
 ToggleButton.displayName = 'ToggleButton';
 
 export interface ToggleGroupProps extends React.HTMLAttributes<HTMLDivElement> {
-  /** segment: 테두리 있는 묶음(SegmentedControl 모양) · chip: 간격만 둔 칩 묶음 */
+  /** segment: 테두리 있는 묶음(SegmentedControl 모양) · chip: 간격만 둔 칩 묶음 · pill: 회색 트랙 · underline: 밑줄 탭 줄 */
   appearance?: ToggleButtonAppearance;
   /** 탭 전환이면 'tablist', 그 외 필터·모드는 'group'(기본) */
   role?: 'group' | 'tablist' | 'toolbar';
   fullWidth?: boolean;
   children: ReactNode;
 }
+
+const GROUP_CLASSES: Record<ToggleButtonAppearance, (fullWidth: boolean) => string> = {
+  segment: (fw) => `${fw ? 'flex w-full' : 'inline-flex'} rounded-xl border border-slate-200 p-1 bg-white gap-0.5`,
+  pill: (fw) => `${fw ? 'flex w-full' : 'inline-flex'} rounded-xl bg-slate-100 p-1 gap-0.5`,
+  underline: () => 'flex gap-1 border-b border-slate-200',
+  chip: () => 'flex flex-wrap gap-2',
+};
 
 export const ToggleGroup: React.FC<ToggleGroupProps> = ({
   appearance = 'segment',
@@ -90,11 +120,7 @@ export const ToggleGroup: React.FC<ToggleGroupProps> = ({
 }) => (
   <div
     role={role}
-    className={`${
-      appearance === 'segment'
-        ? `${fullWidth ? 'flex w-full' : 'inline-flex'} rounded-xl border border-slate-200 p-1 bg-white gap-0.5`
-        : 'flex flex-wrap gap-2'
-    } ${className}`}
+    className={`${GROUP_CLASSES[appearance](fullWidth)} ${className}`}
     {...rest}
   >
     {children}
