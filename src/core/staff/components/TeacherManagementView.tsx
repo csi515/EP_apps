@@ -19,6 +19,7 @@ import { StaffInviteResultModal } from '@/core/staff/components/StaffInviteResul
 import { JoinRequestsPanel } from '@/core/organizations/components/JoinRequestsPanel';
 import { PageHeader } from '@/shared/components';
 import { PageListSkeleton } from '@/shared/components/ui/Skeleton';
+import { Button } from '@/shared/components/ui/Button';
 import { Input } from '@/shared/components/ui/Input';
 import { Teacher } from '@/types';
 import { normalizeStaffGrants, type StaffGrants } from '@/core/staff/staffGrants';
@@ -582,19 +583,19 @@ export const TeacherManagementView: React.FC = () => {
               </div>
 
               <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
-                <button
+                <Button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 rounded-xl"
+                  variant="secondary" size="sm"
                 >
                   취소
-                </button>
-                <button
+                </Button>
+                <Button
                   type="submit"
-                  className="px-5 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-md"
+                  variant="primary" size="sm"
                 >
                   저장
-                </button>
+                </Button>
               </div>
             </form>
           </Modal>

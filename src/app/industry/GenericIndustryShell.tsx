@@ -101,6 +101,7 @@ const CapabilitySwitchboardView = lazy(() =>
   import('@/pages/settings/CapabilitySwitchboardPage').then((m) => ({ default: m.CapabilitySwitchboardPage }))
 );
 import { PluginErrorBoundary } from '@/shared/components/PluginErrorBoundary';
+import { Button } from '@/shared/components/ui/Button';
 import { ToastContainer, ConfirmDialog } from '@/shared/components';
 import { ExecutiveRiskDashboardWidget } from '@/capabilities/_shared/ui/ExecutiveRiskDashboardWidget';
 import { ModuleAppShell } from '@/shared/components/layout/ModuleAppShell';
@@ -633,13 +634,13 @@ export const GenericIndustryShell: FC<{ viewMap?: Record<string, () => ReactNode
             >
               대시보드로 돌아가기
             </button>
-            <button
+            <Button
               type="button"
               onClick={() => setActiveTab('settings')}
-              className="px-4 py-2.5 bg-slate-100 text-slate-700 rounded-xl text-xs font-semibold hover:bg-slate-200 transition-colors"
+              variant="secondary" size="sm"
             >
               워크스페이스 설정
-            </button>
+            </Button>
           </div>
         </div>
       );

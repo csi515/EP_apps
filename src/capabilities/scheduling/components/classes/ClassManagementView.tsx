@@ -26,6 +26,7 @@ import {
   CalendarDays
 } from 'lucide-react';
 import { Badge } from '@/shared/components/ui/Badge';
+import { Button } from '@/shared/components/ui/Button';
 import { Input } from '@/shared/components/ui/Input';
 import { Modal } from '@/shared/components/ui/Modal';
 
@@ -526,20 +527,20 @@ export const ClassManagementView: React.FC = () => {
               </div>
 
               <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
-                <button
+                <Button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 rounded-xl"
+                  variant="secondary" size="sm"
                 >
                   취소
-                </button>
-                <button
+                </Button>
+                <Button
                   type="submit"
-                  className="px-5 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-md flex items-center gap-1.5"
+                  variant="primary" size="sm"
                 >
                   <Save className="w-4 h-4" />
                   {editingClass ? '수정 내용 저장' : `${serviceLabel} 저장`}
-                </button>
+                </Button>
               </div>
             </form>
           </Modal>

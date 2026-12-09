@@ -35,6 +35,7 @@ import {
 } from '../mealSurveyService';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 import { ContentFadeIn } from '@/shared/components/ui/ContentFadeIn';
+import { Button } from '@/shared/components/ui/Button';
 import { MealSurveyMonthCalendar } from './MealSurveyMonthCalendar';
 import { Badge } from '@/shared/components/ui/Badge';
 import { PageHeader } from '@/shared/components/ui/PageHeader';
@@ -263,14 +264,14 @@ export const MealSurveyMyView: React.FC = () => {
             >
               월 전체 선택
             </button>
-            <button
+            <Button
               type="button"
               disabled={monthBusy || loading || !settings}
-              className="min-h-11 rounded-lg border border-slate-200 px-3 text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+              variant="outline" size="md"
               onClick={() => void handleMonthApply('skipping')}
             >
               월 전체 해제
-            </button>
+            </Button>
           </div>
         }
       />

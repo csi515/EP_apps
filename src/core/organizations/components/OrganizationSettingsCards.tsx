@@ -9,6 +9,7 @@ import {
   SettingsCard,
 } from '@/shared/components/ui';
 import { Input } from '@/shared/components/ui/Input';
+import { Button } from '@/shared/components/ui/Button';
 import {
   Download,
   Upload,
@@ -406,22 +407,22 @@ export const OrganizationDangerZoneCard: FC<OrganizationDangerZoneCardProps> = (
               </div>
 
               <div className="flex gap-2 pt-2">
-                <button
+                <Button
                   type="button"
                   onClick={() => {
                     setShowDeleteModal(false);
                     setDeleteConfirmName('');
                   }}
                   disabled={isDeleting}
-                  className="flex-1 py-2.5 min-h-[44px] bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold rounded-xl transition-colors disabled:opacity-50"
+                  variant="secondary" size="md" className="flex-1"
                 >
                   취소
-                </button>
-                <button
+                </Button>
+                <Button
                   type="button"
                   onClick={handleDeleteOrganization}
                   disabled={isDeleting || deleteConfirmName !== org.currentOrganization.name}
-                  className="flex-1 py-2.5 min-h-[44px] bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                  variant="destructive" size="md" className="flex-1"
                 >
                   {isDeleting ? (
                     <>
@@ -434,7 +435,7 @@ export const OrganizationDangerZoneCard: FC<OrganizationDangerZoneCardProps> = (
                       영구 삭제
                     </>
                   )}
-                </button>
+                </Button>
               </div>
             </div>
           </Modal>

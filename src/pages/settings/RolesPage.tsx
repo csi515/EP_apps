@@ -24,6 +24,7 @@ import { WorkPageFrame } from "@/shared/components/ui/WorkPageFrame";
 import { Badge } from '@/shared/components/ui/Badge';
 import { PageListSkeleton } from '@/shared/components/ui/Skeleton';
 import { Input } from '@/shared/components/ui/Input';
+import { Button } from '@/shared/components/ui/Button';
 import { Modal } from '@/shared/components/ui/Modal';
 import { PageHeader } from '@/shared/components/ui/PageHeader';
 
@@ -358,25 +359,25 @@ export const RolesPage: React.FC = () => {
             )}
 
             <CanAccess resource="tenant_roles" action="invite" fallback={null}>
-              <button
+              <Button
                 type="button"
                 onClick={() => setInviteModalOpen(true)}
-                className="h-12 inline-flex items-center justify-center gap-2 rounded-xl bg-white border border-slate-200 px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50 shadow-2xs transition-colors"
+                variant="outline" size="lg"
               >
                 <QrCode className="h-4 w-4 text-indigo-600" />
                 <span>직원 초대 1회용 QR</span>
-              </button>
+              </Button>
             </CanAccess>
 
             <CanAccess resource="tenant_roles" action="create" fallback={null}>
-              <button
+              <Button
                 type="button"
                 onClick={handleOpenCreate}
-                className="h-12 inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 text-sm font-semibold text-white shadow-md shadow-indigo-100 hover:bg-indigo-700 transition-colors"
+                variant="primary" size="lg"
               >
                 <Plus className="h-4 w-4" />
                 <span>직급 신규 추가</span>
-              </button>
+              </Button>
             </CanAccess>
           </div>
         }
@@ -414,15 +415,15 @@ export const RolesPage: React.FC = () => {
                 <span>워크스페이스 직급·권한 설정으로 이동</span>
               </Link>
             ) : (
-              <button
+              <Button
                 type="button"
                 onClick={handleAutoProvisionRoles}
                 disabled={isAutoProvisioning}
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700 shadow-sm transition-colors"
+                variant="primary" size="lg"
               >
                 <Zap className="w-4 h-4" />
                 <span>우리 업종 표준 4대 직급 1초 자동 세팅</span>
-              </button>
+              </Button>
             )}
           </div>
         ) : (
@@ -643,13 +644,13 @@ export const RolesPage: React.FC = () => {
 
               {/* 하단 버튼 */}
               <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
-                <button
+                <Button
                   type="button"
                   onClick={handleCloseModal}
-                  className="h-12 px-5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600 hover:bg-slate-50"
+                  variant="outline" size="lg"
                 >
                   취소
-                </button>
+                </Button>
                 <button
                   type="submit"
                   className="h-12 px-6 flex items-center space-x-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-md shadow-indigo-100 transition"

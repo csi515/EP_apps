@@ -10,6 +10,7 @@ import {
   type ApprovalStepRow,
 } from '../services/approvalWorkflowService';
 import { EmptyState } from '@/shared/components/ui/EmptyState';
+import { Button } from '@/shared/components/ui/Button';
 import { ResponsiveTable, type ResponsiveColumn } from '@/shared/components/ui/ResponsiveTable';
 
 type Props = {
@@ -176,14 +177,14 @@ export const ApprovalRequestTable: React.FC<Props> = ({
             </button>
           ) : null}
           {canCancel ? (
-            <button
+            <Button
               type="button"
               disabled={processingId === req.id}
               onClick={() => onCancel?.(req)}
-              className="rounded bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-700 disabled:opacity-50"
+              variant="secondary" size="sm"
             >
               회수
-            </button>
+            </Button>
           ) : null}
         </div>
       ),

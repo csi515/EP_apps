@@ -3,6 +3,7 @@ import { ExternalLink, Link2, Plus, Trash2 } from 'lucide-react';
 import { Pagination } from '@/shared/components/ui/Pagination';
 import { useClientPagination } from '@/shared/hooks/useClientPagination';
 import { Input } from '@/shared/components/ui/Input';
+import { Button } from '@/shared/components/ui/Button';
 import { validateHttpUrl, type ResearchProjectLink } from '../domain/researchProjectEngine';
 import { confirmAction, showToast } from '@/shared/feedback/uiFeedback';
 import { RESEARCH_COPY } from './researchUiCopy';
@@ -110,14 +111,14 @@ export const ResearchProjectRelatedLinksSection: React.FC<Props> = ({
             >
               {RESEARCH_COPY.relatedLinksCancel}
             </button>
-            <button
+            <Button
               type="button"
               disabled={saving}
               onClick={() => void handleAdd()}
-              className="min-h-[44px] rounded-lg bg-indigo-600 px-3 text-xs font-medium text-white disabled:opacity-50"
+              variant="primary" size="md"
             >
               {RESEARCH_COPY.relatedLinksSave}
-            </button>
+            </Button>
           </div>
         </div>
       ) : null}

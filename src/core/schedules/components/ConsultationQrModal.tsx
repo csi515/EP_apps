@@ -6,6 +6,7 @@ import { usePermissions } from '@/core/auth/usePermissions';
 import { getPlaceLabel } from '@/core/industry/industryUi';
 import { getPublicAppBaseUrl as getAppBaseUrl } from '@/core/platform/appBaseUrl';
 import { Modal } from '@/shared/components/ui/Modal';
+import { Button } from '@/shared/components/ui/Button';
 
 interface ConsultationQrModalProps {
   organizationName: string;
@@ -83,22 +84,22 @@ export const ConsultationQrModal: FC<ConsultationQrModalProps> = ({
 
         {code && (
           <div className="px-5 py-4 border-t border-slate-100 flex flex-col sm:flex-row gap-2 no-print">
-            <button
+            <Button
               type="button"
               onClick={handleDownloadPng}
-              className="flex-1 min-h-[44px] px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold text-slate-700 hover:bg-slate-50 inline-flex items-center justify-center gap-2"
+              variant="outline" size="md" className="flex-1"
             >
               <Download className="w-4 h-4" />
               이미지 저장
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
               onClick={handlePrint}
-              className="flex-1 min-h-[44px] px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold inline-flex items-center justify-center gap-2"
+              variant="primary" size="md" className="flex-1"
             >
               <Printer className="w-4 h-4" />
               인쇄하기
-            </button>
+            </Button>
           </div>
         )}
     </Modal>

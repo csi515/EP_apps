@@ -4,6 +4,7 @@ import { readRejectionHistory } from '../domain/approvalLine';
 import { ApprovalLinePicker } from './ApprovalLinePicker';
 import { Modal } from '@/shared/components/ui/Modal';
 import { Input } from '@/shared/components/ui/Input';
+import { Button } from '@/shared/components/ui/Button';
 
 type Props = {
   open: boolean;
@@ -187,21 +188,21 @@ export const ApprovalDraftModal: React.FC<Props> = ({
             </select>
           </label>
           <div className="flex gap-2 pt-2">
-            <button
+            <Button
               type="button"
               onClick={onClose}
               disabled={busy}
-              className="h-12 flex-1 rounded-xl border border-slate-200 text-sm font-medium text-slate-600"
+              variant="outline" size="lg" className="flex-1"
             >
               취소
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
               disabled={busy}
-              className="h-12 flex-1 rounded-xl bg-indigo-600 text-sm font-medium text-white disabled:opacity-50"
+              variant="primary" size="lg" className="flex-1"
             >
               {mode === 'resubmit' ? '다시 상신' : '상신'}
-            </button>
+            </Button>
           </div>
         </form>
       </Modal>

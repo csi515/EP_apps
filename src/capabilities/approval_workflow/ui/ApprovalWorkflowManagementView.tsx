@@ -195,14 +195,14 @@ export const ApprovalWorkflowManagementView: React.FC<Props> = ({
         title="전사 전자결재함"
         description="기안자가 검토자·승인자를 지정하고, 지정된 사람만 처리합니다."
         actions={
-          <button
+          <Button
             type="button"
             onClick={() => setCreateOpen(true)}
-            className="flex h-12 items-center gap-2 rounded-lg bg-indigo-600 px-4 text-sm font-medium text-white"
+            variant="primary" size="lg"
           >
             <Plus className="h-4 w-4" />
             신규 결재 기안
-          </button>
+          </Button>
         }
       />
 

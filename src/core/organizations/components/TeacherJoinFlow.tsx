@@ -12,6 +12,7 @@ import {
   ArrowLeft,
 } from 'lucide-react';
 import { useWorkUi as useApp } from '@/shared/navigation/useWorkUi';
+import { Button } from '@/shared/components/ui/Button';
 import { getIndustryLabel } from '@/core/industry/types';
 import * as joinRequestService from '../services/joinRequestService';
 import { PageListSkeleton } from '@/shared/components/ui/Skeleton';
@@ -163,14 +164,14 @@ export const TeacherJoinFlow: React.FC<TeacherJoinFlowProps> = ({ onBack }) => {
                   className="w-full pl-10 pr-4 py-3 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white min-h-[44px]"
                 />
               </div>
-              <button
+              <Button
                 type="button"
                 onClick={handleSearch}
                 disabled={searching || !searchQuery.trim()}
-                className="px-5 py-3 bg-indigo-600 text-white text-sm font-bold rounded-xl min-h-[44px] hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                variant="primary" size="lg"
               >
                 {searching ? <Loader2 className="w-4 h-4 animate-spin" /> : '검색'}
-              </button>
+              </Button>
             </div>
 
             {searchResults.length > 0 && (
@@ -224,11 +225,11 @@ export const TeacherJoinFlow: React.FC<TeacherJoinFlowProps> = ({ onBack }) => {
                               className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white resize-none"
                             />
                           </div>
-                          <button
+                          <Button
                             type="button"
                             onClick={() => handleSubmitRequest(org.id, org.name)}
                             disabled={submitting}
-                            className="w-full py-2.5 bg-indigo-600 text-white text-sm font-bold rounded-xl min-h-[44px] hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2"
+                            variant="primary" size="md" className="w-full"
                           >
                             {submitting ? (
                               <Loader2 className="w-4 h-4 animate-spin" />
@@ -238,7 +239,7 @@ export const TeacherJoinFlow: React.FC<TeacherJoinFlowProps> = ({ onBack }) => {
                                 가입 신청하기
                               </>
                             )}
-                          </button>
+                          </Button>
                         </div>
                       )}
                     </div>

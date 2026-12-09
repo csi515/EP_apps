@@ -33,6 +33,7 @@ import { usePermissions } from '@/core/auth/usePermissions';
 import { usePatentWorkspace } from '../hooks/usePatentWorkspace';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 import { InlineBusy } from '@/shared/components/ui/Skeleton';
+import { Button } from '@/shared/components/ui/Button';
 import { Input } from '@/shared/components/ui/Input';
 import { Modal } from '@/shared/components/ui/Modal';
 
@@ -341,12 +342,12 @@ export const PatentAssetManagementView: React.FC = () => {
                     placeholder="공보·문서 URL 추가"
                     className="min-h-10 flex-1 rounded-lg border border-slate-200 px-2 text-xs"
                   />
-                  <button
+                  <Button
                     type="submit"
-                    className="min-h-10 rounded-lg border border-slate-200 px-3 text-xs font-semibold"
+                    variant="outline" size="sm"
                   >
                     URL 저장
-                  </button>
+                  </Button>
                 </form>
               </div>
 
@@ -409,7 +410,7 @@ export const PatentAssetManagementView: React.FC = () => {
               {/* 하단 액션 버튼 — research:write(또는 admin/owner) 없으면 읽기 전용 */}
               <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
                 {isPending && canReviewOrReward && (
-                  <button
+                  <Button
                     type="button"
                     onClick={() => {
                       setReviewingPatent(patent);
@@ -417,11 +418,11 @@ export const PatentAssetManagementView: React.FC = () => {
                       setReviewGrade('A');
                       setReviewComments('해외 시장 진출을 위한 PCT 출원 추천');
                     }}
-                    className="inline-flex items-center gap-1 px-3.5 py-1.5 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl transition shadow-xs"
+                    variant="primary" size="sm"
                   >
                     <ShieldCheck className="w-3.5 h-3.5" />
                     사내 특허 심의 진행
-                  </button>
+                  </Button>
                 )}
                 {isPending && !canReviewOrReward && (
                   <span className="text-xs text-slate-400">심의·보상 권한이 없습니다 (읽기 전용)</span>
@@ -644,13 +645,13 @@ export const PatentAssetManagementView: React.FC = () => {
               >
                 취소
               </button>
-              <button
+              <Button
                 type="button"
                 onClick={handleConfirmReview}
-                className="px-4 py-1.5 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl"
+                variant="primary" size="sm"
               >
                 심의 확정
-              </button>
+              </Button>
             </div>
           </div></Modal>
       )}
@@ -689,13 +690,13 @@ export const PatentAssetManagementView: React.FC = () => {
               >
                 취소
               </button>
-              <button
+              <Button
                 type="button"
                 onClick={handleConfirmReward}
-                className="px-4 py-1.5 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl"
+                variant="success" size="sm"
               >
                 지급 확정
-              </button>
+              </Button>
             </div>
           </div></Modal>
       )}

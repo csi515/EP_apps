@@ -410,13 +410,13 @@ export const ShuttleRoutesPage: React.FC = () => {
             {selectedRoute ? (
               <>
                 <div className="mb-4 flex flex-wrap gap-2">
-                  <button
+                  <Button
                     type="button"
-                    className="min-h-11 rounded-lg border px-3 text-sm"
+                    variant="outline" size="md"
                     onClick={() => openEditRoute(selectedRoute)}
                   >
                     노선·시간표 편집
-                  </button>
+                  </Button>
                   <button
                     type="button"
                     className="min-h-11 rounded-lg border border-rose-300 px-3 text-sm text-rose-700"
@@ -486,13 +486,13 @@ export const ShuttleRoutesPage: React.FC = () => {
                   ) : null}
                 </div>
 
-                <button
+                <Button
                   type="button"
-                  className="mt-4 min-h-11 rounded-xl border border-slate-200 px-4 text-sm font-bold text-slate-700"
+                  variant="outline" size="md" className="mt-4"
                   onClick={() => void persistStops()}
                 >
                   현재 표 기준으로 정류장 재저장
-                </button>
+                </Button>
               </>
             ) : (
               <p className="text-sm text-slate-500">노선을 선택하거나 새로 만드세요.</p>

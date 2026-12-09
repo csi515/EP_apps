@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Input } from '@/shared/components/ui/Input';
+import { Button } from '@/shared/components/ui/Button';
 import type { SavedApprovalLine } from '../services/approvalWorkflowService';
 
 type Props = {
@@ -79,17 +80,17 @@ export const ApprovalLinePicker: React.FC<Props> = ({
             />
           </label>
           <div className="flex gap-2">
-            <button
+            <Button
               type="button"
-              className="h-10 flex-1 rounded-lg border border-slate-200 text-xs font-medium"
+              variant="outline" size="sm" className="flex-1"
               onClick={() => setSaveOpen(false)}
               disabled={saving}
             >
               취소
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
-              className="h-10 flex-1 rounded-lg bg-indigo-600 text-xs font-semibold text-white disabled:opacity-50"
+              variant="primary" size="sm" className="flex-1"
               disabled={saving || !lineTitle.trim()}
               onClick={() => {
                 setSaving(true);
@@ -99,7 +100,7 @@ export const ApprovalLinePicker: React.FC<Props> = ({
               }}
             >
               저장
-            </button>
+            </Button>
           </div>
         </div>
       ) : null}

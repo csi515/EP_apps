@@ -4,6 +4,7 @@ import { appBrand } from '@/core/brand';
 import { getPublicAppBaseUrl } from '@/core/platform/appBaseUrl';
 import { Modal } from '@/shared/components';
 import { Input } from '@/shared/components/ui/Input';
+import { Button } from '@/shared/components/ui/Button';
 import { QrCodeSvg } from './BarcodeQrSvg';
 
 export interface StoreQrPopPrintModalProps {
@@ -67,14 +68,14 @@ export const StoreQrPopPrintModal: React.FC<StoreQrPopPrintModalProps> = ({
               </div>
             </div>
 
-            <button
+            <Button
               type="button"
               onClick={handlePrint}
-              className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-xs flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
+              variant="primary" size="sm"
             >
               <Printer className="w-4 h-4" />
               POP 서식 인쇄하기
-            </button>
+            </Button>
           </div>
 
           <div>

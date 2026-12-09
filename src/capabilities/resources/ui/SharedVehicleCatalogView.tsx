@@ -8,6 +8,7 @@ import type { Resource } from '../types';
 import { showToast } from '@/shared/feedback/uiFeedback';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
 import { Input } from '@/shared/components/ui/Input';
+import { Button } from '@/shared/components/ui/Button';
 import { InlineBusy } from '@/shared/components/ui/Skeleton';
 import { EmptyState } from '@/shared/components/ui/EmptyState';
 import { PageHeader } from '@/shared/components/ui/PageHeader';
@@ -139,13 +140,13 @@ export function SharedVehicleCatalogView() {
               placeholder="번호판·비고"
             />
           </label>
-          <button
+          <Button
             type="submit"
             disabled={saving}
-            className="min-h-11 rounded-lg bg-emerald-600 px-4 text-sm font-medium text-white disabled:opacity-50"
+            variant="success" size="md"
           >
             {saving ? '저장 중…' : '등록'}
-          </button>
+          </Button>
         </form>
       ) : null}
 

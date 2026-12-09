@@ -3,6 +3,7 @@ import type { ServiceOffering } from '@/core/types/schedule';
 import type { SlotCapacityInfo } from '@/capabilities/scheduling/capacity';
 import { Modal } from '@/shared/components';
 import { Input } from '@/shared/components/ui/Input';
+import { Button } from '@/shared/components/ui/Button';
 
 type Party = { id: string; name: string };
 type Room = { id: string; name: string };
@@ -202,13 +203,13 @@ export const BookingFormModal: React.FC<BookingFormModalProps> = ({
               수업 종류 기본 정원은 {selectedService.maxCapacity}명입니다. 회원이 없어도 저장할 수
               있습니다.
             </p>
-            <button
+            <Button
               type="button"
               onClick={onSaveCapacityOnly}
-              className="mt-2 px-3 py-2 text-xs font-bold bg-slate-100 text-slate-700 rounded-xl min-h-[44px]"
+              variant="secondary" size="md" className="mt-2"
             >
               정원만 저장
-            </button>
+            </Button>
           </div>
         )}
         {draftCapacity && (

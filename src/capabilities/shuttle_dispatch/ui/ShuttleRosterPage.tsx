@@ -7,6 +7,7 @@ import { ShuttleManageGate } from './ShuttleAccessGate';
 import { aggregateStopHeadcounts, type ShuttleRegistration, type ShuttleStop } from '../domain/shuttleRosterEngine';
 import { downloadCsv } from '@/shared/utils/csvDownload';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
+import { Button } from '@/shared/components/ui/Button';
 import { PageHeader } from '@/shared/components/ui/PageHeader';
 import './shuttlePrint.css';
 
@@ -141,13 +142,13 @@ export const ShuttleRosterPage: React.FC = () => {
             description="승·하차 시각 및 정류장별 인원 집계"
             actions={
               <div className="flex flex-wrap gap-2">
-                <button
+                <Button
                   type="button"
-                  className="min-h-11 rounded-xl border px-4 text-sm"
+                  variant="outline" size="md"
                   onClick={() => exportCsv()}
                 >
                   명단 CSV 다운로드
-                </button>
+                </Button>
                 <button
                   type="button"
                   className="min-h-11 rounded-xl bg-slate-900 px-4 text-sm font-bold text-white"

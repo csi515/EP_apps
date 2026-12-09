@@ -39,6 +39,7 @@ import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { Input } from '@/shared/components/ui/Input';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
+import { Button } from '@/shared/components/ui/Button';
 import { PageHeader } from '@/shared/components/ui/PageHeader';
 import { Modal } from '@/shared/components/ui/Modal';
 
@@ -250,14 +251,14 @@ export const MaintenanceChecklistManagementView: React.FC = () => {
         description="정량 수치 공차 판정, 이상치 발생 시 CAPA 티켓 자동 연계 및 식약처 HACCP 법정 서식 인쇄"
         actions={
           <div className="flex items-center gap-2">
-            <button
+            <Button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 rounded-xl text-xs font-bold transition-colors shadow-xs"
+              variant="outline" size="sm"
             >
               <Printer className="w-4 h-4 text-slate-600" />
               <span>HACCP/소방 법정 서식 인쇄</span>
-            </button>
+            </Button>
 
             <button
               type="button"
