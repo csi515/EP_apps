@@ -106,6 +106,29 @@ try {
 }
 assertOk('postgrest organizations', orgs, [200]);
 
+/** 직책 마스터·배치 position_title 컬럼 (050–052) */
+const positionTitles = await pgrst(
+  `/organization_position_titles?organization_id=eq.${orgId}&select=id,name,scope_hint,is_org_leader,sort_order&order=sort_order.asc&limit=20`,
+  token,
+);
+assertOk('organization_position_titles select', positionTitles, [200]);
+const positionRows = Array.isArray(positionTitles.body) ? positionTitles.body : [];
+if (positionRows.length === 0) {
+  fail('organization_position_titles empty — apply migrations 051/052 and seed', positionTitles.body);
+}
+const hasMemberTitle = positionRows.some((r) => r?.name === '구성원');
+const hasLeaderHint = positionRows.some((r) => r?.scope_hint === 'DESCENDANTS');
+if (!hasMemberTitle || !hasLeaderHint) {
+  fail('organization_position_titles missing expected seeds', positionRows);
+}
+console.info('organization_position_titles', positionRows.length);
+
+const deptMembersCol = await pgrst(
+  `/department_members?organization_id=eq.${orgId}&select=id,position_title,scope_type&limit=1`,
+  token,
+);
+assertOk('department_members position_title select', deptMembersCol, [200]);
+
 const meal = await pgrst('/rpc/ensure_meal_survey_settings', token, {
   method: 'POST',
   body: JSON.stringify({ p_org: orgId }),

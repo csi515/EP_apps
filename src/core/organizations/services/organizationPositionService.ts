@@ -18,7 +18,8 @@ export type OrganizationPositionRow = {
   sort_order: number;
 };
 
-function mapRow(raw: Record<string, unknown>): OrganizationPositionRow {
+/** DB/폴백 raw → 직책 행 (scope_hint 정규화 포함) */
+export function mapOrganizationPositionRow(raw: Record<string, unknown>): OrganizationPositionRow {
   const hint = String(raw.scope_hint ?? 'SELF_ONLY');
   const scope_hint: DepartmentScopeType =
     hint === 'DESCENDANTS' || hint === 'GLOBAL' || hint === 'SELF_ONLY'
@@ -67,7 +68,9 @@ export async function listOrganizationPositions(
     }
     throw new Error(error.message);
   }
-  const rows = ((data ?? []) as unknown as Record<string, unknown>[]).map(mapRow);
+  const rows = ((data ?? []) as unknown as Record<string, unknown>[]).map(
+    mapOrganizationPositionRow,
+  );
   if (rows.length === 0) {
     await ensureDefaultOrganizationPositions(organizationId);
     const again = await client
@@ -76,7 +79,9 @@ export async function listOrganizationPositions(
       .eq('organization_id', organizationId)
       .order('sort_order', { ascending: true });
     if (!again.error && again.data?.length) {
-      return (again.data as unknown as Record<string, unknown>[]).map(mapRow);
+      return (again.data as unknown as Record<string, unknown>[]).map(
+        mapOrganizationPositionRow,
+      );
     }
     return buildDefaultPositionRows(organizationId);
   }
@@ -134,7 +139,7 @@ export async function saveOrganizationPosition(input: {
       .select('id,organization_id,name,is_org_leader,scope_hint,sort_order')
       .single();
     if (error) throw new Error(error.message);
-    return mapRow(data as unknown as Record<string, unknown>);
+    return mapOrganizationPositionRow(data as unknown as Record<string, unknown>);
   }
   const { data, error } = await client
     .from('organization_position_titles' as never)
@@ -142,7 +147,7 @@ export async function saveOrganizationPosition(input: {
     .select('id,organization_id,name,is_org_leader,scope_hint,sort_order')
     .single();
   if (error) throw new Error(error.message);
-  return mapRow(data as unknown as Record<string, unknown>);
+  return mapOrganizationPositionRow(data as unknown as Record<string, unknown>);
 }
 
 export async function deleteOrganizationPosition(
