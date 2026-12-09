@@ -37,6 +37,7 @@ import { Button } from '@/shared/components/ui/Button';
 import { Input } from '@/shared/components/ui/Input';
 import { FORM_CONTROL_CLASS, FormField } from '@/shared/components/ui/FormField';
 import { EmptyState } from '@/shared/components/ui/EmptyState';
+import { ResponsiveTable, type ResponsiveColumn } from '@/shared/components/ui/ResponsiveTable';
 
 type Identity = { id?: string; name?: string };
 
@@ -267,6 +268,48 @@ export const SupplyRestockView: React.FC = () => {
     showToast('발주서 내용이 클립보드에 복사되었습니다! 카카오톡이나 문자로 전송하세요.', 'info');
   };
 
+  const supplyColumns: ResponsiveColumn<(typeof items)[number]>[] = [
+    { key: 'name', header: '품목명', cellClassName: 'font-bold text-slate-900', render: (item) => item.itemName },
+    {
+      key: 'current',
+      header: '현재 재고',
+      cellClassName: 'font-bold text-slate-800',
+      render: (item) => `${item.currentQuantity} ${item.unit}`,
+    },
+    {
+      key: 'threshold',
+      header: '안전재고 기준',
+      cellClassName: 'text-slate-500',
+      render: (item) => `${item.safetyThreshold} ${item.unit}`,
+    },
+    {
+      key: 'optimal',
+      header: '발주 권장량',
+      cellClassName: 'text-slate-700',
+      render: (item) => `${item.optimalOrderQuantity} ${item.unit}`,
+    },
+    { key: 'vendor', header: '공급처', cellClassName: 'text-slate-600', render: (item) => item.vendorName },
+    {
+      key: 'status',
+      header: '상태',
+      align: 'right',
+      render: (item) => {
+        const isLow = item.currentQuantity <= item.safetyThreshold;
+        return (
+          <span
+            className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+              isLow
+                ? 'bg-rose-50 text-rose-700 border border-rose-200'
+                : 'bg-emerald-50 text-emerald-700'
+            }`}
+          >
+            {isLow ? '발주 필요' : '안정적'}
+          </span>
+        );
+      },
+    },
+  ];
+
   return (
     <WorkPageFrame width="hub">
       {/* 헤더 및 탭 전환 */}
@@ -412,57 +455,14 @@ export const SupplyRestockView: React.FC = () => {
             <div className="p-4 border-b border-slate-100 flex justify-between items-center">
               <h2 className="text-xs font-bold text-slate-800">전체 소모품 품목 ({items.length}개)</h2>
             </div>
-            <table className="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold">
-                  <th className="p-3">품목명</th>
-                  <th className="p-3">현재 재고</th>
-                  <th className="p-3">안전재고 기준</th>
-                  <th className="p-3">발주 권장량</th>
-                  <th className="p-3">공급처</th>
-                  <th className="p-3 text-right">상태</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {items.length === 0 ? (
-                  <tr>
-                    <td colSpan={6} className="p-8 text-center text-slate-400">
-                      등록된 소모품 품목이 없습니다.
-                    </td>
-                  </tr>
-                ) : (
-                  items.map((item) => {
-                    const isLow = item.currentQuantity <= item.safetyThreshold;
-                    return (
-                      <tr key={item.id} className="hover:bg-slate-50/50">
-                        <td className="p-3 font-bold text-slate-900">{item.itemName}</td>
-                        <td className="p-3 font-bold text-slate-800">
-                          {item.currentQuantity} {item.unit}
-                        </td>
-                        <td className="p-3 text-slate-500">
-                          {item.safetyThreshold} {item.unit}
-                        </td>
-                        <td className="p-3 text-slate-700">
-                          {item.optimalOrderQuantity} {item.unit}
-                        </td>
-                        <td className="p-3 text-slate-600">{item.vendorName}</td>
-                        <td className="p-3 text-right">
-                          <span
-                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                              isLow
-                                ? 'bg-rose-50 text-rose-700 border border-rose-200'
-                                : 'bg-emerald-50 text-emerald-700'
-                            }`}
-                          >
-                            {isLow ? '발주 필요' : '안정적'}
-                          </span>
-                        </td>
-                      </tr>
-                    );
-                  })
-                )}
-              </tbody>
-            </table>
+            <ResponsiveTable
+              data={items}
+              columns={supplyColumns}
+              keyExtractor={(item) => item.id}
+              density="compact"
+              framed={false}
+              emptyState={<p className="text-slate-400">등록된 소모품 품목이 없습니다.</p>}
+            />
           </div>
         </div>
       )}
