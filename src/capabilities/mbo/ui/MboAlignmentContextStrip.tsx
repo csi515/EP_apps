@@ -1,6 +1,7 @@
 import React from 'react';
 import type { AlignmentContext, AlignmentSlot } from '../domain/mboOrgAlignedTreeEngine';
 import { MBO_COPY } from './mboUiCopy';
+import { SelectableCard } from '@/shared/components/ui/SelectableCard';
 
 type Props = {
   context: AlignmentContext;
@@ -30,7 +31,7 @@ function Slot({
   const enabled = hasItems || Boolean(onEmptyAction);
   const countLabel = MBO_COPY.alignmentSlotCount(count);
   return (
-    <button
+    <SelectableCard
       type="button"
       disabled={!enabled}
       onClick={() => {
@@ -38,10 +39,7 @@ function Slot({
         else onEmptyAction?.();
       }}
       title={!hasItems && emptyHint ? emptyHint : undefined}
-      className={[
-        'flex min-h-9 min-w-0 flex-1 items-center justify-between gap-2 border-b border-slate-200 px-2 py-1.5 text-left last:border-b-0',
-        'enabled:hover:bg-slate-50 disabled:cursor-default sm:border-b-0 sm:border-r sm:last:border-r-0',
-      ].join(' ')}
+      appearance="flush" fullWidth={false} className="flex min-h-9 min-w-0 flex-1 items-center justify-between gap-2 border-b border-slate-200 px-2 py-1.5 last:border-b-0 sm:border-b-0 sm:border-r sm:last:border-r-0"
       data-testid={`mbo-align-slot-${slot}`}
       aria-label={
         hasItems
@@ -60,7 +58,7 @@ function Slot({
       >
         {countLabel}
       </p>
-    </button>
+    </SelectableCard>
   );
 }
 

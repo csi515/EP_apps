@@ -3,6 +3,7 @@ import { Eye, Pencil, Trash2 } from 'lucide-react';
 import { Button } from '@/shared/components/ui/Button';
 import { EmptyState } from '@/shared/components/ui/EmptyState';
 import { Pagination } from '@/shared/components/ui/Pagination';
+import { SelectableCard } from '@/shared/components/ui/SelectableCard';
 import { ResponsiveTable, type ResponsiveColumn } from '@/shared/components/ui/ResponsiveTable';
 import { useClientPagination } from '@/shared/hooks/useClientPagination';
 import { toProjectExecutionStatus } from '../domain/mboEngine';
@@ -84,13 +85,13 @@ export function MboProjectsTable({
       headerClassName: 'min-w-[10rem]',
       render: ({ p, completed }) => (
         <>
-          <button
+          <SelectableCard
             type="button"
-            className="truncate text-left font-semibold text-slate-900 hover:underline"
+            appearance="plain" fullWidth={false} className="truncate rounded font-semibold text-slate-900 hover:underline"
             onClick={() => onOpen(p.id)}
           >
             {p.title}
-          </button>
+          </SelectableCard>
           {completed ? (
             <span className="ml-1.5 inline-flex rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold text-emerald-800">
               {MBO_COPY.projectCompletedBadge}

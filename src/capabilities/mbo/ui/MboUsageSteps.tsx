@@ -1,6 +1,7 @@
 import React from 'react';
 import { MBO_COPY } from './mboUiCopy';
 import type { MboContentPanel } from '../hooks/useMboManagementWorkspaceState';
+import { SelectableCard } from '@/shared/components/ui/SelectableCard';
 
 type Props = {
   contentPanel: MboContentPanel;
@@ -60,15 +61,11 @@ export function MboUsageSteps({
                   →
                 </span>
               ) : null}
-              <button
+              <SelectableCard
                 type="button"
                 disabled={step.disabled}
                 onClick={step.onClick}
-                className={[
-                  'flex min-h-11 min-w-0 flex-1 items-center gap-2 px-3 py-2 text-left',
-                  'enabled:hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50',
-                  active ? 'bg-slate-50' : '',
-                ].join(' ')}
+                appearance="flush" tone="neutral" selectionMode="none" selected={active} fullWidth={false} className="flex min-h-11 min-w-0 flex-1 items-center gap-2 px-3 py-2"
                 aria-current={active ? 'step' : undefined}
               >
                 <span
@@ -91,7 +88,7 @@ export function MboUsageSteps({
                     </span>
                   ) : null}
                 </span>
-              </button>
+              </SelectableCard>
             </React.Fragment>
           );
         })}

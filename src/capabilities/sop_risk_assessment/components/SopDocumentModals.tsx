@@ -16,6 +16,7 @@ import { Button, Modal } from '@/shared/components/ui';
 import { FORM_CONTROL_CLASS, FormField } from '@/shared/components/ui/FormField';
 import { Input } from '@/shared/components/ui/Input';
 import { Radio } from '@/shared/components/ui/Checkbox';
+import { SelectableCard } from '@/shared/components/ui/SelectableCard';
 import { Select } from '@/shared/components/ui/Select';
 import { userFacingErrorMessage } from '@/shared/errors/userFacingError';
 import { SOP_RISK_UI_COPY } from '../ui/sopRiskUiCopy';
@@ -321,9 +322,9 @@ export const SopHistoryModal: React.FC<HistoryProps> = ({
             const body = readDocumentBody(revision.snapshot_payload);
             return (
               <li key={revision.id}>
-                <button
+                <SelectableCard
                   type="button"
-                  className="flex w-full items-center justify-between rounded-xl border border-slate-200 px-3 py-3 text-left hover:bg-slate-50"
+                  padding="none" className="flex items-center justify-between px-3 py-3"
                   onClick={() => {
                     onOpen(revision.version);
                     onClose();
@@ -333,7 +334,7 @@ export const SopHistoryModal: React.FC<HistoryProps> = ({
                     v{revision.version} {formatRevisionNo(revision.version - 1)} · {revision.revision_type}
                   </span>
                   <span className="text-xs text-slate-500">{body.steps.length}단계</span>
-                </button>
+                </SelectableCard>
               </li>
             );
           })

@@ -19,32 +19,8 @@
     "src/capabilities/booking/pages/ScheduleCalendarPage.tsx": {
       "rawButton": 1
     },
-    "src/capabilities/booking/ui/BookingCalendarView.tsx": {
-      "rawButton": 4
-    },
-    "src/capabilities/booking/ui/BookingFormModal.tsx": {
-      "rawButton": 4
-    },
-    "src/capabilities/booking/ui/ServiceManagementView.tsx": {
-      "rawButton": 3
-    },
-    "src/capabilities/inventory/components/BarcodeLabelPrintModal.tsx": {
-      "rawButton": 2
-    },
     "src/capabilities/inventory/components/BarcodeQrSvg.tsx": {
       "inlineHex": 4
-    },
-    "src/capabilities/inventory/components/InventoryScannerModal.tsx": {
-      "rawButton": 1
-    },
-    "src/capabilities/maintenance_checklist/ui/MaintenanceChecklistManagementView.tsx": {
-      "rawButton": 3
-    },
-    "src/capabilities/mbo/ui/MboAlignmentContextStrip.tsx": {
-      "rawButton": 1
-    },
-    "src/capabilities/mbo/ui/MboAlignmentSlotModal.tsx": {
-      "rawButton": 1
     },
     "src/capabilities/mbo/ui/MboFrappeGanttChart.tsx": {
       "rawButton": 1
@@ -53,41 +29,10 @@
       "rawButton": 1,
       "rawTextInput": 1
     },
-    "src/capabilities/mbo/ui/MboProjectsTable.tsx": {
-      "rawButton": 1
-    },
-    "src/capabilities/mbo/ui/MboTeamMemberChips.tsx": {
-      "rawButton": 1
-    },
-    "src/capabilities/mbo/ui/MboUsageSteps.tsx": {
-      "rawButton": 1
-    },
     "src/capabilities/mbo/ui/ProjectCategoryManager.tsx": {
       "inlineHex": 2
     },
-    "src/capabilities/meal_survey/ui/MealSurveyManagePage.tsx": {
-      "rawButton": 1
-    },
     "src/capabilities/meal_survey/ui/MealSurveyMonthCalendar.tsx": {
-      "rawButton": 1
-    },
-    "src/capabilities/meal_survey/ui/MealSurveyMyView.tsx": {
-      "rawButton": 2
-    },
-    "src/capabilities/meal_survey/ui/MealSurveySettingsPage.tsx": {
-      "rawButton": 2
-    },
-    "src/capabilities/recipe_bom/components/RecipeBomManagementView.tsx": {
-      "rawButton": 1,
-      "rawTextInput": 2
-    },
-    "src/capabilities/rental_equipment/ui/RentalEquipmentManagementView.tsx": {
-      "rawButton": 3
-    },
-    "src/capabilities/research_project/ui/ResearchProjectManagementView.tsx": {
-      "rawButton": 2
-    },
-    "src/capabilities/resources/ui/ResourceMasterSettingsModal.tsx": {
       "rawButton": 1
     },
     "src/capabilities/resources/ui/UniversalResourceCalendarView.tsx": {
@@ -100,27 +45,16 @@
       "inlineHex": 4
     },
     "src/capabilities/scheduling/components/timetable/TimetableDayTimeline.tsx": {
-      "rawButton": 1,
       "inlineHex": 1
     },
     "src/capabilities/scheduling/components/timetable/WeeklyTimetableView.tsx": {
       "rawButton": 2,
       "inlineHex": 1
     },
-    "src/capabilities/shuttle_dispatch/ui/ShuttleRoutesPage.tsx": {
-      "rawButton": 1
-    },
     "src/capabilities/sop_risk_assessment/components/ApprovalActionModal.tsx": {
       "inlineHex": 1
     },
     "src/capabilities/sop_risk_assessment/components/DesktopSopRiskMatrixView.tsx": {
-      "rawButton": 1,
-      "rawSelect": 2
-    },
-    "src/capabilities/sop_risk_assessment/components/RevisionHistoryModal.tsx": {
-      "rawButton": 1
-    },
-    "src/capabilities/sop_risk_assessment/components/SopDocumentModals.tsx": {
       "rawButton": 1
     },
     "src/capabilities/task_pipeline/ui/TaskPipelineKanbanView.tsx": {

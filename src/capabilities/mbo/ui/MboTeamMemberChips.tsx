@@ -1,5 +1,6 @@
 import React, { useCallback, useRef } from 'react';
 import { Button } from '@/shared/components/ui/Button';
+import { SelectableCard } from '@/shared/components/ui/SelectableCard';
 import type { TeamMemberChipModel } from '../domain/mboManagerDashboardEngine';
 import { MBO_COPY } from './mboUiCopy';
 
@@ -131,22 +132,15 @@ export function MboTeamMemberChips({
             chip.checkinOk ? null : MBO_COPY.chipReportMissing,
           ].filter(Boolean);
           return (
-            <button
+            <SelectableCard
               key={chip.userId}
               type="button"
               title={titleParts.join(' · ')}
-              className={[
-                'inline-flex min-h-11 max-w-[9.5rem] shrink-0 items-center rounded-md border px-2.5 text-left text-xs font-semibold',
-                selected
-                  ? 'border-slate-800 bg-slate-800 text-white'
-                  : allSelected
-                    ? 'border-slate-200 bg-white text-slate-700'
-                    : 'border-slate-200 bg-white text-slate-400',
-              ].join(' ')}
+              selected={selected} selectedStyle="solid" tone="neutral" padding="none" fullWidth={false} className={`inline-flex min-h-11 max-w-[9.5rem] shrink-0 items-center px-2.5 text-xs font-semibold ${selected ? '' : allSelected ? 'text-slate-700' : 'text-slate-400'}`}
               onClick={() => toggle(chip.userId)}
             >
               <span className="min-w-0 flex-1 truncate">{chip.displayName}</span>
-            </button>
+            </SelectableCard>
           );
         })}
       </div>

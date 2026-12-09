@@ -2,6 +2,7 @@ import React, { useEffect, useMemo } from 'react';
 import { Button } from '@/shared/components/ui/Button';
 import { Modal } from '@/shared/components/ui/Modal';
 import { EmptyState } from '@/shared/components/ui/EmptyState';
+import { SelectableCard } from '@/shared/components/ui/SelectableCard';
 import { Pagination } from '@/shared/components/ui/Pagination';
 import { useClientPagination } from '@/shared/hooks/useClientPagination';
 import {
@@ -59,13 +60,9 @@ export function MboAlignmentSlotModal({ slot, context, onClose, onOpenDetail }: 
             <ul className="divide-y divide-slate-100 overflow-hidden rounded-lg border border-slate-200 bg-white">
               {pagedItems.map((obj) => (
                 <li key={obj.id}>
-                  <button
+                  <SelectableCard
                     type="button"
-                    className={[
-                      'group flex min-h-12 w-full items-center gap-2.5 px-3 py-2.5 text-left',
-                      'transition-colors hover:bg-slate-50 focus-visible:bg-slate-50',
-                      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-slate-300',
-                    ].join(' ')}
+                    appearance="flush" tone="neutral" className="group flex min-h-12 items-center gap-2.5 px-3 py-2.5"
                     onClick={() => {
                       if (!slot) return;
                       onOpenDetail(obj.id, slot);
@@ -84,7 +81,7 @@ export function MboAlignmentSlotModal({ slot, context, onClose, onOpenDetail }: 
                         {[obj.departmentName, obj.ownerName].filter(Boolean).join(' · ')}
                       </span>
                     </span>
-                  </button>
+                  </SelectableCard>
                 </li>
               ))}
             </ul>
