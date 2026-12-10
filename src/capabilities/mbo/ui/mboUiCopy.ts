@@ -91,7 +91,8 @@ export const MBO_COPY = {
     '잠금 시 목표 문구·비중만 수정 불가 · 실행 일정은 담당자가 변경 가능',
   cyclePolicyCompact: (reviewLabel: string) =>
     `${reviewLabel} · 잠금 시 목표 문구·비중만 수정 불가 · 실행 일정은 담당자 변경 가능`,
-  cycleManagerOverride: '부서장은 잠금 중에도 팀원 목표를 수정할 수 있습니다.',
+  cycleLockedNoDirectEdit:
+    '잠금 중에는 담당자·팀장·관리자 모두 목표를 직접 고칠 수 없고, 변경 승인 요청으로만 바꿀 수 있습니다.',
 
   createGoal: '새 목표 등록',
   createGoalModal: '새 목표 등록',
@@ -187,7 +188,7 @@ export const MBO_COPY = {
   lockActive: '지금은 목표 문구를 수정할 수 없습니다',
   lockOff: '목표 수정 가능',
   lockUntil: (month: number, day: number) => `목표 수정 마감 ${month}월 ${day}일`,
-  lockBlockCreate: '목표 수정 마감 기간에는 새 목표를 등록할 수 없습니다.',
+  lockBlockCreate: '목표 잠금 중에는 관리자와 조직장만 새 목표를 등록할 수 있습니다.',
   lockBlockSchedule: '실행 일정은 목표 잠금과 관계없이 변경할 수 있어야 합니다. 일시적으로 저장이 막혔습니다.',
   scheduleAlwaysEditable: '실행 일정은 담당자만 수정할 수 있습니다. 목표 잠금과 무관합니다.',
   scheduleOwnerOnly: '본인이 담당인 과제의 일정만 수정할 수 있습니다.',
@@ -280,7 +281,7 @@ export const MBO_COPY = {
   alignmentEmptyHint: '「회사·팀 목표」보기에서 공개 목표를 확인하세요.',
   alignmentEmptyMineHint: '내 KPI가 없습니다. 눌러 새 목표를 등록하세요.',
   alignmentEmptyMineAction: '새 목표 등록하기',
-  lockCreateManagerHint: '목표 잠금 중이지만 조직·팀 관리자는 새 목표를 등록할 수 있습니다.',
+  lockCreateManagerHint: '목표 잠금 중이지만 관리자와 조직장은 새 목표를 등록할 수 있습니다.',
   createDateHint: '형식: YYYY-MM-DD',
   createDateInvalid: '날짜는 YYYY-MM-DD 형식으로 입력해 주세요.',
   weightExistingTotal: (n: number) => `기존 동일 구분 비중 합 ${n}%`,

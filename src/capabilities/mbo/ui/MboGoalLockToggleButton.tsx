@@ -16,6 +16,8 @@ type Props = {
   settings: MboCycleSettings;
   onSettingsChange: (settings: MboCycleSettings) => void;
   canToggle: boolean;
+  /** 서버 판정(core.mbo_goals_locked_now). 없으면 같은 규칙의 클라이언트 사본으로 계산 */
+  locked?: boolean;
   size?: 'sm' | 'md' | 'lg';
 };
 
@@ -25,10 +27,11 @@ export function MboGoalLockToggleButton({
   settings,
   onSettingsChange,
   canToggle,
+  locked: lockedProp,
   size = 'lg',
 }: Props) {
   const [toggleBusy, setToggleBusy] = useState(false);
-  const locked = areGoalsLocked(settings, new Date());
+  const locked = lockedProp ?? areGoalsLocked(settings, new Date());
 
   if (!canToggle || !organizationId) return null;
 
@@ -36,6 +39,7 @@ export function MboGoalLockToggleButton({
     if (toggleBusy) return;
     setToggleBusy(true);
     try {
+      // G6: 즉시 잠금은 누른 날짜와 관계없이(1월 1일 포함) 적용 — goal_lock_forced_year
       const next = locked
         ? withGoalsUnlocked(settings)
         : withGoalsForceLocked(settings, new Date());

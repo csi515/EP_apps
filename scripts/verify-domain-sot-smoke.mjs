@@ -309,6 +309,21 @@ assertOk('approval reject rpc', approvalReject, [200, 201]);
 
 const today = new Date().toISOString().slice(0, 10);
 const periodYm = today.slice(0, 7);
+
+// MBO 사이클: 날짜와 무관하게 검증하도록 잠금을 명시적으로 풀고(잠금 전 직접 수정), 끝에 즉시 잠금 → 수정 거부를 확인한다 (056).
+const cycleBefore = await pgrst(`/mbo_cycle_settings?organization_id=eq.${orgId}&select=*`, token);
+assertOk('mbo cycle settings read', cycleBefore, [200]);
+const cycleRowBefore = Array.isArray(cycleBefore.body) ? cycleBefore.body[0] ?? null : null;
+async function upsertMboCycle(fields, label) {
+  const result = await pgrst('/mbo_cycle_settings?on_conflict=organization_id', token, {
+    method: 'POST',
+    headers: { Prefer: 'resolution=merge-duplicates,return=representation' },
+    body: JSON.stringify({ organization_id: orgId, goal_lock_month: 1, goal_lock_day: 31, ...fields }),
+  });
+  assertOk(label, result, [200, 201]);
+}
+await upsertMboCycle({ goal_lock_enabled: false, goal_lock_forced_year: null }, 'mbo cycle unlock (owner)');
+
 const mbo = await pgrst('/mbo_objectives', token, {
   method: 'POST',
   body: JSON.stringify({
@@ -371,6 +386,50 @@ const revise = await pgrst('/rpc/revise_mbo_goal', token, {
   }),
 });
 assertOk('mbo revise rpc', revise, [200, 201]);
+
+const viewerCtx = await pgrst('/rpc/mbo_viewer_context', token, {
+  method: 'POST',
+  body: JSON.stringify({ p_org: orgId }),
+});
+assertOk('mbo viewer context rpc', viewerCtx, [200]);
+if (viewerCtx.body?.is_admin !== true || viewerCtx.body?.goals_locked !== false) {
+  fail('mbo viewer context unexpected (owner, unlocked)', viewerCtx.body);
+}
+const lockYear = Number(String(viewerCtx.body?.today ?? today).slice(0, 4));
+await upsertMboCycle({ goal_lock_enabled: true, goal_lock_forced_year: lockYear }, 'mbo cycle lock now (owner)');
+const reviseLocked = await pgrst('/rpc/revise_mbo_goal', token, {
+  method: 'POST',
+  body: JSON.stringify({
+    p_objective_id: objectiveId,
+    p_new_target_value: 80,
+    p_new_due_date: today,
+    p_unmet_reason: 'smoke unmet',
+    p_revision_reason: 'smoke revise while locked',
+  }),
+});
+if (reviseLocked.res.status < 400 || !/mbo_goal_locked/.test(JSON.stringify(reviseLocked.body))) {
+  fail('mbo revise must be rejected while locked (D3/D8)', {
+    status: reviseLocked.res.status,
+    body: reviseLocked.body,
+  });
+}
+console.info('mbo revise rejected while locked', reviseLocked.res.status);
+if (cycleRowBefore) {
+  await upsertMboCycle(
+    {
+      goal_lock_enabled: cycleRowBefore.goal_lock_enabled,
+      goal_lock_month: cycleRowBefore.goal_lock_month,
+      goal_lock_day: cycleRowBefore.goal_lock_day,
+      goal_lock_forced_year: cycleRowBefore.goal_lock_forced_year ?? null,
+    },
+    'mbo cycle restore',
+  );
+} else {
+  const cycleDelete = await pgrst(`/mbo_cycle_settings?organization_id=eq.${orgId}`, token, {
+    method: 'DELETE',
+  });
+  assertOk('mbo cycle restore (delete)', cycleDelete, [200, 204]);
+}
 
 const evaluation = await pgrst('/mbo_evaluations', token, {
   method: 'POST',
