@@ -6,6 +6,7 @@ import type { MboManagementWorkspaceState } from './useMboManagementWorkspaceSta
 import type { MboManagementObjectivesDerived } from './useMboManagementObjectivesDerived';
 import type { MboManagementDashboardDerived } from './useMboManagementDashboardDerived';
 import type { FocusObjectiveOnSchedule } from './useMboManagementScheduleActions';
+import { resolveCreateTargetValue } from '../domain/mboGoalPermissions';
 import { mutationErrorHandler, toastError, toastSuccess, toastWarning } from './mboWorkspaceActionHelpers';
 
 export function useMboManagementGoalCreateActions(
@@ -51,15 +52,12 @@ export function useMboManagementGoalCreateActions(
     newStartDate,
     newTargetDate,
     newWeight,
-    isManager,
-    isOrgAdmin,
-    orgScope,
     selectedOwnerMember,
   } = state;
 
   const openCreateObjectiveModal = useCallback(() => {
-    const canCreateWhileLocked = isManager && (isOrgAdmin || orgScope?.isSubtreeManager === true);
-    if (goalsLocked && !canCreateWhileLocked) {
+    // D11: 화면과 서버(core.can_create_mbo_goal_now)가 같은 판정
+    if (goalsLocked && !canManagerCreateWhileLocked) {
       toastWarning(MBO_COPY.lockBlockCreate);
       return;
     }
@@ -94,9 +92,7 @@ export function useMboManagementGoalCreateActions(
     setShowCreateModal(true);
   }, [
     goalsLocked,
-    isManager,
-    isOrgAdmin,
-    orgScope?.isSubtreeManager,
+    canManagerCreateWhileLocked,
     viewerMemberId,
     newOwnerMemberId,
     goalActor,
@@ -183,7 +179,8 @@ export function useMboManagementGoalCreateActions(
           weight: newWeight,
           progress_rate: 0,
           status: 'draft',
-          target_value: String(newWeight),
+          // G3: 목표치는 비중이 아니라 목표 문장(핵심 성공 기준)
+          target_value: resolveCreateTargetValue(newCriteria),
           visibility_type: visibility,
         },
       },

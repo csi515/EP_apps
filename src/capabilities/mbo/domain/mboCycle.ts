@@ -1,4 +1,8 @@
-/** MBO 목표 잠금·연말 평가 창 판정 (DB 함수와 동일 규칙). 급여·승진과 연결하지 않는다. */
+/**
+ * MBO 목표 잠금·연말 평가 창 판정. 급여·승진과 연결하지 않는다.
+ * 잠금 판정 SoT는 DB `core.mbo_goals_locked_on` / `core.mbo_goals_locked_now` (056)이며,
+ * 화면은 `core.mbo_viewer_context`로 서버 판정을 읽는다. 아래 `areGoalsLocked`는 같은 규칙의 오프라인 사본이다.
+ */
 
 export type MboCycleSettings = {
   goalLockEnabled: boolean;
@@ -8,6 +12,8 @@ export type MboCycleSettings = {
   reviewStartDay: number;
   reviewEndMonth: number;
   reviewEndDay: number;
+  /** "목표 잠금" 즉시 적용 연도. 이 연도에는 잠금일과 무관하게 잠금 (G6). 해제 시 null. */
+  goalLockForcedYear: number | null;
 };
 
 export const DEFAULT_MBO_CYCLE: MboCycleSettings = {
@@ -18,6 +24,7 @@ export const DEFAULT_MBO_CYCLE: MboCycleSettings = {
   reviewStartDay: 1,
   reviewEndMonth: 12,
   reviewEndDay: 31,
+  goalLockForcedYear: null,
 };
 
 export function daysInMonth(year: number, month: number): number {
@@ -35,30 +42,37 @@ function sameDayCompare(a: Date, b: Date): number {
   return ax === bx ? 0 : ax < bx ? -1 : 1;
 }
 
-/** 잠금이 켜져 있고 기준일이 잠금일보다 이후이면 true. */
+/**
+ * 잠금이 켜져 있고 (즉시 잠금 연도가 기준 연도이거나 기준일이 올해 잠금일보다 이후)이면 true.
+ * DB `core.mbo_goals_locked_on`과 같은 규칙.
+ */
 export function areGoalsLocked(settings: MboCycleSettings, onDate: Date): boolean {
   if (!settings.goalLockEnabled) return false;
+  if (settings.goalLockForcedYear != null && settings.goalLockForcedYear === onDate.getFullYear()) {
+    return true;
+  }
   const lock = calendarDate(onDate.getFullYear(), settings.goalLockMonth, settings.goalLockDay);
   return sameDayCompare(onDate, lock) > 0;
 }
 
-/** 즉시 잠금 — 마감일을 어제로 두어 오늘부터 잠금 적용 */
+/**
+ * 즉시 잠금 — 누른 날짜와 관계없이(1월 1일 포함) 지금부터 올해 말까지 잠금 (규칙 12, G6).
+ * 잠금일(월/일) 설정은 바꾸지 않는다. 다음 해에는 잠금일 규칙으로 돌아간다.
+ */
 export function withGoalsForceLocked(
   settings: MboCycleSettings,
   onDate = new Date(),
 ): MboCycleSettings {
-  const yesterday = new Date(onDate.getFullYear(), onDate.getMonth(), onDate.getDate() - 1);
   return {
     ...settings,
     goalLockEnabled: true,
-    goalLockMonth: yesterday.getMonth() + 1,
-    goalLockDay: yesterday.getDate(),
+    goalLockForcedYear: onDate.getFullYear(),
   };
 }
 
 /** 즉시 잠금 해제 — 마감 사용 끔 */
 export function withGoalsUnlocked(settings: MboCycleSettings): MboCycleSettings {
-  return { ...settings, goalLockEnabled: false };
+  return { ...settings, goalLockEnabled: false, goalLockForcedYear: null };
 }
 
 /** 같은 연도 시작·종료 월일 사이(포함)이면 true. */
@@ -78,5 +92,6 @@ export function normalizeCycleSettings(input: Partial<MboCycleSettings> | null |
     reviewStartDay: input?.reviewStartDay ?? DEFAULT_MBO_CYCLE.reviewStartDay,
     reviewEndMonth: input?.reviewEndMonth ?? DEFAULT_MBO_CYCLE.reviewEndMonth,
     reviewEndDay: input?.reviewEndDay ?? DEFAULT_MBO_CYCLE.reviewEndDay,
+    goalLockForcedYear: input?.goalLockForcedYear ?? null,
   };
 }

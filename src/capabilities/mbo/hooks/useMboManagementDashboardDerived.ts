@@ -5,7 +5,12 @@ import {
   computeManagerKpis,
 } from '../domain/mboManagerDashboardEngine';
 import { buildHierarchyGanttRows } from '../domain/mboGanttHierarchyEngine';
-import { canManagerOverrideCycleGoalLock } from '../domain/mboTwoTierLockEngine';
+import {
+  canCreateMboGoalNow,
+  canManageMboGoalRecord,
+  canWriteMboGoal,
+  type MboGoalActor,
+} from '../domain/mboGoalPermissions';
 import { buildPersonObjectiveBuckets } from '../domain/mboTeamBoardEngine';
 import {
   buildOrgAlignedObjectiveTree,
@@ -13,7 +18,6 @@ import {
   resolveAlignmentContext,
   type OrgAlignedObjective,
 } from '../domain/mboOrgAlignedTreeEngine';
-import { canManageObjectiveOwner } from '../services/mboOrgScopeService';
 import {
   filterObjectivesForViewer,
 } from '../domain/mboVisibilityEngine';
@@ -62,6 +66,8 @@ export function useMboManagementDashboardDerived(
     orgScope,
     isOrgAdmin,
     isManager,
+    hasGoalsWrite,
+    viewerContext,
     viewerUserId,
     viewerMemberId,
     ownerFilterId,
@@ -199,16 +205,33 @@ export function useMboManagementDashboardDerived(
     [managerObjectiveRefs, portfolioProjects, orgMembers, viewerUserId, teamUserIds, missingMonthlyProjectIds],
   );
 
-  const canOverrideGoalLockForOwner = useCallback(
-    (ownerId: string | null | undefined) => {
-      if (!orgScope) return isOrgAdmin && goalsLocked;
-      const canManage = canManageObjectiveOwner(orgScope, ownerId, viewerUserId, isOrgAdmin);
-      return canManagerOverrideCycleGoalLock(goalsLocked, canManage);
-    },
-    [orgScope, viewerUserId, isOrgAdmin, goalsLocked],
+  // 서버 core.can_write_mbo_goal / can_manage_mbo_goal_record 와 같은 판정 (잠금 우회는 없음 — D3·D8)
+  const mboWriteActor = useMemo<MboGoalActor>(
+    () => ({
+      viewerUserId,
+      isAdmin: isOrgAdmin,
+      hasGoalsWrite,
+      managesUser: (userId: string) => orgScope?.managedUserIds.has(userId) ?? false,
+    }),
+    [viewerUserId, isOrgAdmin, hasGoalsWrite, orgScope],
+  );
+  const canWriteGoal = useCallback(
+    (ownerId: string | null | undefined) => canWriteMboGoal(mboWriteActor, ownerId),
+    [mboWriteActor],
+  );
+  const canManageGoalRecord = useCallback(
+    (ownerId: string | null | undefined) => canManageMboGoalRecord(mboWriteActor, ownerId),
+    [mboWriteActor],
   );
 
-  const canManagerCreateWhileLocked = isManager && (isOrgAdmin || orgScope?.isSubtreeManager === true);
+  // D11: 잠금 중 등록 = admin/owner · 조직장. 서버 판정(can_create_goal_now)이 있으면 그것을 쓴다.
+  const canManagerCreateWhileLocked =
+    viewerContext?.canCreateGoalNow ??
+    canCreateMboGoalNow({
+      goalsLocked,
+      isAdmin: isOrgAdmin,
+      isOrgHead: orgScope?.isSubtreeManager === true,
+    });
 
   const hierarchyGanttRows = useMemo(() => {
     let rows = buildHierarchyGanttRows(
@@ -346,7 +369,8 @@ export function useMboManagementDashboardDerived(
     managerObjectiveRefs,
     managerKpis,
     teamMemberChips,
-    canOverrideGoalLockForOwner,
+    canWriteGoal,
+    canManageGoalRecord,
     canManagerCreateWhileLocked,
     hierarchyGanttRows,
     hubSummary,

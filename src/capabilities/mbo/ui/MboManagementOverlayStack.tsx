@@ -154,7 +154,6 @@ export const MboManagementOverlayStack: React.FC<Props> = ({ ws }) => {
             <MboObjectiveDetailModal
               objective={detail}
               goalsLocked={w.goalsLocked}
-              canOverrideGoalLock={w.canOverrideGoalLockForOwner(detail.ownerId)}
               canApproveReject={canApproveReject}
               hasLinkedProject={hasLinked}
               onBackToList={w.detailReturnSlot ? () => w.backToAlignmentList() : undefined}
@@ -186,34 +185,40 @@ export const MboManagementOverlayStack: React.FC<Props> = ({ ws }) => {
               onApprove={(id) => w.handleTransitionStatus(id, 'approved')}
               onOpenRejectModal={(id) => w.setShowRejectModal(id)}
               onOpenRevisionHistory={(id) => w.setHistoryGoalId(id)}
-              onRequestGoalChange={(id) => w.setChangeRequestObjectiveId(id)}
-              onOpenRevise={(id) => w.setReviseGoalId(id)}
-              onOpenDelete={(id) => {
-                w.setDeleteGoalId(id);
-                w.setDeleteReason('');
-              }}
-              onChangeVisibility={(id, visibility) => void w.handleChangeVisibility(id, visibility)}
+              // G1: 수정·변경 요청은 쓰기 권한자(담당자·admin·위임자·담당 조직장)에게만
+              onRequestGoalChange={
+                w.canWriteGoal(detail.ownerId) ? (id) => w.setChangeRequestObjectiveId(id) : undefined
+              }
+              onOpenRevise={w.canWriteGoal(detail.ownerId) ? (id) => w.setReviseGoalId(id) : undefined}
+              // G2: 삭제·공개 범위는 담당자 본인·관리자(admin/owner·mbo:goals:write)만
+              onOpenDelete={
+                w.canManageGoalRecord(detail.ownerId)
+                  ? (id) => {
+                      w.setDeleteGoalId(id);
+                      w.setDeleteReason('');
+                    }
+                  : undefined
+              }
+              onChangeVisibility={
+                w.canManageGoalRecord(detail.ownerId)
+                  ? (id, visibility) => void w.handleChangeVisibility(id, visibility)
+                  : undefined
+              }
               onSaveWeight={
-                w.orgId
+                w.orgId && w.canWriteGoal(detail.ownerId)
                   ? async (id, weight) => {
                       try {
+                        // G3: 비중만 저장 (목표치는 건드리지 않음). D8: 잠금 우회 없음
                         await MboService.updateObjective(
                           id,
                           w.orgId!,
-                          { weight, target_value: String(weight) },
-                          {
-                            isManager: w.isManager,
-                            bypassGoalCycleLock: w.canOverrideGoalLockForOwner(
-                              w.objectives.find((o) => o.id === id)?.ownerId,
-                            ),
-                          },
+                          { weight },
+                          { isManager: w.isManager },
                         );
                         await w.objQuery?.refetch?.();
                         w.setLocalObjectives((prev) =>
                           prev.map((obj) =>
-                            obj.id === id
-                              ? { ...obj, weight, targetValue: String(weight) }
-                              : obj,
+                            obj.id === id ? { ...obj, weight } : obj,
                           ),
                         );
                         showToast(MBO_COPY.weightSaved, 'success');
@@ -262,9 +267,6 @@ export const MboManagementOverlayStack: React.FC<Props> = ({ ws }) => {
           new Map(w.objectives.map((o) => [o.id, o.title] as const))
         }
         isManager={w.isManager}
-        bypassGoalCycleLock={w.canOverrideGoalLockForOwner(
-          w.objectives.find((o) => o.id === w.reviseGoalId)?.ownerId,
-        )}
         onClose={() => w.setReviseGoalId(null)}
         onRevised={() => {
           void w.objQuery?.refetch?.();

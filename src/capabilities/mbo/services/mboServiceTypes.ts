@@ -18,6 +18,7 @@ export type MboObjectiveInsert = Database['core']['Tables']['mbo_objectives']['I
 };
 export type MboObjectiveUpdate = Database['core']['Tables']['mbo_objectives']['Update'] & {
   visibility_type?: MboVisibilityType | null;
+  department_id?: string | null;
   deleted_at?: string | null;
   deleted_by?: string | null;
   delete_reason?: string | null;

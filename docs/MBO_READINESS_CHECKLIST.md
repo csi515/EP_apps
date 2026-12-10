@@ -64,6 +64,8 @@ npm run test:mbo-manager-dashboard
 npm run test:mbo-two-tier-lock
 npm run test:mbo-visibility
 npm run test:mbo-cycle
+npm run test:mbo-goal-permissions
+npm run test:mbo-p0-rls-pg        # PG 직접: RLS·가드 트리거·RPC (056)
 npm run test:mbo-gantt-visible-range
 npm run test:mbo-frappe-gantt-view-modes
 npm run test:mbo-project-portfolio
@@ -78,6 +80,7 @@ npm run test:architecture
 npx tsx src/services/adapters/storageContext.test.ts
 npm run test:domain-smoke
 npx playwright test tests/e2e/mbo-monthly-smoke.spec.ts
+npx playwright test tests/e2e/mbo-lock-pilot.spec.ts
 ```
 
 E2E: 스택이 healthy(`postgres` health + PostgREST 200)인데 create UI가 없으면 **fail**. 스택이 죽은 경우에만 skip.
