@@ -42,6 +42,7 @@
    - `docs/EP_DATA_CACHE_BOUNDARY.md`
    - `docs/EP_REFINE_RUNTIME.md`
    - `docs/EP_UI_INTERACTION.md` (버튼·폼·로딩·모션; `.cursor/rules/ep-ui-interaction.mdc`)
+   - `docs/specs/README.md` (앱별 기능명세서 — 앱의 동작·권한·상태를 바꾸면 같은 PR에서 해당 `docs/specs/<app-id>.md`도 갱신)
 
 ---
 
