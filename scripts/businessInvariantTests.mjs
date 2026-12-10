@@ -360,6 +360,7 @@ export const INVENTORY_OUT_OF_SCOPE = {
   'test:required-ops-lifecycle-pg': 'W1 approval/inventory/supply/grievance PG smoke — env/manual',
   'test:local-auth-passwords': 'local auth password hashing unit — suite/manual',
   'test:local-auth-roles': 'local auth roles verify — env/manual',
+  'test:grievances-p0-pg': 'grievances P0 submit-only vs manager / RLS confidentiality PG check (058) — CI domain-sot-smoke step',
   'test:local-auth-permissions': 'local auth permission profiles — env/manual',
   'test:local-auth-staging': 'local auth staging verify — env/manual',
   'test:login-form': 'login form desktop surface unit (also covered by login-desktop-surface)',

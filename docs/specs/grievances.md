@@ -29,6 +29,7 @@
 | 전권 역할(owner/admin/director/super_admin) | 앱 접근은 자동 허용. **건의 열람·회신은 자동 허용되지 않음** (migration 055) | 담당 키를 별도로 받아야 접수함 사용 가능 |
 
 - 앱 접근 게이트: `CompanyAppAccessGate appId="grievances"`. 담당 키 `grievances_manage`를 가진 멤버는 `company_app:grievances=false`가 아니면 진입 허용(`COMPANY_APP_LEGACY_MANAGER_FEATURE_KEYS`).
+- 접수 전용 직급('사원' 등 `whistleblower_grievance:create`)은 담당 권한이 없다(규칙 10). `*` 토큰 직급(대표이사 등)은 담당 키를 포함해 받는다.
 - 클라이언트 판정: `canReadAllFeedbacks` (`src/domain/permissions.ts`). 서버 판정: `app.can_manage_grievances(org)` (migration 055).
 - `mergeManagePermissionFlags`에서 `grievances_manage` ↔ `feedbacks:read_all`은 서로 동치로 병합된다.
 
@@ -102,11 +103,14 @@ stateDiagram-v2
 7. 회신은 회신문이 비어 있으면 저장되지 않고, 저장 시 `status='RESOLVED'`, `resolved_at=now`가 설정된다.
 8. 접수코드 조회(RPC)는 기명 건이면 작성자 본인 또는 담당자에게만 상세를 반환하고, 그 외에는 `FORBIDDEN`을 반환한다. 조직 비멤버도 `FORBIDDEN`.
 9. 건의 화면 문구는 "급여·승진과 연결되지 않습니다"를 명시한다.
+10. **접수 권한과 담당 권한은 분리된다(058).** 프리셋 토큰 `whistleblower_grievance:create`는 접수 전용이며 `grievances_manage`/`feedbacks:read_all`로 매핑되지 않는다. 담당 권한은 `whistleblower_grievance:manage`·`:read_all`·`:*`, `feedbacks:*`·`feedbacks:read_all`, `*` 토큰(직급 시드: `epRoleSeed.ts`·`server/local-auth/permissionProfiles.ts`) 또는 임직원 개인 `feature_permissions`의 명시 배정으로만 생긴다.
+11. 일반 멤버(담당 권한 없음)는 SELECT 결과에 본인 기명 건만 나오므로 타인 건의·익명 건·타 조직 건의, 그리고 타인 건의의 `author_user_id`를 조회하거나 탐색할 수 없고(RLS), 접수코드 RPC도 `FORBIDDEN`을 반환한다(`test:grievances-p0-pg`).
 
 ## 9. 알려진 빈틈 및 버그
 
 | # | 구분 | 우선순위 | 내용 |
 |---|---|---|---|
+| 0 | ✅ 해결 (058) | ~~P0~~ | 직급 시드가 `whistleblower_grievance:` 접두사를 모두 `grievances_manage`+`feedbacks:read_all`로 매핑해, 프리셋 '사원'(접수 전용 `:create`)이 모든 건의와 작성자(`author_user_id`)를 열람할 수 있었다(`app.can_manage_grievances`가 이 키를 본다). 매핑을 manage/read_all/`*` 토큰으로 한정하고, 058이 기존 '사원' 접수 전용 직급에서 두 키를 회수한다(전권·`*`·위임·업무형 직급은 유지, 멱등). 이를 정답으로 고정하던 테스트(`epRoleSeed.test.ts`, `loginToDelegation.flow.test.ts`)는 `false`를 기대하도록 바로잡았다. RLS 자체는 누수가 없음을 PG로 확인 |
 | 1 | 코드에서 확인 | P1 | 상태 전이 규칙(`transitionGrievanceStatus`)이 UI·DB에 연결돼 있지 않다. 담당자는 "회신" 한 가지로 바로 `RESOLVED` 처리하며 `UNDER_INVESTIGATION`/`DISMISSED`로 보낼 방법이 없다. 이미 종결된 건도 다시 회신(덮어쓰기)할 수 있다 |
 | 2 | 코드에서 확인 | P1 | UPDATE RLS가 컬럼 제한이 없다. 작성자는 `SUBMITTED` 동안 `investigation_feedback`·`author_user_id`·`visibility` 등 임의 컬럼을, 담당자는 모든 컬럼(본문 포함)을 직접 수정할 수 있다. 담당자 DELETE도 DB에서는 허용되나 UI에는 삭제 버튼이 없다 |
 | 3 | 코드에서 확인 | P2 | 목록 조회가 `pageSize: 200` 고정이라 200건을 넘는 건은 접수함에 나타나지 않는다 |

@@ -24,6 +24,14 @@ export type PresetRoleSeed = {
   permissions: readonly string[];
 };
 
+/** 노경 건의함 담당(전체 열람·회신)으로 매핑되는 토큰. create(접수)는 포함하지 않는다. */
+export const GRIEVANCE_MANAGE_TOKENS: ReadonlySet<string> = new Set([
+  'whistleblower_grievance:manage',
+  'whistleblower_grievance:read_all',
+  'whistleblower_grievance:*',
+  'feedbacks:read_all',
+]);
+
 /** 프리셋 Capability 권한 토큰 → RolePermissionMap 키 반영 */
 export function mapPresetPermissionTokensToRoleMap(
   tokens: readonly string[]
@@ -89,7 +97,12 @@ export function mapPresetPermissionTokensToRoleMap(
     next['rnd_portal:access'] = true;
   }
 
-  if (hasPrefix('whistleblower_grievance') || tokens.includes('feedbacks:*')) {
+  // 노경 건의함 담당(전체 열람)은 manage/read_all/* 토큰만. `whistleblower_grievance:create`는 접수 전용이며
+  // 담당 권한(grievances_manage)으로 번지면 사원이 모든 건의·작성자를 볼 수 있다(docs/specs/grievances.md 규칙 9).
+  if (
+    tokens.some((t) => GRIEVANCE_MANAGE_TOKENS.has(t)) ||
+    tokens.includes('feedbacks:*')
+  ) {
     next.grievances_manage = true;
     next['feedbacks:read_all'] = true;
   }
