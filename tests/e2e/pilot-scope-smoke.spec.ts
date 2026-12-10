@@ -135,7 +135,9 @@ test.describe('pilot-scope-smoke', () => {
     await loginAsOwner(page);
     for (const url of ADMIN_ONLY_URLS) {
       await page.goto(url);
-      await expect(page, `${url} stays reachable for owner`).toHaveURL(new RegExp(url.replace(/\//g, '\\/')));
+      await expect
+        .poll(() => new URL(page.url()).pathname, { message: `${url} stays reachable for owner` })
+        .toBe(url);
       await expect(page.locator('body')).toContainText(/설정|마법사|초기 구성/, { timeout: 45000 });
     }
 
