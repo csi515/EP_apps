@@ -8,12 +8,13 @@
  *
  * - 운영 범위(companyAppScope, 시범 운영): 범위 밖 앱은 누구에게도 허용하지 않는다(최우선)
  * - 기본: 조직 멤버면 범위 안 게시 앱 이용 가능
- * - org_admin: 전권 역할(owner/admin/director/super_admin)만
+ * - org_admin: 전권 역할(owner/admin/director/super_admin) 또는 위임자(members:manage·roles:assign·org_structure:manage)
  * - openToAllMembers(training/sop_risk): 범위 안이면 멤버 전원 통과(배정 불필요)
  */
 import { isOmnipotentOrgRole } from '@/core/auth/permissionsRole';
 import {
   getCallerEffectivePermissions,
+  mergeManagePermissionFlags,
   normalizeRolePermissions,
   type AccessMember,
 } from '@/domain/permissions';
@@ -243,6 +244,47 @@ function dutyKeyGrantsCompanyApp(
   return effective[legacyKey] === true;
 }
 
+/**
+ * 조직 관리 앱 위임 판정 — 전권 또는 위임 키(직급 + 개인 feature_permissions 병합) 보유.
+ * - full: 전권 역할 → 모든 화면
+ * - members: members:manage → 임직원 등록·비밀번호·활성/삭제(대상은 서버 057 규칙 11로 제한)
+ * - roles: roles:assign → 직급 부여·앱/담당 권한(상승 방지)
+ * - structure: org_structure:manage → 조직도
+ * manager 역할만으로는 앱에 들어올 수 없다(위임 키 필요).
+ */
+export type OrgAdminDelegation = {
+  full: boolean;
+  members: boolean;
+  roles: boolean;
+  structure: boolean;
+};
+
+export function resolveOrgAdminDelegation(
+  input: CompanyAppAccessInput | null | undefined
+): OrgAdminDelegation {
+  if (!input) return { full: false, members: false, roles: false, structure: false };
+  if (isOmnipotentOrgRole(input.role)) {
+    return { full: true, members: true, roles: true, structure: true };
+  }
+  const merged = mergeManagePermissionFlags({
+    permissions: input.permissions ?? null,
+    customRolePermissions: input.customRole?.permissions ?? null,
+    feature_permissions: input.feature_permissions ?? null,
+  });
+  return {
+    full: false,
+    members: merged['members:manage'] === true,
+    roles: merged['roles:assign'] === true || merged['roles:manage'] === true,
+    structure: merged['org_structure:manage'] === true,
+  };
+}
+
+/** 조직 관리 앱 진입 — 전권 또는 위임자 (런처 타일·라우트 게이트 공통) */
+export function canEnterOrgAdminApp(input: CompanyAppAccessInput | null | undefined): boolean {
+  const d = resolveOrgAdminDelegation(input);
+  return d.full || d.members || d.roles || d.structure;
+}
+
 export type AppPermissionEffectiveState = 'granted' | 'denied' | 'role' | 'unset';
 
 /**
@@ -257,7 +299,7 @@ export function describeAppPermissionEffectiveState(
   if (!input) return 'unset';
   if (isPublishedCompanyAppHiddenFromLauncher(appId)) return 'unset';
   if (appId === 'org_admin') {
-    return isOmnipotentOrgRole(input.role) ? 'granted' : 'unset';
+    return canEnterOrgAdminApp(input) ? 'granted' : 'unset';
   }
   if (isOmnipotentOrgRole(input.role)) return 'granted';
   if (isPublishedCompanyAppOpenToAllMembers(appId)) return 'granted';
@@ -276,7 +318,7 @@ export function describeAppPermissionEffectiveState(
 /**
  * 사내 게시 앱 런처·라우트 진입 가능 여부.
  * - 운영 범위 밖(시범 운영 스코프): 거부 — 전권 역할·openToAllMembers도 예외 없음
- * - org_admin: owner/director/admin/super_admin만
+ * - org_admin: 전권 역할 또는 위임자(members:manage·roles:assign·org_structure:manage)
  * - openToAllMembers(training/sop_risk): 범위 안이면 조직 멤버 허용
  * - 전권 역할: 허용
  * - company_app:* 명시 false: 거부
@@ -288,7 +330,7 @@ export function canAccessCompanyApp(
 ): boolean {
   if (!input) return false;
   if (isPublishedCompanyAppHiddenFromLauncher(appId)) return false;
-  if (appId === 'org_admin') return isOmnipotentOrgRole(input.role);
+  if (appId === 'org_admin') return canEnterOrgAdminApp(input);
   if (isPublishedCompanyAppOpenToAllMembers(appId)) return true;
   if (isOmnipotentOrgRole(input.role)) return true;
 

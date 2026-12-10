@@ -18,7 +18,6 @@ import { MBO_COPY } from './mboUiCopy';
 export type MboObjectiveDetailModalProps = {
   objective: ObjectiveNode;
   goalsLocked: boolean;
-  canOverrideGoalLock?: boolean;
   canApproveReject?: boolean;
   hasLinkedProject: boolean;
   /** 정렬 목록에서 진입한 경우에만 전달 — `← 목록으로` 표시 */
@@ -57,7 +56,6 @@ function statusBadge(status: MboStatus) {
 export const MboObjectiveDetailModal: React.FC<MboObjectiveDetailModalProps> = ({
   objective,
   goalsLocked,
-  canOverrideGoalLock = false,
   canApproveReject = false,
   hasLinkedProject,
   onBackToList,
@@ -74,9 +72,9 @@ export const MboObjectiveDetailModal: React.FC<MboObjectiveDetailModalProps> = (
   onRequestGoalChange,
   onSaveWeight,
 }) => {
-  const lockView = resolveMboGoalLockView(objective.status, goalsLocked, canOverrideGoalLock);
-  const canEditWeight =
-    Boolean(onSaveWeight) && (!lockView.isStrictLocked || Boolean(lockView.managerOverrideActive));
+  // D3·D8: 잠금 중에는 누구에게도 직접 수정(비중 저장·목표 수정)을 보여 주지 않는다 — 변경 승인 요청만
+  const lockView = resolveMboGoalLockView(objective.status, goalsLocked);
+  const canEditWeight = Boolean(onSaveWeight) && !lockView.isStrictLocked;
   const [weightDraft, setWeightDraft] = useState(objective.weight);
   const [weightBusy, setWeightBusy] = useState(false);
 
@@ -120,7 +118,11 @@ export const MboObjectiveDetailModal: React.FC<MboObjectiveDetailModalProps> = (
               </Button>
             ) : null}
             {objective.status === 'draft' ? (
-              <Button variant="secondary" onClick={() => onRequestApproval(objective.id)}>
+              <Button
+                variant="secondary"
+                onClick={() => onRequestApproval(objective.id)}
+                data-testid="mbo-detail-request-approval"
+              >
                 <Send className="h-3.5 w-3.5" />
                 승인 요청
               </Button>
@@ -172,16 +174,24 @@ export const MboObjectiveDetailModal: React.FC<MboObjectiveDetailModalProps> = (
                 </Select>
               ) : null}
               <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-                {lockView.isStrictLocked && onRequestGoalChange ? (
+                {lockView.isStrictLocked ? (
+                  onRequestGoalChange ? (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => onRequestGoalChange(objective.id)}
+                      data-testid="mbo-detail-request-change"
+                    >
+                      목표 변경 승인 요청
+                    </Button>
+                  ) : null
+                ) : onOpenRevise ? (
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => onRequestGoalChange(objective.id)}
+                    onClick={() => onOpenRevise(objective.id)}
+                    data-testid="mbo-detail-revise"
                   >
-                    목표 변경 승인 요청
-                  </Button>
-                ) : onOpenRevise ? (
-                  <Button variant="outline" size="sm" onClick={() => onOpenRevise(objective.id)}>
                     목표 수정
                   </Button>
                 ) : null}
@@ -278,7 +288,7 @@ export const MboObjectiveDetailModal: React.FC<MboObjectiveDetailModalProps> = (
           </div>
         ) : null}
 
-        {!lockView.managerOverrideActive && lockView.isStrictLocked ? (
+        {lockView.isStrictLocked ? (
           <p className="text-[11px] font-semibold leading-relaxed text-slate-600">
             지금은 목표 문구·비중을 직접 고칠 수 없습니다. 일정과 메모·진척률은 담당자가 수정할 수
             있습니다.

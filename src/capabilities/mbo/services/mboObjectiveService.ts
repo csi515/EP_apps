@@ -9,8 +9,7 @@ import {
   type MboStatus,
   type MboLevel,
 } from '../domain/mboEngine';
-import { areGoalsLocked } from '../domain/mboCycle';
-import { getMboCycleSettings } from './mboCycleService';
+import { getMboViewerContext } from './mboCycleService';
 import type { MboRevisionChangeKind, MboVisibilityType } from '../domain/mboVisibilityEngine';
 import { defaultVisibilityForLevel } from '../domain/mboGoalHierarchy';
 import type {
@@ -84,14 +83,12 @@ export async function listObjectiveSharesByOrg(
 /**
  * 목표 생성 (순환 참조 검증 포함)
  */
-export async function createObjective(
-  payload: MboObjectiveInsert,
-  options: { bypassGoalCycleLock?: boolean } = {},
-): Promise<MboObjectiveRow> {
+export async function createObjective(payload: MboObjectiveInsert): Promise<MboObjectiveRow> {
   const client = getCoreClient();
-  const cycle = await getMboCycleSettings(payload.organization_id);
-  if (areGoalsLocked(cycle, new Date()) && !options.bypassGoalCycleLock) {
-    throw new Error('목표 수정 마감 기간에는 새 목표를 등록할 수 없습니다.');
+  // D11: 잠금 중에는 admin/owner·조직장만 — 서버 판정(core.can_create_mbo_goal_now)을 그대로 쓴다. INSERT 트리거도 같은 함수로 거부한다.
+  const viewer = await getMboViewerContext(payload.organization_id);
+  if (viewer && !viewer.canCreateGoalNow) {
+    throw new Error('잠금 중에는 관리자와 조직장만 새 목표를 등록할 수 있습니다.');
   }
   if (payload.parent_id) {
     const all = await listObjectives(payload.organization_id);
@@ -131,7 +128,7 @@ export async function updateObjective(
   id: string,
   organizationId: string,
   payload: MboObjectiveUpdate,
-  options: { isManager?: boolean; bypassGoalCycleLock?: boolean } = {}
+  options: { isManager?: boolean } = {}
 ): Promise<MboObjectiveRow> {
   const client = getCoreClient();
   const all = await listObjectives(organizationId);
@@ -152,17 +149,24 @@ export async function updateObjective(
     }
   }
 
-  const cycle = await getMboCycleSettings(organizationId);
   const goalFieldsChanging =
     payload.title !== undefined ||
     payload.description !== undefined ||
     payload.success_criteria !== undefined ||
+    payload.target_value !== undefined ||
     payload.weight !== undefined ||
     payload.start_date !== undefined ||
     payload.target_date !== undefined ||
-    payload.parent_id !== undefined;
-  if (goalFieldsChanging && areGoalsLocked(cycle, new Date()) && !options.bypassGoalCycleLock) {
-    throw new Error('목표 수정 마감 기간에는 목표 문구·핵심 지표를 고칠 수 없습니다.');
+    payload.parent_id !== undefined ||
+    payload.level !== undefined ||
+    payload.department_id !== undefined ||
+    payload.owner_id !== undefined;
+  if (goalFieldsChanging) {
+    // D3·D8: 잠금 중에는 누구도 직접 수정 불가(우회 없음). 서버 트리거(core.mbo_objectives_guard)도 같은 판정으로 거부한다.
+    const viewer = await getMboViewerContext(organizationId);
+    if (viewer?.goalsLocked) {
+      throw new Error('잠금 중에는 목표 내용을 직접 수정할 수 없습니다. 변경 승인 요청을 이용하세요.');
+    }
   }
 
   // 상태 전이 검사
@@ -216,10 +220,7 @@ export async function reviewObjective(
     rejection_reason: action === 'reject' ? rejectionReason || '관리자 반려' : null,
   };
 
-  return updateObjective(id, organizationId, payload, {
-    isManager: true,
-    bypassGoalCycleLock: true,
-  });
+  return updateObjective(id, organizationId, payload, { isManager: true });
 }
 
 /** 원자적 목표 수정 (objective 스냅샷 → mbo_objective_revisions) */

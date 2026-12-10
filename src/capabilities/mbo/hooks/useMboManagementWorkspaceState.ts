@@ -53,10 +53,9 @@ export type MboContentPanel = 'schedule' | 'goals';
 export type MboProjectCompletionFilter = 'active' | 'completed' | 'all';
 /** 실행 과제 페이지 내 표/간트 (월간은 /workspace/mbo/matrix 라우트) */
 export type MboScheduleViewMode = 'table' | 'gantt';
-import {
-  canManagerOverrideCycleGoalLock,
-  countPendingGoalApprovals,
-} from '../domain/mboTwoTierLockEngine';
+import { countPendingGoalApprovals } from '../domain/mboTwoTierLockEngine';
+import { isMboOrgAdminRole } from '../domain/mboGoalPermissions';
+import { getMboViewerContext, type MboViewerContext } from '../services/mboCycleService';
 import { buildPersonObjectiveBuckets } from '../domain/mboTeamBoardEngine';
 import { useActiveUser } from '@/shared/session/useActiveUser';
 import {
@@ -73,7 +72,9 @@ export function useMboManagementWorkspaceState() {
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
   const [projectCategories, setProjectCategories] = useState<ProjectCategory[]>([]);
   const [cycleSettings, setCycleSettings] = useState<MboCycleSettings>(DEFAULT_MBO_CYCLE);
-  const goalsLocked = areGoalsLocked(cycleSettings, new Date());
+  /** 서버 판정(core.mbo_viewer_context) — 잠금·관리자·조직장·등록 가능 여부의 SoT */
+  const [viewerContext, setViewerContext] = useState<MboViewerContext | null>(null);
+  const goalsLocked = viewerContext?.goalsLocked ?? areGoalsLocked(cycleSettings, new Date());
 
   const [localObjectives, setLocalObjectives] = useState<ObjectiveNode[]>([]);
 
@@ -140,9 +141,30 @@ export function useMboManagementWorkspaceState() {
   const { currentOrganization, activeCapabilities = [] } = useOrganization();
   const { user: authUser } = useAuth();
   const activeUser = useActiveUser();
-  const { isAdmin, isOwner } = usePermissions();
+  const { role } = usePermissions();
   const orgId = currentOrganization?.id ?? null;
-  const isOrgAdmin = isAdmin || isOwner;
+  // MBO 관리자 = 조직 admin/owner 만 (서버 app.is_org_admin_or_owner 와 같음). 공용 isOrgAdmin(role)은 manager 도 포함하므로 쓰지 않는다.
+  const isOrgAdmin = viewerContext?.isAdmin ?? isMboOrgAdminRole(role);
+  const hasGoalsWrite = viewerContext?.hasGoalsWrite ?? false;
+
+  useEffect(() => {
+    if (!orgId) {
+      setViewerContext(null);
+      return;
+    }
+    let cancelled = false;
+    void getMboViewerContext(orgId)
+      .then((ctx) => {
+        if (!cancelled) setViewerContext(ctx);
+      })
+      .catch(() => {
+        if (!cancelled) setViewerContext(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+    // 잠금 토글 후(cycleSettings 변경) 서버 판정을 다시 읽는다
+  }, [orgId, cycleSettings]);
   const [orgScope, setOrgScope] = useState<MboViewerOrgScope | null>(null);
   const isSubtreeManager = orgScope?.isSubtreeManager === true;
   const isManager = isOrgAdmin || isSubtreeManager;
@@ -286,6 +308,8 @@ export function useMboManagementWorkspaceState() {
     projectCategories, setProjectCategories,
     cycleSettings, setCycleSettings,
     goalsLocked,
+    viewerContext,
+    hasGoalsWrite,
     localObjectives, setLocalObjectives,
     showCreateModal, setShowCreateModal,
     showRejectModal, setShowRejectModal,

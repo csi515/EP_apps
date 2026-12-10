@@ -2,7 +2,7 @@
 
 - 대상: 사내 운영 포털(`personal_plant_ops`)의 MBO 앱 — `/workspace/mbo`
 - 기준 코드: `origin/main` `2d6c5e5`
-- 상태: 오너 결정 반영 초안 (문서만, 코드 변경 없음)
+- 상태: 오너 결정 반영. **P0(G1·G2·G3·G4·G5·G6·G18) 구현 완료** — `migrations/domain/056_mbo_p0_write_lock.sql` (§10)
 - 관련 문서: [MBO_READINESS_CHECKLIST.md](../MBO_READINESS_CHECKLIST.md), [ORG_ADMIN_PERMISSIONS.md](../ORG_ADMIN_PERMISSIONS.md)
 
 ## 0. 오너 결정 사항
@@ -149,10 +149,18 @@ MBO는 조직의 **목표를 세우고, 승인으로 확정하고, 목표를 실
 - **비공개(PRIVATE)** 목표는 본인, admin, 그 사람의 하위 리더만 볼 수 있다.
 - 근거: DB `migrations/domain/011_mbo_visibility_audit.sql`의 `mbo_objectives_select`, 클라이언트 `domain/mboVisibilityEngine.ts`의 `canViewMboGoal`.
 
-**쓰기 (서버 SoT):**
-- 목표 수정은 본인, `mbo:goals:write` 보유자, admin만 할 수 있어야 한다.
-- 현재 DB 함수 `core.can_write_mbo_goals`(049)는 `core.can_access_company_app('mbo')`를 포함한다. 이 함수는 053부터 **기본 허용**이다.
-- 따라서 지금은 MBO를 명시적으로 차단당하지 않은 멤버도 남의 목표를 수정할 수 있다 (→ G1).
+**쓰기 (서버 SoT, 056):**
+
+| 동작 | 허용 | 서버 판정 | 화면 판정 |
+|------|------|-----------|-----------|
+| 목표 수정·상태 전이(승인 포함) | 담당자 본인, admin/owner, `mbo:goals:write` 명시 위임, 담당자를 관리하는 조직장(DESCENDANTS 하위 트리) | `core.can_write_mbo_goal(org, owner)` — `mbo_objectives_update` RLS, `revise_mbo_goal` | `canWriteMboGoal` (`domain/mboGoalPermissions.ts`) |
+| 삭제·공개 범위·공유 대상 | 담당자 본인, admin/owner, `mbo:goals:write` 명시 위임 (**조직장은 불가**) | `core.can_manage_mbo_goal_record(org, owner)` — `soft_delete_mbo_objective`, 가드 트리거(`visibility_type`·`deleted_at`), `mbo_objective_shares` RLS | `canManageMboGoalRecord` |
+| 목표 등록 | 본인 명의 또는 위 쓰기 권한이 있는 담당자 명의. 잠금 중에는 admin/owner·조직장만 (D11) | `mbo_objectives_insert` RLS + `core.can_create_mbo_goal_now(org)` + 가드 트리거 | `canCreateMboGoalNow` / `core.mbo_viewer_context` |
+| 잠금 토글(사이클 설정) | admin/owner, 조직장 | `mbo_cycle_settings` RLS (열람은 멤버 전원) | `isManager` |
+
+- `core.can_write_mbo_goals`(조직 단위 쓰기)는 admin/owner 또는 `mbo:goals:write` **명시** 위임만이다. `company_app:mbo`·`can_access_company_app`(053 기본 허용)은 앱 **이용** 권한일 뿐 쓰기 권한이 아니다 (G1 해결).
+- SELECT 정책상 볼 수 없는 목표(남의 PRIVATE 등)는 위임자라도 쓰기 대상이 되지 않는다.
+- 화면의 "관리자"(`isOrgAdmin`)는 서버와 같게 `role IN ('owner','admin')`만이다. 공용 `isOrgAdmin(role)`은 `manager`도 포함하므로 MBO에서는 쓰지 않는다. 화면은 `core.mbo_viewer_context(org)`(잠금·관리자·조직장·위임·등록 가능 여부)를 읽어 서버와 같은 판정을 쓴다.
 
 ### 3.1 조직장 정의 (D11)
 
@@ -177,24 +185,25 @@ MBO는 조직의 **목표를 세우고, 승인으로 확정하고, 목표를 실
   - 잠금 켜짐, 잠금일 **1월 31일**
   - 평가 기간 12월 1일~31일 (**폐기 예정**, D2)
 - **잠금 판정** `areGoalsLocked`: 잠금이 켜져 있고 "오늘 > 올해의 잠금일"이면 잠금이다. 기본값이면 매년 **2월 1일~12월 31일 잠금**, **1월 1일~31일 해제**다. 1월 1일에 자동으로 풀리는 셈이다.
-- **즉시 잠금 토글** `ui/MboGoalLockToggleButton.tsx`(관리자만 표시):
-  - 잠금: `withGoalsForceLocked`가 잠금일을 **어제**로 저장한다.
-  - 해제: `goal_lock_enabled = false`로 저장한다.
+- **즉시 잠금 토글** `ui/MboGoalLockToggleButton.tsx`(관리자·조직장에게 표시, 서버도 같은 범위만 사이클 설정을 쓸 수 있다):
+  - 잠금: `withGoalsForceLocked`가 `goal_lock_enabled = true`, `goal_lock_forced_year = 올해`로 저장한다. 잠금일(월/일)은 바꾸지 않는다. 그해에는 날짜와 무관하게 잠기고, 다음 해에는 잠금일 규칙으로 돌아간다 (G6 해결).
+  - 해제: `goal_lock_enabled = false`, `goal_lock_forced_year = NULL`로 저장한다.
+- **잠금 판정 SoT (056):** `core.mbo_goals_locked_on(enabled, month, day, forced_year, date)`(순수) / `core.mbo_goals_locked_now(org)`(기준일 = Asia/Seoul 오늘, 설정 행이 없으면 기본값). 가드 트리거·`revise_mbo_goal`·등록 판정이 이 함수를 쓰고, 화면은 `core.mbo_viewer_context`로 같은 값을 읽는다. `domain/mboCycle.ts`의 `areGoalsLocked`는 같은 규칙의 오프라인 사본(서버 응답 전 표시용)이다.
 - **평가 기간 설정 모달** `ui/MboCycleSettingsModal.tsx`는 어느 화면에도 붙어 있지 않다.
 
 ### 4.2 목표 동작
 
 1. 연간 사이클은 **목표 설정 기간(잠금 전)**과 **실행 기간(잠금 후)**으로 나뉜다.
 2. 잠금 전에는 담당자가 본인 목표의 내용을 직접 고칠 수 있다. 개정은 이력에 남는다.
-3. **잠금 후에는 누구도 목표 내용을 직접 고칠 수 없다 (D3, D8).** 담당자 본인, 팀장·조직 리더, admin 모두 변경 승인 요청으로만 바꾼다. 현재 있는 관리자 잠금 우회는 없앤다.
+3. **잠금 후에는 누구도 목표 내용을 직접 고칠 수 없다 (D3, D8).** 담당자 본인, 팀장·조직 리더, admin 모두 변경 승인 요청으로만 바꾼다. 관리자 잠금 우회는 제거했다(056 가드 트리거 `core.mbo_objectives_guard` — 시스템 컨텍스트 외에는 예외 없음).
 4. 잠금은 목표 내용에만 적용된다. 확정된 목표의 실행 과제 일정·메모·진척과 월 칸은 잠금과 관계없이 담당자가 편집할 수 있다. 단, 승인 전 목표는 편집할 수 없다(D1).
 5. 연초에 잠금이 풀리면 다음 연도 목표 설정 기간이 시작된다. 연도별 사이클 기록은 현재 없다.
 6. **잠금 중 새 목표 등록은 관리자(조직 admin/owner)와 조직장만 할 수 있다 (D11).** 일반 멤버는 잠금 중 새 목표를 등록할 수 없다. 연도별 사이클 기록은 현재 없다.
 
 ### 4.3 알려진 결함
 
-- **관리자 잠금 우회 (D8 위반):** 잠금 중에 관리자·리더가 관리 범위 안 목표를 직접 고칠 수 있다. `canOverrideGoalLockForOwner`(`hooks/useMboManagementDashboardDerived.ts:202-209`)가 상세의 비중 저장, 정정 모달, 서비스 `updateObjective`의 `bypassGoalCycleLock`로 전달된다. 사이클 바에는 "부서장은 잠금 중에도 팀원 목표를 수정할 수 있습니다"라는 안내(`cycleManagerOverride`)도 있다.
-- **1월 1일 즉시 잠금 버그:** 1월 1일에 "목표 잠금"을 누르면 어제가 전년도 12월 31일이라 잠금일이 12/31로 저장된다. 판정은 올해 12/31과 비교하므로 잠기지 않는다.
+- ~~**관리자 잠금 우회 (D8 위반)**~~ — 해결(056 + 화면). `canOverrideGoalLockForOwner`·`bypassGoalCycleLock`·`managerOverrideActive`·`cycleManagerOverride` 안내를 제거했다. 사이클 바는 잠금 중 "담당자·팀장·관리자 모두 변경 승인 요청으로만"을 안내한다.
+- ~~**1월 1일 즉시 잠금 버그**~~ — 해결(`goal_lock_forced_year`).
 - **평가 기간 판정:** `isReviewWindowOpen`은 같은 해 안의 구간만 비교한다. 해를 넘기는 기간은 설정해도 열리지 않는다. 폐기 예정이므로 고치지 않는다.
 
 ---
@@ -398,7 +407,7 @@ stateDiagram-v2
 - 맨 위에 "내 상급자" 막대가 있다.
 - 등록하면 목표는 `draft`가 되고 실행 과제가 자동으로 생긴다. 이어서 과제 시트가 열린다.
 - **목표:** 등록 결과는 "작성 중"이다. 다음은 승인 요청이라는 안내를 보여 준다.
-- **결함:** 등록 시 `target_value = String(newWeight)`로 저장된다 (→ G3).
+- 목표치(`target_value`)에는 핵심 성공 기준 문장을 저장한다(`resolveCreateTargetValue`). 비중은 `weight`에만 저장한다 (G3 해결). 상세의 "비중 저장"도 `weight`만 바꾼다.
 
 ### 7.4 목표 상세 (`ui/MboObjectiveDetailModal.tsx`)
 
@@ -414,8 +423,9 @@ stateDiagram-v2
 - **목표:**
   - 승인 요청, 승인, 반려, 재제출, 회수를 모두 **이 화면에서** 처리한다. 전자결재 상신 모달로 넘어가지 않는다 (D9).
   - 반려 상태에서 **재제출**, 승인 요청 상태에서 **회수** 버튼을 둔다.
-  - 잠금 중에는 누구에게도 "목표 수정"을 보여 주지 않고 "변경 승인 요청"만 보여 준다 (D3, D8).
-  - 삭제·공개 범위 변경은 담당자 본인과 관리자만 할 수 있게 한다.
+  - 잠금 중에는 누구에게도 "목표 수정"·"비중 저장"을 보여 주지 않고 "변경 승인 요청"만 보여 준다 (D3, D8) — **구현됨**.
+  - 삭제·공개 범위 변경은 담당자 본인과 관리자(admin/owner·`mbo:goals:write`)에게만 보인다 — **구현됨** (G2).
+  - "목표 수정"·"변경 승인 요청"은 쓰기 권한자(담당자·관리자·위임자·담당 조직장)에게만 보인다 — **구현됨** (G1).
   - 목표 진척과 하위 목표 비중 합 경고를 보여 준다 (D7).
 
 ### 7.5 실행 과제 시트 (`ui/MboProjectSheetModal.tsx`)
@@ -501,11 +511,11 @@ flowchart TD
 
 **잠금 (D3, D8)**
 8. 잠금 중에는 **누구도** 목표 내용(제목, 핵심 성공 기준, 목표치, 비중, 기간, 상위 목표)을 직접 수정할 수 없다. 담당자 본인, 팀장·조직 리더, 조직 admin/owner 모두 해당한다.
-9. 잠금 중 목표 내용 변경은 변경 승인 요청을 통해서만 반영된다. 변경 승인 요청의 승인자는 목표 승인자와 같다. `revise_mbo_goal` RPC와 `updateObjective`도 잠금 중 내용 변경을 서버에서 거부한다. 우회 옵션(`bypassGoalCycleLock`)은 두지 않는다.
+9. 잠금 중 목표 내용 변경은 변경 승인 요청을 통해서만 반영된다. 변경 승인 요청의 승인자는 목표 승인자와 같다. `revise_mbo_goal` RPC와 목표 직접 UPDATE(가드 트리거 `core.mbo_objectives_guard`)는 잠금 중 내용 변경(제목·설명·핵심 성공 기준·목표치·비중·기간·상위 목표·단계·조직·담당자)을 서버에서 거부한다(`mbo_goal_locked`). 상태·진척률·반려 사유 등 내용이 아닌 칸은 막지 않는다. 우회 옵션은 없다. (변경 요청 승인 시 제안 값을 반영하는 경로는 G10에서 서버 RPC로 만든다.)
 10. 잠금 토글은 조직 전체의 사이클 설정이다. 토글로 잠금을 풀면 조직 전체의 잠금이 풀리고 직접 수정이 다시 가능해진다. 잠금이 켜져 있는 동안에는 토글로 특정 목표만 고칠 수 있는 것이 아니다.
 11. 잠금은 확정된 목표의 실행 과제와 월 칸 편집을 막지 않는다. 단, 규칙 1이 우선한다.
-12. 관리자가 "목표 잠금"을 누르면 누른 날짜와 관계없이(1월 1일 포함) 즉시 잠금 상태가 된다.
-13. 잠금 판정은 "오늘 > 올해의 잠금일"이다. 기본 잠금일은 1월 31일이다.
+12. 관리자가 "목표 잠금"을 누르면 누른 날짜와 관계없이(1월 1일 포함) 즉시 잠금 상태가 된다 (`goal_lock_forced_year = 올해`). 잠금일 설정은 바뀌지 않고, 다음 해에는 잠금일 규칙으로 돌아간다.
+13. 잠금 판정은 "잠금 켜짐 AND (즉시 잠금 연도 = 올해 OR 오늘 > 올해의 잠금일)"이다. 기본 잠금일은 1월 31일이다(월말 보정). 기준일은 Asia/Seoul 날짜이며, 판정 SoT는 `core.mbo_goals_locked_now`다.
 14. 잠금 중에는 **관리자(조직 admin/owner)와 조직장만** 새 목표를 등록할 수 있다 (D11). 조직장은 `department_members.scope_type = 'DESCENDANTS'`로 판정한다 ([3.1](#31-조직장-정의-d11)). 화면의 "새 목표 등록" 버튼과 서버의 목표 INSERT가 같은 판정을 쓴다.
 
 **연결·열람 (D4, D5)**
@@ -517,7 +527,7 @@ flowchart TD
 18. 과제 일정 밖의 달은 "이번 달 보고" 대상에서 제외한다.
 
 **권한**
-19. 목표 수정·삭제·공개 범위 변경은 담당자 본인, `mbo:goals:write` 보유자, admin만 할 수 있다. 서버(RLS·RPC)에서 강제한다.
+19. 목표 삭제·공개 범위 변경은 담당자 본인, `mbo:goals:write` 명시 위임자, admin/owner만 할 수 있다. 목표 수정·상태 전이는 여기에 담당자를 관리하는 조직장(DESCENDANTS)이 더해진다(승인 경로). 일반 멤버는 남의 목표를 쓸 수 없다. 서버(RLS·트리거·RPC)에서 강제한다 ([3 쓰기](#3-역할과-권한)).
 20. 월 칸 쓰기는 과제 담당자, `mbo:goals:write` 보유자, admin만 할 수 있다 (047과 동일).
 
 **평가 (D2)**
@@ -542,15 +552,19 @@ flowchart TD
 
 ### P0 — 보안·버그
 
+> **P0 전부 해결.** `migrations/domain/056_mbo_p0_write_lock.sql` + 화면(`domain/mboGoalPermissions.ts`, `core.mbo_viewer_context`). 검증: `npm run test:mbo-goal-permissions`, `npm run test:mbo-p0-rls-pg`(CI domain-sot-smoke), `npm run test:domain-smoke`, `tests/e2e/mbo-lock-pilot.spec.ts`. 아래 "근거" 열은 해결 전 상태 기록이다.
+>
+> 함께 막은 것: 일반 멤버가 `mbo_cycle_settings`를 고쳐 잠금을 풀 수 있던 구멍(사이클 설정 쓰기 = admin/owner·조직장), 남이 `mbo_objective_shares`에 자기를 추가해 PARTIAL 목표를 열람하던 구멍, 월 칸 쓰기의 기본 허용(이제 담당자·admin·위임자만 — 규칙 20). 기존 행 중 등록 시 비중이 목표치로 들어간 행(정정 이력 없음)은 핵심 성공 기준으로 정리했다.
+
 | ID | 갭 | 근거 (코드) | 관련 결정 | 목표 동작 |
 |----|----|-------------|-----------|-----------|
-| G1 | **멤버가 남의 목표를 쓸 수 있는 구멍.** `core.can_write_mbo_goals`가 `can_access_company_app('mbo')`를 포함하고, 이 함수는 053부터 기본 허용이다. 그래서 목표 UPDATE 정책(`036`)이 일반 멤버에게도 열린다 | `049_org_admin_member_rpcs.sql`, `053_company_app_default_allow.sql`, `036_mbo_write_rls.sql` | 권한 (§3) | 본인, `mbo:goals:write`, admin만 수정 (규칙 19) |
-| G2 | **삭제·공개 범위 버튼이 모든 사용자에게 보임.** 목표 상세는 조건 없이 두 동작을 넘긴다. 소프트 삭제 RPC와 공개 범위 변경도 조직 멤버인지만 확인한다 | `ui/MboManagementOverlayStack.tsx:184-188`, `hooks/useMboManagementGoalLifecycleActions.ts`, `011_mbo_visibility_audit.sql` (`soft_delete_mbo_objective`, SECURITY DEFINER) | 권한 (§3) | 담당자 본인·관리자만 (규칙 19) |
-| G3 | **목표치에 비중 저장.** 목표 등록 시 `target_value = String(newWeight)`. 정정 모달의 "신규 목표치"에 비중 숫자가 미리 채워진다 | `hooks/useMboManagementGoalCreateActions.ts:186`, `ui/MboManagementOverlayStack.tsx:196` | 데이터 정확성 | 목표치와 비중을 분리 (규칙 22) |
-| G4 | **잠금 우회: 본인 목표와 관리자·리더의 팀원 목표.** `canManageObjectiveOwner`는 본인이거나 관리 범위 안 사람이면 true를 돌려준다. 이 값이 잠금 우회(`canOverrideGoalLockForOwner`)로 쓰여 목표 상세의 비중 저장, 정정 모달, `updateObjective`의 `bypassGoalCycleLock`에 전달된다. 그래서 잠금 중에도 본인 목표를, 관리자·리더는 팀원 목표를 직접 고칠 수 있다. 사이클 바의 "부서장은 잠금 중에도 팀원 목표를 수정할 수 있습니다" 안내도 결정과 어긋난다 | `services/mboOrgScopeService.ts:170-180`, `hooks/useMboManagementDashboardDerived.ts:202-209`, `ui/MboManagementOverlayStack.tsx:155,199,258`, `domain/mboTwoTierLockEngine.ts`, `ui/mboUiCopy.ts` (`cycleManagerOverride`) | **D3, D8** | 잠금 중에는 누구도 직접 수정 불가. 우회 제거 (규칙 8) |
-| G5 | **개정 RPC가 잠금을 확인하지 않음.** `core.revise_mbo_goal`은 조직 멤버 여부와 개정 사유만 확인한다 | `025_mbo_target_text_and_project_memo.sql`, `008`, `011` | **D3, D8** | 서버에서 잠금·권한 확인. 우회 옵션 제거 (규칙 9) |
-| G6 | **1월 1일 즉시 잠금 버그.** 잠금일을 어제로 저장하는데 어제가 전년도 12/31이면, 판정은 올해 12/31과 비교하므로 잠기지 않는다 | `domain/mboCycle.ts` (`withGoalsForceLocked`, `areGoalsLocked`) | 사이클 (§4) | 즉시 잠금은 날짜와 무관하게 적용 (규칙 12) |
-| G18 | **잠금 중 목표 등록 제한이 화면에만 있음.** 실행 과제 화면은 잠금 중 관리자·DESCENDANTS 리더가 아니면 "새 목표 등록"을 비활성화하고, 등록 동작도 막는다(`createDisabled`, `canManagerCreateWhileLocked`). 이 화면 판정은 D11과 같다. 하지만 DB의 목표 INSERT 정책(`mbo_objectives_insert`, `036`)은 조직 멤버이고 담당자가 본인이면 허용하며 잠금을 보지 않는다. 서비스 `createObjective`도 잠금을 확인하지 않는다. 그래서 API로 직접 넣으면 일반 멤버도 잠금 중 목표를 만들 수 있다 | `ui/MboProjectsView.tsx:59,150-151`, `hooks/useMboManagementGoalCreateActions.ts:60-65,126-129`, `hooks/useMboManagementDashboardDerived.ts:211`, `services/mboObjectiveService.ts:87`, `migrations/domain/036_mbo_write_rls.sql:36-45` | **D11** | 서버(INSERT 정책 또는 RPC)에서도 잠금 중에는 관리자·조직장만 목표를 만들 수 있게 한다. 화면 사유의 문구를 D11에 맞춘다 (규칙 14) |
+| G1 | ✅ **해결 (056)** — **멤버가 남의 목표를 쓸 수 있는 구멍.** `core.can_write_mbo_goals`가 `can_access_company_app('mbo')`를 포함하고, 이 함수는 053부터 기본 허용이다. 그래서 목표 UPDATE 정책(`036`)이 일반 멤버에게도 열린다 | `049_org_admin_member_rpcs.sql`, `053_company_app_default_allow.sql`, `036_mbo_write_rls.sql` | 권한 (§3) | 본인, `mbo:goals:write`, admin만 수정 (규칙 19) |
+| G2 | ✅ **해결 (056)** — **삭제·공개 범위 버튼이 모든 사용자에게 보임.** 목표 상세는 조건 없이 두 동작을 넘긴다. 소프트 삭제 RPC와 공개 범위 변경도 조직 멤버인지만 확인한다 | `ui/MboManagementOverlayStack.tsx:184-188`, `hooks/useMboManagementGoalLifecycleActions.ts`, `011_mbo_visibility_audit.sql` (`soft_delete_mbo_objective`, SECURITY DEFINER) | 권한 (§3) | 담당자 본인·관리자만 (규칙 19) |
+| G3 | ✅ **해결 (056)** — **목표치에 비중 저장.** 목표 등록 시 `target_value = String(newWeight)`. 정정 모달의 "신규 목표치"에 비중 숫자가 미리 채워진다 | `hooks/useMboManagementGoalCreateActions.ts:186`, `ui/MboManagementOverlayStack.tsx:196` | 데이터 정확성 | 목표치와 비중을 분리 (규칙 22) |
+| G4 | ✅ **해결 (056)** — **잠금 우회: 본인 목표와 관리자·리더의 팀원 목표.** `canManageObjectiveOwner`는 본인이거나 관리 범위 안 사람이면 true를 돌려준다. 이 값이 잠금 우회(`canOverrideGoalLockForOwner`)로 쓰여 목표 상세의 비중 저장, 정정 모달, `updateObjective`의 `bypassGoalCycleLock`에 전달된다. 그래서 잠금 중에도 본인 목표를, 관리자·리더는 팀원 목표를 직접 고칠 수 있다. 사이클 바의 "부서장은 잠금 중에도 팀원 목표를 수정할 수 있습니다" 안내도 결정과 어긋난다 | `services/mboOrgScopeService.ts:170-180`, `hooks/useMboManagementDashboardDerived.ts:202-209`, `ui/MboManagementOverlayStack.tsx:155,199,258`, `domain/mboTwoTierLockEngine.ts`, `ui/mboUiCopy.ts` (`cycleManagerOverride`) | **D3, D8** | 잠금 중에는 누구도 직접 수정 불가. 우회 제거 (규칙 8) |
+| G5 | ✅ **해결 (056)** — **개정 RPC가 잠금을 확인하지 않음.** `core.revise_mbo_goal`은 조직 멤버 여부와 개정 사유만 확인한다 | `025_mbo_target_text_and_project_memo.sql`, `008`, `011` | **D3, D8** | 서버에서 잠금·권한 확인. 우회 옵션 제거 (규칙 9) |
+| G6 | ✅ **해결 (056)** — **1월 1일 즉시 잠금 버그.** 잠금일을 어제로 저장하는데 어제가 전년도 12/31이면, 판정은 올해 12/31과 비교하므로 잠기지 않는다 | `domain/mboCycle.ts` (`withGoalsForceLocked`, `areGoalsLocked`) | 사이클 (§4) | 즉시 잠금은 날짜와 무관하게 적용 (규칙 12) |
+| G18 | ✅ **해결 (056)** — **잠금 중 목표 등록 제한이 화면에만 있음.** 실행 과제 화면은 잠금 중 관리자·DESCENDANTS 리더가 아니면 "새 목표 등록"을 비활성화하고, 등록 동작도 막는다(`createDisabled`, `canManagerCreateWhileLocked`). 이 화면 판정은 D11과 같다. 하지만 DB의 목표 INSERT 정책(`mbo_objectives_insert`, `036`)은 조직 멤버이고 담당자가 본인이면 허용하며 잠금을 보지 않는다. 서비스 `createObjective`도 잠금을 확인하지 않는다. 그래서 API로 직접 넣으면 일반 멤버도 잠금 중 목표를 만들 수 있다 | `ui/MboProjectsView.tsx:59,150-151`, `hooks/useMboManagementGoalCreateActions.ts:60-65,126-129`, `hooks/useMboManagementDashboardDerived.ts:211`, `services/mboObjectiveService.ts:87`, `migrations/domain/036_mbo_write_rls.sql:36-45` | **D11** | 서버(INSERT 정책 또는 RPC)에서도 잠금 중에는 관리자·조직장만 목표를 만들 수 있게 한다. 화면 사유의 문구를 D11에 맞춘다 (규칙 14) |
 
 ### P1 — 흐름
 
@@ -577,7 +591,7 @@ flowchart TD
 
 ## 11. 구현 우선순위 제안
 
-1. **P0:** G1, G2 (서버 권한) → G4, G5 (잠금 우회·개정 RPC) → G18 (잠금 중 목표 등록 서버 제한) → G3, G6
+1. ~~**P0:** G1, G2 (서버 권한) → G4, G5 (잠금 우회·개정 RPC) → G18 (잠금 중 목표 등록 서버 제한) → G3, G6~~ — 완료 (056)
 2. **P1:** G7 (승인 관문) → G9 (재제출·회수) → G10 (변경 요청 데이터) → G17 (비중 가중 진척) → G11 (공개 보기) → G12 (월간 보고 기준)
 3. **P2:** G8 (전자결재 경로 제거), G14 (평가 제거), G13, G15, G16
 

@@ -6,6 +6,8 @@ import assert from 'node:assert/strict';
 import { mapPresetPermissionTokensToRoleMap } from '@/core/organizations/services/epRoleSeed';
 import {
   canAccessCompanyApp,
+  canEnterOrgAdminApp,
+  resolveOrgAdminDelegation,
   companyAppAccessFeatureKey,
   COMPANY_APP_USAGE_ASSIGNMENT_OPTIONS,
   describeAppPermissionEffectiveState,
@@ -182,6 +184,57 @@ assert.equal(
   true,
   'org_admin is open to owner'
 );
+// ── 위임자 진입(P1 #4 오너 결정): members:manage·roles:assign·org_structure:manage 보유자는 조직 관리 앱에 들어온다 ──
+// 이전 단언은 "전권만"이었으나, 위임 권한이 화면에서 쓸모없던 문제를 해소하도록 의도된 동작이 바뀌었다.
+// 전권 전용 화면(직급 템플릿)과 서버 대상 제한(규칙 11)은 그대로이며 manager 역할만으로는 여전히 진입할 수 없다.
+for (const key of ['members:manage', 'members_manage', 'roles:assign', 'roles_assign', 'roles:manage', 'org_structure:manage']) {
+  assert.equal(
+    canAccessCompanyApp('org_admin', { role: 'staff', customRole: null, feature_permissions: { [key]: true } }),
+    true,
+    `org_admin is open to a delegate holding ${key} (feature_permissions)`
+  );
+  assert.equal(
+    canAccessCompanyApp('org_admin', {
+      role: 'manager',
+      customRole: { permissions: { [key]: true } },
+      feature_permissions: {},
+    }),
+    true,
+    `org_admin is open to a delegate holding ${key} (rank permissions)`
+  );
+}
+assert.equal(
+  canAccessCompanyApp('org_admin', { role: 'staff', customRole: null, feature_permissions: { 'members:manage': false } }),
+  false,
+  'explicit false is not a delegation'
+);
+assert.equal(
+  canAccessCompanyApp('org_admin', {
+    role: 'staff',
+    customRole: null,
+    feature_permissions: { 'mbo:goals:write': true, grievances_manage: true, 'resources:manage': true, 'company_app:org_admin': true },
+  }),
+  false,
+  'other duty keys / company_app:org_admin do not open org_admin'
+);
+{
+  const staffDelegate = { role: 'staff', customRole: null, feature_permissions: { 'members:manage': true } };
+  assert.deepEqual(resolveOrgAdminDelegation(staffDelegate), { full: false, members: true, roles: false, structure: false });
+  assert.deepEqual(
+    resolveOrgAdminDelegation({ role: 'staff', customRole: null, feature_permissions: { 'roles:assign': true } }),
+    { full: false, members: false, roles: true, structure: false }
+  );
+  assert.deepEqual(
+    resolveOrgAdminDelegation({ role: 'admin', customRole: null, feature_permissions: {} }),
+    { full: true, members: true, roles: true, structure: true }
+  );
+  assert.deepEqual(
+    resolveOrgAdminDelegation({ role: 'manager', customRole: null, feature_permissions: {} }),
+    { full: false, members: false, roles: false, structure: false },
+    'manager role alone grants no delegation'
+  );
+  assert.equal(canEnterOrgAdminApp(null), false);
+}
 assert.equal(
   canAccessCompanyApp('org_admin', null),
   false,
@@ -288,6 +341,11 @@ assert.equal(
   describeAppPermissionEffectiveState('org_admin', emptyStaff),
   'unset',
   'org_admin unset for staff'
+);
+assert.equal(
+  describeAppPermissionEffectiveState('org_admin', { role: 'staff', customRole: null, feature_permissions: { 'roles:assign': true } }),
+  'granted',
+  'org_admin granted for a delegate'
 );
 assert.equal(
   describeAppPermissionEffectiveState('org_admin', { role: 'admin', customRole: null }),
