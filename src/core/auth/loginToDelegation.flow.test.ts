@@ -111,7 +111,8 @@ console.log('[test:login-to-delegation] start');
 
   const staff = mapPresetPermissionTokensToRoleMap(byName['사원'].permissions);
   assert.equal(staff.booking, true);
-  assert.equal(staff.grievances_manage, true);
+  assert.equal(staff.grievances_manage, false, '사원은 접수 전용 — 노경 담당(전체 열람) 아님');
+  assert.equal(staff['feedbacks:read_all'], false);
   assert.equal(staff['roles:assign'], false, '사원은 직급 위임 불가');
   assert.equal(staff['ownership:transfer'], false);
 }
