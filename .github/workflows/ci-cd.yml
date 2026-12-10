@@ -110,6 +110,8 @@ jobs:
           sleep 2
       - name: Domain SoT smoke
         run: npm run test:domain-smoke
+      - name: Grievances P0 submit-only / confidentiality (PG direct)
+        run: npm run test:grievances-p0-pg
 
   build-e2e:
     needs: quality
