@@ -106,21 +106,22 @@ stateDiagram-v2
 2. 앱 이용은 기본 허용이며 `company_app:<id>=false`일 때만 차단된다. 허용 처리는 키를 삭제하고, 차단 처리는 `false`를 저장한다(담당 키는 허용=true, 회수=키 삭제).
 3. 담당 키(`resources:manage` 등)를 가진 멤버는 해당 앱 이용 명시 차단이 없으면 진입 가능하다.
 4. 숨김 앱(`hiddenFromLauncher`)은 전권 역할도 진입 불가, 배정 UI에서도 숨긴다. 전원 오픈 앱(`training`, `sop_risk`)은 조직 멤버면 통과하며 배정 대상이 아니다.
-5. 직급 부여·회수(`assign_or_revoke_member_role`)는 `roles:assign` 또는 전권 보유자만 가능하고, owner 대상은 수정·회수 불가, 비전권 위임자는 자신이 미보유한 권한이 담긴 직급을 줄 수 없다(권한 상승 방지).
-6. 임직원 등록 시 아이디 2자 이상·중복 불가, 비밀번호 8자 이상, owner 역할 발급 불가, 직급·부서는 같은 조직 소속이어야 한다. 초기 비밀번호는 변경 강제.
-7. owner·본인 계정은 비활성화·삭제할 수 없고, owner의 비밀번호는 이 경로로 재설정할 수 없다.
+5. 직급 부여·회수(`assign_or_revoke_member_role`)와 기능 권한 변경(`grant_member_feature_permission`)은 `roles:assign` 또는 전권 보유자만 가능하고, owner 대상은 수정·회수 불가, 비전권 위임자는 자신이 미보유한 권한이 담긴 직급·기능 권한을 줄 수 없으며(권한 상승 방지) 규칙 11의 대상 제한을 따른다.
+6. 임직원 등록 시 아이디 2자 이상·중복 불가, 비밀번호 8자 이상, owner 역할 발급 불가, 직급·부서는 같은 조직 소속이어야 한다. 초기 비밀번호는 변경 강제. 비전권 위임자(`members:manage`)는 기본 역할 `staff`·배치 `SELF_ONLY`·본인 보유 권한 이내 직급으로만 발급할 수 있다(`admin`/`manager`·조직장 배치 발급은 전권만).
+7. owner·본인 계정은 비활성화·삭제할 수 없고, owner의 비밀번호는 이 경로로 재설정할 수 없다. 그 밖의 대상 제한은 규칙 11.
 8. 조직도의 "직급"은 ACL(`organization_role_id`), "배치 역할"은 열람 범위(`scope_type`)이며 서로 다른 개념이다. 조직장 직책(`is_org_leader`)을 부여하면 `DESCENDANTS` 범위가 연동된다.
 9. 부서는 `path`/`depth`를 가지며 이동은 서버 RPC(`move_department`)가 처리하고 실패 시 클라이언트 측 이동으로 폴백한다(`moveDepartmentClientSide`).
 10. 직급 템플릿은 `rank_order`로 정렬하며 시스템 직급은 삭제할 수 없다.
+11. **위임자 대상 제한(권한 상승 방지, migration 057)** — 전권(`owner/admin/director/super_admin`)이 아닌 위임자(`members:manage`·`roles:assign`)는 비밀번호 재설정·활성/비활성·삭제·직급 변경·기능 권한 변경을 **본인과 같거나 낮은 권한의 일반 직원**에게만 할 수 있다. 즉 대상이 ① 기본 역할 `staff`이고 ② 실효 권한 키(`company_app:*` 제외, 별칭 정규화)가 위임자 보유 키의 부분집합이며 ③ 조직장(`DESCENDANTS`/`GLOBAL`) 배치면 위임자도 조직장 배치여야 한다. `admin`·`manager`·owner 및 위임자보다 넓은 권한을 가진 직원은 전권만 관리한다. 서버 SoT는 `core.member_admin_actor_can_target`·`core.member_admin_actor_can_grant_keys`(화면용 `core.caller_can_admin_member`), 같은 규칙을 local-auth 경로와 화면(`src/domain/memberAdminPrivilege.ts`)이 쓴다. 서버 게이트 `caller_can_manage_members`는 전권 4종을 클라이언트와 같게 본다.
 
 ## 9. 알려진 빈틈 및 버그
 
 | # | 구분 | 우선순위 | 내용 |
 |---|---|---|---|
-| 1 | 코드에서 확인 (서버 RPC) | P0 | `core.admin_reset_member_password`는 `members:manage` 보유자(비전권 위임자 포함)에게 **owner 외 모든 멤버(admin 포함)** 의 비밀번호 재설정을 허용한다. 위임자가 관리자 계정을 탈취할 수 있다. 직급 부여 RPC(049)와 달리 상대 권한 비교가 없다 |
-| 2 | 코드에서 확인 (서버 RPC) | P0 | `core.admin_provision_member`는 `p_base_role`이 owner만 아니면 `admin`/`manager`도 허용하고 `p_organization_role_id`에 권한 상승 검사가 없다. `members:manage` 위임자가 전권 계정을 만들 수 있다. `admin_deactivate_member`/`admin_delete_member`도 admin 대상 제한이 없다 |
-| 3 | 코드에서 확인 (서버 RPC) | P1 | 위 RPC들의 서버 게이트(`caller_can_manage_members`)는 role `owner`/`admin`만 보고 `director`/`super_admin`은 보지 않아, 클라이언트(전권 4종)와 판정이 다르다. 또 DB enum은 `owner/admin/manager/staff`뿐이라 `director`·`super_admin`이 실제로 존재하는지 **[불확실]** |
-| 4 | 코드에서 확인 | P1 | 앱 게이트는 전권만 통과시키는데 화면은 `roles:assign`/`org_structure:manage`/`members:manage` 위임자와 일반 멤버(`/my`)를 전제로 설계돼 있다. 위임자는 이 앱에 들어올 수 없어 위임 권한이 UI에서 사실상 쓸모없고, `/my`와 `org_structure:manage` 분기는 도달 불가 코드다 |
+| 1 | ✅ 해결 (057) | ~~P0~~ | 위임자는 규칙 11 대상만 재설정 가능(서버 RPC·local-auth·화면). 원래 내용: `core.admin_reset_member_password`는 `members:manage` 보유자(비전권 위임자 포함)에게 **owner 외 모든 멤버(admin 포함)** 의 비밀번호 재설정을 허용한다. 위임자가 관리자 계정을 탈취할 수 있다. 직급 부여 RPC(049)와 달리 상대 권한 비교가 없다 |
+| 2 | ✅ 해결 (057) | ~~P0~~ | 위임자 발급은 staff·SELF_ONLY·보유 권한 이내 직급만, 비활성·삭제·직급·기능 권한 변경도 규칙 11 대상만. 원래 내용: `core.admin_provision_member`는 `p_base_role`이 owner만 아니면 `admin`/`manager`도 허용하고 `p_organization_role_id`에 권한 상승 검사가 없다. `members:manage` 위임자가 전권 계정을 만들 수 있다. `admin_deactivate_member`/`admin_delete_member`도 admin 대상 제한이 없다 |
+| 3 | ✅ 해결 (057) | ~~P1~~ | `caller_can_manage_members`·049/053 RPC가 `core.is_full_member_admin_role`(전권 4종)로 통일. enum에 `director`/`super_admin`이 없는 점은 그대로(판정만 정합). 원래 내용: 위 RPC들의 서버 게이트(`caller_can_manage_members`)는 role `owner`/`admin`만 보고 `director`/`super_admin`은 보지 않아, 클라이언트(전권 4종)와 판정이 다르다. 또 DB enum은 `owner/admin/manager/staff`뿐이라 `director`·`super_admin`이 실제로 존재하는지 **[불확실]** |
+| 4 | 코드에서 확인 (057에서 유지) | P1 | 057은 게이트를 바꾸지 않았다(§10-1 오너 결정 대기). 다만 위임자가 PostgREST로 RPC를 직접 호출하는 경로는 서버에서 규칙 11로 막았고, 화면도 같은 규칙으로 행 액션·발급 옵션을 숨긴다(게이트를 열어도 안전). 원래 내용: 앱 게이트는 전권만 통과시키는데 화면은 `roles:assign`/`org_structure:manage`/`members:manage` 위임자와 일반 멤버(`/my`)를 전제로 설계돼 있다. 위임자는 이 앱에 들어올 수 없어 위임 권한이 UI에서 사실상 쓸모없고, `/my`와 `org_structure:manage` 분기는 도달 불가 코드다 |
 | 5 | 코드에서 확인 | P1 | `assignDepartmentScope`가 호출하는 RPC `assign_department_member_role`, 가입 신청 RPC(`submit_join_request`, `approve_join_request` 등)의 정의가 `migrations/domain`에 없다(타입 파일에만 존재). 직급 포함 배치를 실행하면 실패할 수 있다 — **[불확실]**: 다른 경로(local-auth 서버)에서 제공하는지 미확인 |
 | 6 | 코드에서 확인 | P1 | `move_department`와 `bulk_reassign_department_members`는 `app.is_org_member`만 확인한다. 조직 멤버라면 누구나(일반 직원 포함) 부서 이동·일괄 재배치 RPC를 직접 호출할 수 있다. 부서·부서 인원 테이블의 RLS도 조직 멤버 단위로 보인다(**[불확실]**: `004_core_rls.sql` 전체 미확인) |
 | 7 | 코드에서 확인 | P2 | `ROLE_PERMISSION_KEYS`에 `ownership:transfer`가 남아 있으나 기능은 제거됐다. 레거시 키(`billing_invoices`, `passes` 등 학원 시절)도 `EMPTY_ROLE_PERMISSIONS`에 남아 있다 |
@@ -129,7 +130,7 @@ stateDiagram-v2
 ## 10. 미결 사항 (오너 확인 필요)
 
 1. 비전권 위임자(`members:manage`, `roles:assign`, `org_structure:manage`)가 조직 관리 앱을 쓰게 할 것인가? 쓰게 한다면 게이트를 바꿔야 하고, 안 쓸 것이라면 위임 키·`/my`·관련 UI를 정리해야 한다.
-2. 위임자가 관리자 계정에 대해 할 수 있는 일(비밀번호 재설정·비활성·삭제·생성)의 범위를 어떻게 제한할 것인가?
+2. ~~위임자가 관리자 계정에 대해 할 수 있는 일의 범위~~ → 규칙 11로 확정(057): 위임자는 본인 이하 일반 직원만, 관리자·팀장·owner는 전권만.
 3. 가입 신청(`JoinRequestsPanel`) 흐름을 사용할 것인가, 관리자 발급(아이디·초기 비밀번호) 방식만 쓸 것인가?
 4. 직급(ACL)·직책·배치 역할의 3중 구조를 유지할 것인가?
 5. 퇴사자의 데이터(작성 건의, MBO 목표 등) 처리 방침은? 현재는 소프트 삭제만 한다.

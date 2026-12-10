@@ -58,6 +58,10 @@ import { MemberPositionModal } from '@/pages/members/MemberPositionModal';
 import { MemberRoleRevokeConfirmModal } from '@/pages/members/MemberRoleRevokeConfirmModal';
 import { MemberProvisionModal } from '@/pages/members/MemberProvisionModal';
 import { MemberPasswordResetModal } from '@/pages/members/MemberPasswordResetModal';
+import {
+  buildCallerMemberAdminContext,
+  canCallerAdminMember,
+} from '@/pages/members/memberAdminTargetGate';
 import { useOrgMembersDirectory } from '@/pages/members/useOrgMembersDirectory';
 import { useOrganizationTree } from '@/pages/organization/useOrganizationTree';
 import {
@@ -116,7 +120,9 @@ export function MemberList(): React.JSX.Element {
     role: activeUser?.role ?? callerRole,
   };
   const canManage = canManageRoles(accessMember);
-  const canProvision = canApproveMemberJoins(accessMember) || canManage;
+  /** 발급·비밀번호 재설정은 서버 core.caller_can_manage_members(members:manage) 기준 */
+  const canManageMembers = canApproveMemberJoins(accessMember);
+  const canProvision = canManageMembers;
   const canViewRoleAudit = callerRole === 'owner' || canManage;
 
   const { members, setMembers, roles, loading, error, setError, reload } = useOrgMembersDirectory({
@@ -124,6 +130,20 @@ export function MemberList(): React.JSX.Element {
     enabled: Boolean(orgId),
   });
   const tree = useOrganizationTree(orgId || null);
+  const callerAdminContext = useMemo(
+    () =>
+      buildCallerMemberAdminContext({
+        role: accessMember.role,
+        featurePermissions: activeUser?.feature_permissions ?? null,
+        sessionRolePermissions: accessMember.customRole?.permissions as
+          | Record<string, unknown>
+          | null
+          | undefined,
+        selfRow: members.find((m) => m.user_id === activeUser?.id) ?? null,
+        roles,
+      }),
+    [accessMember.role, accessMember.customRole, activeUser?.feature_permissions, activeUser?.id, members, roles],
+  );
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [search, setSearch] = useState('');
@@ -483,6 +503,12 @@ export function MemberList(): React.JSX.Element {
                         ) : (
                           pagedMembers.map((member) => {
                             const isOwner = member.role === 'owner';
+                            /** 위임자는 staff·본인 권한 이내 대상만 (서버 057 과 동일 규칙) */
+                            const canAdminTarget = canCallerAdminMember(
+                              callerAdminContext,
+                              member,
+                              roles,
+                            );
                             return (
                               <tr key={member.id} className="transition-colors hover:bg-slate-50/60">
                                 <td className="px-4 py-3">
@@ -572,8 +598,16 @@ export function MemberList(): React.JSX.Element {
                                       <span className="text-xs font-medium text-slate-400">조회 전용</span>
                                     }
                                   >
-                                    {isOwner ? (
-                                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-400">
+                                    {isOwner || !canAdminTarget ? (
+                                      <span
+                                        className="inline-flex items-center gap-1 text-xs font-semibold text-slate-400"
+                                        data-testid="member-row-protected"
+                                        title={
+                                          isOwner
+                                            ? undefined
+                                            : '관리자·팀장 등 상위 권한 임직원은 전권 관리자만 관리할 수 있습니다.'
+                                        }
+                                      >
                                         <ShieldAlert className="h-3.5 w-3.5 text-amber-500" />
                                         보호
                                       </span>
@@ -581,6 +615,7 @@ export function MemberList(): React.JSX.Element {
                                       <MemberListRowActions
                                         member={member}
                                         canManage={canManage}
+                                        canManageMembers={canManageMembers}
                                         menuOpen={actionsMenuMemberId === member.id}
                                         onToggleMenu={() =>
                                           setActionsMenuMemberId((prev) =>
@@ -695,6 +730,7 @@ export function MemberList(): React.JSX.Element {
 
       <MemberProvisionModal
         open={provisionOpen}
+        actor={callerAdminContext}
         organizationId={orgId}
         roles={roles}
         departments={tree.nodes}

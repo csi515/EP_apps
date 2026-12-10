@@ -361,6 +361,7 @@ export const INVENTORY_OUT_OF_SCOPE = {
   'test:local-auth-passwords': 'local auth password hashing unit — suite/manual',
   'test:local-auth-roles': 'local auth roles verify — env/manual',
   'test:local-auth-permissions': 'local auth permission profiles — env/manual',
+  'test:org-admin-p0-pg': 'org_admin P0 member admin privilege guard PG check (057) — CI domain-sot-smoke step',
   'test:local-auth-staging': 'local auth staging verify — env/manual',
   'test:login-form': 'login form desktop surface unit (also covered by login-desktop-surface)',
   'test:student-form-validation': 'form UI validation',

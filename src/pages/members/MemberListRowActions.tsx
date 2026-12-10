@@ -7,6 +7,8 @@ import type { DynamicMemberRow } from '@/core/organizations/services/dynamicRole
 type Props = {
   member: DynamicMemberRow;
   canManage: boolean;
+  /** members:manage(전권 포함) — 비밀번호 재설정 서버 게이트와 동일 */
+  canManageMembers: boolean;
   menuOpen: boolean;
   onToggleMenu: () => void;
   onCloseMenu: () => void;
@@ -32,6 +34,7 @@ type MenuCoords = { top: number; left: number; openUp: boolean };
 export function MemberListRowActions({
   member,
   canManage,
+  canManageMembers,
   menuOpen,
   onToggleMenu,
   onCloseMenu,
@@ -54,7 +57,7 @@ export function MemberListRowActions({
 
   const hasRole = Boolean(member.organization_role_id);
   const showAppAccess = canManage;
-  const showPasswordReset = canManage;
+  const showPasswordReset = canManageMembers;
   const showRevoke = hasRole;
 
   useEffect(() => {

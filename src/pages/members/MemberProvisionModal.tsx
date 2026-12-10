@@ -20,9 +20,16 @@ import {
   normalizeLoginIdInput,
 } from '@/core/organizations/systemRoleLabels';
 import { filterHrRankRoles } from '@/core/organizations/orgRankRoleGuards';
+import type { MemberAdminActor } from '@/domain/memberAdminPrivilege';
+import {
+  filterProvisionableRoles,
+  provisionBaseRoleOptions,
+} from '@/pages/members/memberAdminTargetGate';
 
 type Props = {
   open: boolean;
+  /** 발급자 — 위임자는 staff·본인 권한 이내 직급만 (서버 057) */
+  actor: MemberAdminActor;
   organizationId: string;
   roles: DynamicRoleRow[];
   departments: OrgTreeNode[];
@@ -32,6 +39,7 @@ type Props = {
 
 export function MemberProvisionModal({
   open,
+  actor,
   organizationId,
   roles,
   departments,
@@ -66,14 +74,15 @@ export function MemberProvisionModal({
 
   const sortedRoles = useMemo(
     () =>
-      filterHrRankRoles(roles).sort((a, b) => {
+      filterProvisionableRoles(actor, filterHrRankRoles(roles)).sort((a, b) => {
         const ao = a.rank_order ?? Number.MAX_SAFE_INTEGER;
         const bo = b.rank_order ?? Number.MAX_SAFE_INTEGER;
         if (ao !== bo) return ao - bo;
         return a.name.localeCompare(b.name, 'ko');
       }),
-    [roles],
+    [actor, roles],
   );
+  const baseRoleOptions = useMemo(() => provisionBaseRoleOptions(actor), [actor]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -238,9 +247,11 @@ export function MemberProvisionModal({
                 value={baseRole}
                 onChange={(e) => setBaseRole(e.target.value as 'staff' | 'manager' | 'admin')}
               >
-                <option value="staff">{formatSystemRoleLabel('staff')}</option>
-                <option value="manager">{formatSystemRoleLabel('manager')}</option>
-                <option value="admin">{formatSystemRoleLabel('admin')}</option>
+                {baseRoleOptions.map((r) => (
+                  <option key={r} value={r}>
+                    {formatSystemRoleLabel(r)}
+                  </option>
+                ))}
               </Select>
             </FormField>
             <FormField label="배정 직급">
