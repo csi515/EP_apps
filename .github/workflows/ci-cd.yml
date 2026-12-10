@@ -175,12 +175,22 @@ jobs:
           VITE_SUPABASE_URL: http://localhost:3000
           VITE_SUPABASE_ANON_KEY: ep-anon
           VITE_AUTH_API_BASE: /api/local-auth
+          # 시범 운영 앱 범위 — 저장소 변수 VITE_ENABLED_COMPANY_APPS로 재배포 시 조정(미설정이면 MBO·조직 관리·노경만). docs/PILOT_SCOPE.md
+          VITE_ENABLED_COMPANY_APPS: ${{ vars.VITE_ENABLED_COMPANY_APPS }}
+          # 시범 운영 플랫폼 기능 범위(전자결재·재고) — 저장소 변수 VITE_ENABLED_PLATFORM_FEATURES (미설정이면 둘 다 닫힘)
+          VITE_ENABLED_PLATFORM_FEATURES: ${{ vars.VITE_ENABLED_PLATFORM_FEATURES }}
       - name: Check bundle size
         run: npm run check:bundle-size
       - name: Install Playwright Browsers
         run: npx playwright install --with-deps chromium
       - name: Run E2E tests
         run: npm run test:e2e
+      - name: Run SOP / approval / inventory smoke with full scope (re-enable regression)
+        # 시범 운영 기본 범위에서는 SOP·전자결재·재고가 닫혀 있어 위 스텝에서 건너뛴다 — 재활성화 경로가 깨지지 않았는지 전체 범위로 확인
+        run: npx playwright test tests/e2e/sop-risk-smoke.spec.ts tests/e2e/approval-smoke.spec.ts tests/e2e/inventory-smoke.spec.ts
+        env:
+          VITE_ENABLED_COMPANY_APPS: all
+          VITE_ENABLED_PLATFORM_FEATURES: all
       - name: Upload build artifact
         uses: actions/upload-artifact@v5
         with:

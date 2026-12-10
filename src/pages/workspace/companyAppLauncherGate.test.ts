@@ -4,7 +4,10 @@
  */
 import assert from 'node:assert/strict';
 import { INDUSTRY_PRESETS } from '@/app/presets/presetRegistry';
+import { readFileSync } from 'node:fs';
 import { resolveEnabledCaps, tileAllowed } from './CompanyAppLauncherDashboard';
+import { canAccessCompanyApp } from './companyAppAccess';
+import { PUBLISHED_COMPANY_APPS, isCompanyAppEnabled } from './publishedCompanyApps';
 
 const plant = INDUSTRY_PRESETS.personal_plant_ops;
 assert.ok(plant);
@@ -61,5 +64,31 @@ assert.equal(
 );
 
 assert.equal(plant.readinessLevel, 'basic_ui');
+
+// ── 시범 운영 범위: 런처 타일 노출 = 운영 범위 ──
+// 프리셋 capability가 켜져 있어도(위 enabled) 범위 밖 앱은 어떤 역할에게도 타일이 보이면 안 된다.
+const members = [
+  { role: 'owner', customRole: null, feature_permissions: {} },
+  { role: 'admin', customRole: null, feature_permissions: {} },
+  { role: 'staff', customRole: null, feature_permissions: {} },
+];
+for (const app of PUBLISHED_COMPANY_APPS) {
+  for (const member of members) {
+    const memberOk = canAccessCompanyApp(app.id, member);
+    const visible = tileAllowed({ requiredAnyCapability: app.capabilities } as never, enabled, memberOk);
+    if (!isCompanyAppEnabled(app.id)) {
+      assert.equal(visible, false, `${app.id}: tile hidden for ${member.role} (outside pilot scope)`);
+    } else if (app.id === 'org_admin') {
+      assert.equal(visible, member.role === 'owner' || member.role === 'admin', 'org_admin tile: admin roles only');
+    } else {
+      assert.equal(visible, true, `${app.id}: tile visible for ${member.role}`);
+    }
+  }
+}
+
+// 홈 브리핑의 SOP 결재 대기 조회도 범위 밖이면 하지 않는다(범위 밖 앱 링크가 홈에 섞이지 않게).
+const launcherSrc = readFileSync(new URL('./CompanyAppLauncherDashboard.tsx', import.meta.url), 'utf8');
+assert.match(launcherSrc, /!isCompanyAppEnabled\('sop_risk'\)/, 'SOP pending count is scope-gated');
+assert.match(launcherSrc, /canAccessCompanyApp\(/, 'tiles use the shared access rule (includes scope)');
 
 console.log('companyAppLauncherGate.test.ts: ok');

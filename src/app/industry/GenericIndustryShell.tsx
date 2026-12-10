@@ -125,7 +125,12 @@ import {
   TAB_METADATA,
   getTabMetadata,
   isTabAllowedForCapabilities,
+  isTabOutOfPilotScope,
+  resolveTabCompanyApp,
+  isTabOutOfPilotPlatformScope,
+  resolveTabPlatformFeature,
 } from './genericIndustryTabs';
+import { CompanyAppOutOfPilotPage } from '@/pages/workspace/CompanyAppOutOfPilotPage';
 import { PageListSkeleton } from '@/shared/components/ui/Skeleton';
 
 export {
@@ -404,7 +409,15 @@ export const GenericIndustryShell: FC<{ viewMap?: Record<string, () => ReactNode
   const mainTabs = useMemo(() => navSections[0].items, [navSections]);
 
   const filteredSections = useMemo(() => {
-    const sections = filterNavSections(navSections, allowedTabs);
+    const sections = filterNavSections(navSections, allowedTabs)
+      // 시범 운영 범위 밖 앱 탭은 메뉴에서 제외
+      .map((section) => ({
+        ...section,
+        items: section.items.filter(
+          (item) => !isTabOutOfPilotScope(item.tab) && !isTabOutOfPilotPlatformScope(item.tab),
+        ),
+      }))
+      .filter((section) => section.items.length > 0);
     let flags = null;
     try {
       const stored = StorageService.getActiveUser()?.customRole?.permissions;
@@ -611,6 +624,18 @@ export const GenericIndustryShell: FC<{ viewMap?: Record<string, () => ReactNode
 
   const renderViewContent = () => {
     const tabMeta = getTabMetadata(activeTab);
+
+    // 시범 운영 범위 밖 앱의 셸 탭 URL — 화면을 렌더하지 않고 안내만 표시
+    if (isTabOutOfPilotScope(activeTab)) {
+      const scopedAppId = resolveTabCompanyApp(activeTab);
+      if (scopedAppId) return <CompanyAppOutOfPilotPage appId={scopedAppId} />;
+    }
+
+    // 시범 운영 범위 밖 플랫폼 기능(전자결재·재고)의 셸 탭 URL
+    if (isTabOutOfPilotPlatformScope(activeTab)) {
+      const featureId = resolveTabPlatformFeature(activeTab);
+      if (featureId) return <CompanyAppOutOfPilotPage featureId={featureId} />;
+    }
 
     if (!isCurrentTabAllowed) {
       return (

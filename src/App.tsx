@@ -34,6 +34,8 @@ import { LoadingScreen } from "@/shared/components/LoadingScreen";
 
 import { DynamicRoleSettingsPage } from "@/pages/settings/DynamicRoleSettingsPage";
 import { CompanyAppAccessGate } from "@/pages/workspace/CompanyAppAccessGate";
+import { PilotPlatformFeatureGate } from "@/pages/workspace/PilotPlatformFeatureGate";
+import { OrgAdminOnlyRoute } from "@/pages/workspace/OrgAdminOnlyRoute";
 import { Header } from "./components/layout/Header";
 import { Layout } from "./components/layout/Layout";
 import { LoginPage } from "./pages/auth/LoginPage";
@@ -318,8 +320,8 @@ const RefineApp: React.FC = () => {
               <Route path="projects" element={<WorkspaceMboProjectsPage />} />
               <Route path="matrix" element={<WorkspaceMboMatrixPage />} />
             </Route>
-            <Route path="/workspace/approvals" element={<WorkspaceApprovalsPage />} />
-            <Route path="/workspace/inventory" element={<WorkspaceInventoryPage />} />
+            <Route path="/workspace/approvals" element={<PilotPlatformFeatureGate featureId="e_approval"><WorkspaceApprovalsPage /></PilotPlatformFeatureGate>} />
+            <Route path="/workspace/inventory" element={<PilotPlatformFeatureGate featureId="inventory"><WorkspaceInventoryPage /></PilotPlatformFeatureGate>} />
             <Route path="/workspace/supply-restock" element={<CompanyAppAccessGate appId="supply_restock"><WorkspaceSupplyRestockPage /></CompanyAppAccessGate>} />
             <Route path="/workspace/shuttle/routes" element={<CompanyAppAccessGate appId="shuttle"><WorkspaceShuttleRoutesPage /></CompanyAppAccessGate>} />
             <Route path="/workspace/shuttle/roster" element={<CompanyAppAccessGate appId="shuttle"><WorkspaceShuttleRosterPage /></CompanyAppAccessGate>} />
@@ -334,8 +336,8 @@ const RefineApp: React.FC = () => {
             <Route path="/workspace/office-supply/catalog" element={<CompanyAppAccessGate appId="office_supply"><WorkspaceOfficeSupplyCatalogPage /></CompanyAppAccessGate>} />
             <Route path="/workspace/training" element={<CompanyAppAccessGate appId="training"><WorkspaceTrainingMyPage /></CompanyAppAccessGate>} />
             <Route path="/workspace/training/manage" element={<CompanyAppAccessGate appId="training"><WorkspaceTrainingManagePage /></CompanyAppAccessGate>} />
-            <Route path="/workspace/setup-wizard" element={<EpZeroSetupWizard />} />
-            <Route path="/onboarding/ep-setup" element={<EpZeroSetupWizard />} />
+            <Route path="/workspace/setup-wizard" element={<OrgAdminOnlyRoute><EpZeroSetupWizard /></OrgAdminOnlyRoute>} />
+            <Route path="/onboarding/ep-setup" element={<OrgAdminOnlyRoute><EpZeroSetupWizard /></OrgAdminOnlyRoute>} />
             <Route path="/onboarding/quick" element={<Navigate to="/onboarding/ep-setup" replace />} />
             <Route path="/workspace/maintenance" element={<Navigate to="/rnd/maintenance" replace />} />
             <Route path="/rnd" element={<CompanyAppAccessGate appId="research"><RndPortalPage /></CompanyAppAccessGate>}>
@@ -346,6 +348,7 @@ const RefineApp: React.FC = () => {
               <Route path="patents" element={<RndPatentsSection />} />
             </Route>
             <Route path="/rnd_workspace" element={<Navigate to="/rnd" replace />} />
+            <Route path="/workspace/settings" element={<OrgAdminOnlyRoute><IndustryAppRouter /></OrgAdminOnlyRoute>} />
             <Route path="/workspace" element={<IndustryAppRouter />} />
             <Route path="/workspace/:tab" element={<IndustryAppRouter />} />
             <Route path="/dashboard" element={<Navigate to="/workspace" replace />} />

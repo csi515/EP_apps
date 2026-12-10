@@ -2,6 +2,13 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   Target,
+  Bus,
+  ShieldAlert,
+  HeartHandshake,
+  GraduationCap,
+  CalendarCheck,
+  ClipboardList,
+  PackageCheck,
   Bell,
   ChevronRight,
   MessageSquareWarning,
@@ -17,7 +24,7 @@ import {
   canAccessCompanyApp,
   COMPANY_APP_LEGACY_MANAGER_FEATURE_KEYS,
 } from './companyAppAccess';
-import type { PublishedCompanyAppId } from './publishedCompanyApps';
+import { isCompanyAppEnabled, isPlatformFeatureEnabled, type PublishedCompanyAppId } from './publishedCompanyApps';
 import { listMyPendingApprovalLines } from '@/capabilities/sop_risk_assessment/services/riskAssessmentApprovalService';
 import { useAuth } from '@/core/auth/AuthProvider';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
@@ -150,7 +157,11 @@ export const CompanyAppLauncherDashboard: React.FC<{
     ],
     pagination: { pageSize: 50 },
     queryOptions: {
-      enabled: Boolean(myUserId) && enabledCaps.includes('approval_workflow'),
+      // 시범 운영 범위 밖이면 전자결재 대기 조회도 하지 않는다
+      enabled:
+        Boolean(myUserId) &&
+        isPlatformFeatureEnabled('e_approval') &&
+        enabledCaps.includes('approval_workflow'),
     },
     errorNotification: false,
   });
@@ -176,7 +187,10 @@ export const CompanyAppLauncherDashboard: React.FC<{
     sorters: [{ field: 'created_at', order: 'desc' }],
     pagination: { pageSize: 40 },
     queryOptions: {
-      enabled: enabledCaps.includes('approval_workflow') && myPendingRequestIds.size > 0,
+      enabled:
+        isPlatformFeatureEnabled('e_approval') &&
+        enabledCaps.includes('approval_workflow') &&
+        myPendingRequestIds.size > 0,
     },
     // 홈 브리핑용 — 네트워크 실패 시 Refine 기본 "Failed to fetch" 토스트 억제
     errorNotification: false,
@@ -184,7 +198,8 @@ export const CompanyAppLauncherDashboard: React.FC<{
 
   useEffect(() => {
     const uid = authUser?.id || user?.id;
-    if (!uid || !enabledCaps.includes('sop_risk_assessment')) {
+    // 시범 운영 범위 밖이면 SOP 결재 대기를 조회하지 않는다(홈 브리핑에도 섞이지 않게)
+    if (!uid || !isCompanyAppEnabled('sop_risk') || !enabledCaps.includes('sop_risk_assessment')) {
       setSopPendingCount(0);
       return;
     }
@@ -202,7 +217,9 @@ export const CompanyAppLauncherDashboard: React.FC<{
   }, [authUser?.id, user?.id, enabledCaps]);
 
   const pendingApprovals: PendingApprovalItem[] = useMemo(() => {
-    const rows = (approvalsQuery?.data?.data ?? []).filter((r) => myPendingRequestIds.has(r.id));
+    const rows = isPlatformFeatureEnabled('e_approval')
+      ? (approvalsQuery?.data?.data ?? []).filter((r) => myPendingRequestIds.has(r.id))
+      : [];
     const workflowItems = rows.map((r) => ({
       id: r.id,
       title: r.title,
@@ -227,8 +244,10 @@ export const CompanyAppLauncherDashboard: React.FC<{
 
   const appTiles: CompanyAppTile[] = useMemo(() => {
     const iconCls = 'h-5 w-5 text-white drop-shadow-sm';
-    // 연구소(research)는 추후 개발 — publishedCompanyApps.hiddenFromLauncher
-    // 노출: MBO · 노경 건의함 · 조직 관리. 그 외는 publishedCompanyApps.hiddenFromLauncher
+    // 전체 카탈로그 타일을 선언하고, 노출 여부는 시범 운영 범위(companyAppScope)가
+    // canAccessCompanyApp 안에서 판정한다. 범위 밖 앱은 타일이 렌더되지 않는다.
+    // (카탈로그 id와 1:1 — publishedApps/catalog.contract.test.ts)
+    // 연구소(research)는 런처 타일이 없다 — 운영 범위(companyAppScope)에서 켜도 /rnd URL로만 진입한다.
     const all: CompanyAppTile[] = [
       {
         id: 'mbo',
@@ -239,12 +258,70 @@ export const CompanyAppLauncherDashboard: React.FC<{
         requiredAnyCapability: ['mbo'],
       },
       {
+        id: 'shuttle',
+        to: '/workspace/shuttle/my',
+        label: '통근 셔틀',
+        icon: <Bus className={iconCls} />,
+        gradient: 'from-blue-500 to-indigo-600',
+        requiredAnyCapability: ['shuttle_dispatch'],
+      },
+      {
+        id: 'resources',
+        to: '/workspace/resources',
+        label: '공용 자원',
+        icon: <CalendarCheck className={iconCls} />,
+        gradient: 'from-cyan-500 to-sky-600',
+        requiredAnyCapability: ['booking', 'seat_room'],
+      },
+      {
+        id: 'sop_risk',
+        to: '/workspace/sop-risk',
+        label: '작업표준·위험성평가',
+        icon: <ShieldAlert className={iconCls} />,
+        gradient: 'from-rose-500 to-red-600',
+        requiredAnyCapability: ['sop_risk_assessment'],
+        badge: sopPendingCount || null,
+        badgeColor: 'bg-rose-500 text-white',
+      },
+      {
         id: 'grievances',
         to: '/workspace/grievances',
         label: '노경 건의함',
         icon: <MessageSquareWarning className={iconCls} />,
         gradient: 'from-indigo-500 to-brand-600',
         requiredAnyCapability: ['whistleblower_grievance'],
+      },
+      {
+        id: 'volunteer',
+        to: '/workspace/volunteer',
+        label: '봉사활동',
+        icon: <HeartHandshake className={iconCls} />,
+        gradient: 'from-pink-500 to-rose-600',
+        requiredAnyCapability: ['volunteer_activity'],
+      },
+      {
+        id: 'office_supply',
+        to: '/workspace/office-supply',
+        label: '사무용품 취합',
+        icon: <ClipboardList className={iconCls} />,
+        gradient: 'from-amber-500 to-orange-600',
+        requiredAnyCapability: ['office_supply_request'],
+      },
+      {
+        id: 'supply_restock',
+        to: '/workspace/supply-restock',
+        label: '소모품 안전재고',
+        icon: <PackageCheck className={iconCls} />,
+        gradient: 'from-lime-500 to-green-600',
+        requiredAnyCapability: ['supply_restock'],
+      },
+      {
+        id: 'training',
+        to: '/workspace/training',
+        label: '교육관리',
+        icon: <GraduationCap className={iconCls} />,
+        gradient: 'from-indigo-500 to-blue-700',
+        requiredAnyCapability: ['training_ack'],
       },
       {
         id: 'org_admin',

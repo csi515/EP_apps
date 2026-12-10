@@ -1,7 +1,16 @@
 /** R3 제품 성숙도: SOP·위험성평가 초안 UI 스모크. 로컬 스택 healthy 시만 초안 생성까지 수행. */
 // npm run test:e2e:maturity-smoke
+//
+// 시범 운영(MBO·조직 관리·노경 건의함만)에서는 SOP 앱이 범위 밖이라 /workspace/sop-risk가 렌더되지 않는다
+// (그 동작은 pilot-scope-smoke.spec.ts가 검증). 이 스펙은 SOP를 재활성화한 범위에서만 의미가 있으므로,
+// 재활성화 회귀를 잡기 위해 CI가 `VITE_ENABLED_COMPANY_APPS=all`로 별도 스텝에서 실행한다:
+//   VITE_ENABLED_COMPANY_APPS=all npm run test:e2e:maturity-smoke
 import { test, expect } from '@playwright/test';
 import { loginAsOwner } from './helpers';
+
+const scopeEnv = (process.env.VITE_ENABLED_COMPANY_APPS || '').trim().toLowerCase();
+const sopInScope =
+  scopeEnv === 'all' || scopeEnv === '*' || scopeEnv.split(/[\s,]+/).includes('sop_risk');
 
 async function isLocalStackHealthy(): Promise<boolean> {
   try {
@@ -20,6 +29,11 @@ async function isLocalStackHealthy(): Promise<boolean> {
 }
 
 test.describe('sop-risk-smoke', () => {
+  test.skip(
+    !sopInScope,
+    'SOP 앱은 시범 운영 범위 밖 — VITE_ENABLED_COMPANY_APPS=all(또는 sop_risk 포함)로 띄운 환경에서만 실행',
+  );
+
   test('owner opens matrix and creates a draft SOP document', async ({ page }) => {
     const stackOk = await isLocalStackHealthy();
 

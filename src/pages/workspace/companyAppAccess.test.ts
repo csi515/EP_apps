@@ -57,21 +57,28 @@ assert.equal(
   'explicit company_app false blocks even with duty key'
 );
 
+// 시범 운영(MBO·조직 관리·노경 건의함만): openToAllMembers(sop_risk/training)도 범위 밖이면 URL 진입 불가.
+// (이전에는 런처에서만 숨기고 직접 URL은 멤버 전원에게 열려 있었다)
 assert.equal(
   canAccessCompanyApp('sop_risk', emptyStaff),
-  true,
-  'SOP openToAllMembers allows route access even when launcher-hidden'
+  false,
+  'SOP is outside pilot scope — openToAllMembers must not bypass the scope'
 );
 assert.equal(
   canAccessCompanyApp('training', emptyStaff),
-  true,
-  'training openToAllMembers allows route access even when launcher-hidden'
+  false,
+  'training is outside pilot scope — openToAllMembers must not bypass the scope'
+);
+assert.equal(
+  canAccessCompanyApp('sop_risk', { role: 'owner', customRole: null }),
+  false,
+  'out-of-scope apps are denied even for owner'
 );
 
 assert.equal(
   canAccessCompanyApp('shuttle', emptyStaff),
   false,
-  'shuttle is hiddenFromLauncher'
+  'shuttle is outside pilot scope'
 );
 
 assert.equal(
@@ -80,7 +87,7 @@ assert.equal(
     feature_permissions: { 'shuttle:manage': true },
   }),
   false,
-  'hidden shuttle denies even with shuttle:manage duty'
+  'out-of-scope shuttle denies even with shuttle:manage duty'
 );
 
 assert.equal(
@@ -136,7 +143,7 @@ assert.equal(
 assert.equal(
   canAccessCompanyApp('research', { role: 'owner', customRole: null }),
   false,
-  'research is hiddenFromLauncher — denied for all roles'
+  'research is outside pilot scope — denied for all roles'
 );
 
 assert.equal(
@@ -182,13 +189,13 @@ assert.equal(
 );
 assert.equal(
   canAccessCompanyApp('training', { role: 'staff', customRole: null, feature_permissions: {} }),
-  true,
-  'training is openToAllMembers (launcher-hidden still allows route access)'
+  false,
+  'training is openToAllMembers but outside pilot scope — route denied'
 );
 assert.equal(
   canAccessCompanyApp('sop_risk', { role: 'staff', customRole: null, feature_permissions: {} }),
-  true,
-  'sop_risk is openToAllMembers (launcher-hidden still allows route access)'
+  false,
+  'sop_risk is openToAllMembers but outside pilot scope — route denied'
 );
 assert.ok(
   !COMPANY_APP_USAGE_ASSIGNMENT_OPTIONS.some((o) => o.appId === 'training' || o.appId === 'sop_risk'),
@@ -197,7 +204,7 @@ assert.ok(
 assert.equal(
   canAccessCompanyApp('volunteer', { role: 'owner', customRole: null }),
   false,
-  'volunteer is hiddenFromLauncher — denied for all roles'
+  'volunteer is outside pilot scope — denied for all roles'
 );
 assert.ok(
   !COMPANY_APP_USAGE_ASSIGNMENT_OPTIONS.some((o) => o.appId === 'volunteer' || o.appId === 'shuttle'),
@@ -219,7 +226,7 @@ assert.ok(
 assert.equal(
   canAccessCompanyApp('office_supply', { role: 'owner', customRole: null }),
   false,
-  'office_supply is hiddenFromLauncher — denied for all roles'
+  'office_supply is outside pilot scope — denied for all roles'
 );
 assert.ok(
   !COMPANY_APP_USAGE_ASSIGNMENT_OPTIONS.some((o) => o.appId === 'office_supply'),
@@ -228,7 +235,7 @@ assert.ok(
 assert.equal(
   canAccessCompanyApp('supply_restock', { role: 'owner', customRole: null }),
   false,
-  'supply_restock is hiddenFromLauncher — denied for all roles'
+  'supply_restock is outside pilot scope — denied for all roles'
 );
 assert.ok(
   !COMPANY_APP_USAGE_ASSIGNMENT_OPTIONS.some((o) => o.appId === 'supply_restock'),
@@ -237,7 +244,7 @@ assert.ok(
 assert.equal(
   canAccessCompanyApp('resources', { role: 'owner', customRole: null }),
   false,
-  'resources is hiddenFromLauncher — denied for all roles'
+  'resources is outside pilot scope — denied for all roles'
 );
 assert.ok(
   !COMPANY_APP_USAGE_ASSIGNMENT_OPTIONS.some((o) => o.appId === 'resources'),

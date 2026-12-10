@@ -6,13 +6,13 @@ EP_apps에 **게시된 앱**(`src/pages/workspace/publishedCompanyApps.ts`)마�
 
 ## 게시 앱
 
-"런처 노출"은 `hiddenFromLauncher` 기준이다. 숨김 앱은 `canAccessCompanyApp`이 모든 역할을 거부하므로 현재 접근할 수 없다(교육관리·작업표준은 `openToAllMembers`라 URL로는 진입 가능).
+"런처 노출"은 시범 운영 범위(`src/pages/workspace/companyAppScope.ts`) 기준이다. 범위 밖 앱은 `canAccessCompanyApp`이 모든 역할을 거부하고, URL로 들어가도 "시범 운영 범위 밖" 안내만 나온다(아래 [시범 운영 범위](#시범-운영-범위) 참고).
 
 | id | 앱 | 진입 경로 | 런처 노출 | 명세서 | 한 줄 목적 |
 |---|---|---|---|---|---|
 | `mbo` | MBO | `/workspace/mbo` | 노출 | [mbo.md](mbo.md) | 목표 과제 관리와 승인·잠금 |
 | `grievances` | 노경 건의함 | `/workspace/grievances` | 노출 | [grievances.md](grievances.md) | 실명 건의 접수와 담당자 회신 |
-| `org_admin` | 조직 관리 | `/workspace/org-admin` | 노출 | [org_admin.md](org_admin.md) | 구성원·조직도·직급·담당·앱 이용 권한 관리 |
+| `org_admin` | 조직 관리 | `/workspace/org-admin` | 노출 (관리자만) | [org_admin.md](org_admin.md) | 구성원·조직도·직급·담당·앱 이용 권한 관리 |
 | `training` | 교육관리 | `/workspace/training` | 숨김 | [training.md](training.md) | 교육 공지·수강 확인과 교육 실시 기록 |
 | `sop_risk` | 작업표준·위험성평가 | `/workspace/sop-risk` | 숨김 | [sop_risk.md](sop_risk.md) | 작업표준서·위험성평가 작성과 3단계 승인 |
 | `resources` | 공용 자원 | `/workspace/resources` | 숨김 | [resources.md](resources.md) | 회의실 등 공용 자원 예약과 승인 |
@@ -21,6 +21,22 @@ EP_apps에 **게시된 앱**(`src/pages/workspace/publishedCompanyApps.ts`)마�
 | `office_supply` | 사무용품 취합 | `/workspace/office-supply` | 숨김 | [office_supply.md](office_supply.md) | 월별 사무용품 신청 취합 |
 | `supply_restock` | 소모품 안전재고 | `/workspace/supply-restock` | 숨김 | [supply_restock.md](supply_restock.md) | 안전재고 감지와 발주서·구매요청 |
 | `research` | 연구소 | `/rnd` | 숨김 | [research.md](research.md) | 연구과제·게이트 심의·산출물 관리 |
+
+## 시범 운영 범위
+
+> 상세: [../PILOT_SCOPE.md](../PILOT_SCOPE.md)
+
+시범 운영에서는 **MBO · 조직 관리 · 노경 건의함** 세 앱만 연다. 나머지 게시 앱 8개(연구소·통근 셔틀·공용 자원·작업표준·위험성평가·봉사활동·사무용품 취합·소모품 안전재고·교육관리)는 코드를 지우지 않고 설정으로 닫아 두었으며, 런처·조직 관리의 앱 배정 화면·전용 URL·셸 탭 URL 어디에서도 앱 화면이 열리지 않고 "시범 운영 범위 밖" 안내만 나온다. 소유자·관리자·`openToAllMembers`(교육관리·작업표준)도 예외가 아니다.
+
+| 대상 | 시범 운영 동안 | 다시 켜는 방법 |
+|---|---|---|
+| 게시 앱 8개 | 닫힘 (역할 무관) | 빌드 변수 `VITE_ENABLED_COMPANY_APPS` (`all`이면 전부) |
+| 전자결재 `/workspace/approvals` | 닫힘 (대표 포함 모두) — 홈 "결재 대기" 알림도 숨김 | 빌드 변수 `VITE_ENABLED_PLATFORM_FEATURES` |
+| 재고 `/workspace/inventory` | 닫힘 (대표 포함 모두) | 위와 같음 |
+| 사업장 설정 `/workspace/settings` | **관리자(전권 역할)만** — 그 외는 홈으로 | 역할 기반 라우트 가드(`OrgAdminOnlyRoute`), env로 풀리지 않음 |
+| 초기 설정 마법사 `/workspace/setup-wizard`, `/onboarding/ep-setup` | **관리자(전권 역할)만** — 그 외는 홈으로 | 위와 같음 |
+
+앱별 영향은 각 명세서의 "시범 운영 범위" 항목을 본다: [mbo.md](mbo.md#시범-운영-범위), [org_admin.md](org_admin.md#시범-운영-범위). 노경 건의함은 시범 운영 대상 앱이고 범위 변경으로 동작이 바뀌지 않아 별도 항목을 두지 않는다.
 
 ## 플랫폼 기능 (게시 앱이 아님)
 

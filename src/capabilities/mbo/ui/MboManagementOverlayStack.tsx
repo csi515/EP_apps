@@ -1,5 +1,7 @@
 import React from 'react';
 import { MboPlanApprovalModal } from './MboPlanApprovalModal';
+import { resolveMboPlanApprovalRequestRoute } from '../domain/mboPlanApproval';
+import { isPlatformFeatureEnabled } from '@/pages/workspace/publishedCompanyApps';
 import { MboProjectSheetModal } from './MboProjectSheetModal';
 import { MboObjectiveDetailModal } from './MboObjectiveDetailModal';
 import { MboRevisionTimelineModal } from './MboRevisionTimelineModal';
@@ -24,7 +26,7 @@ export const MboManagementOverlayStack: React.FC<Props> = ({ ws }) => {
 
   return (
     <>
-      {w.planApprovalObjectiveId ? (
+      {w.planApprovalObjectiveId && isPlatformFeatureEnabled('e_approval') ? (
         <MboPlanApprovalModal
           open
           organizationId={w.orgId ?? ''}
@@ -163,11 +165,16 @@ export const MboManagementOverlayStack: React.FC<Props> = ({ ws }) => {
                 w.openObjectiveOnSchedule(detail.id);
               }}
               onRequestApproval={(id) => {
-                if (w.requirePlanApproval && w.hasApprovalWorkflow) {
+                const route = resolveMboPlanApprovalRequestRoute({
+                  requirePlanApproval: w.requirePlanApproval,
+                  hasApprovalWorkflow: w.hasApprovalWorkflow,
+                  eApprovalInScope: isPlatformFeatureEnabled('e_approval'),
+                });
+                if (route === 'e_approval') {
                   w.setPlanApprovalObjectiveId(id);
                   return;
                 }
-                if (w.requirePlanApproval && !w.hasApprovalWorkflow) {
+                if (route === 'blocked_warning') {
                   showToast(
                     '전자결재가 꺼져 있어 계획 결재를 올릴 수 없습니다. 관리자에게 문의하세요.',
                     'warning',

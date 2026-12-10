@@ -38,6 +38,14 @@
 - 앱 이용 판정 순서(`canAccessCompanyApp`): ① 입력 없음 → 거부 ② `org_admin` → 전권만 ③ `openToAllMembers`(training, sop_risk) → 허용 ④ `hiddenFromLauncher` → **전권 역할도 거부** ⑤ 전권 → 허용 ⑥ `company_app:<id>` 명시 false → 거부 ⑦ 그 외 허용.
 - 현재 런처 노출·배정 가능한 앱은 `mbo`, `grievances` 두 개뿐이다(나머지는 숨김 또는 전원 오픈이라 배정 UI에서 제외).
 
+### 시범 운영 범위
+
+> 상세: [../PILOT_SCOPE.md](../PILOT_SCOPE.md)
+
+- 조직 관리는 시범 운영 대상 앱이며, 관리자(전권 역할) 홈 런처에만 타일이 나온다. `org_admin`은 범위 설정과 무관하게 항상 켜진다(잠금 방지).
+- 앱 배정 화면·"내 앱" 화면·앱 담당 옵션에는 범위 안 앱만 나온다(시범 기본값에서는 `mbo`, `grievances`). 위 판정 순서의 ④ "숨김 앱"은 이제 "운영 범위 밖 앱"을 뜻하며, 범위 확인이 다른 규칙보다 먼저 적용돼 `openToAllMembers`(교육관리·작업표준)도 범위 밖이면 거부된다.
+- 조직 관리 앱 밖의 플랫폼 화면인 사업장 설정(`/workspace/settings`)과 초기 설정 마법사(`/workspace/setup-wizard`, `/onboarding/ep-setup`)는 시범 운영 동안 **관리자(전권 역할: owner/director/admin/super_admin)만** 들어갈 수 있다(`OrgAdminOnlyRoute`). 그 외 사용자는 홈으로 돌아간다.
+
 ## 4. 데이터 모델 요약
 
 | 테이블 | 핵심 컬럼 | 마이그레이션 |

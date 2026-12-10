@@ -83,6 +83,16 @@ MBO는 조직의 **목표를 세우고, 승인으로 확정하고, 목표를 실
 
 `mbo_progress_logs`(월별 진척 보고)는 평가용이 아니다. 다만 **이번 달 보고 완료 판단 기준에서 빠진다**(D6). 이 테이블을 계속 둘지는 [12. 미결 사항](#12-미결-사항)에서 정한다.
 
+### 시범 운영 범위
+
+> 상세: [../PILOT_SCOPE.md](../PILOT_SCOPE.md#mbo-승인-전자결재-없이)
+
+- MBO는 시범 운영 대상 앱이다(조직 관리·노경 건의함과 함께).
+- 전자결재(`/workspace/approvals`)는 시범 운영 범위 밖이라 대표를 포함한 모두에게 닫혀 있다. 그래서 목표 상세의 **승인 요청**은 전자결재 상신 모달(`MboPlanApprovalModal`)을 열지 않고 목표를 바로 `submitted`(승인 대기)로 바꾼다. 이전의 막다른 길(§1.5의 "경고만 띄우고 끝난다")은 시범 범위에서 사라졌다.
+- 승인·반려는 MBO 목표 상세의 **승인 / 반려** 버튼으로 한다(D9).
+- 판정: `resolveMboPlanApprovalRequestRoute()` (`src/capabilities/mbo/domain/mboPlanApproval.ts`). 전자결재를 다시 켜면(`VITE_ENABLED_PLATFORM_FEATURES=e_approval`) 기존 전자결재 상신 분기로 돌아갈 수 있으므로, §1.5의 전자결재 연동 제거(G8)는 여전히 남아 있다.
+- 반려 후 재제출, 승인 요청 회수 버튼은 아직 없다(→ G9).
+
 ---
 
 ## 2. 용어 정의
