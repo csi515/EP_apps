@@ -10,6 +10,13 @@ import {
 import { hashPassword, verifyPassword } from './passwords';
 import { getJwtTtlSeconds, signAccessJwt, verifyAccessJwt } from './jwt';
 import {
+  checkGrantablePermissions,
+  checkMemberAdminTarget,
+  checkProvisionRequest,
+  isFullMemberAdminRole,
+  type MemberAdminActor,
+} from '../../src/domain/memberAdminPrivilege';
+import {
   applyCors,
   clearLoginRateLimit,
   clearSessionCookie,
@@ -111,7 +118,7 @@ async function assertCanManageMembers(
   );
   const member = row.rows[0];
   if (!member) return { ok: false, status: 403, error: '조직 멤버가 아닙니다.' };
-  if (member.role === 'owner' || member.role === 'admin') {
+  if (isFullMemberAdminRole(member.role)) {
     return { ok: true, role: member.role };
   }
   const feature = parseJsonObject(member.feature_permissions);
@@ -125,6 +132,62 @@ async function assertCanManageMembers(
     return { ok: false, status: 403, error: '임직원 등록·관리 권한이 없습니다.' };
   }
   return { ok: true, role: member.role };
+}
+
+type PrivilegeGate = { ok: true } | { ok: false; status: number; error: string };
+
+/** 위임자 권한 상승 방지용 멤버 컨텍스트 (SQL core.member_admin_actor_can_target 와 동일 입력) */
+async function loadMemberAdminContext(
+  organizationId: string,
+  by: { userId: string } | { memberId: string }
+): Promise<MemberAdminActor | null> {
+  const pool = await getLocalAuthPool();
+  const isUser = 'userId' in by;
+  const row = await pool.query<{
+    role: string;
+    feature_permissions: unknown;
+    role_permissions: unknown;
+    has_leader_scope: boolean;
+  }>(
+    `
+    SELECT m.role::text AS role,
+           m.feature_permissions,
+           r.permissions AS role_permissions,
+           EXISTS (
+             SELECT 1 FROM core.department_members dm
+             WHERE dm.member_id = m.id AND dm.scope_type IN ('DESCENDANTS', 'GLOBAL')
+           ) AS has_leader_scope
+    FROM core.organization_members m
+    LEFT JOIN core.organization_roles r ON r.id = m.organization_role_id
+    WHERE m.organization_id = $1::uuid
+      AND ${isUser ? 'm.user_id' : 'm.id'} = $2::uuid
+      AND m.deleted_at IS NULL
+    LIMIT 1
+  `,
+    [organizationId, isUser ? by.userId : by.memberId]
+  );
+  const r = row.rows[0];
+  if (!r) return null;
+  return {
+    role: r.role,
+    featurePermissions: parseJsonObject(r.feature_permissions),
+    rolePermissions: parseJsonObject(r.role_permissions),
+    hasLeaderScope: Boolean(r.has_leader_scope),
+  };
+}
+
+/** 위임자는 staff·권한 부분집합 대상만. 전권은 대표 외 전부. */
+async function assertCanAdminTargetMember(
+  actorUserId: string,
+  organizationId: string,
+  targetMemberId: string
+): Promise<PrivilegeGate> {
+  const actor = await loadMemberAdminContext(organizationId, { userId: actorUserId });
+  if (!actor) return { ok: false, status: 403, error: '조직 멤버가 아닙니다.' };
+  const target = await loadMemberAdminContext(organizationId, { memberId: targetMemberId });
+  if (!target) return { ok: false, status: 404, error: '멤버를 찾을 수 없습니다.' };
+  const check = checkMemberAdminTarget(actor, target);
+  return check.ok ? { ok: true } : { ok: false, status: 403, error: check.reason };
 }
 
 async function listMemberships(userId: string): Promise<LocalMembershipRow[]> {
@@ -303,24 +366,26 @@ async function assertCanAssignMemberRole(
     return { ok: false, status: 403, error: '대표이사의 권한은 수정하거나 회수할 수 없습니다.' };
   }
 
-  if (!newRoleId || OMNIPOTENT_ORG_ROLES.has(actor.role)) {
+  if (OMNIPOTENT_ORG_ROLES.has(actor.role)) {
     return { ok: true };
   }
+
+  // 위임자: 관리자·팀장 등 상위/타 권한 대상 금지 (SQL 057 core.member_admin_actor_can_target)
+  const targetGate = await assertCanAdminTargetMember(actorUserId, organizationId, targetMemberId);
+  if (!targetGate.ok) return targetGate;
+
+  if (!newRoleId) return { ok: true };
 
   const roleRow = await pool.query<{ permissions: unknown }>(
     `SELECT permissions FROM core.organization_roles WHERE id = $1 AND tenant_id = $2`,
     [newRoleId, organizationId]
   );
-  const newPerms = parseJsonObject(roleRow.rows[0]?.permissions);
-  const callerKeys = { ...actorFeature, ...actorRolePerms };
-  for (const [key, val] of Object.entries(newPerms)) {
-    if (val === true && callerKeys[key] !== true) {
-      return {
-        ok: false,
-        status: 403,
-        error: `권한 상승 방지: 본인이 보유하지 않은 권한(${key})을 포함한 직급은 부여할 수 없습니다.`,
-      };
-    }
+  const grantCheck = checkGrantablePermissions(
+    { role: actor.role, featurePermissions: actorFeature, rolePermissions: actorRolePerms },
+    parseJsonObject(roleRow.rows[0]?.permissions)
+  );
+  if (!grantCheck.ok) {
+    return { ok: false, status: 403, error: grantCheck.reason };
   }
   return { ok: true };
 }
@@ -964,6 +1029,28 @@ export async function handleLocalAuthRequest(
       }
 
       const pool = await getLocalAuthPool();
+      const provisionActor = await loadMemberAdminContext(orgMembersPath.orgId, { userId: user.id });
+      if (!provisionActor) {
+        sendJson(res, 403, { error: '조직 멤버가 아닙니다.' });
+        return;
+      }
+      let provisionRolePerms: Record<string, unknown> | null = null;
+      if (organizationRoleId) {
+        const permsRow = await pool.query<{ permissions: unknown }>(
+          `SELECT permissions FROM core.organization_roles WHERE id = $1 AND tenant_id = $2`,
+          [organizationRoleId, orgMembersPath.orgId]
+        );
+        provisionRolePerms = permsRow.rows[0] ? parseJsonObject(permsRow.rows[0].permissions) : null;
+      }
+      const provisionCheck = checkProvisionRequest(provisionActor, {
+        baseRole,
+        organizationRolePermissions: provisionRolePerms,
+        scopeType: departmentId ? scopeType : 'SELF_ONLY',
+      });
+      if (!provisionCheck.ok) {
+        sendJson(res, 403, { error: provisionCheck.reason });
+        return;
+      }
       const exists = await pool.query<{ id: string }>(
         `
         SELECT id FROM app.users
@@ -1150,6 +1237,15 @@ export async function handleLocalAuthRequest(
         sendJson(res, 403, { error: '대표이사의 비밀번호는 이 경로로 재설정할 수 없습니다.' });
         return;
       }
+      const resetGate = await assertCanAdminTargetMember(
+        user.id,
+        target.rows[0].organization_id,
+        passwordPath.memberId
+      );
+      if (!resetGate.ok) {
+        sendJson(res, resetGate.status, { error: resetGate.error });
+        return;
+      }
       await pool.query(
         `
         UPDATE app.users
@@ -1200,6 +1296,15 @@ export async function handleLocalAuthRequest(
       }
       if (target.rows[0].user_id === user.id) {
         sendJson(res, 400, { error: '본인 계정은 비활성화할 수 없습니다.' });
+        return;
+      }
+      const activeGate = await assertCanAdminTargetMember(
+        user.id,
+        target.rows[0].organization_id,
+        activePath.memberId
+      );
+      if (!activeGate.ok) {
+        sendJson(res, activeGate.status, { error: activeGate.error });
         return;
       }
       await pool.query(
@@ -1261,6 +1366,15 @@ export async function handleLocalAuthRequest(
       }
       if (target.rows[0].user_id === user.id) {
         sendJson(res, 400, { error: '본인 계정은 삭제할 수 없습니다.' });
+        return;
+      }
+      const deleteGate = await assertCanAdminTargetMember(
+        user.id,
+        target.rows[0].organization_id,
+        deletePath.memberId
+      );
+      if (!deleteGate.ok) {
+        sendJson(res, deleteGate.status, { error: deleteGate.error });
         return;
       }
       await pool.query(
@@ -1325,6 +1439,29 @@ export async function handleLocalAuthRequest(
       if (!gate.ok) {
         sendJson(res, gate.status, { error: gate.error });
         return;
+      }
+      if (!isFullMemberAdminRole(gate.role)) {
+        const featureGate = await assertCanAdminTargetMember(
+          user.id,
+          target.rows[0].organization_id,
+          featurePath.memberId
+        );
+        if (!featureGate.ok) {
+          sendJson(res, featureGate.status, { error: featureGate.error });
+          return;
+        }
+        if (enabled && !featureKey.startsWith('company_app:')) {
+          const featureActor = await loadMemberAdminContext(target.rows[0].organization_id, {
+            userId: user.id,
+          });
+          const grantCheck = featureActor
+            ? checkGrantablePermissions(featureActor, { [featureKey]: true })
+            : ({ ok: false, reason: '조직 멤버가 아닙니다.' } as const);
+          if (!grantCheck.ok) {
+            sendJson(res, 403, { error: grantCheck.reason });
+            return;
+          }
+        }
       }
       const next = { ...parseJsonObject(target.rows[0].feature_permissions) };
       const isCompanyAppKey = featureKey.startsWith('company_app:');

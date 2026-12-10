@@ -71,6 +71,8 @@ const members = [
   { role: 'owner', customRole: null, feature_permissions: {} },
   { role: 'admin', customRole: null, feature_permissions: {} },
   { role: 'staff', customRole: null, feature_permissions: {} },
+  // 위임자(P1 #4): members:manage 보유 일반 직원 — 조직 관리 타일이 보인다
+  { role: 'staff', customRole: null, feature_permissions: { 'members:manage': true } },
 ];
 for (const app of PUBLISHED_COMPANY_APPS) {
   for (const member of members) {
@@ -79,7 +81,12 @@ for (const app of PUBLISHED_COMPANY_APPS) {
     if (!isCompanyAppEnabled(app.id)) {
       assert.equal(visible, false, `${app.id}: tile hidden for ${member.role} (outside pilot scope)`);
     } else if (app.id === 'org_admin') {
-      assert.equal(visible, member.role === 'owner' || member.role === 'admin', 'org_admin tile: admin roles only');
+      const delegated = member.feature_permissions?.['members:manage'] === true;
+      assert.equal(
+        visible,
+        member.role === 'owner' || member.role === 'admin' || delegated,
+        'org_admin tile: admin roles and delegates (members:manage / roles:assign / org_structure:manage) only'
+      );
     } else {
       assert.equal(visible, true, `${app.id}: tile visible for ${member.role}`);
     }
