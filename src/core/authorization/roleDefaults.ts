@@ -5,8 +5,8 @@
 import { isKnownPermission, PERMISSION_KEYS } from './registry';
 import type { Permission } from './types';
 
-/** core.is_org_admin — owner/admin/manager */
-export const ORG_ADMIN_ROLES = ['owner', 'admin', 'manager'] as const;
+/** 관리자(admin) + manager — 059부터 owner 는 관리자가 아니다 */
+export const ORG_ADMIN_ROLES = ['admin', 'manager'] as const;
 
 /** core.is_org_staff_actor — 현장 업무 역할 */
 export const ORG_STAFF_ACTOR_ROLES = [
@@ -38,6 +38,7 @@ export function isSuperAdmin(role: string | null | undefined): boolean {
   return role === 'super_admin';
 }
 
+/** 대표이사 멤버십(owner/director) — 표시용, 권한 없음(059) */
 export function isDirector(role: string | null | undefined): boolean {
   return role === 'director' || role === 'owner';
 }
@@ -58,18 +59,21 @@ export function isWorker(role: string | null | undefined): boolean {
   return role === 'worker';
 }
 
+/** isOrgAdmin 과 동일(admin·manager·레거시 super_admin). owner/director 는 직원과 같다(059). */
 export function isOrgAdminRole(role: string | null | undefined): boolean {
-  return (
-    role === 'owner' ||
-    role === 'director' ||
-    role === 'admin' ||
-    role === 'manager' ||
-    role === 'super_admin'
-  );
+  return role === 'admin' || role === 'manager' || role === 'super_admin';
 }
 
+/** 직급·기능 권한으로 판정되는 역할(owner/director 포함, 059) — isStaffRole 과 동일 */
 export function isStaffLikeRole(role: string | null | undefined): boolean {
-  return role === 'staff' || role === 'instructor' || role === 'driver' || role === 'worker';
+  return (
+    role === 'staff' ||
+    role === 'instructor' ||
+    role === 'driver' ||
+    role === 'worker' ||
+    role === 'owner' ||
+    role === 'director'
+  );
 }
 
 export function isOrgStaffActorRole(role: string | null | undefined): boolean {

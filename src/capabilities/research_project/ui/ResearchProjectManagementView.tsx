@@ -36,6 +36,7 @@ import {
   type ApprovalMemberOption,
 } from '@/capabilities/approval_workflow/services/approvalWorkflowService';
 import { Badge } from '@/shared/components/ui/Badge';
+import { isOrgAdministratorRole } from '@/core/auth/permissionsRole';
 
 type Identity = { id?: string; name?: string };
 
@@ -114,9 +115,10 @@ const ResearchKanbanColumn: React.FC<ResearchKanbanColumnProps> = ({
 export const ResearchProjectManagementView: React.FC = () => {
   const ws = useResearchProjectWorkspace();
   const { data: identity } = useGetIdentity<Identity>();
-  const { canPermission, isAdmin, isOwner } = usePermissions();
-  const canMutate = isAdmin || isOwner || canPermission('research:write');
-  const canDecideGate = isAdmin || isOwner || canPermission('research:gate:decide');
+  const { canPermission, role } = usePermissions();
+  // 059: 서버 can_write_research·can_decide_research_gate 와 같게 관리자(admin) 또는 권한 키만
+  const canMutate = isOrgAdministratorRole(role) || canPermission('research:write');
+  const canDecideGate = isOrgAdministratorRole(role) || canPermission('research:gate:decide');
   const readOnly = !canMutate && !canDecideGate;
 
   const [viewMode, setViewMode] = useState<ViewMode>('kanban');

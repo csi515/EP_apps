@@ -10,6 +10,7 @@ import {
   checkMemberAdminTarget,
   checkProvisionRequest,
   isFullMemberAdminRole,
+  isLastActiveAdmin,
   memberPrivilegeKeys,
   type MemberAdminActor,
 } from './memberAdminPrivilege';
@@ -31,8 +32,11 @@ assert.deepEqual(
   [...memberPrivilegeKeys({ members_manage: true, 'company_app:mbo': true, x: false }, { 'roles:manage': true })].sort(),
   ['members:manage', 'roles:assign'],
 );
+// 059(오너 결정): 관리자 = admin 만(+ 레거시 플랫폼 super_admin). owner/director 는 관리자가 아니다.
+assert.equal(isFullMemberAdminRole('admin'), true);
 assert.equal(isFullMemberAdminRole('super_admin'), true);
-assert.equal(isFullMemberAdminRole('director'), true);
+assert.equal(isFullMemberAdminRole('owner'), false);
+assert.equal(isFullMemberAdminRole('director'), false);
 assert.equal(isFullMemberAdminRole('manager'), false);
 assert.equal(isFullMemberAdminRole('staff'), false);
 
@@ -69,8 +73,21 @@ assert.equal(
 );
 assert.equal(canMemberAdminTarget(admin, { role: 'admin' }), true, '전권 → 관리자');
 assert.equal(canMemberAdminTarget(admin, { role: 'manager' }), true, '전권 → manager');
-assert.equal(canMemberAdminTarget(owner, { role: 'admin' }), true, '대표 → 관리자');
-assert.equal(canMemberAdminTarget(admin, { role: 'owner' }), false, '전권도 대표 대상 불가');
+// 059: owner 는 위임 키가 없으면 아무도 관리 못 하고(관리자 아님), 관리자는 owner 를 일반 멤버처럼 관리한다
+assert.equal(canMemberAdminTarget(owner, { role: 'admin' }), false, '대표(owner) → 관리자: 불가(059)');
+assert.equal(canMemberAdminTarget(owner, staffPeer), false, '위임 키 없는 owner → 사원: 불가');
+assert.equal(
+  canMemberAdminTarget({ role: 'owner', rolePermissions: BUJANG_ROLE }, staffPeer),
+  true,
+  '직급(members:manage) 가진 owner 는 위임자처럼 사원 관리',
+);
+assert.equal(
+  canMemberAdminTarget({ role: 'owner', rolePermissions: BUJANG_ROLE }, { role: 'admin' }),
+  false,
+  '직급 가진 owner 도 관리자 대상은 불가(규칙 11)',
+);
+assert.equal(canMemberAdminTarget(admin, { role: 'owner' }), true, '관리자 → 대표(owner) 멤버: 허용(059)');
+assert.equal(canMemberAdminTarget(admin, { role: 'director' }), true, '관리자 → director: 허용(059)');
 const denied = checkMemberAdminTarget(delegate, { role: 'admin' });
 assert.equal(denied.ok, false);
 assert.match(denied.ok ? '' : denied.reason, /권한 상승 방지/);
@@ -79,6 +96,7 @@ assert.match(denied.ok ? '' : denied.reason, /권한 상승 방지/);
 assert.deepEqual(allowedProvisionBaseRoles('staff'), ['staff']);
 assert.deepEqual(allowedProvisionBaseRoles('manager'), ['staff']);
 assert.deepEqual(allowedProvisionBaseRoles('admin'), ['staff', 'manager', 'admin']);
+assert.deepEqual(allowedProvisionBaseRoles('owner'), ['staff'], '059: owner 는 관리자 발급 불가');
 assert.equal(checkProvisionRequest(delegate, { baseRole: 'admin' }).ok, false);
 assert.equal(checkProvisionRequest(delegate, { baseRole: 'manager' }).ok, false);
 assert.equal(checkProvisionRequest(delegate, { baseRole: 'staff', scopeType: 'DESCENDANTS' }).ok, false);
@@ -92,5 +110,12 @@ assert.equal(checkGrantablePermissions(delegate, { 'mbo:goals:write': true }).ok
 assert.equal(checkGrantablePermissions(delegate, { members_manage: true }).ok, true);
 assert.equal(checkGrantablePermissions(delegate, { 'company_app:mbo': true }).ok, true);
 assert.equal(checkGrantablePermissions(admin, { 'mbo:goals:write': true }).ok, true);
+
+// ── 잠금 방지(059): 마지막 활성 관리자 ──
+assert.equal(isLastActiveAdmin({ role: 'admin', isActive: true }, 1), true);
+assert.equal(isLastActiveAdmin({ role: 'admin', isActive: true }, 2), false);
+assert.equal(isLastActiveAdmin({ role: 'admin', isActive: false }, 1), false, '이미 비활성이면 대상 아님');
+assert.equal(isLastActiveAdmin({ role: 'owner', isActive: true }, 0), false, 'owner 는 관리자 아님');
+assert.equal(isLastActiveAdmin({ role: 'staff', isActive: true }, 1), false);
 
 console.info('memberAdminPrivilege.test: ok');

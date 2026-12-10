@@ -1,7 +1,7 @@
 /**
  * 조직 관리 위임자 진입(P1 #4 오너 결정): members:manage·roles:assign 위임자(rndhead = 부장 직급, manager)는
  * 런처 타일과 라우트로 조직 관리에 들어오고, 임직원 화면에서 관리 가능한 행만 액션을 받는다.
- * 전권 전용(직급 템플릿·사업장 설정·마법사)은 닫힌 채로 남고, 위임 키 없는 직원은 들어오지 못한다.
+ * 관리자(admin) 전용(직급 템플릿·사업장 설정·마법사, 059)은 닫힌 채로 남고, 위임 키 없는 직원은 들어오지 못한다.
  * suite: npx playwright test tests/e2e/org-admin-delegate.spec.ts
  */
 import { test, expect, type Page } from '@playwright/test';
@@ -35,10 +35,10 @@ test.describe('org-admin-delegate', () => {
     await expect(page.getByTestId('member-list-page')).toBeVisible({ timeout: 45000 });
     await expect(page.getByTestId('company-app-access-denied')).toHaveCount(0);
 
-    // 전권(owner/admin)·대표 행은 위임자에게 "보호" — 행 액션 없음(서버 규칙 11 과 동일)
+    // 관리자(admin)·팀장·대표(owner) 등 staff 가 아닌 행은 위임자에게 "보호" — 행 액션 없음(서버 규칙 11 과 동일)
     await expect(page.getByTestId('member-row-protected').first()).toBeVisible({ timeout: 45000 });
 
-    // 직급 템플릿(직급·직책) 탭은 전권만 — 직접 URL도 /my 로 돌려보낸다
+    // 직급 템플릿(직급·직책) 탭은 관리자(admin)만 — 직접 URL도 /my 로 돌려보낸다
     await expect(page.getByRole('link', { name: '직급·직책' })).toHaveCount(0);
     await page.goto('/workspace/org-admin/roles');
     await expect(page).toHaveURL(/\/workspace\/org-admin\/my/, { timeout: 45000 });

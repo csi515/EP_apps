@@ -11,7 +11,8 @@ const AUTH = (
   process.env.EP_AUTH_API_BASE || 'http://127.0.0.1:8787/api/local-auth'
 ).replace(/\/$/, '');
 const PGRST = (process.env.EP_POSTGREST_URL || 'http://127.0.0.1:3001').replace(/\/$/, '');
-const email = (process.env.EP_STAGING_EMAIL || 'rndceo').trim().toLowerCase();
+// 059: 관리자 권한은 admin 역할만 — 스모크 기본 계정은 관리자(admin@ep.local). owner(rndceo)는 직급 권한만 가진다.
+const email = (process.env.EP_STAGING_EMAIL || 'admin@ep.local').trim().toLowerCase();
 const password = process.env.EP_STAGING_PASSWORD || 'EpTest123!';
 const anon = process.env.VITE_SUPABASE_ANON_KEY || 'ep-anon';
 
@@ -322,7 +323,7 @@ async function upsertMboCycle(fields, label) {
   });
   assertOk(label, result, [200, 201]);
 }
-await upsertMboCycle({ goal_lock_enabled: false, goal_lock_forced_year: null }, 'mbo cycle unlock (owner)');
+await upsertMboCycle({ goal_lock_enabled: false, goal_lock_forced_year: null }, 'mbo cycle unlock (admin)');
 
 const mbo = await pgrst('/mbo_objectives', token, {
   method: 'POST',
@@ -393,10 +394,10 @@ const viewerCtx = await pgrst('/rpc/mbo_viewer_context', token, {
 });
 assertOk('mbo viewer context rpc', viewerCtx, [200]);
 if (viewerCtx.body?.is_admin !== true || viewerCtx.body?.goals_locked !== false) {
-  fail('mbo viewer context unexpected (owner, unlocked)', viewerCtx.body);
+  fail('mbo viewer context unexpected (admin, unlocked)', viewerCtx.body);
 }
 const lockYear = Number(String(viewerCtx.body?.today ?? today).slice(0, 4));
-await upsertMboCycle({ goal_lock_enabled: true, goal_lock_forced_year: lockYear }, 'mbo cycle lock now (owner)');
+await upsertMboCycle({ goal_lock_enabled: true, goal_lock_forced_year: lockYear }, 'mbo cycle lock now (admin)');
 const reviseLocked = await pgrst('/rpc/revise_mbo_goal', token, {
   method: 'POST',
   body: JSON.stringify({
@@ -468,7 +469,7 @@ if (confidentialId) {
     `/mbo_evaluations?id=eq.${confidentialId}&select=id,is_confidential`,
     token
   );
-  assertOk('mbo confidential evaluation select (owner/admin JWT)', confList, [200]);
+  assertOk('mbo confidential evaluation select (admin JWT)', confList, [200]);
 }
 
 const softDelete = await pgrst('/rpc/soft_delete_mbo_objective', token, {
@@ -581,12 +582,14 @@ const grInsert = await pgrst('/anonymous_grievances', token, {
 assertOk('grievance insert', grInsert, [200, 201]);
 const grId = Array.isArray(grInsert.body) ? grInsert.body[0]?.id : grInsert.body?.id;
 if (!grId) fail('grievance id missing', grInsert.body);
-const grInvestigate = await pgrst(`/anonymous_grievances?id=eq.${grId}`, token, {
+// 건의함 처리는 담당 직무(grievances_manage)만 — 관리자(admin)도 직무 없이 처리하지 않는다(055·059)
+const grievanceManager = await loginAs(process.env.EP_STAGING_GRIEVANCE_MANAGER || 'grievance@ep.local');
+const grInvestigate = await pgrst(`/anonymous_grievances?id=eq.${grId}`, grievanceManager.token, {
   method: 'PATCH',
   body: JSON.stringify({ status: 'UNDER_INVESTIGATION' }),
 });
 assertOk('grievance investigate', grInvestigate, [200, 204]);
-const grResolve = await pgrst(`/anonymous_grievances?id=eq.${grId}`, token, {
+const grResolve = await pgrst(`/anonymous_grievances?id=eq.${grId}`, grievanceManager.token, {
   method: 'PATCH',
   body: JSON.stringify({
     status: 'RESOLVED',

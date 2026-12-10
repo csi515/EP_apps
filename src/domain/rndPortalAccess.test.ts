@@ -4,7 +4,9 @@
 import assert from 'node:assert/strict';
 import { canAccessRndPortal } from './permissions';
 
-assert.equal(canAccessRndPortal({ role: 'owner' }), true);
+// 059(오너 결정): 관리자 = admin 만 — owner 는 직급 권한이 있어야 한다
+assert.equal(canAccessRndPortal({ role: 'owner' }), false);
+assert.equal(canAccessRndPortal({ role: 'admin' }), true);
 assert.equal(canAccessRndPortal({ role: 'admin' }), true);
 assert.equal(
   canAccessRndPortal({

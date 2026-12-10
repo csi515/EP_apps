@@ -84,8 +84,9 @@ for (const app of PUBLISHED_COMPANY_APPS) {
       const delegated = member.feature_permissions?.['members:manage'] === true;
       assert.equal(
         visible,
-        member.role === 'owner' || member.role === 'admin' || delegated,
-        'org_admin tile: admin roles and delegates (members:manage / roles:assign / org_structure:manage) only'
+        // 059(오너 결정): 관리자 = admin 만 — owner 는 위임 키가 있어야 타일이 보인다
+        member.role === 'admin' || delegated,
+        'org_admin tile: admin and delegates (members:manage / roles:assign / org_structure:manage) only'
       );
     } else {
       assert.equal(visible, true, `${app.id}: tile visible for ${member.role}`);

@@ -143,7 +143,7 @@ export function useMboManagementWorkspaceState() {
   const activeUser = useActiveUser();
   const { role } = usePermissions();
   const orgId = currentOrganization?.id ?? null;
-  // MBO 관리자 = 조직 admin/owner 만 (서버 app.is_org_admin_or_owner 와 같음). 공용 isOrgAdmin(role)은 manager 도 포함하므로 쓰지 않는다.
+  // MBO 관리자 = 조직 관리자(admin)만 (서버 app.is_org_administrator, 059). 공용 isOrgAdmin(role)은 manager 도 포함하므로 쓰지 않는다.
   const isOrgAdmin = viewerContext?.isAdmin ?? isMboOrgAdminRole(role);
   const hasGoalsWrite = viewerContext?.hasGoalsWrite ?? false;
 

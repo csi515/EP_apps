@@ -7,9 +7,11 @@ import {
   validateVolunteerActivityDraft,
 } from './volunteerActivityEngine';
 
-assert.equal(canManageVolunteerActivity({ role: 'owner' }), true);
+// 059(오너 결정): 관리자 = admin 만 — owner/director 는 직급·기능 권한(키)이 있어야 한다
+assert.equal(canManageVolunteerActivity({ role: 'owner' }), false);
+assert.equal(canManageVolunteerActivity({ role: 'owner', permissions: { 'volunteer:manage': true } }), true);
 assert.equal(canManageVolunteerActivity({ role: 'admin' }), true);
-assert.equal(canManageVolunteerActivity({ role: 'director' }), true);
+assert.equal(canManageVolunteerActivity({ role: 'director' }), false);
 assert.equal(canManageVolunteerActivity({ role: 'staff', permissions: {} }), false);
 assert.equal(
   canManageVolunteerActivity({ role: 'staff', permissions: { 'volunteer:manage': true } }),

@@ -58,13 +58,17 @@ import {
 }
 
 // ── 대조: owner/staff 등급 ───────────────────────────────────────
+// 059(오너 결정): 관리자 권한은 admin 만. owner/director 는 직원 등급(직급·기능 권한으로 판정).
 {
-  assert.equal(resolveRoleAccessKind('owner'), 'admin');
+  assert.equal(resolveRoleAccessKind('owner'), 'staff');
+  assert.equal(resolveRoleAccessKind('director'), 'staff');
   assert.equal(resolveRoleAccessKind('admin'), 'admin');
   assert.equal(resolveRoleAccessKind('manager'), 'admin');
   assert.equal(resolveRoleAccessKind('staff'), 'staff');
   assert.equal(resolveRoleAccessKind('instructor'), 'staff');
-  assert.equal(isOrgAdmin('owner'), true);
+  assert.equal(isOrgAdmin('owner'), false);
+  assert.equal(isOrgAdmin('director'), false);
+  assert.equal(isOrgAdmin('admin'), true);
   assert.equal(isOrgAdmin('staff'), false);
 }
 
@@ -91,7 +95,9 @@ import {
   assert.equal(evaluatePermission({ role: 'customer', permission: 'sales.create', scope: org }), false);
   assert.equal(evaluatePermission({ role: 'member', permission: 'staff.manage', scope: org }), false);
   assert.equal(evaluatePermission({ role: 'owner', permission: 'not.a.permission', scope: org }), false);
-  assert.equal(canAuthorize('owner', 'customers.read', org), true);
+  assert.equal(canAuthorize('owner', 'customers.read', org), true); // 직원 기본 권한
+  assert.equal(canAuthorize('owner', 'staff.manage', org), false); // 059: 관리자 기본 권한 없음
+  assert.equal(canAuthorize('admin', 'staff.manage', org), true);
   assert.equal(canAuthorize('staff', 'customers.read', org), true);
   assert.equal(canAuthorize('staff', 'staff.manage', org), false);
   assert.equal(canAuthorize('parent', 'reports.read', org), false);

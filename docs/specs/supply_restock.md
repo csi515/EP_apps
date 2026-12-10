@@ -25,10 +25,10 @@
 | 역할 | 권한 키 / 조건 | 할 수 있는 일 |
 |---|---|---|
 | 소모품 담당 | `supply_restock:manage` (직급 또는 멤버 `feature_permissions`) | 페이지 전체(품목 등록, PO 생성, PR 기안, 결재 상신, 견적 채택) |
-| 전권 역할 | owner/admin/director/super_admin | 담당과 동일(클라이언트 `canManageSupplyRestock`) |
+| 관리자 역할 | admin (059 오너 결정: 관리자 = admin 만, owner·director 는 직급·기능 권한으로만) | 담당과 동일(클라이언트 `canManageSupplyRestock`) |
 | 일반 멤버 | — | 페이지 게이트(`AccessDeniedBanner`)에서 차단 |
 
-- 서버: `core.can_manage_supply_restock(org)`(migration 032: `owner/admin`, 직급·멤버 `supply_restock:manage`). `inventory_items`, `supply_restock_items`, `purchase_orders`에 담당자 전용 쓰기 RLS(032).
+- 서버: `core.can_manage_supply_restock(org)`(migration 032: `owner/admin` → 059부터 `admin` 만, 직급·멤버 `supply_restock:manage`). `inventory_items`, `supply_restock_items`, `purchase_orders`에 담당자 전용 쓰기 RLS(032).
 - 앱 접근: `COMPANY_APP_LEGACY_MANAGER_FEATURE_KEYS.supply_restock = 'supply_restock:manage'`(숨김 앱이라 적용되지 않음).
 
 ## 4. 데이터 모델 요약

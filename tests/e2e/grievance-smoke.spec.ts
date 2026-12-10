@@ -1,7 +1,7 @@
 /** Plant 필수축: 노경 건의함(제보) UI 스모크. 로컬 스택 healthy 시만 목록·작성 컨트롤까지 검증. */
 // suite: npx playwright test tests/e2e/grievance-smoke.spec.ts
 import { test, expect } from '@playwright/test';
-import { loginAsOwner } from './helpers';
+import { loginAsAdmin } from './helpers';
 
 async function isLocalStackHealthy(): Promise<boolean> {
   try {
@@ -20,10 +20,10 @@ async function isLocalStackHealthy(): Promise<boolean> {
 }
 
 test.describe('grievance-smoke', () => {
-  test('owner opens grievance workspace', async ({ page }) => {
+  test('admin opens grievance workspace', async ({ page }) => {
     const stackOk = await isLocalStackHealthy();
 
-    await loginAsOwner(page);
+    await loginAsAdmin(page);
     await page.goto('/workspace/grievances');
     await expect(page).toHaveURL(/\/workspace\/grievances/);
     await expect(page.locator('body')).toContainText(/건의|제보|고충|노경|grievance/i, {

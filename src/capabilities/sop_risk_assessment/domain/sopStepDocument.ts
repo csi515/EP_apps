@@ -2,6 +2,7 @@
  * 작업표준 단계와 위험성평가를 한 문서 본문(snapshot_payload)으로 다룬다.
  * 초안만 추가·삭제·순서 변경이 되고, 승인 스냅샷은 읽기 전용이다.
  */
+import { isOrgAdministratorRole } from '@/core/auth/permissionsRole';
 import { computeRiskScore, type StepHazardBlock } from './sopNumberingAndAuditEngine';
 import { SOP_RISK_SETUP_DEFAULTS } from '../setupSchema';
 
@@ -172,7 +173,7 @@ export function canEditRiskDraft(input: {
   if (!isDraftStatus(input.status) || !input.userId) return false;
   if (input.createdBy === input.userId) return true;
   if (input.canManage) return true;
-  if (input.role === 'owner' || input.role === 'admin') return true;
+  if (isOrgAdministratorRole(input.role)) return true;
   const deptId = input.departmentId?.trim();
   if (!deptId) return false;
   return (input.viewerDepartmentIds ?? []).includes(deptId);
@@ -189,7 +190,7 @@ export function canDeleteRiskDraft(input: {
   if (!isDraftStatus(input.status) || !input.userId) return false;
   if (input.createdBy === input.userId) return true;
   if (input.canManage) return true;
-  return input.role === 'owner' || input.role === 'admin';
+  return isOrgAdministratorRole(input.role);
 }
 
 function asRecord(value: unknown): Record<string, unknown> | null {

@@ -38,11 +38,13 @@ import { ToggleButton } from '@/shared/components/ui/ToggleButton';
 import { Select } from '@/shared/components/ui/Select';
 import { Input } from '@/shared/components/ui/Input';
 import { Modal } from '@/shared/components/ui/Modal';
+import { isOrgAdministratorRole } from '@/core/auth/permissionsRole';
 
 export const PatentAssetManagementView: React.FC = () => {
   const { currentOrganization } = useOrganization();
-  const { canPermission, isAdmin, isOwner } = usePermissions();
-  const canReviewOrReward = isAdmin || isOwner || canPermission('research:write');
+  const { canPermission, role } = usePermissions();
+  // 059: 관리자(admin) 또는 research:write 권한 키만 (owner 자동 허용 없음)
+  const canReviewOrReward = isOrgAdministratorRole(role) || canPermission('research:write');
   const { patents, isLoading, persistPatent } = usePatentWorkspace(currentOrganization?.id);
   const [activeTab, setActiveTab] = useState<'all' | 'pending' | 'applied' | 'rewarded'>('all');
 
@@ -401,7 +403,7 @@ export const PatentAssetManagementView: React.FC = () => {
                 </div>
               )}
 
-              {/* 하단 액션 버튼 — research:write(또는 admin/owner) 없으면 읽기 전용 */}
+              {/* 하단 액션 버튼 — research:write(또는 admin) 없으면 읽기 전용 */}
               <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
                 {isPending && canReviewOrReward && (
                   <Button

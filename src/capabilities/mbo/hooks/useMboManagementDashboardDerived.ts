@@ -224,7 +224,7 @@ export function useMboManagementDashboardDerived(
     [mboWriteActor],
   );
 
-  // D11: 잠금 중 등록 = admin/owner · 조직장. 서버 판정(can_create_goal_now)이 있으면 그것을 쓴다.
+  // D11: 잠금 중 등록 = 관리자(admin) · 조직장. 서버 판정(can_create_goal_now)이 있으면 그것을 쓴다.
   const canManagerCreateWhileLocked =
     viewerContext?.canCreateGoalNow ??
     canCreateMboGoalNow({

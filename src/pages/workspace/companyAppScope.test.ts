@@ -113,6 +113,7 @@ function probe(env: string | undefined, platformEnv?: string): {
   launcher: string[];
   assignable: string[];
   staff: Record<string, boolean>;
+  admin: Record<string, boolean>;
   owner: Record<string, boolean>;
   tabBlocked: boolean;
   platform: {
@@ -132,6 +133,7 @@ function probe(env: string | undefined, platformEnv?: string): {
     const cat = await import(${JSON.stringify(catUrl)});
     const tabs = await import(${JSON.stringify(tabsUrl)});
     const staff = { role: 'staff', customRole: null, feature_permissions: {} };
+    const admin = { role: 'admin', customRole: null, feature_permissions: {} };
     const owner = { role: 'owner', customRole: null, feature_permissions: {} };
     const ids = cat.PUBLISHED_COMPANY_APPS.map((a) => a.id);
     console.log(JSON.stringify({
@@ -140,6 +142,7 @@ function probe(env: string | undefined, platformEnv?: string): {
       launcher: cat.listLauncherPublishedApps().map((a) => a.id),
       assignable: cat.listAssignablePublishedApps().map((a) => a.id),
       staff: Object.fromEntries(ids.map((id) => [id, acc.canAccessCompanyApp(id, staff)])),
+      admin: Object.fromEntries(ids.map((id) => [id, acc.canAccessCompanyApp(id, admin)])),
       owner: Object.fromEntries(ids.map((id) => [id, acc.canAccessCompanyApp(id, owner)])),
       tabBlocked: tabs.isTabOutOfPilotScope('sop-risk'),
       platform: {
@@ -176,9 +179,14 @@ assert.equal(base.staff.org_admin, false, 'plain staff never opens org_admin');
 for (const id of ALL as PublishedCompanyAppId[]) {
   if (['mbo', 'grievances', 'org_admin'].includes(id)) continue;
   assert.equal(base.staff[id], false, `${id}: staff denied in pilot`);
+  assert.equal(base.admin[id], false, `${id}: admin denied in pilot`);
   assert.equal(base.owner[id], false, `${id}: owner denied in pilot`);
 }
-assert.equal(base.owner.org_admin, true);
+// 059(오너 결정): 관리자 = admin 만. owner(직급·위임 키 없음)는 조직 관리 앱에 못 들어가고 MBO·건의함은 직원처럼 이용
+assert.equal(base.admin.org_admin, true);
+assert.equal(base.owner.org_admin, false, 'owner without delegation keys is staff-level');
+assert.equal(base.owner.mbo, true);
+assert.equal(base.owner.grievances, true);
 assert.equal(base.tabBlocked, true);
 
 const reenabled = probe('mbo,org_admin,grievances,training,sop_risk');
@@ -196,7 +204,7 @@ assert.equal(everything.source, 'all');
 assert.deepEqual(everything.enabled.slice().sort(), [...ALL].sort());
 assert.equal(everything.staff.shuttle, true);
 assert.equal(everything.staff.volunteer, true);
-assert.equal(everything.owner.research, true);
+assert.equal(everything.admin.research, true);
 
 const garbage = probe('totally,wrong');
 assert.equal(garbage.source, 'default', 'garbage env falls back to the pilot default');

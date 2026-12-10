@@ -44,7 +44,7 @@ function hasAdminInOrg(
       m.userId === userId &&
       m.orgId === orgId &&
       m.active &&
-      (m.role === 'owner' || m.role === 'admin' || m.role === 'manager')
+      (m.role === 'admin' || m.role === 'manager') // 059: owner 는 관리자가 아니다
   );
 }
 
@@ -75,11 +75,11 @@ const base: Membership[] = [
   );
 }
 
-// ── Consistency: Org B owner여도 Org A admin이 되지 않음 ──────────
+// ── Consistency: Org B admin이어도 Org A admin이 되지 않음 ──────────
 {
   const multi: Membership[] = [
     { userId: USER_A, orgId: ORG_A, role: 'customer', active: true },
-    { userId: USER_A, orgId: ORG_B, role: 'owner', active: true },
+    { userId: USER_A, orgId: ORG_B, role: 'admin', active: true },
   ];
   assert.equal(canAccessOrg(multi, USER_A, ORG_A), true);
   assert.equal(canAccessOrg(multi, USER_A, ORG_B), true);
@@ -89,11 +89,12 @@ const base: Membership[] = [
 
 // ── Escalation: membership 변조(로컬 claim) → 권한 상승 불가 의미 ──
 {
-  // 서버 membership은 customer인데 UI가 owner라고 주장
+  // 서버 membership은 customer인데 UI가 admin이라고 주장
   assert.equal(hasAdminInOrg(base.map((m) => ({ ...m, role: 'customer' })), USER_A, ORG_A), false);
-  // 로컬 claim만으로는 isOrgAdmin('owner') true가 될 수 있으나 —
+  // 로컬 claim만으로는 isOrgAdmin('admin') true가 될 수 있으나 —
   // 데이터 접근 판정(hasAdminInOrg)은 membership 행에 묶여 상승 불가
-  assert.equal(clientSpoofedRole('owner'), true); // UX helper의 한계 문서화
+  assert.equal(clientSpoofedRole('admin'), true); // UX helper의 한계 문서화
+  assert.equal(clientSpoofedRole('owner'), false); // 059: owner 는 관리자 아님
   assert.equal(
     hasAdminInOrg(
       [{ userId: USER_A, orgId: ORG_A, role: 'customer', active: true }],
@@ -108,7 +109,7 @@ const base: Membership[] = [
 // ── inactive membership은 접근 부여 안 함 ─────────────────────────
 {
   const inactive: Membership[] = [
-    { userId: USER_A, orgId: ORG_A, role: 'owner', active: false },
+    { userId: USER_A, orgId: ORG_A, role: 'admin', active: false },
   ];
   assert.equal(canAccessOrg(inactive, USER_A, ORG_A), false);
   assert.equal(hasAdminInOrg(inactive, USER_A, ORG_A), false);

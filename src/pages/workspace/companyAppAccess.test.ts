@@ -72,9 +72,9 @@ assert.equal(
   'training is outside pilot scope — openToAllMembers must not bypass the scope'
 );
 assert.equal(
-  canAccessCompanyApp('sop_risk', { role: 'owner', customRole: null }),
+  canAccessCompanyApp('sop_risk', { role: 'admin', customRole: null }),
   false,
-  'out-of-scope apps are denied even for owner'
+  'out-of-scope apps are denied even for admin'
 );
 
 assert.equal(
@@ -123,7 +123,16 @@ assert.equal(
 assert.equal(
   canAccessCompanyApp('mbo', { role: 'owner', customRole: null, feature_permissions: {} }),
   true,
-  'owner omnipotent opens MBO'
+  'owner opens MBO like any staff (default-allow), not as an administrator (059)'
+);
+assert.equal(
+  canAccessCompanyApp('mbo', {
+    role: 'owner',
+    customRole: null,
+    feature_permissions: { [companyAppAccessFeatureKey('mbo')]: false },
+  }),
+  false,
+  '059: owner is not omnipotent — an explicit company_app:mbo=false blocks the owner like staff'
 );
 
 assert.equal(
@@ -181,8 +190,22 @@ assert.equal(
     customRole: null,
     feature_permissions: {},
   }),
+  false,
+  '059(오너 결정): owner 는 관리자가 아니다 — 위임 키 없는 owner 는 조직 관리 앱에 못 들어온다'
+);
+assert.equal(
+  canAccessCompanyApp('org_admin', {
+    role: 'owner',
+    customRole: { permissions: { 'members:manage': true } },
+    feature_permissions: {},
+  }),
   true,
-  'org_admin is open to owner'
+  'owner with a delegation key on the rank enters like any delegate'
+);
+assert.equal(
+  canAccessCompanyApp('org_admin', { role: 'director', customRole: null, feature_permissions: {} }),
+  false,
+  'director is treated like owner (not an administrator)'
 );
 // ── 위임자 진입(P1 #4 오너 결정): members:manage·roles:assign·org_structure:manage 보유자는 조직 관리 앱에 들어온다 ──
 // 이전 단언은 "전권만"이었으나, 위임 권한이 화면에서 쓸모없던 문제를 해소하도록 의도된 동작이 바뀌었다.

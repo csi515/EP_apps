@@ -21,6 +21,7 @@ import { Input } from '@/shared/components/ui/Input';
 import { FORM_CONTROL_CLASS, FormField } from '@/shared/components/ui/FormField';
 import { useWorkspaceMemberScope } from './useWorkspaceMemberScope';
 import { InlineBusy } from '@/shared/components/ui/Skeleton';
+import { isOrgAdministratorRole } from '@/core/auth/permissionsRole';
 
 type ResourceTypeRow = {
   id: string;
@@ -65,7 +66,7 @@ const BOOKING_ENTRIES: Array<{
 function useCanManageResources(): boolean {
   const active = StorageService.getActiveUser();
   return canManageResourceCatalog({
-    role: active?.role === 'owner' ? 'owner' : 'staff',
+    role: isOrgAdministratorRole(active?.role) ? 'admin' : 'staff', // 059: 관리자 = admin 만
     customRole: { permissions: active?.customRole?.permissions ?? null },
   });
 }

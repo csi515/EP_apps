@@ -13,7 +13,7 @@ export const MBO_LEVEL_RANK: Record<MboLevel, number> = {
 };
 
 export type GoalHierarchyActor = {
-  /** organization_members.role === 'owner' 또는 대표이사 직급 */
+  /** 대표이사 직급(직급명 또는 rank_order ≤ 100) — 059부터 organization_members.role 은 보지 않는다 */
   isTopExecutive: boolean;
   /** 조직도 DESCENDANTS 리더(실장·그룹장·팀장 등) */
   isUnitLeader: boolean;
@@ -49,7 +49,6 @@ export function isTopExecutiveRole(input: {
   roleName?: string | null;
   rankOrder?: number | null;
 }): boolean {
-  if (input.memberRole === 'owner') return true;
   const name = (input.roleName ?? '').trim();
   if (name && TOP_EXEC_NAME.test(name)) return true;
   if (typeof input.rankOrder === 'number' && input.rankOrder > 0 && input.rankOrder <= 100) {

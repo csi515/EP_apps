@@ -74,10 +74,17 @@ assert.equal(canManageResourceCatalog(hq), true);
 assert.equal(canAccessRndPortal(hq), true);
 assert.equal(hqPerms['mbo:evaluations:read_all'], true);
 
+// 059(오너 결정): 관리자 = admin 만 — owner 는 직급·기능 권한 없이는 관리 기능이 없다
+const admin = { role: 'admin', customRole: null };
+assert.equal(canManageResourceCatalog(admin), true);
+assert.equal(canManageShuttleRoutes(admin), true);
+assert.equal(canAccessRndPortal(admin), true);
 const owner = { role: 'owner', customRole: null };
-assert.equal(canManageResourceCatalog(owner), true);
-assert.equal(canManageShuttleRoutes(owner), true);
-assert.equal(canAccessRndPortal(owner), true);
+assert.equal(canManageResourceCatalog(owner), false);
+assert.equal(canManageShuttleRoutes(owner), false);
+assert.equal(canAccessRndPortal(owner), false);
+const ownerWithHqRank = { role: 'owner', customRole: { permissions: hqPerms } };
+assert.equal(canManageResourceCatalog(ownerWithHqRank), true, 'owner 는 직급 권한으로 판정');
 
 const rolesUi = readFileSync(
   join(root, 'src/pages/settings/DynamicRoleSettingsPage.tsx'),

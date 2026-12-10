@@ -29,6 +29,7 @@
     "test:local-auth-passwords": "tsx server/local-auth/passwords.test.ts",
     "test:local-auth-roles": "node --env-file-if-exists=.env --import tsx scripts/verify-local-auth-roles.mjs",
     "test:grievances-p0-pg": "node --env-file-if-exists=.env scripts/verify-grievances-p0-pg.mjs",
+    "test:admin-only-role-pg": "node --env-file-if-exists=.env scripts/verify-admin-only-role-pg.mjs",
     "test:local-auth-permissions": "node --env-file-if-exists=.env --import tsx scripts/verify-local-auth-permission-profiles.mjs",
     "test:org-admin-p0-pg": "node --env-file-if-exists=.env scripts/verify-org-admin-p0-pg.mjs",
     "test:local-auth-staging": "node --env-file-if-exists=.env --import tsx scripts/verify-local-auth-staging.mjs",

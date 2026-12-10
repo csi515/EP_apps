@@ -6,7 +6,7 @@
 // 재활성화 회귀를 잡기 위해 CI가 `VITE_ENABLED_COMPANY_APPS=all`로 별도 스텝에서 실행한다:
 //   VITE_ENABLED_COMPANY_APPS=all npm run test:e2e:maturity-smoke
 import { test, expect } from '@playwright/test';
-import { loginAsOwner } from './helpers';
+import { loginAsAdmin } from './helpers';
 
 const scopeEnv = (process.env.VITE_ENABLED_COMPANY_APPS || '').trim().toLowerCase();
 const sopInScope =
@@ -34,10 +34,10 @@ test.describe('sop-risk-smoke', () => {
     'SOP 앱은 시범 운영 범위 밖 — VITE_ENABLED_COMPANY_APPS=all(또는 sop_risk 포함)로 띄운 환경에서만 실행',
   );
 
-  test('owner opens matrix and creates a draft SOP document', async ({ page }) => {
+  test('admin opens matrix and creates a draft SOP document', async ({ page }) => {
     const stackOk = await isLocalStackHealthy();
 
-    await loginAsOwner(page);
+    await loginAsAdmin(page);
     await page.goto('/workspace/sop-risk');
     await expect(page).toHaveURL(/\/workspace\/sop-risk/);
     await expect(page.getByTestId('desktop-sop-risk-matrix')).toBeVisible({ timeout: 45000 });

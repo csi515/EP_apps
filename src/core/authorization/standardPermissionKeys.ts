@@ -1,4 +1,5 @@
 /** `<domain>:<resource>:<action>` 권한 키. */
+import { isOrgAdministratorRole } from '@/core/auth/permissionsRole';
 
 export const STANDARD_PERMISSION_KEYS = [
   'mbo:goals:write',
@@ -110,12 +111,8 @@ export function hasStandardPermission(
   key: StandardPermissionKey,
   role: string | null
 ): boolean {
-  if (
-    role === 'owner' ||
-    role === 'admin' ||
-    role === 'director' ||
-    role === 'super_admin'
-  ) {
+  // 관리자(admin)만 전 권한 — owner/director 는 부여된 키로 판정(059)
+  if (isOrgAdministratorRole(role)) {
     return true;
   }
   const list = granted ?? [];

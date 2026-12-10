@@ -297,7 +297,7 @@ export function createAccessControlProvider(
         };
       }
 
-      // 소유권 이전 기능은 제품에서 제거됨 — owner/admin 등 최고 관리자 단축 경로보다 먼저 평가해 전원 차단
+      // 소유권 이전 기능은 제품에서 제거됨 — 관리자(admin) 단축 경로보다 먼저 평가해 전원 차단
       if (
         (resource === "organization" || resource === "organizations" || resource === "ownership") &&
         (action === "transfer_ownership" || action === "transferOwnership")
@@ -308,7 +308,7 @@ export function createAccessControlProvider(
         };
       }
 
-      // 최고 관리자(owner/admin/director/super_admin)는 모든 권한 보유
+      // 관리자(admin, 레거시 super_admin)만 모든 권한 보유 — owner/director 는 직급·기능 권한으로 판정(059)
       if (isOmnipotentOrgRole(role)) {
         return { can: true };
       }

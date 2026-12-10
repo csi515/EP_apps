@@ -57,8 +57,14 @@ function run() {
   assert.equal(evaluatePermission({ role: 'unknown', permission: 'staff.manage', scope: org }), false);
   assert.equal(evaluatePermission({ role: 'owner', permission: 'customers.read', scope: { type: 'organization', organizationId: '' } }), false);
 
+  // 059(오너 결정): 관리자 기본 권한(전 권한)은 admin 만. owner/director 는 직원 기본 권한만.
   for (const permission of PERMISSION_KEYS) {
-    assert.equal(evaluatePermission({ role: 'owner', permission, scope: org }), true);
+    assert.equal(evaluatePermission({ role: 'admin', permission, scope: org }), true);
+    assert.equal(
+      evaluatePermission({ role: 'owner', permission, scope: org }),
+      evaluatePermission({ role: 'staff', permission, scope: org }),
+      `owner == staff for ${permission}`,
+    );
     assert.equal(evaluatePermission({ role: 'admin', permission, scope: locA }), true);
     assert.equal(evaluatePermission({ role: 'manager', permission, scope: locB }), true);
   }
@@ -128,12 +134,22 @@ function run() {
   );
   assert.equal(
     evaluatePermission({
-      role: 'owner',
+      role: 'admin',
       permission: 'rooms.manage',
       scope: locB,
       assignedLocationIds: [LOC_A],
     }),
     true
+  );
+  // 059: owner 는 관리자가 아니라 배정 위치·직원 기본 권한을 따른다
+  assert.equal(
+    evaluatePermission({
+      role: 'owner',
+      permission: 'rooms.manage',
+      scope: locB,
+      assignedLocationIds: [LOC_A],
+    }),
+    false
   );
 
   assert.equal(

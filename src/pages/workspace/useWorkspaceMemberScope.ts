@@ -7,6 +7,7 @@ import {
   type DepartmentMemberRow,
   type OrgTreeNode,
 } from '@/core/organizations/services/organizationTreeService';
+import { isOrgAdministratorRole } from '@/core/auth/permissionsRole';
 
 export type WorkspaceMemberScope = {
   loading: boolean;
@@ -74,7 +75,8 @@ export function useWorkspaceMemberScope(): WorkspaceMemberScope {
   }, [nodes]);
 
   return useMemo(() => {
-    if (role === 'owner' || role === 'admin') {
+    // 059: 관리자(admin)만 전사 범위 — owner 는 조직도 배치(DESCENDANTS 등)로 판정
+    if (isOrgAdministratorRole(role)) {
       return { ...GLOBAL_SCOPE, loading };
     }
     if (!memberId || !user?.id) {

@@ -51,7 +51,8 @@ import {
   canManageRoles,
   filterAssignableRolesForCaller,
 } from '@/domain/permissions';
-import { isOmnipotentOrgRole } from '@/core/auth/permissionsRole';
+import { isOmnipotentOrgRole, isOrgAdministratorRole } from '@/core/auth/permissionsRole';
+import { isLastActiveAdmin } from '@/domain/memberAdminPrivilege';
 import { formatSystemRoleLabel } from '@/core/organizations/systemRoleLabels';
 import { MemberRoleAssignModal } from '@/pages/members/MemberRoleAssignModal';
 import { MemberPositionModal } from '@/pages/members/MemberPositionModal';
@@ -123,13 +124,19 @@ export function MemberList(): React.JSX.Element {
   /** 발급·비밀번호 재설정은 서버 core.caller_can_manage_members(members:manage) 기준 */
   const canManageMembers = canApproveMemberJoins(accessMember);
   const canProvision = canManageMembers;
-  const canViewRoleAudit = callerRole === 'owner' || canManage;
+  /** 059: 직급 변경 이력 열람 = 관리자(admin) 또는 직급 부여 권한 보유자 (owner 자동 허용 없음) */
+  const canViewRoleAudit = isOmnipotentOrgRole(callerRole) || canManage;
 
   const { members, setMembers, roles, loading, error, setError, reload } = useOrgMembersDirectory({
     orgId,
     enabled: Boolean(orgId),
   });
   const tree = useOrganizationTree(orgId || null);
+  /** 059 잠금 방지: 활성 관리자(admin) 수 — 마지막 관리자는 강등·비활성·삭제 불가(서버 트리거·RPC와 동일) */
+  const activeAdminCount = useMemo(
+    () => members.filter((m) => isOrgAdministratorRole(m.role) && m.is_active !== false).length,
+    [members],
+  );
   const callerAdminContext = useMemo(
     () =>
       buildCallerMemberAdminContext({
@@ -502,8 +509,11 @@ export function MemberList(): React.JSX.Element {
                           </tr>
                         ) : (
                           pagedMembers.map((member) => {
-                            const isOwner = member.role === 'owner';
-                            /** 위임자는 staff·본인 권한 이내 대상만 (서버 057 과 동일 규칙) */
+                            /** 059: owner 행도 일반 멤버 — 관리자(admin)는 관리, 위임자는 staff·본인 권한 이내 대상만 (서버 057 규칙 11) */
+                            const lastAdmin = isLastActiveAdmin(
+                              { role: member.role, isActive: member.is_active },
+                              activeAdminCount,
+                            );
                             const canAdminTarget = canCallerAdminMember(
                               callerAdminContext,
                               member,
@@ -562,6 +572,15 @@ export function MemberList(): React.JSX.Element {
                                   <p className="mt-0.5 text-[10px] text-slate-500">
                                     {formatSystemRoleLabel(member.role)}
                                   </p>
+                                  {lastAdmin ? (
+                                    <span
+                                      className="mt-0.5 block text-[10px] font-bold text-amber-700"
+                                      data-testid="member-last-admin-badge"
+                                      title="조직의 마지막 관리자는 강등·비활성·삭제할 수 없습니다. 다른 관리자를 먼저 지정하세요."
+                                    >
+                                      마지막 관리자
+                                    </span>
+                                  ) : null}
                                 </td>
                                 <td className="px-4 py-3">
                                   {isOmnipotentOrgRole(member.role) ? (
@@ -593,15 +612,11 @@ export function MemberList(): React.JSX.Element {
                                 <td className="w-12 min-w-12 px-2 py-3 text-right">
                                   {canManage || canManageMembers ? (
                                   <>
-                                    {isOwner || !canAdminTarget ? (
+                                    {!canAdminTarget ? (
                                       <span
                                         className="inline-flex items-center gap-1 text-xs font-semibold text-slate-400"
                                         data-testid="member-row-protected"
-                                        title={
-                                          isOwner
-                                            ? undefined
-                                            : '관리자·팀장 등 상위 권한 임직원은 전권 관리자만 관리할 수 있습니다.'
-                                        }
+                                        title="관리자·팀장·대표 등 일반 직원이 아닌 임직원은 관리자(admin)만 관리할 수 있습니다."
                                       >
                                         <ShieldAlert className="h-3.5 w-3.5 text-amber-500" />
                                         보호

@@ -36,7 +36,7 @@
 | 조회 | `research:read` | 과제 조회 |
 | 편집 | `research:write` | 과제 생성·수정·상태 변경·예산 집행·산출물·구성원·게이트 생성/삭제 |
 | 게이트 심의 | `research:gate:decide` | 게이트 승인·반려·생략, 결재 상신 |
-| 전권 역할 | owner/admin | 위 전부(클라이언트 `isAdmin`/`isOwner`, 서버 `owner/admin`) |
+| 관리자 역할 | admin (059 오너 결정 — owner 는 직급·기능 권한으로만) | 위 전부(서버 `can_read/write_research`·`can_decide_research_gate` 는 059부터 `admin` 만. 클라이언트 `isOwner` 분기는 남아 있음 — §9 #3) |
 
 - 앱 접근 게이트: `canAccessCompanyApp('research', …)` (숨김 앱이라 거부).
 - 서버 RLS(034): `research_projects/members/deliverables/links`는 SELECT=`can_read_research`, 쓰기=`can_write_research`. `research_project_gates` UPDATE는 `can_write_research` **또는** `can_decide_research_gate`. 클라이언트 화면: 편집·심의 둘 다 없으면 읽기 전용(`readOnly`).

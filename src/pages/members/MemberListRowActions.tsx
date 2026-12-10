@@ -7,7 +7,7 @@ import type { DynamicMemberRow } from '@/core/organizations/services/dynamicRole
 type Props = {
   member: DynamicMemberRow;
   canManage: boolean;
-  /** members:manage(전권 포함) — 비밀번호 재설정 서버 게이트와 동일 */
+  /** members:manage(관리자 포함) — 비밀번호 재설정 서버 게이트와 동일 */
   canManageMembers: boolean;
   menuOpen: boolean;
   onToggleMenu: () => void;

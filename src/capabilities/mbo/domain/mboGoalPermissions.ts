@@ -7,9 +7,11 @@
  *   - 잠금 중 내용 수정 금지 ↔ core.mbo_objectives_guard 트리거 (우회 없음)
  */
 
+import { isOrgAdministratorRole } from '@/core/auth/permissionsRole';
+
 export type MboGoalActor = {
   viewerUserId: string | null | undefined;
-  /** 조직 admin/owner (`organization_members.role IN ('owner','admin')`) */
+  /** 조직 관리자(`organization_members.role = 'admin'`, 059 — owner 는 관리자가 아니다) */
   isAdmin: boolean;
   /** `mbo:goals:write` 명시 위임 */
   hasGoalsWrite: boolean;
@@ -17,7 +19,7 @@ export type MboGoalActor = {
   managesUser: (userId: string) => boolean;
 };
 
-/** 삭제·공개 범위 변경: 담당자 본인 · admin/owner · mbo:goals:write */
+/** 삭제·공개 범위 변경: 담당자 본인 · 관리자(admin) · mbo:goals:write */
 export function canManageMboGoalRecord(actor: MboGoalActor, ownerId: string | null | undefined): boolean {
   if (actor.isAdmin || actor.hasGoalsWrite) return true;
   return Boolean(ownerId && actor.viewerUserId && ownerId === actor.viewerUserId);
@@ -39,7 +41,7 @@ export function canDirectlyEditMboGoalContent(
   return canWriteMboGoal(actor, ownerId);
 }
 
-/** 잠금 중 새 목표 등록: admin/owner 또는 조직장(DESCENDANTS)만 (D11) */
+/** 잠금 중 새 목표 등록: 관리자(admin) 또는 조직장(DESCENDANTS)만 (D11) */
 export function canCreateMboGoalNow(input: {
   goalsLocked: boolean;
   isAdmin: boolean;
@@ -49,9 +51,13 @@ export function canCreateMboGoalNow(input: {
   return input.isAdmin || input.isOrgHead;
 }
 
-/** MBO에서 "관리자"는 조직 admin/owner만이다 (클라이언트 isOrgAdmin(role)은 manager도 포함하므로 쓰지 않는다). */
+/**
+ * MBO에서 "관리자"는 조직 관리자(admin)만이다 (서버 app.is_org_administrator, 059).
+ * owner 는 직급(대표이사 → 회사 목표 작성)·조직도 배치(DESCENDANTS → 하위 조직 관리)로만 권한을 가진다.
+ * 클라이언트 isOrgAdmin(role)은 manager도 포함하므로 쓰지 않는다.
+ */
 export function isMboOrgAdminRole(role: string | null | undefined): boolean {
-  return role === 'owner' || role === 'admin';
+  return isOrgAdministratorRole(role);
 }
 
 /**

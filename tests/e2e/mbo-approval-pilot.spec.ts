@@ -4,7 +4,7 @@
  * suite: npx playwright test tests/e2e/mbo-approval-pilot.spec.ts
  */
 import { test, expect, type Page } from '@playwright/test';
-import { loginAsOwner } from './helpers';
+import { loginAsAdmin } from './helpers';
 
 const platformScopeEnv = (process.env.VITE_ENABLED_PLATFORM_FEATURES || '').trim().toLowerCase();
 const eApprovalInScope =
@@ -61,7 +61,7 @@ test.describe('mbo-approval-pilot', () => {
   test.skip(eApprovalInScope, 'VITE_ENABLED_PLATFORM_FEATURES에 e_approval 포함 — 전자결재 경로 환경');
 
   test('승인 요청 → submitted in MBO, then approve / reject in goal detail', async ({ page }) => {
-    await loginAsOwner(page);
+    await loginAsAdmin(page);
     const stamp = Date.now();
 
     // 1) 승인 흐름
