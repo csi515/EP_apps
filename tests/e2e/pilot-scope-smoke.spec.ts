@@ -7,6 +7,28 @@ import { test, expect } from '@playwright/test';
 import { loginAsOwner } from './helpers';
 
 const scopeEnv = (process.env.VITE_ENABLED_COMPANY_APPS || '').trim();
+const platformScopeEnv = (process.env.VITE_ENABLED_PLATFORM_FEATURES || '').trim();
+
+/** 시범 운영에서 닫힌 플랫폼 기능(전자결재·재고) 경로 — 전용 라우트와 셸 탭 경로 */
+const CLOSED_PLATFORM_URLS = [
+  '/workspace/approvals',
+  '/workspace/inventory',
+  '/approvals',
+  '/approval-workflow',
+  '/inventory',
+];
+
+/** 관리자(owner/director/admin) 전용 화면 */
+const ADMIN_ONLY_URLS = ['/workspace/settings', '/workspace/setup-wizard', '/onboarding/ep-setup'];
+
+async function loginAs(page: import('@playwright/test').Page, email: string, password: string) {
+  await page.goto('/login');
+  await expect(page.getByTestId('login-container')).toBeVisible({ timeout: 30000 });
+  await page.getByTestId('input-email').fill(email);
+  await page.getByTestId('input-password').fill(password);
+  await page.getByTestId('btn-email-submit').click();
+  await expect(page).not.toHaveURL(/\/login$/, { timeout: 45000 });
+}
 
 const OUT_OF_SCOPE_ROUTE_URLS = [
   '/workspace/training',
@@ -76,6 +98,59 @@ test.describe('pilot-scope-smoke', () => {
         `${url} must show the out-of-pilot notice or fall back to the workspace home`,
       ).toBeVisible({ timeout: 45000 });
       await expect(page.getByTestId('desktop-sop-risk-matrix')).toHaveCount(0);
+    }
+  });
+
+  test('e-approval and inventory are closed for everyone (owner included)', async ({ page }) => {
+    test.skip(
+      Boolean(platformScopeEnv),
+      `VITE_ENABLED_PLATFORM_FEATURES=${platformScopeEnv} — 플랫폼 기능 기본 범위가 아닌 환경`,
+    );
+    await loginAsOwner(page);
+    const notice = page.getByTestId('company-app-out-of-pilot');
+    const launcher = page.getByTestId('company-app-launcher');
+
+    await page.goto('/workspace');
+    await expect(launcher).toBeVisible({ timeout: 45000 });
+    // 홈 "결재 대기" 알림 진입점도 없다
+    await expect(page.getByText(/결재 대기 \d+건/)).toHaveCount(0);
+
+    for (const url of CLOSED_PLATFORM_URLS) {
+      await page.goto(url);
+      await expect(
+        notice.or(launcher),
+        `${url} must show the out-of-pilot notice or fall back to the workspace home`,
+      ).toBeVisible({ timeout: 45000 });
+      await expect(page.locator('body')).not.toContainText('전사 전자결재함');
+      await expect(page.locator('body')).not.toContainText('스마트 재고');
+    }
+    for (const url of ['/workspace/approvals', '/workspace/inventory']) {
+      await page.goto(url);
+      await expect(notice, `${url} must show the out-of-pilot notice`).toBeVisible({ timeout: 45000 });
+    }
+  });
+
+  test('business settings and Zero-Setup wizard are admin-only', async ({ page }) => {
+    // 관리자(owner): 진입 가능
+    await loginAsOwner(page);
+    for (const url of ADMIN_ONLY_URLS) {
+      await page.goto(url);
+      await expect(page, `${url} stays reachable for owner`).toHaveURL(new RegExp(url.replace(/\//g, '\\/')));
+      await expect(page.locator('body')).toContainText(/설정|마법사|초기 구성/, { timeout: 45000 });
+    }
+
+    // 일반 직원: 워크스페이스 홈으로 돌려보낸다
+    await page.getByRole('button', { name: '계정 메뉴' }).click();
+    await page.getByRole('menuitem', { name: '로그아웃' }).click();
+    await expect(page).toHaveURL(/\/login/, { timeout: 45000 });
+    await loginAs(page, 'staff@ep.local', 'EpTest123!');
+    const launcher = page.getByTestId('company-app-launcher');
+    for (const url of ADMIN_ONLY_URLS) {
+      await page.goto(url);
+      await expect(launcher, `${url} must redirect staff to the workspace home`).toBeVisible({
+        timeout: 45000,
+      });
+      await expect(page).toHaveURL(/\/workspace\/?$/);
     }
   });
 });

@@ -9,6 +9,12 @@
  * - 범위 밖 앱은 런처·배정 UI·라우트 게이트·셸 탭에서 모두 비활성이다. 코드는 삭제하지 않는다.
  * - `org_admin`은 항상 포함한다(조직 관리가 막히면 앱 배정·복구가 불가능해지는 잠금 방지).
  *
+ * 플랫폼 기능(앱 카탈로그 밖의 화면)도 같은 방식으로 다룬다 — `VITE_ENABLED_PLATFORM_FEATURES`.
+ *     (미설정/빈 값)               → 기본값(PILOT_ENABLED_PLATFORM_FEATURES = 없음: 전자결재·재고 닫힘)
+ *     `none`                      → 없음
+ *     `all` 또는 `*`               → 전자결재·재고 모두
+ *     `e_approval`, `inventory`    → 나열한 기능만
+ *
  * 이 모듈은 순수 TS(React·import.meta 비의존)이며 카탈로그 id는 타입으로만 참조한다.
  * 환경변수 읽기는 publishedCompanyApps.ts 한 곳에서만 한다.
  */
@@ -73,4 +79,77 @@ export function resolveCompanyAppScope(
     };
   }
   return { enabled: withAlwaysEnabled(picked), source: 'env', unknown };
+}
+
+// ─────────────────────────────────────────────────────────────
+// 플랫폼 기능(앱 카탈로그 밖) 운영 범위
+// ─────────────────────────────────────────────────────────────
+
+export const PLATFORM_FEATURE_SCOPE_ENV_KEY = 'VITE_ENABLED_PLATFORM_FEATURES';
+
+export type PlatformFeatureId = 'e_approval' | 'inventory';
+
+export const ALL_PLATFORM_FEATURE_IDS: readonly PlatformFeatureId[] = ['e_approval', 'inventory'];
+
+/** 시범 운영 기본: 전자결재·재고 모두 닫힘 */
+export const PILOT_ENABLED_PLATFORM_FEATURES: readonly PlatformFeatureId[] = [];
+
+export type PlatformFeatureScope = {
+  enabled: ReadonlySet<PlatformFeatureId>;
+  source: CompanyAppScopeSource | 'none';
+  unknown: readonly string[];
+};
+
+/** env 원문 → 활성 플랫폼 기능 집합. 앱 범위와 같은 규칙(오타만 있으면 기본값). */
+export function resolvePlatformFeatureScope(
+  raw: string | null | undefined,
+): PlatformFeatureScope {
+  const text = (raw ?? '').trim();
+  if (!text) {
+    return { enabled: new Set(PILOT_ENABLED_PLATFORM_FEATURES), source: 'default', unknown: [] };
+  }
+  if (/^none$/i.test(text)) {
+    return { enabled: new Set(), source: 'none', unknown: [] };
+  }
+  if (/^(all|\*)$/i.test(text)) {
+    return { enabled: new Set(ALL_PLATFORM_FEATURE_IDS), source: 'all', unknown: [] };
+  }
+  const known = new Set<string>(ALL_PLATFORM_FEATURE_IDS);
+  const picked: PlatformFeatureId[] = [];
+  const unknown: string[] = [];
+  for (const token of text.split(/[\s,]+/)) {
+    const id = token.trim();
+    if (!id) continue;
+    if (known.has(id)) picked.push(id as PlatformFeatureId);
+    else unknown.push(id);
+  }
+  if (picked.length === 0) {
+    return { enabled: new Set(PILOT_ENABLED_PLATFORM_FEATURES), source: 'default', unknown };
+  }
+  return { enabled: new Set(picked), source: 'env', unknown };
+}
+
+/** 플랫폼 기능 id → 화면 이름 */
+export const PLATFORM_FEATURE_LABEL: Record<PlatformFeatureId, string> = {
+  e_approval: '전자결재',
+  inventory: '재고',
+};
+
+/**
+ * 앱 카탈로그에 속하지 않는 경로 구간 → 플랫폼 기능.
+ * `/workspace/approvals`, `/approvals`, `/approval-workflow` → 전자결재, `/workspace/inventory`, `/inventory` → 재고.
+ */
+const PLATFORM_ROUTE_SEGMENT_FEATURE: Readonly<Record<string, PlatformFeatureId>> = {
+  approvals: 'e_approval',
+  'approval-workflow': 'e_approval',
+  inventory: 'inventory',
+};
+
+/** 경로가 어떤 플랫폼 기능에 속하는지 (앱 카탈로그 경로는 다루지 않음) */
+export function resolvePlatformFeatureForPath(pathname: string): PlatformFeatureId | null {
+  const parts = pathname.split('?')[0].split('#')[0].split('/').filter(Boolean);
+  if (parts.length === 0) return null;
+  const segment = parts[0] === 'workspace' ? parts[1] : parts[0];
+  if (!segment) return null;
+  return PLATFORM_ROUTE_SEGMENT_FEATURE[segment] ?? null;
 }

@@ -24,7 +24,7 @@ import {
   canAccessCompanyApp,
   COMPANY_APP_LEGACY_MANAGER_FEATURE_KEYS,
 } from './companyAppAccess';
-import { isCompanyAppEnabled, type PublishedCompanyAppId } from './publishedCompanyApps';
+import { isCompanyAppEnabled, isPlatformFeatureEnabled, type PublishedCompanyAppId } from './publishedCompanyApps';
 import { listMyPendingApprovalLines } from '@/capabilities/sop_risk_assessment/services/riskAssessmentApprovalService';
 import { useAuth } from '@/core/auth/AuthProvider';
 import { WorkPageFrame } from '@/shared/components/ui/WorkPageFrame';
@@ -157,7 +157,11 @@ export const CompanyAppLauncherDashboard: React.FC<{
     ],
     pagination: { pageSize: 50 },
     queryOptions: {
-      enabled: Boolean(myUserId) && enabledCaps.includes('approval_workflow'),
+      // 시범 운영 범위 밖이면 전자결재 대기 조회도 하지 않는다
+      enabled:
+        Boolean(myUserId) &&
+        isPlatformFeatureEnabled('e_approval') &&
+        enabledCaps.includes('approval_workflow'),
     },
     errorNotification: false,
   });
@@ -183,7 +187,10 @@ export const CompanyAppLauncherDashboard: React.FC<{
     sorters: [{ field: 'created_at', order: 'desc' }],
     pagination: { pageSize: 40 },
     queryOptions: {
-      enabled: enabledCaps.includes('approval_workflow') && myPendingRequestIds.size > 0,
+      enabled:
+        isPlatformFeatureEnabled('e_approval') &&
+        enabledCaps.includes('approval_workflow') &&
+        myPendingRequestIds.size > 0,
     },
     // 홈 브리핑용 — 네트워크 실패 시 Refine 기본 "Failed to fetch" 토스트 억제
     errorNotification: false,
@@ -210,7 +217,9 @@ export const CompanyAppLauncherDashboard: React.FC<{
   }, [authUser?.id, user?.id, enabledCaps]);
 
   const pendingApprovals: PendingApprovalItem[] = useMemo(() => {
-    const rows = (approvalsQuery?.data?.data ?? []).filter((r) => myPendingRequestIds.has(r.id));
+    const rows = isPlatformFeatureEnabled('e_approval')
+      ? (approvalsQuery?.data?.data ?? []).filter((r) => myPendingRequestIds.has(r.id))
+      : [];
     const workflowItems = rows.map((r) => ({
       id: r.id,
       title: r.title,

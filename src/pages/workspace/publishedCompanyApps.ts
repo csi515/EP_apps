@@ -5,7 +5,14 @@
  * 어떤 앱을 실제로 노출·진입시킬지는 카탈로그가 아니라 `companyAppScope.ts`(시범 운영 범위)가 정한다.
  * 범위 밖 앱도 카탈로그에는 남는다(추후 재활성화) — 런처·배정 UI·라우트·셸 탭에서만 막는다.
  */
-import { resolveCompanyAppScope, COMPANY_APP_SCOPE_ENV_KEY } from './companyAppScope';
+import {
+  resolveCompanyAppScope,
+  resolvePlatformFeatureScope,
+  resolvePlatformFeatureForPath,
+  COMPANY_APP_SCOPE_ENV_KEY,
+  PLATFORM_FEATURE_SCOPE_ENV_KEY,
+  type PlatformFeatureId,
+} from './companyAppScope';
 
 export type PublishedCompanyAppId =
   | 'research'
@@ -171,6 +178,37 @@ function readScopeEnv(): string | null {
   // Node 실행(tsx 단위 테스트): import.meta.env가 없으므로 process.env
   if (typeof process !== 'undefined') return process.env?.[COMPANY_APP_SCOPE_ENV_KEY] ?? null;
   return null;
+}
+
+function readPlatformScopeEnv(): string | null {
+  const fromVite = import.meta.env?.[PLATFORM_FEATURE_SCOPE_ENV_KEY] as string | undefined;
+  if (fromVite != null) return fromVite;
+  if (typeof process !== 'undefined') return process.env?.[PLATFORM_FEATURE_SCOPE_ENV_KEY] ?? null;
+  return null;
+}
+
+/** 빌드 시 env(`VITE_ENABLED_PLATFORM_FEATURES`) 또는 시범 운영 기본값(없음)으로 결정되는 플랫폼 기능 범위 */
+const PLATFORM_FEATURE_SCOPE = resolvePlatformFeatureScope(readPlatformScopeEnv());
+
+if (PLATFORM_FEATURE_SCOPE.unknown.length > 0) {
+  console.warn(
+    `[company-app-scope] ${PLATFORM_FEATURE_SCOPE_ENV_KEY}에 알 수 없는 기능 id가 있어 무시했습니다: ${PLATFORM_FEATURE_SCOPE.unknown.join(', ')}`,
+  );
+}
+
+export function getPlatformFeatureScope() {
+  return PLATFORM_FEATURE_SCOPE;
+}
+
+/** 전자결재·재고 등 플랫폼 기능이 시범 운영 범위 안인지 */
+export function isPlatformFeatureEnabled(id: PlatformFeatureId): boolean {
+  return PLATFORM_FEATURE_SCOPE.enabled.has(id);
+}
+
+/** 경로가 범위 밖 플랫폼 기능(전자결재·재고)이면 그 기능 id, 아니면 null */
+export function resolveOutOfScopePlatformFeatureForPath(pathname: string): PlatformFeatureId | null {
+  const id = resolvePlatformFeatureForPath(pathname);
+  return id && !isPlatformFeatureEnabled(id) ? id : null;
 }
 
 /** 빌드 시 env(`VITE_ENABLED_COMPANY_APPS`) 또는 시범 운영 기본값으로 결정되는 운영 범위 */

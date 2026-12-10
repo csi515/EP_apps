@@ -16,6 +16,8 @@ import {
   ALWAYS_ENABLED_COMPANY_APPS,
   PILOT_ENABLED_COMPANY_APPS,
   resolveCompanyAppScope,
+  resolvePlatformFeatureForPath,
+  resolvePlatformFeatureScope,
 } from './companyAppScope';
 import { PUBLISHED_COMPANY_APPS, type PublishedCompanyAppId } from './publishedCompanyApps';
 import { TAB_COMPANY_APP, isTabOutOfPilotScope } from '@/app/industry/genericIndustryTabs';
@@ -105,7 +107,7 @@ appLines.forEach((line, i) => {
 assert.ok(checked >= 15, `expected to verify the app routes, got ${checked}`);
 
 // ── 재활성화: env만 바꿔 모듈을 새로 로드 ──
-function probe(env: string | undefined): {
+function probe(env: string | undefined, platformEnv?: string): {
   enabled: string[];
   source: string;
   launcher: string[];
@@ -113,6 +115,14 @@ function probe(env: string | undefined): {
   staff: Record<string, boolean>;
   owner: Record<string, boolean>;
   tabBlocked: boolean;
+  platform: {
+    eApproval: boolean;
+    inventory: boolean;
+    approvalsTabBlocked: boolean;
+    inventoryTabBlocked: boolean;
+    pathApprovals: string | null;
+    pathInventory: string | null;
+  };
 } {
   const modUrl = pathToFileURL(join(here, 'companyAppAccess.ts')).href;
   const catUrl = pathToFileURL(join(here, 'publishedCompanyApps.ts')).href;
@@ -132,11 +142,21 @@ function probe(env: string | undefined): {
       staff: Object.fromEntries(ids.map((id) => [id, acc.canAccessCompanyApp(id, staff)])),
       owner: Object.fromEntries(ids.map((id) => [id, acc.canAccessCompanyApp(id, owner)])),
       tabBlocked: tabs.isTabOutOfPilotScope('sop-risk'),
+      platform: {
+        eApproval: cat.isPlatformFeatureEnabled('e_approval'),
+        inventory: cat.isPlatformFeatureEnabled('inventory'),
+        approvalsTabBlocked: tabs.isTabOutOfPilotPlatformScope('approvals'),
+        inventoryTabBlocked: tabs.isTabOutOfPilotPlatformScope('inventory'),
+        pathApprovals: cat.resolveOutOfScopePlatformFeatureForPath('/workspace/approvals'),
+        pathInventory: cat.resolveOutOfScopePlatformFeatureForPath('/inventory'),
+      },
     }));
   `;
   const childEnv: NodeJS.ProcessEnv = { ...process.env };
   delete childEnv.VITE_ENABLED_COMPANY_APPS;
+  delete childEnv.VITE_ENABLED_PLATFORM_FEATURES;
   if (env !== undefined) childEnv.VITE_ENABLED_COMPANY_APPS = env;
+  if (platformEnv !== undefined) childEnv.VITE_ENABLED_PLATFORM_FEATURES = platformEnv;
   const out = execFileSync(process.execPath, ['--import', 'tsx', '--input-type=module', '-e', code], {
     cwd: root,
     env: childEnv,
@@ -183,3 +203,72 @@ assert.equal(garbage.source, 'default', 'garbage env falls back to the pilot def
 assert.deepEqual(garbage.enabled.slice().sort(), ['grievances', 'mbo', 'org_admin']);
 
 console.log('companyAppScope.test.ts: ok');
+
+// ─────────────────────────────────────────────────────────────
+// 플랫폼 기능 범위 (전자결재 · 재고)
+// ─────────────────────────────────────────────────────────────
+for (const raw of [undefined, null, '', '  ', 'none', 'NONE']) {
+  const scope = resolvePlatformFeatureScope(raw);
+  assert.equal(scope.enabled.size, 0, `platform blank/none → nothing enabled (${JSON.stringify(raw)})`);
+}
+assert.equal(resolvePlatformFeatureScope('none').source, 'none');
+for (const raw of ['all', '*']) {
+  assert.deepEqual([...resolvePlatformFeatureScope(raw).enabled].sort(), ['e_approval', 'inventory']);
+}
+assert.deepEqual([...resolvePlatformFeatureScope('e_approval').enabled], ['e_approval']);
+assert.deepEqual(resolvePlatformFeatureScope('inventory bogus').unknown, ['bogus']);
+assert.deepEqual([...resolvePlatformFeatureScope('inventory bogus').enabled], ['inventory']);
+assert.equal(resolvePlatformFeatureScope('bogus').source, 'default', 'garbage → default (nothing)');
+assert.equal(resolvePlatformFeatureScope('bogus').enabled.size, 0);
+
+const pathCases: Array<[string, string | null]> = [
+  ['/workspace/approvals', 'e_approval'],
+  ['/workspace/approvals?requestId=1', 'e_approval'],
+  ['/approvals', 'e_approval'],
+  ['/approval-workflow', 'e_approval'],
+  ['/workspace/inventory', 'inventory'],
+  ['/inventory', 'inventory'],
+  ['/workspace/mbo', null],
+  ['/workspace/settings', null],
+  ['/workspace/setup-wizard', null],
+  ['/workspace', null],
+];
+for (const [path, expected] of pathCases) {
+  assert.equal(resolvePlatformFeatureForPath(path), expected, `platform feature for ${path}`);
+}
+
+// ── 정적: 전용 라우트·셸 탭·홈 알림이 플랫폼 범위를 사용 ──
+const appSrc = read('src/App.tsx');
+assert.match(appSrc, /path="\/workspace\/approvals" element=\{<PilotPlatformFeatureGate featureId="e_approval">/);
+assert.match(appSrc, /path="\/workspace\/inventory" element=\{<PilotPlatformFeatureGate featureId="inventory">/);
+assert.match(appSrc, /path="\/workspace\/setup-wizard" element=\{<OrgAdminOnlyRoute>/);
+assert.match(appSrc, /path="\/onboarding\/ep-setup" element=\{<OrgAdminOnlyRoute>/);
+const shellSrc = read('src/app/industry/GenericIndustryShell.tsx');
+assert.match(shellSrc, /isTabOutOfPilotPlatformScope\(activeTab\)/, 'shell blocks out-of-scope platform tabs');
+assert.doesNotMatch(shellSrc, /<Navigate to="\/workspace"/, 'admin-only redirect lives in the route guard, not inside the shell (avoids redirect loop)');
+const launcherSrc2 = read('src/pages/workspace/CompanyAppLauncherDashboard.tsx');
+assert.match(launcherSrc2, /isPlatformFeatureEnabled\('e_approval'\)/, 'home pending-approval alert is scope-gated');
+const overlaySrc = read('src/capabilities/mbo/ui/MboManagementOverlayStack.tsx');
+assert.match(overlaySrc, /resolveMboPlanApprovalRequestRoute\(/, 'MBO approval request uses the route resolver');
+assert.match(overlaySrc, /w\.planApprovalObjectiveId && isPlatformFeatureEnabled\('e_approval'\)/, 'e-approval modal never opens out of scope');
+
+assert.deepEqual(
+  base.platform,
+  {
+    eApproval: false,
+    inventory: false,
+    approvalsTabBlocked: true,
+    inventoryTabBlocked: true,
+    pathApprovals: 'e_approval',
+    pathInventory: 'inventory',
+  },
+  'platform features (e-approval, inventory) are closed by default'
+);
+const platformReenabled = probe(undefined, 'e_approval');
+assert.equal(platformReenabled.platform.eApproval, true, 'e-approval re-enabled via env');
+assert.equal(platformReenabled.platform.inventory, false, 'inventory stays closed unless listed');
+assert.equal(platformReenabled.platform.approvalsTabBlocked, false);
+assert.equal(platformReenabled.platform.pathApprovals, null);
+const platformAll = probe(undefined, 'all');
+assert.equal(platformAll.platform.eApproval && platformAll.platform.inventory, true);
+assert.equal(platformAll.platform.inventoryTabBlocked, false);

@@ -6,6 +6,8 @@ import {
   isCompanyAppEnabled,
   type PublishedCompanyAppId,
 } from '@/pages/workspace/publishedCompanyApps';
+import type { PlatformFeatureId } from '@/pages/workspace/companyAppScope';
+import { isPlatformFeatureEnabled } from '@/pages/workspace/publishedCompanyApps';
 
 export const TAB_REQUIRED_CAPABILITIES: Record<string, readonly string[]> = {
   // capability 번들 list 경로 (capabilityListViews.ts)
@@ -143,6 +145,23 @@ export function resolveTabCompanyApp(tab: string): PublishedCompanyAppId | null 
 }
 
 /** 탭이 시범 운영 범위 밖 앱에 속하면 true (렌더 금지) */
+/** 셸 탭 → 플랫폼 기능(앱 카탈로그 밖). 범위 밖이면 셸에서도 렌더하지 않는다. */
+export const TAB_PLATFORM_FEATURE: Readonly<Record<string, PlatformFeatureId>> = {
+  approvals: 'e_approval',
+  'approval-workflow': 'e_approval',
+  inventory: 'inventory',
+};
+
+export function resolveTabPlatformFeature(tab: string): PlatformFeatureId | null {
+  return TAB_PLATFORM_FEATURE[tab] ?? null;
+}
+
+/** 탭이 시범 운영 범위 밖 플랫폼 기능(전자결재·재고)이면 true */
+export function isTabOutOfPilotPlatformScope(tab: string): boolean {
+  const id = resolveTabPlatformFeature(tab);
+  return id !== null && !isPlatformFeatureEnabled(id);
+}
+
 export function isTabOutOfPilotScope(tab: string): boolean {
   const appId = resolveTabCompanyApp(tab);
   return appId !== null && !isCompanyAppEnabled(appId);
