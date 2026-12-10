@@ -13,6 +13,10 @@ export const EP_APPS_MESSAGES_KO: Record<string, string> = {
   'ep.access.denied.notAssignable':
     '이 앱은 개별 배정 대상이 아닙니다. 조직 관리 홈에서 다른 앱·담당을 확인하세요.',
   'ep.access.denied.rnd': '연구소 포털은 권한이 부여된 담당자만 이용할 수 있습니다.',
+  'ep.access.outOfPilot.title': '시범 운영 범위 밖입니다',
+  'ep.access.outOfPilot.body':
+    '「{{appName}}」은(는) 현재 시범 운영 대상이 아니라 이용할 수 없습니다. 시범 운영 중인 앱은 홈 화면에서 확인하세요.',
+  'ep.access.outOfPilot.backHome': '홈으로',
   'ep.members.roleAssign.appsCta': '이어서 앱·담당 설정',
 
   // Org admin company app
@@ -375,6 +379,10 @@ export const EP_APPS_MESSAGES_EN: Record<string, string> = {
   'ep.access.denied.notAssignable':
     'This app is not individually assignable. Open Org admin to review other apps and duties.',
   'ep.access.denied.rnd': 'R&D portal is limited to authorized staff.',
+  'ep.access.outOfPilot.title': 'Outside the pilot scope',
+  'ep.access.outOfPilot.body':
+    '"{{appName}}" is not part of the current pilot and is unavailable. Check the home screen for the apps in the pilot.',
+  'ep.access.outOfPilot.backHome': 'Back to home',
   'ep.members.roleAssign.appsCta': 'Continue to app & duty settings',
 
   'ep.orgAdmin.title': 'Org admin',

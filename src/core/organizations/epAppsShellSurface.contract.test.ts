@@ -154,7 +154,7 @@ assert.doesNotMatch(launcher, /직급·권한|사업장 설정|id: 'settings'|id
 assert.doesNotMatch(launcher, /id: 'maintenance'|\/workspace\/maintenance/);
 assert.match(launcher, /id:\s*'org_admin'|\/workspace\/org-admin/);
 assert.doesNotMatch(launcher, /id:\s*'research'/, '연구소 런처 타일 비활성');
-assert.match(launcher, /\/rnd\/maintenance|hiddenFromLauncher/);
+assert.match(launcher, /\/rnd\/maintenance|companyAppScope/);
 
 const rndPortal = read('src/pages/workspace/RndPortalPage.tsx');
 assert.match(rndPortal, /WorkAppShell/);

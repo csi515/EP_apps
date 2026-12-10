@@ -12,6 +12,7 @@
 
 ## 기능 SoT
 
+- [PILOT_SCOPE.md](PILOT_SCOPE.md) — 시범 운영 범위(MBO·조직 관리·노경 건의함), 재활성화 방법, 접근 가능한 플랫폼 기능
 - [ORG_ADMIN_PERMISSIONS.md](ORG_ADMIN_PERMISSIONS.md) — 조직 관리 IA, 직급·담당·앱 이용, 서버 RPC
 - [`migrations/domain/README.md`](../migrations/domain/README.md) — 도메인 마이그레이션 구간·적용 방법
 

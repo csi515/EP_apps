@@ -13,7 +13,8 @@ import {
   sanitizeErrorToastMessage,
   userFacingErrorMessage,
 } from '@/shared/errors/userFacingError';
-import type { PublishedCompanyApp } from '../publishedCompanyApps';
+import { isCompanyAppEnabled, type PublishedCompanyApp } from '../publishedCompanyApps';
+import { canAccessCompanyApp } from '../companyAppAccess';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../../../..');
 
@@ -22,6 +23,9 @@ function read(rel: string): string {
   assert.ok(existsSync(path), `missing file: ${rel}`);
   return readFileSync(path, 'utf8');
 }
+
+/** 연구소는 런처 타일이 없다(/rnd URL로만 진입) — 나머지 앱은 카탈로그 전체를 타일로 선언한다. */
+export const LAUNCHER_TILELESS_APP_IDS: ReadonlySet<string> = new Set(['research']);
 
 export function assertPublishedAppContract(app: PublishedCompanyApp): void {
   const plant = INDUSTRY_PRESETS.personal_plant_ops;
@@ -35,12 +39,9 @@ export function assertPublishedAppContract(app: PublishedCompanyApp): void {
     );
   }
   const launcher = read('src/pages/workspace/CompanyAppLauncherDashboard.tsx');
-  if (app.hiddenFromLauncher) {
-    assert.doesNotMatch(
-      launcher,
-      new RegExp(`id:\\s*'${app.id}'`),
-      `${app.id}: hiddenFromLauncher must not appear in CompanyAppLauncherDashboard`
-    );
+  // 타일은 카탈로그 전체를 선언하고, 노출 여부는 시범 운영 범위(companyAppScope)가 판정한다.
+  if (LAUNCHER_TILELESS_APP_IDS.has(app.id)) {
+    assert.doesNotMatch(launcher, new RegExp(`id:\\s*'${app.id}'`), `${app.id}: has no launcher tile`);
   } else {
     assert.equal(
       tileAllowed({ requiredAnyCapability: app.capabilities } as never, enabled),
@@ -50,7 +51,7 @@ export function assertPublishedAppContract(app: PublishedCompanyApp): void {
     assert.match(
       launcher,
       new RegExp(`id:\\s*'${app.id}'`),
-      `${app.id}: must appear in CompanyAppLauncherDashboard`
+      `${app.id}: must be declared in CompanyAppLauncherDashboard`
     );
     assert.match(
       launcher,
@@ -58,6 +59,19 @@ export function assertPublishedAppContract(app: PublishedCompanyApp): void {
       `${app.id}: launcher path must be ${app.path}`
     );
   }
+  // 소유자 기준으로 진입 가능 여부는 정확히 운영 범위 여부와 같다(범위 밖이면 전권 역할도 불가).
+  assert.equal(
+    canAccessCompanyApp(app.id, { role: 'owner' }),
+    isCompanyAppEnabled(app.id),
+    `${app.id}: owner access must equal pilot-scope membership`
+  );
+  // 라우트 게이트: 이 앱 id로 CompanyAppAccessGate가 App.tsx 어딘가에 걸려 있어야 한다.
+  const appSrc = read('src/App.tsx');
+  assert.match(
+    appSrc,
+    new RegExp(`CompanyAppAccessGate appId="${app.id}"`),
+    `${app.id}: App.tsx must wrap its route in CompanyAppAccessGate`
+  );
 
   const appTsx = read('src/App.tsx');
   assert.match(

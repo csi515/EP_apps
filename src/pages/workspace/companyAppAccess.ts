@@ -6,9 +6,10 @@
  * 2. 담당(duty) — feature/직급의 manage 키; 해당 앱 진입도 함의
  * 3. 앱 이용(company_app:*) — 런처·라우트 entitlement (기본 허용, 명시 false만 차단)
  *
- * - 기본: 조직 멤버면 게시 앱 이용 가능(숨김 앱 제외)
+ * - 운영 범위(companyAppScope, 시범 운영): 범위 밖 앱은 누구에게도 허용하지 않는다(최우선)
+ * - 기본: 조직 멤버면 범위 안 게시 앱 이용 가능
  * - org_admin: 전권 역할(owner/admin/director/super_admin)만
- * - openToAllMembers(training/sop_risk): 멤버면 게이트 통과(런처 숨김이어도)
+ * - openToAllMembers(training/sop_risk): 범위 안이면 멤버 전원 통과(배정 불필요)
  */
 import { isOmnipotentOrgRole } from '@/core/auth/permissionsRole';
 import {
@@ -254,12 +255,12 @@ export function describeAppPermissionEffectiveState(
   input: CompanyAppAccessInput | null | undefined
 ): AppPermissionEffectiveState {
   if (!input) return 'unset';
+  if (isPublishedCompanyAppHiddenFromLauncher(appId)) return 'unset';
   if (appId === 'org_admin') {
     return isOmnipotentOrgRole(input.role) ? 'granted' : 'unset';
   }
   if (isOmnipotentOrgRole(input.role)) return 'granted';
   if (isPublishedCompanyAppOpenToAllMembers(appId)) return 'granted';
-  if (isPublishedCompanyAppHiddenFromLauncher(appId)) return 'unset';
 
   const primary = getMemberFeatureTriState(
     companyAppAccessFeatureKey(appId),
@@ -274,9 +275,9 @@ export function describeAppPermissionEffectiveState(
 
 /**
  * 사내 게시 앱 런처·라우트 진입 가능 여부.
+ * - 운영 범위 밖(시범 운영 스코프): 거부 — 전권 역할·openToAllMembers도 예외 없음
  * - org_admin: owner/director/admin/super_admin만
- * - openToAllMembers(training/sop_risk): 조직 멤버면 허용(런처 숨김이어도)
- * - hiddenFromLauncher: 거부
+ * - openToAllMembers(training/sop_risk): 범위 안이면 조직 멤버 허용
  * - 전권 역할: 허용
  * - company_app:* 명시 false: 거부
  * - 그 외(미설정·명시 true·담당 직무): 기본 허용
@@ -286,9 +287,9 @@ export function canAccessCompanyApp(
   input: CompanyAppAccessInput | null | undefined
 ): boolean {
   if (!input) return false;
+  if (isPublishedCompanyAppHiddenFromLauncher(appId)) return false;
   if (appId === 'org_admin') return isOmnipotentOrgRole(input.role);
   if (isPublishedCompanyAppOpenToAllMembers(appId)) return true;
-  if (isPublishedCompanyAppHiddenFromLauncher(appId)) return false;
   if (isOmnipotentOrgRole(input.role)) return true;
 
   const primary = getMemberFeatureTriState(

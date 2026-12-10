@@ -2,6 +2,10 @@
  * 범용 업종 셸(GenericIndustryShell) 탭별 요구 Capability 및 접근 권한 규칙
  * 순수 비즈니스/라우트 규칙 모듈 (React 및 CSS 자산 의존성 없음)
  */
+import {
+  isCompanyAppEnabled,
+  type PublishedCompanyAppId,
+} from '@/pages/workspace/publishedCompanyApps';
 
 export const TAB_REQUIRED_CAPABILITIES: Record<string, readonly string[]> = {
   // capability 번들 list 경로 (capabilityListViews.ts)
@@ -109,6 +113,40 @@ export const TAB_REQUIRED_CAPABILITIES: Record<string, readonly string[]> = {
   'lab-notebook-signatures': ['electronic_lab_notebook'],
   'vehicle-mileage-logs': ['vehicle_mileage_log'],
 };
+
+/**
+ * 셸 탭 → 소속 게시 앱(카탈로그) 매핑.
+ * 전용 라우트(`/workspace/<app>`)와 별개로 `/sop-risk`, `/patents`처럼 셸 탭 URL로도 같은 화면이 열리므로,
+ * 시범 운영 범위(companyAppScope) 밖 앱의 탭은 셸에서도 렌더하지 않는다.
+ * 여러 앱이 공유하는 플랫폼 탭(approvals·inventory·bookings·seat-rooms 등)은 의도적으로 넣지 않는다.
+ */
+export const TAB_COMPANY_APP: Readonly<Record<string, PublishedCompanyAppId>> = {
+  mbo: 'mbo',
+  grievances: 'grievances',
+  'whistleblower-grievances': 'grievances',
+  'sop-risk': 'sop_risk',
+  'risk-approvals': 'sop_risk',
+  'supply-restock': 'supply_restock',
+  fleet: 'resources',
+  'lab-projects': 'research',
+  'research-projects': 'research',
+  'research-project-gates': 'research',
+  'research-project-deliverables': 'research',
+  'research-project-links': 'research',
+  patents: 'research',
+  'patent-inventors': 'research',
+  'patent-ip-asset': 'research',
+};
+
+export function resolveTabCompanyApp(tab: string): PublishedCompanyAppId | null {
+  return TAB_COMPANY_APP[tab] ?? null;
+}
+
+/** 탭이 시범 운영 범위 밖 앱에 속하면 true (렌더 금지) */
+export function isTabOutOfPilotScope(tab: string): boolean {
+  const appId = resolveTabCompanyApp(tab);
+  return appId !== null && !isCompanyAppEnabled(appId);
+}
 
 /**
  * 신규 Capability 탭 메타데이터 및 요구 Capability 동적 등록
