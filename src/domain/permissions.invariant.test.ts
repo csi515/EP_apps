@@ -39,8 +39,13 @@ const financeOn: RolePermissionMap = {
 
 const financeOff: RolePermissionMap = { ...financeOn, billing_invoices: false, statistics: false };
 
+// 059(오너 결정): 관리자 단축 경로는 admin 만 — owner 는 직급(financeOff)대로 차단된다
 assert.equal(
   evaluateMemberAccess({ role: 'owner', customRole: { permissions: financeOff } }, 'billing_invoices', 'read'),
+  false
+);
+assert.equal(
+  evaluateMemberAccess({ role: 'admin', customRole: { permissions: financeOff } }, 'billing_invoices', 'read'),
   true
 );
 
@@ -154,26 +159,24 @@ const hrManagerWithTransfer: AccessMember = {
 };
 
 
-// [케이스 1] 대표이사(owner)·관리자(admin)는 모든 직원의 직급을 부여/회수할 수 있어야 함.
-assert.equal(canManageRoles(ownerUser), true, '대표이사는 canManageRoles 참이어야 함');
+// [케이스 1] 관리자(admin)는 모든 직원의 직급을 부여/회수할 수 있어야 함.
+// 059(오너 결정): owner 는 관리자가 아니다 — 직급(roles:assign) 없는 owner 는 직급을 관리하지 못한다.
+assert.equal(canManageRoles(ownerUser), false, '059: 직급 없는 대표이사(owner)는 canManageRoles 거짓');
 assert.equal(canManageRoles(adminUser), true, '관리자는 canManageRoles 참이어야 함');
-assert.equal(canManageMemberRoles(ownerUser, regularStaff), true, '대표이사는 일반 직원의 직급을 관리할 수 있어야 함');
+assert.equal(canManageMemberRoles(ownerUser, regularStaff), false, '059: 직급 없는 owner 는 직급 관리 불가');
 assert.equal(canManageMemberRoles(adminUser, regularStaff), true, '관리자는 일반 직원의 직급을 관리할 수 있어야 함');
-assert.doesNotThrow(
+assert.throws(
   () => assertCanAssignOrRevokeRole(ownerUser, regularStaff, { billing_invoices: true }),
-  '대표이사는 직급 부여 가능'
+  /권한이 없습니다/,
+  '059: 직급 없는 owner 는 직급 부여 불가'
 );
 assert.doesNotThrow(
   () => assertCanAssignOrRevokeRole(adminUser, regularStaff, { billing_invoices: true, 'roles:assign': true }),
   '관리자는 전권으로 직급·위임 권한 부여 가능'
 );
-assert.doesNotThrow(
-  () => assertCanAssignOrRevokeRole(ownerUser, regularStaff, null),
-  '대표이사는 직급 회수 가능'
-);
-assert.equal(canAssignOrRevokeRole(ownerUser, regularStaff), true);
+assert.equal(canAssignOrRevokeRole(ownerUser, regularStaff), false);
 assert.equal(canAssignOrRevokeRole(adminUser, regularStaff), true);
-assert.equal(canManageMemberRoles(adminUser, ownerUser), false, '관리자도 대표이사(owner) 멤버십은 회수 불가');
+assert.equal(canManageMemberRoles(adminUser, ownerUser), true, '059: 관리자는 owner 멤버의 직급도 관리(owner = 일반 멤버)');
 
 // [케이스 2] roles:assign 권한을 가진 총무팀 관리자는 일반 직원에게 직급을 배정/회수할 수 있어야 함.
 assert.equal(canManageRoles(gaManager), true, '총무팀 관리자는 canManageRoles 참이어야 함');
@@ -188,24 +191,24 @@ assert.doesNotThrow(
 );
 assert.equal(canAssignOrRevokeRole(gaManager, regularStaff, { seat_room: true }), true);
 
-// [케이스 3] 총무팀 관리자라 하더라도 owner 직급을 회수하려 하면 차단(Exception/false)되어야 함.
+// [케이스 3] 총무팀 위임자는 일반 직원(staff)이 아닌 owner 직급을 바꿀 수 없다(규칙 11 — 위임자는 staff 대상만).
 assert.equal(canManageMemberRoles(gaManager, ownerUser), false, '총무팀 관리자의 owner 직급 변경은 false여야 함');
-assert.equal(canManageMemberRoles(ownerUser, ownerUser), false, 'owner 자신도 owner 직급 수정 대상 불가');
+assert.equal(canManageMemberRoles(ownerUser, ownerUser), false, '직급 없는 owner 는 아무 직급도 관리 불가');
 assert.throws(
   () => assertCanAssignOrRevokeRole(gaManager, ownerUser, null),
   (err: unknown) => {
     assert.ok(err instanceof Error);
-    return err.message.includes('대표이사의 권한은 수정하거나 회수할 수 없습니다.');
+    return err.message.includes('권한 상승 방지');
   },
-  '총무팀 관리자가 사업자 권한을 회수하려 할 때 42501 예외 차단 필수'
+  '총무팀 위임자가 owner 직급을 회수하려 할 때 차단 필수'
 );
 assert.throws(
   () => assertCanAssignOrRevokeRole(gaManager, ownerUser, { booking: true }),
   (err: unknown) => {
     assert.ok(err instanceof Error);
-    return err.message.includes('대표이사의 권한은 수정하거나 회수할 수 없습니다.');
+    return err.message.includes('권한 상승 방지');
   },
-  '총무팀 관리자가 사업자 권한을 수정하려 할 때 42501 예외 차단 필수'
+  '총무팀 위임자가 owner 직급을 수정하려 할 때 차단 필수'
 );
 assert.equal(canAssignOrRevokeRole(gaManager, ownerUser), false);
 
@@ -252,8 +255,9 @@ assert.throws(
   const filtered = filterAssignableRolesForCaller(gaManager, regularStaff, roles);
   assert.equal(filtered.length, 1, '위임자는 보유 권한 이내 직급만');
   assert.equal(filtered[0]?.id, 'r1');
-  const forOwner = filterAssignableRolesForCaller(ownerUser, regularStaff, roles);
-  assert.equal(forOwner.length, 2, '전권은 전체 직급');
+  const forAdmin = filterAssignableRolesForCaller(adminUser, regularStaff, roles);
+  assert.equal(forAdmin.length, 2, '관리자(admin)는 전체 직급');
+  assert.equal(filterAssignableRolesForCaller(ownerUser, regularStaff, roles).length, 0, '059: 직급 없는 owner 는 부여 불가');
 }
 
 // [케이스 5] 사업자 소유권 이전 기능은 제품에서 제거 — 항상 거절

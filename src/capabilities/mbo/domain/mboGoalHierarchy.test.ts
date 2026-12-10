@@ -13,7 +13,9 @@ import {
   type GoalHierarchyActor,
 } from './mboGoalHierarchy';
 
-assert.equal(isTopExecutiveRole({ memberRole: 'owner' }), true);
+// 059(오너 결정): 최상위 경영자는 직급(이름·rank_order)으로만 — organization_members.role=owner 만으로는 아니다
+assert.equal(isTopExecutiveRole({ memberRole: 'owner' }), false);
+assert.equal(isTopExecutiveRole({ memberRole: 'owner', roleName: '대표이사', rankOrder: 100 }), true);
 assert.equal(isTopExecutiveRole({ roleName: '대표이사', rankOrder: 100 }), true);
 assert.equal(isTopExecutiveRole({ roleName: '과장', rankOrder: 400 }), false);
 assert.equal(isTopExecutiveRole({ rankOrder: 100 }), true);

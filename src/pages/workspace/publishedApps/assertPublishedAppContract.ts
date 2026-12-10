@@ -59,11 +59,12 @@ export function assertPublishedAppContract(app: PublishedCompanyApp): void {
       `${app.id}: launcher path must be ${app.path}`
     );
   }
-  // 소유자 기준으로 진입 가능 여부는 정확히 운영 범위 여부와 같다(범위 밖이면 전권 역할도 불가).
+  // 관리자(admin) 기준으로 진입 가능 여부는 정확히 운영 범위 여부와 같다(범위 밖이면 관리자도 불가).
+  // 059: 관리자 = admin 만 — owner 는 직원과 같으므로 이 기준에 쓰지 않는다.
   assert.equal(
-    canAccessCompanyApp(app.id, { role: 'owner' }),
+    canAccessCompanyApp(app.id, { role: 'admin' }),
     isCompanyAppEnabled(app.id),
-    `${app.id}: owner access must equal pilot-scope membership`
+    `${app.id}: admin access must equal pilot-scope membership`
   );
   // 라우트 게이트: 이 앱 id로 CompanyAppAccessGate가 App.tsx 어딘가에 걸려 있어야 한다.
   const appSrc = read('src/App.tsx');

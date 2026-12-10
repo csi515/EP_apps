@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { loginAsOwner } from './helpers';
+import { loginAsAdmin } from './helpers';
 
 // 시범 운영: 전자결재·재고는 플랫폼 기능 범위(VITE_ENABLED_PLATFORM_FEATURES) 밖이면 렌더되지 않는다
 // (그 동작은 pilot-scope-smoke.spec.ts가 검증). 재활성화 회귀를 잡기 위해 CI가
@@ -16,8 +16,8 @@ test.describe('inventory-smoke', () => {
     '시범 운영 범위 밖 — VITE_ENABLED_PLATFORM_FEATURES=all(또는 해당 기능 포함)로 띄운 환경에서만 실행',
   );
 
-  test('owner reaches inventory workspace', async ({ page }) => {
-    await loginAsOwner(page);
+  test('admin reaches inventory workspace', async ({ page }) => {
+    await loginAsAdmin(page);
     await page.goto('/workspace/inventory');
     await expect(page).toHaveURL(/\/workspace\/inventory/);
     await expect(page.locator('body')).toContainText(/재고|상품|inventory|품목|수량/i, {

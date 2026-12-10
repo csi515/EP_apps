@@ -4,7 +4,7 @@
  * suite: npx playwright test tests/e2e/pilot-scope-smoke.spec.ts
  */
 import { test, expect } from '@playwright/test';
-import { loginAsOwner } from './helpers';
+import { loginAsAdmin, loginAsOwner } from './helpers';
 
 const scopeEnv = (process.env.VITE_ENABLED_COMPANY_APPS || '').trim();
 const platformScopeEnv = (process.env.VITE_ENABLED_PLATFORM_FEATURES || '').trim();
@@ -18,7 +18,7 @@ const CLOSED_PLATFORM_URLS = [
   '/inventory',
 ];
 
-/** 관리자(owner/director/admin) 전용 화면 */
+/** 관리자(admin) 전용 화면 — 059: owner·director 는 직원과 같다 */
 const ADMIN_ONLY_URLS = ['/workspace/settings', '/workspace/setup-wizard', '/onboarding/ep-setup'];
 
 async function loginAs(page: import('@playwright/test').Page, email: string, password: string) {
@@ -63,7 +63,7 @@ test.describe('pilot-scope-smoke', () => {
   );
 
   test('launcher shows only the pilot apps and out-of-scope URLs do not render', async ({ page }) => {
-    await loginAsOwner(page);
+    await loginAsAdmin(page);
 
     await page.goto('/workspace');
     const launcher = page.getByTestId('company-app-launcher');
@@ -101,12 +101,12 @@ test.describe('pilot-scope-smoke', () => {
     }
   });
 
-  test('e-approval and inventory are closed for everyone (owner included)', async ({ page }) => {
+  test('e-approval and inventory are closed for everyone (admin included)', async ({ page }) => {
     test.skip(
       Boolean(platformScopeEnv),
       `VITE_ENABLED_PLATFORM_FEATURES=${platformScopeEnv} — 플랫폼 기능 기본 범위가 아닌 환경`,
     );
-    await loginAsOwner(page);
+    await loginAsAdmin(page);
     const notice = page.getByTestId('company-app-out-of-pilot');
     const launcher = page.getByTestId('company-app-launcher');
 
@@ -131,28 +131,40 @@ test.describe('pilot-scope-smoke', () => {
   });
 
   test('business settings and Zero-Setup wizard are admin-only', async ({ page }) => {
-    // 관리자(owner): 진입 가능
-    await loginAsOwner(page);
+    // 관리자(admin): 진입 가능
+    await loginAsAdmin(page);
     for (const url of ADMIN_ONLY_URLS) {
       await page.goto(url);
       await expect
-        .poll(() => new URL(page.url()).pathname, { message: `${url} stays reachable for owner` })
+        .poll(() => new URL(page.url()).pathname, { message: `${url} stays reachable for admin` })
         .toBe(url);
       await expect(page.locator('body')).toContainText(/설정|마법사|초기 구성/, { timeout: 45000 });
     }
 
-    // 일반 직원: 워크스페이스 홈으로 돌려보낸다
-    await page.getByRole('button', { name: '계정 메뉴' }).click();
-    await page.getByRole('menuitem', { name: '로그아웃' }).click();
-    await expect(page).toHaveURL(/\/login/, { timeout: 45000 });
-    await loginAs(page, 'staff@ep.local', 'EpTest123!');
+    // 일반 직원·대표(owner, 059): 워크스페이스 홈으로 돌려보낸다
     const launcher = page.getByTestId('company-app-launcher');
-    for (const url of ADMIN_ONLY_URLS) {
-      await page.goto(url);
-      await expect(launcher, `${url} must redirect staff to the workspace home`).toBeVisible({
-        timeout: 45000,
-      });
-      await expect(page).toHaveURL(/\/workspace\/?$/);
-    }
+    const signOut = async () => {
+      await page.getByRole('button', { name: '계정 메뉴' }).click();
+      await page.getByRole('menuitem', { name: '로그아웃' }).click();
+      await expect(page).toHaveURL(/\/login/, { timeout: 45000 });
+    };
+    const expectRedirectHome = async (who: string) => {
+      for (const url of ADMIN_ONLY_URLS) {
+        await page.goto(url);
+        await expect(launcher, `${url} must redirect ${who} to the workspace home`).toBeVisible({
+          timeout: 45000,
+        });
+        await expect(page).toHaveURL(/\/workspace\/?$/);
+      }
+    };
+    await signOut();
+    await loginAs(page, 'staff@ep.local', 'EpTest123!');
+    await expectRedirectHome('staff');
+
+    await page.goto('/workspace');
+    await expect(launcher).toBeVisible({ timeout: 45000 });
+    await signOut();
+    await loginAsOwner(page);
+    await expectRedirectHome('owner');
   });
 });

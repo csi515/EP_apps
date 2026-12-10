@@ -24,7 +24,9 @@ import {
   weekRange,
 } from './mealSurveyEngine';
 
-assert.equal(canManageMealSurveyActivity({ role: 'owner' }), true);
+// 059(오너 결정): 관리자 = admin 만 — owner/director 는 직급·기능 권한(키)이 있어야 한다
+assert.equal(canManageMealSurveyActivity({ role: 'owner' }), false);
+assert.equal(canManageMealSurveyActivity({ role: 'admin' }), true);
 assert.equal(canManageMealSurveyActivity({ role: 'staff', permissions: {} }), false);
 assert.equal(
   canManageMealSurveyActivity({ role: 'staff', permissions: { 'meal_survey:manage': true } }),

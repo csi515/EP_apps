@@ -4,7 +4,9 @@
 import assert from 'node:assert/strict';
 import { canManageOrgStructure, canManageRoles } from './permissions';
 
-assert.equal(canManageOrgStructure({ role: 'owner' }), true);
+// 059(오너 결정): 관리자 = admin 만
+assert.equal(canManageOrgStructure({ role: 'owner' }), false);
+assert.equal(canManageOrgStructure({ role: 'admin' }), true);
 assert.equal(canManageOrgStructure({ role: 'manager' }), true);
 assert.equal(canManageOrgStructure({ role: 'admin' }), true);
 assert.equal(canManageOrgStructure({ role: 'staff' }), false);

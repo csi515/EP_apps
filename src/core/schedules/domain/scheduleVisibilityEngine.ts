@@ -12,6 +12,7 @@
  *    - 사업주(Owner) 및 관리자(Admin)는 사업장 운영을 위해 전체 일정을 투명하게 확인 가능.
  *    - 본인 일정은 본인 설정과 무관하게 본인에게 항상 100% 상세 표시 및 편집 가능.
  */
+import { isOrgAdministratorRole } from '@/core/auth/permissionsRole';
 
 export type ScheduleVisibility = 'PUBLIC' | 'FREE_BUSY_ONLY' | 'PRIVATE';
 
@@ -173,7 +174,8 @@ export function filterAndSanitizeSchedulesForViewer<T extends BaseScheduleEntity
       ? params.staffProfiles
       : new Map(params.staffProfiles.map((s) => [s.id, s]));
 
-  const isOwnerOrAdmin = viewer.role === 'owner' || viewer.role === 'admin';
+  // 059: 전체 일정 열람은 관리자(admin)만 — owner 는 직원과 같다
+  const isOwnerOrAdmin = isOrgAdministratorRole(viewer.role);
   const viewerStaffId = viewer.id ?? null;
 
   const results: ProcessedScheduleItem<T>[] = [];

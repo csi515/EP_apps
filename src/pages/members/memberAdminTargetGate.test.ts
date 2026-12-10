@@ -43,6 +43,11 @@ const adminCaller = buildCallerMemberAdminContext({ role: 'admin', roles });
 assert.deepEqual(provisionBaseRoleOptions(adminCaller), ['staff', 'manager', 'admin']);
 assert.deepEqual(filterProvisionableRoles(adminCaller, roles).map((r) => r.id), ['r-staff', 'r-bujang']);
 assert.equal(canCallerAdminMember(adminCaller, { role: 'manager' }, roles), true);
-assert.equal(canCallerAdminMember(adminCaller, { role: 'owner' }, roles), false);
+// 059: 관리자는 owner 멤버도 일반 멤버처럼 관리, owner 호출자는 위임 키 없으면 아무것도 못 한다
+assert.equal(canCallerAdminMember(adminCaller, { role: 'owner' }, roles), true);
+const ownerCaller = buildCallerMemberAdminContext({ role: 'owner', roles });
+assert.deepEqual(provisionBaseRoleOptions(ownerCaller), ['staff']);
+assert.equal(canCallerAdminMember(ownerCaller, { role: 'staff', organization_role_id: 'r-staff' }, roles), false);
+assert.equal(canCallerAdminMember(ownerCaller, { role: 'admin' }, roles), false);
 
 console.info('memberAdminTargetGate.test: ok');

@@ -25,9 +25,9 @@
 |---|---|---|
 | 앱 이용자 | 조직 멤버 (현재는 앱이 숨김이라 진입 불가) | 노선 조회, 본인 탑승 등록·변경·해지 |
 | 셔틀 담당 | `shuttle:manage`(클라이언트는 `shuttle:routes:manage`, `shuttle:dispatch:operate`도 인정) | 노선·정류장 관리, 탑승 명부, 타인 등록 수정(RLS) |
-| 전권 역할 | owner/admin/director/super_admin | 담당과 동일(클라이언트 `canManageShuttle`) |
+| 관리자 역할 | admin (059 오너 결정: 관리자 = admin 만, owner·director 는 직급·기능 권한으로만) | 담당과 동일(클라이언트 `canManageShuttle`) |
 
-- 클라이언트 판정: `canManageShuttle`(`domain/shuttleRosterEngine.ts`), 화면 게이트 `ShuttleManageGate`/`useShuttleManageAccess`(`ShuttleAccessGate.tsx`). 서버: `core.can_manage_shuttle(org)`(migration 027: `owner/admin`, `app.is_org_admin_or_owner`, 직급 `shuttle:manage`, 멤버 `feature_permissions['shuttle:manage']`).
+- 클라이언트 판정: `canManageShuttle`(`domain/shuttleRosterEngine.ts`), 화면 게이트 `ShuttleManageGate`/`useShuttleManageAccess`(`ShuttleAccessGate.tsx`). 서버: `core.can_manage_shuttle(org)`(migration 027: `owner/admin` → 059부터 `admin` 만, `app.is_org_admin_or_owner`, 직급 `shuttle:manage`, 멤버 `feature_permissions['shuttle:manage']`).
 - 담당 키 `shuttle:manage` 보유 시 앱 진입도 허용(`COMPANY_APP_LEGACY_MANAGER_FEATURE_KEYS`)하나 앱 숨김 상태가 우선한다.
 
 ## 4. 데이터 모델 요약

@@ -108,17 +108,25 @@ async function testAccessControl() {
   }
 
   // ---------------------------------------------------------------------------
-  // 5. 정상적인 Owner 및 Manager 접근 (Admin Roles)
+  // 5. 정상적인 Admin 및 Manager 접근 (Admin Roles)
+  //    059(오너 결정): 관리자 = admin 만. owner 는 직원과 같다(직급·기능 권한으로 판정).
   // ---------------------------------------------------------------------------
   {
     const ownerProvider = createAccessControlProvider({
-      getActiveUser: () => mockUser("owner"),
+      getActiveUser: () => mockUser("admin"),
       getOrganizationId: () => ORG_A,
     });
     assert.equal((await ownerProvider.can({ resource: "students", action: "list" })).can, true);
     assert.equal((await ownerProvider.can({ resource: "staff", action: "manage" })).can, true);
     assert.equal((await ownerProvider.can({ resource: "finance", action: "read" })).can, true);
     assert.equal((await ownerProvider.can({ resource: "rooms", action: "manage" })).can, true);
+
+    const plainOwnerProvider = createAccessControlProvider({
+      getActiveUser: () => mockUser("owner"),
+      getOrganizationId: () => ORG_A,
+    });
+    assert.equal((await plainOwnerProvider.can({ resource: "staff", action: "manage" })).can, false, "059: owner is not an administrator");
+    assert.equal((await plainOwnerProvider.can({ resource: "finance", action: "read" })).can, false, "059: owner has no admin shortcut");
 
     const managerProvider = createAccessControlProvider({
       getActiveUser: () => mockUser("manager"),
@@ -442,9 +450,9 @@ async function testAccessControl() {
   {
     const provider = createAccessControlProvider();
 
-    // 1) Organization A 선택 시
+    // 1) Organization A 선택 시 (A 에서는 admin)
     bindAccessControlContextResolver({
-      getActiveUser: () => mockUser("owner"),
+      getActiveUser: () => mockUser("admin"),
       getOrganizationId: () => ORG_A,
     });
     assert.equal((await provider.can({ resource: "students", action: "list" })).can, true);
@@ -473,13 +481,18 @@ async function testAccessControl() {
   // 16. 기업 총무팀 위임 관리자 권한 부여/회수(Delegated RBAC) Refine can() 검증
   // ---------------------------------------------------------------------------
   {
-    // 1) 대표 사업자(owner): members:assign_role 허용
+    // 1) 관리자(admin): members:assign_role 허용 — 059: owner 는 직급(roles:assign)이 없으면 차단
     const ownerProvider = createAccessControlProvider({
-      getActiveUser: () => mockUser("owner"),
+      getActiveUser: () => mockUser("admin"),
       getOrganizationId: () => ORG_A,
     });
     const ownerRes = await ownerProvider.can({ resource: "members", action: "assign_role" });
-    assert.equal(ownerRes.can, true, "사업자는 members:assign_role 허용");
+    assert.equal(ownerRes.can, true, "관리자는 members:assign_role 허용");
+    const bareOwnerRes = await createAccessControlProvider({
+      getActiveUser: () => mockUser("owner"),
+      getOrganizationId: () => ORG_A,
+    }).can({ resource: "members", action: "assign_role" });
+    assert.equal(bareOwnerRes.can, false, "059: 직급 없는 owner 는 members:assign_role 차단");
 
     // 2) 총무팀 관리자 (roles:assign 권한 보유): members:assign_role 허용
     const gaProvider = createAccessControlProvider({

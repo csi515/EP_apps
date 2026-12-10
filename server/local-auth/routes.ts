@@ -14,6 +14,8 @@ import {
   checkMemberAdminTarget,
   checkProvisionRequest,
   isFullMemberAdminRole,
+  isLastActiveAdmin,
+  LAST_ADMIN_DENIED,
   type MemberAdminActor,
 } from '../../src/domain/memberAdminPrivilege';
 import {
@@ -177,6 +179,31 @@ async function loadMemberAdminContext(
 }
 
 /** 위임자는 staff·권한 부분집합 대상만. 전권은 대표 외 전부. */
+/** 잠금 방지(059): 조직의 마지막 활성 관리자(admin)는 비활성·삭제·강등 불가. SQL 트리거와 같은 규칙 */
+async function assertNotLastActiveAdmin(
+  organizationId: string,
+  targetMemberId: string
+): Promise<PrivilegeGate> {
+  const pool = await getLocalAuthPool();
+  const row = await pool.query<{ role: string; is_active: boolean; admins: string }>(
+    `
+    SELECT t.role::text AS role, t.is_active,
+           (SELECT count(*) FROM core.organization_members o
+             WHERE o.organization_id = t.organization_id
+               AND o.role = 'admin' AND o.is_active = TRUE AND o.deleted_at IS NULL)::text AS admins
+    FROM core.organization_members t
+    WHERE t.id = $1 AND t.organization_id = $2 AND t.deleted_at IS NULL
+  `,
+    [targetMemberId, organizationId]
+  );
+  const t = row.rows[0];
+  if (!t) return { ok: true };
+  if (isLastActiveAdmin({ role: t.role, isActive: t.is_active }, Number(t.admins))) {
+    return { ok: false, status: 409, error: LAST_ADMIN_DENIED };
+  }
+  return { ok: true };
+}
+
 async function assertCanAdminTargetMember(
   actorUserId: string,
   organizationId: string,
@@ -263,7 +290,6 @@ async function requireUser(req: IncomingMessage, res: ServerResponse) {
   return user;
 }
 
-const OMNIPOTENT_ORG_ROLES = new Set(['owner', 'admin', 'director', 'super_admin']);
 
 function permissionFlagTrue(
   feature: Record<string, unknown>,
@@ -299,7 +325,7 @@ async function assertOrgManager(
   );
   const member = row.rows[0];
   if (!member?.role) return { ok: false, status: 403, error: '조직 멤버가 아닙니다.' };
-  if (OMNIPOTENT_ORG_ROLES.has(member.role)) {
+  if (isFullMemberAdminRole(member.role)) {
     return { ok: true, role: member.role };
   }
   const feature = parseJsonObject(member.feature_permissions);
@@ -346,7 +372,7 @@ async function assertCanAssignMemberRole(
   const actorFeature = parseJsonObject(actor.feature_permissions);
   const actorRolePerms = parseJsonObject(actor.role_permissions);
   const canManage =
-    OMNIPOTENT_ORG_ROLES.has(actor.role) ||
+    isFullMemberAdminRole(actor.role) ||
     permissionFlagTrue(actorFeature, actorRolePerms, [
       'roles:assign',
       'roles_assign',
@@ -362,11 +388,7 @@ async function assertCanAssignMemberRole(
   );
   const target = targetRow.rows[0];
   if (!target) return { ok: false, status: 404, error: '멤버를 찾을 수 없습니다.' };
-  if (target.role === 'owner') {
-    return { ok: false, status: 403, error: '대표이사의 권한은 수정하거나 회수할 수 없습니다.' };
-  }
-
-  if (OMNIPOTENT_ORG_ROLES.has(actor.role)) {
+  if (isFullMemberAdminRole(actor.role)) {
     return { ok: true };
   }
 
@@ -661,6 +683,33 @@ export async function handleLocalAuthRequest(
         return;
       }
       const pool = await getLocalAuthPool();
+      // 대상은 이 조직 멤버여야 하고, 위임자 대상 제한(규칙 11)·마지막 관리자 보호(059)를 따른다
+      const targetMember = await pool.query<{ id: string }>(
+        `SELECT id FROM core.organization_members WHERE user_id = $1::uuid AND organization_id = $2::uuid AND deleted_at IS NULL`,
+        [targetUserId, organizationId]
+      );
+      if (!targetMember.rows[0]) {
+        sendJson(res, 404, { error: '멤버를 찾을 수 없습니다.' });
+        return;
+      }
+      const userTargetGate = await assertCanAdminTargetMember(actor.id, organizationId, targetMember.rows[0].id);
+      if (!userTargetGate.ok) {
+        sendJson(res, userTargetGate.status, { error: userTargetGate.error });
+        return;
+      }
+      // 계정 비활성화는 모든 조직에서 로그인을 막는다 → 대상이 마지막 관리자인 조직이 하나라도 있으면 거부
+      const lastAdminOrgs = await pool.query<{ organization_id: string }>(
+        `SELECT m.organization_id FROM core.organization_members m
+          WHERE m.user_id = $1::uuid AND m.deleted_at IS NULL AND m.is_active = TRUE AND m.role = 'admin'
+            AND NOT EXISTS (SELECT 1 FROM core.organization_members o
+                             WHERE o.organization_id = m.organization_id AND o.id <> m.id
+                               AND o.role = 'admin' AND o.is_active = TRUE AND o.deleted_at IS NULL)`,
+        [targetUserId]
+      );
+      if (lastAdminOrgs.rows.length > 0) {
+        sendJson(res, 409, { error: LAST_ADMIN_DENIED });
+        return;
+      }
       await pool.query(`UPDATE app.users SET is_active = FALSE WHERE id = $1::uuid`, [targetUserId]);
       await pool.query(
         `UPDATE app.sessions SET revoked_at = NOW() WHERE user_id = $1::uuid AND revoked_at IS NULL`,
@@ -1233,10 +1282,6 @@ export async function handleLocalAuthRequest(
         sendJson(res, gate.status, { error: gate.error });
         return;
       }
-      if (target.rows[0].role === 'owner') {
-        sendJson(res, 403, { error: '대표이사의 비밀번호는 이 경로로 재설정할 수 없습니다.' });
-        return;
-      }
       const resetGate = await assertCanAdminTargetMember(
         user.id,
         target.rows[0].organization_id,
@@ -1290,13 +1335,16 @@ export async function handleLocalAuthRequest(
         sendJson(res, gate.status, { error: gate.error });
         return;
       }
-      if (target.rows[0].role === 'owner') {
-        sendJson(res, 403, { error: '대표이사는 비활성화할 수 없습니다.' });
-        return;
-      }
       if (target.rows[0].user_id === user.id) {
         sendJson(res, 400, { error: '본인 계정은 비활성화할 수 없습니다.' });
         return;
+      }
+      if (!isActive) {
+        const lastAdmin = await assertNotLastActiveAdmin(target.rows[0].organization_id, activePath.memberId);
+        if (!lastAdmin.ok) {
+          sendJson(res, lastAdmin.status, { error: lastAdmin.error });
+          return;
+        }
       }
       const activeGate = await assertCanAdminTargetMember(
         user.id,
@@ -1360,12 +1408,13 @@ export async function handleLocalAuthRequest(
         sendJson(res, gate.status, { error: gate.error });
         return;
       }
-      if (target.rows[0].role === 'owner') {
-        sendJson(res, 403, { error: '대표이사는 삭제할 수 없습니다.' });
-        return;
-      }
       if (target.rows[0].user_id === user.id) {
         sendJson(res, 400, { error: '본인 계정은 삭제할 수 없습니다.' });
+        return;
+      }
+      const lastAdminDel = await assertNotLastActiveAdmin(target.rows[0].organization_id, deletePath.memberId);
+      if (!lastAdminDel.ok) {
+        sendJson(res, lastAdminDel.status, { error: lastAdminDel.error });
         return;
       }
       const deleteGate = await assertCanAdminTargetMember(

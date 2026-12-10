@@ -33,11 +33,11 @@ import {
 } from './staffAccess/staffAccessNav';
 
 /**
- * 조직 관리 화면 권한 — 전권 또는 위임자(직급 + 개인 feature_permissions 병합).
+ * 조직 관리 화면 권한 — 관리자(admin) 또는 위임자(직급 + 개인 feature_permissions 병합).
  * - canMembers: members:manage → 임직원 탭
  * - canManage: roles:assign → 임직원 행의 직급·앱 권한(상승 방지는 서버)
  * - canStructure: org_structure:manage / manager 역할 → 조직도
- * - isFull: 전권 → 직급 템플릿(직급·권한 탭) 편집. 직접 쓰기는 RLS(057)로 owner/admin만 가능
+ * - isFull: 관리자(admin) → 직급 템플릿(직급·권한 탭) 편집. 직접 쓰기는 RLS(057→059)로 admin 만 가능
  */
 function useOrgAdminScreens(activeUser: ReturnType<typeof StorageService.getActiveUser>) {
   const access = useMemo(() => buildAccessMemberFromActiveUser(activeUser), [activeUser]);

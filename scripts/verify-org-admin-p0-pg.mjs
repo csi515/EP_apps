@@ -7,7 +7,9 @@
  * 실제 사용자 권한으로 검증하기 위해 호출마다 `SET LOCAL ROLE app_user` + `app.user_id` 를 바꾼다.
  * 모든 변경은 마지막에 ROLLBACK 되므로 DB에 남지 않는다.
  *
- * 시드 계정: rndceo(owner), pmcmadmin(admin), ga@ep.local(admin), rndhead(manager·DESCENDANTS),
+ * 059 이후: 관리자 = admin 만. owner(rndceo·ceo@ep.local)는 직급 권한만 가진다 — rndceo 의 대표이사 직급은
+ *           members:manage·roles:assign 을 가져 '위임자'로 동작한다.
+ * 시드 계정: rndceo(owner·대표이사 직급), pmcmadmin(admin), ga@ep.local(admin), rndhead(manager·DESCENDANTS),
  *           rnd01~03(staff·사원), member@ep.local(staff·사원 → 테스트에서 members:manage·roles:assign 위임 부여)
  */
 import assert from 'node:assert/strict';
@@ -154,7 +156,11 @@ try {
     )).sort(),
     ['members:manage', 'roles:assign'],
   );
-  assert.equal(await scalar(`SELECT core.is_full_member_admin_role('super_admin')`), true);
+  // 059: 관리자 = admin 만 (super_admin 은 조직 역할 enum 에 없는 플랫폼 운영자 값 — 조직 관리자로 보지 않는다)
+  assert.equal(await scalar(`SELECT core.is_full_member_admin_role('admin')`), true);
+  assert.equal(await scalar(`SELECT core.is_full_member_admin_role('owner')`), false);
+  assert.equal(await scalar(`SELECT core.is_full_member_admin_role('director')`), false);
+  assert.equal(await scalar(`SELECT core.is_full_member_admin_role('super_admin')`), false);
   assert.equal(await scalar(`SELECT core.is_full_member_admin_role('manager')`), false);
   ok('core.member_privilege_keys / is_full_member_admin_role — 별칭 정규화·company_app 제외');
 
@@ -168,8 +174,9 @@ try {
   assert.equal(await canAdmin(delegate, mStaff2), false, '위임자 → 미보유 권한 보유 직원');
   assert.equal(await canAdmin(admin, mAdminGa), true, '전권 관리자 → 관리자');
   assert.equal(await canAdmin(admin, mManager), true, '전권 관리자 → 팀장');
-  assert.equal(await canAdmin(admin, mOwner), false, '전권 관리자 → 대표 금지');
-  ok('core.caller_can_admin_member — 위임자는 staff·권한 부분집합만, 전권은 대표 외 전부');
+  assert.equal(await canAdmin(admin, mOwner), true, '관리자 → owner 멤버 허용(059: owner = 일반 멤버)');
+  assert.equal(await canAdmin(owner, mAdminGa), false, 'owner(직급 위임자) → 관리자 금지(059)');
+  ok('core.caller_can_admin_member — 위임자(owner 포함)는 staff·권한 부분집합만, 관리자(admin)는 전부');
 
   // ── P0 #1 비밀번호 재설정 ───────────────────────────────────────────────
   const reset = (actor, target) =>
@@ -177,14 +184,14 @@ try {
   await expectError('위임자 → 관리자(ga) 비밀번호 재설정 거부', delegate, `SELECT core.admin_reset_member_password($1, $2, 'NewPass!234')`, [orgId, mAdminGa], DENY);
   await expectError('위임자 → 팀장(manager) 비밀번호 재설정 거부', delegate, `SELECT core.admin_reset_member_password($1, $2, 'NewPass!234')`, [orgId, mManager], DENY);
   await expectError('위임자 → 미보유 권한 직원 비밀번호 재설정 거부', delegate, `SELECT core.admin_reset_member_password($1, $2, 'NewPass!234')`, [orgId, mStaff2], DENY);
-  await expectError('위임자 → 대표 비밀번호 재설정 거부', delegate, `SELECT core.admin_reset_member_password($1, $2, 'NewPass!234')`, [orgId, mOwner], /대표이사/);
+  await expectError('위임자 → 대표 비밀번호 재설정 거부', delegate, `SELECT core.admin_reset_member_password($1, $2, 'NewPass!234')`, [orgId, mOwner], DENY);
   await expectError('권한 없는 직원 비밀번호 재설정 거부', plain, `SELECT core.admin_reset_member_password($1, $2, 'NewPass!234')`, [orgId, mStaff1], /권한이 없습니다/);
   await reset(delegate, mStaff1);
   ok('위임자 → 동급 사원(rnd01) 비밀번호 재설정 허용');
   await reset(admin, mAdminGa);
   await reset(admin, mManager);
-  await reset(owner, mAdminGa);
-  ok('전권(admin·owner) → 관리자·팀장 비밀번호 재설정 허용');
+  ok('관리자(admin) → 관리자·팀장 비밀번호 재설정 허용');
+  await expectError('owner(직급 위임자) → 관리자 비밀번호 재설정 거부(059)', owner, `SELECT core.admin_reset_member_password($1, $2, 'NewPass!234')`, [orgId, mAdminGa], DENY);
 
   // ── P0 #2 발급(provision) ───────────────────────────────────────────────
   const provisionSql = `SELECT core.admin_provision_member($1, $2, 'InitPass!234', $3, $4::core.member_role, $5::uuid, $6::uuid, $7)`;
@@ -197,8 +204,9 @@ try {
   assert.equal(dgStaff.rowCount, 1);
   ok('위임자 → staff·사원·SELF_ONLY 발급 허용');
   await run(admin, provisionSql, [orgId, 'p0.ad.mgr', 'p0', 'manager', roleBujang, deptId, 'DESCENDANTS']);
-  await run(owner, provisionSql, [orgId, 'p0.ow.admin', 'p0', 'admin', null, null, 'SELF_ONLY']);
-  ok('전권 → manager(조직장)·admin 발급 허용');
+  await run(admin, provisionSql, [orgId, 'p0.ad.admin', 'p0', 'admin', null, null, 'SELF_ONLY']);
+  ok('관리자 → manager(조직장)·admin 발급 허용');
+  await expectError('owner(직급 위임자) admin 계정 발급 거부(059)', owner, provisionSql, [orgId, 'p0.ow.admin', 'p0', 'admin', null, null, 'SELF_ONLY'], DENY);
 
   // ── 054 비활성·삭제 ─────────────────────────────────────────────────────
   await expectError('위임자 → 관리자 비활성 거부', delegate, `SELECT core.admin_deactivate_member($1, $2, false)`, [orgId, mAdminGa], DENY);
@@ -209,8 +217,10 @@ try {
   await run(delegate, `SELECT core.admin_delete_member($1, $2)`, [orgId, mStaffPlain]);
   ok('위임자 → 일반 직원 비활성·재활성·삭제 허용');
   await run(admin, `SELECT core.admin_deactivate_member($1, $2, false)`, [orgId, mAdminGa]);
-  await expectError('전권도 대표 삭제 불가', admin, `SELECT core.admin_delete_member($1, $2)`, [orgId, mOwner], /대표이사/);
-  ok('전권 → 관리자 비활성 허용, 대표는 보호');
+  ok('관리자 → 다른 관리자 비활성 허용(관리자가 남아 있음)');
+  await run(admin, `SELECT core.admin_deactivate_member($1, $2, false)`, [orgId, mOwner]);
+  await run(admin, `SELECT core.admin_deactivate_member($1, $2, true)`, [orgId, mOwner]);
+  ok('관리자 → owner 멤버 비활성·재활성 허용(059: owner = 일반 멤버)');
 
   // ── 049 직급 부여 / 053 기능 권한 ──────────────────────────────────────
   await expectError('위임자 → 팀장 직급 변경 거부', delegate, `SELECT core.assign_or_revoke_member_role($1, $2, 'p0')`, [mManager, roleStaff], DENY);
@@ -255,8 +265,10 @@ try {
   assert.ok((await run(plain, `SELECT 1 FROM core.organization_members WHERE organization_id = $1`, [orgId])).rowCount > 1, '읽기는 멤버 전체 유지');
   assert.ok((await run(plain, `SELECT 1 FROM core.organization_roles WHERE tenant_id = $1`, [orgId])).rowCount > 1, '직급 목록 읽기 유지');
   await expectRows('전권(admin): 직급 템플릿 직접 UPDATE 허용', admin, `UPDATE core.organization_roles SET description = 'p0' WHERE id = $1`, [roleStaff], 1);
-  await expectRows('전권(owner): 멤버 직접 UPDATE 허용', owner, `UPDATE core.organization_members SET updated_at = now() WHERE id = $1`, [mStaff1], 1);
-  ok('organization_members / organization_roles 직접 쓰기는 owner/admin 만, 읽기는 멤버 전체');
+  await expectRows('관리자(admin): 멤버 직접 UPDATE 허용', admin, `UPDATE core.organization_members SET updated_at = now() WHERE id = $1`, [mStaff1], 1);
+  await expectRows('owner: 멤버 직접 UPDATE 불가(059)', owner, `UPDATE core.organization_members SET updated_at = now() WHERE id = $1`, [mStaff1], 0);
+  await expectRows('owner: 직급 템플릿 직접 UPDATE 불가(059)', owner, `UPDATE core.organization_roles SET description = 'p0' WHERE id = $1`, [roleStaff], 0);
+  ok('organization_members / organization_roles 직접 쓰기는 관리자(admin)만, 읽기는 멤버 전체');
 
   await client.query('ROLLBACK');
   console.info(`verify-org-admin-p0-pg: ok (${passed} checks)`);

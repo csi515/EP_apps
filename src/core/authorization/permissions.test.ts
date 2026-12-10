@@ -46,9 +46,11 @@ console.log('[TEST] evaluateCustomPermission pure domain logic running...');
   assert.equal(evaluateCustomPermission([''], 'passes:view'), false);
 }
 
-// 5. Backward compatibility: owner and admin unconditionally pass
+// 5. Administrator shortcut: only admin (059 owner decision — owner/director need granted keys like staff)
 {
-  assert.equal(evaluateCustomPermission([], 'passes:deduct', 'owner'), true);
+  assert.equal(evaluateCustomPermission([], 'passes:deduct', 'owner'), false);
+  assert.equal(evaluateCustomPermission(['passes:*'], 'passes:deduct', 'owner'), true);
+  assert.equal(evaluateCustomPermission([], 'passes:deduct', 'director'), false);
   assert.equal(evaluateCustomPermission(null, 'settlement:view', 'admin'), true);
   assert.equal(evaluateCustomPermission([], 'passes:deduct', 'staff'), false);
   assert.equal(evaluateCustomPermission([], 'passes:deduct', 'customer'), false);

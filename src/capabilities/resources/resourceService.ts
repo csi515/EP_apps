@@ -2,6 +2,7 @@
  * 공통 Resource 카탈로그. Reservation 원장과 분리한다.
  * practice_room kind는 기존 upsert_practice_room 호환 경로를 유지한다.
  */
+import { isOrgAdministratorRole } from '@/core/auth/permissionsRole';
 import { getCoreClient } from '@/lib/supabase';
 import { normalizeBookableResource, toPracticeRoomRow, toResource } from './resourceMappers';
 import { PRACTICE_ROOM_RESOURCE_KIND } from './types';
@@ -107,9 +108,9 @@ export function canUserApproveReservation(
     role?: string | null;
   }
 ): boolean {
-  // 최고 관리자, 원장, 총괄 관리자는 기본 승인 권한 보유
+  // 관리자(admin)만 기본 승인 권한 보유 — owner/director 는 직급·기능 권한으로 판정(059)
   const roleLower = (user.role || '').toLowerCase();
-  if (['owner', 'admin', 'director', 'super_admin'].includes(roleLower)) {
+  if (isOrgAdministratorRole(roleLower)) {
     return true;
   }
 

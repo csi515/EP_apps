@@ -190,7 +190,7 @@ export const MboManagementOverlayStack: React.FC<Props> = ({ ws }) => {
                 w.canWriteGoal(detail.ownerId) ? (id) => w.setChangeRequestObjectiveId(id) : undefined
               }
               onOpenRevise={w.canWriteGoal(detail.ownerId) ? (id) => w.setReviseGoalId(id) : undefined}
-              // G2: 삭제·공개 범위는 담당자 본인·관리자(admin/owner·mbo:goals:write)만
+              // G2: 삭제·공개 범위는 담당자 본인·관리자(admin)·mbo:goals:write만
               onOpenDelete={
                 w.canManageGoalRecord(detail.ownerId)
                   ? (id) => {

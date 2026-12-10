@@ -35,7 +35,8 @@ function run() {
 
   // 2. 동적 승인권자 권한 판별 (canUserApproveReservation)
   {
-    // 2-1) 슈퍼관리자/대표/원장/관리자(owner, admin, director, super_admin)는 설정 무관 전권 승인 권한 보유
+    // 2-1) 관리자(admin, 레거시 super_admin)는 설정 무관 전권 승인 권한 보유.
+    //      059(오너 결정): owner/director 는 관리자가 아니다 — 지정 승인자일 때만 승인
     const resourceWithStaffApprover: BookableResource = {
       id: 'res-1',
       organization_id: 'org-1',
@@ -55,8 +56,8 @@ function run() {
 
     assert.equal(
       canUserApproveReservation(resourceWithStaffApprover, { role: 'owner' }),
-      true,
-      'Owner는 항상 승인 가능'
+      false,
+      '059: Owner는 지정 승인자가 아니면 승인 불가'
     );
     assert.equal(
       canUserApproveReservation(resourceWithStaffApprover, { role: 'admin' }),
@@ -65,8 +66,8 @@ function run() {
     );
     assert.equal(
       canUserApproveReservation(resourceWithStaffApprover, { role: 'director' }),
-      true,
-      'Director는 항상 승인 가능'
+      false,
+      '059: Director는 지정 승인자가 아니면 승인 불가'
     );
     assert.equal(
       canUserApproveReservation(resourceWithStaffApprover, { role: 'super_admin' }),

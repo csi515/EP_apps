@@ -1,13 +1,13 @@
 /**
  * MBO P0 잠금 규칙 (docs/specs/mbo.md 규칙 8·12·14, D3·D8·D11, G4·G6·G18).
  * - "목표 잠금"을 누르면 날짜와 관계없이 즉시 잠긴다 (G6).
- * - 잠금 중에는 owner/admin 도 목표를 직접 고칠 수 없고 "목표 변경 승인 요청"만 보인다 (D8).
- * - 잠금 중 owner/admin 은 새 목표를 등록할 수 있지만, 조직장이 아닌 일반 멤버는 등록 버튼이 비활성화된다 (D11).
+ * - 잠금 중에는 관리자(admin)도 목표를 직접 고칠 수 없고 "목표 변경 승인 요청"만 보인다 (D8).
+ * - 잠금 중 관리자(admin)는 새 목표를 등록할 수 있지만, 조직장이 아닌 일반 멤버는 등록 버튼이 비활성화된다 (D11).
  * 끝나면 잠금 상태를 원래대로 되돌린다.
  * suite: npx playwright test tests/e2e/mbo-lock-pilot.spec.ts
  */
 import { test, expect, type Page } from '@playwright/test';
-import { E2E_PASSWORD, loginAsOwner } from './helpers';
+import { E2E_PASSWORD, loginAsAdmin } from './helpers';
 
 const MEMBER_LOGIN = process.env.EP_E2E_MBO_MEMBER || 'rnd01';
 
@@ -40,8 +40,8 @@ async function setLockState(page: Page, want: 'locked' | 'unlocked') {
 test.describe.serial('mbo-lock-pilot', () => {
   let initialState: 'locked' | 'unlocked' = 'locked';
 
-  test('owner: 즉시 잠금 → 등록은 가능, 직접 수정은 불가(변경 승인 요청만)', async ({ page }) => {
-    await loginAsOwner(page);
+  test('admin: 즉시 잠금 → 등록은 가능, 직접 수정은 불가(변경 승인 요청만)', async ({ page }) => {
+    await loginAsAdmin(page);
     await page.goto('/workspace/mbo/projects');
     initialState = await readLockState(page);
     // G6: 해제 후 "목표 잠금"을 누르면 오늘 날짜와 관계없이 즉시 잠긴다 (새로고침 후에도 서버 판정이 잠금)
@@ -93,7 +93,7 @@ test.describe.serial('mbo-lock-pilot', () => {
     expect(opened, 'objective detail reachable').toBe(true);
     const detail = page.getByRole('dialog').filter({ has: page.getByTestId('mbo-objective-detail-modal') });
     await expect(detail).toBeVisible({ timeout: 15000 });
-    // D8: owner/admin 도 잠금 중 직접 수정 경로가 없다
+    // D8: 관리자(admin)도 잠금 중 직접 수정 경로가 없다
     await expect(detail.getByTestId('mbo-detail-request-change')).toBeVisible();
     await expect(detail.getByTestId('mbo-detail-revise')).toHaveCount(0);
     await expect(detail.getByTestId('mbo-detail-objective-weight')).toHaveCount(0);
@@ -112,7 +112,7 @@ test.describe.serial('mbo-lock-pilot', () => {
   });
 
   test('잠금 상태 복원', async ({ page }) => {
-    await loginAsOwner(page);
+    await loginAsAdmin(page);
     await setLockState(page, initialState);
   });
 });

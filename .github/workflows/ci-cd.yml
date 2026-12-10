@@ -112,6 +112,8 @@ jobs:
         run: npm run test:domain-smoke
       - name: Grievances P0 submit-only / confidentiality (PG direct)
         run: npm run test:grievances-p0-pg
+      - name: Admin-only role / last-admin lockout (PG direct)
+        run: npm run test:admin-only-role-pg
 
   build-e2e:
     needs: quality

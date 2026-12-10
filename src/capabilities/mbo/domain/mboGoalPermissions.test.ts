@@ -61,14 +61,15 @@ assert.equal(canDirectlyEditMboGoalContent(member, ME, false), true);
 assert.equal(canDirectlyEditMboGoalContent(member, PEER, false), false);
 assert.equal(canDirectlyEditMboGoalContent(leader, TEAM, false), true);
 
-// G18 (D11): 잠금 중 등록 = admin/owner · 조직장
+// G18 (D11): 잠금 중 등록 = 관리자(admin) · 조직장
 assert.equal(canCreateMboGoalNow({ goalsLocked: false, isAdmin: false, isOrgHead: false }), true);
 assert.equal(canCreateMboGoalNow({ goalsLocked: true, isAdmin: false, isOrgHead: false }), false);
 assert.equal(canCreateMboGoalNow({ goalsLocked: true, isAdmin: true, isOrgHead: false }), true);
 assert.equal(canCreateMboGoalNow({ goalsLocked: true, isAdmin: false, isOrgHead: true }), true);
 
-// MBO 관리자 = owner/admin 만 (manager 는 조직장 배치가 있어야 조직장)
-assert.equal(isMboOrgAdminRole('owner'), true);
+// MBO 관리자 = admin 만 (059 오너 결정: owner 는 직급·조직도 배치로만 — manager 는 조직장 배치가 있어야 조직장)
+assert.equal(isMboOrgAdminRole('owner'), false);
+assert.equal(isMboOrgAdminRole('director'), false);
 assert.equal(isMboOrgAdminRole('admin'), true);
 assert.equal(isMboOrgAdminRole('manager'), false);
 assert.equal(isMboOrgAdminRole('staff'), false);

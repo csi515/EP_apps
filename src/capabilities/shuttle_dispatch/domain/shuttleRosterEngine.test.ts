@@ -12,9 +12,11 @@ import {
 } from './shuttleRosterEngine';
 
 function run() {
-  assert.equal(canManageShuttle({ role: 'owner', permissions: {} }), true);
+  // 059(오너 결정): 관리자 = admin 만 — owner/director 는 직급·기능 권한(키)이 있어야 한다
+  assert.equal(canManageShuttle({ role: 'owner', permissions: {} }), false);
+  assert.equal(canManageShuttle({ role: 'owner', permissions: { 'shuttle:manage': true } }), true);
   assert.equal(canManageShuttle({ role: 'admin', permissions: {} }), true);
-  assert.equal(canManageShuttle({ role: 'director', permissions: {} }), true);
+  assert.equal(canManageShuttle({ role: 'director', permissions: {} }), false);
   assert.equal(canManageShuttle({ role: 'staff', permissions: { 'shuttle:manage': true } }), true);
   assert.equal(canManageShuttle({ role: 'staff', permissions: { 'shuttle:routes:manage': true } }), true);
   assert.equal(canManageShuttle({ role: 'staff', permissions: {} }), false);

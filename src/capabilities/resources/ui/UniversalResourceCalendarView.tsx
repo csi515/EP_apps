@@ -48,6 +48,7 @@ import { ResourceApprovalInboxView } from './ResourceApprovalInboxView';
 import { showToast } from '@/shared/feedback/uiFeedback';
 import { listApprovalOrgMembers } from '@/capabilities/approval_workflow/services/approvalWorkflowService';
 import { getIndustryPreset } from '@/app/presets/presetRegistry';
+import { isOrgAdministratorRole } from '@/core/auth/permissionsRole';
 
 export type UniversalResourceCalendarViewProps = {
   /** 임베드 시 헤더·승인함 축소 */
@@ -68,7 +69,7 @@ function useCanManageResources(): boolean {
 
     return evaluateMemberAccess(
       {
-        role: active?.role === 'owner' ? 'owner' : 'staff',
+        role: isOrgAdministratorRole(active?.role) ? 'admin' : 'staff', // 059: 관리자 = admin 만
         customRole: { permissions: active?.customRole?.permissions ?? null },
       },
       'resources_manage',

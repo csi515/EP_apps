@@ -1,6 +1,6 @@
 /** 임직원 직책 지정 스모크. 로컬 스택 healthy + 배치된 멤버가 있을 때만 저장까지 수행. */
 import { test, expect } from '@playwright/test';
-import { loginAsOwner } from './helpers';
+import { loginAsAdmin } from './helpers';
 
 async function isLocalStackHealthy(): Promise<boolean> {
   try {
@@ -19,10 +19,10 @@ async function isLocalStackHealthy(): Promise<boolean> {
 }
 
 test.describe('org-position-smoke', () => {
-  test('owner opens members and can assign a placement position', async ({ page }) => {
+  test('admin opens members and can assign a placement position', async ({ page }) => {
     const stackOk = await isLocalStackHealthy();
 
-    await loginAsOwner(page);
+    await loginAsAdmin(page);
     await page.goto('/workspace/org-admin/members');
     await expect(page).toHaveURL(/\/workspace\/org-admin\/members/);
     await expect(page.getByTestId('member-list-page')).toBeVisible({ timeout: 45000 });

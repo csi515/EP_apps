@@ -52,12 +52,14 @@ console.log('[TEST] permissions.invariant.test running...');
 
 // ── 5. Owner / Staff 등급 ───────────────────────────────────────────
 {
-  assert.equal(resolveRoleAccessKind('owner'), 'admin');
+  // 059(오너 결정): owner/director 는 직원 등급
+  assert.equal(resolveRoleAccessKind('owner'), 'staff');
   assert.equal(resolveRoleAccessKind('admin'), 'admin');
   assert.equal(resolveRoleAccessKind('manager'), 'admin');
   assert.equal(resolveRoleAccessKind('staff'), 'staff');
   assert.equal(resolveRoleAccessKind('instructor'), 'staff');
-  assert.equal(isOrgAdmin('owner'), true);
+  assert.equal(isOrgAdmin('owner'), false);
+  assert.equal(isOrgAdmin('admin'), true);
   assert.equal(isOrgAdmin('staff'), false);
 }
 

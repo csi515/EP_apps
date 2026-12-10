@@ -9,7 +9,7 @@
 |----|-------------|------|
 | MBO | `mbo` | `/workspace/mbo` |
 | 노경 건의함 | `grievances` | `/workspace/grievances` |
-| 조직 관리 | `org_admin` | `/workspace/org-admin` (전권 역할 + 위임자: `members:manage`·`roles:assign`·`org_structure:manage`) |
+| 조직 관리 | `org_admin` | `/workspace/org-admin` (관리자 `admin` + 위임자: `members:manage`·`roles:assign`·`org_structure:manage`) |
 
 닫힌 앱(8개): `research`(연구소) · `shuttle`(통근 셔틀) · `resources`(공용 자원) · `sop_risk`(작업표준·위험성평가) · `volunteer`(봉사활동) · `office_supply`(사무용품) · `supply_restock`(소모품 안전재고) · `training`(교육관리).
 
@@ -68,7 +68,7 @@
 
 ## 3. 일반 직원·관리자에게 보이는 것
 
-로컬 스택에서 시드 계정(직원 `staff@ep.local`, 대표 `rndceo`)으로 확인한 결과.
+로컬 스택에서 시드 계정(직원 `staff@ep.local`, 관리자 `admin@ep.local`, 대표 `rndceo`)으로 확인한 결과. 대표(owner)는 059 이후 관리자가 아니다 — 직급(대표이사 = 위임 키) 덕에 위임자 칸에 해당한다.
 
 ### 앱
 
@@ -76,7 +76,7 @@
 |---|---|
 | 일반 직원 | MBO, 노경 건의함 (2개) |
 | 위임자(members:manage·roles:assign·org_structure:manage 보유) | MBO, 노경 건의함, 조직 관리 (3개) — 조직 관리에서는 가진 권한의 화면만 |
-| 관리자(owner/admin 등 전권 역할) | MBO, 노경 건의함, 조직 관리 (3개) |
+| 관리자(`admin`) | MBO, 노경 건의함, 조직 관리 (3개) |
 
 ### 플랫폼 기능
 
@@ -93,10 +93,10 @@
 | 예약 캘린더 `/bookings` | 오류 화면 | 오류 화면 | URL만 — 모듈 오류 경계가 뜬다(범위와 무관한 기존 문제) |
 | 공간·좌석 `/seat-rooms`, 파이프라인 `/pipelines`, 안전 동의서 `/consents` | 홈으로 돌려보냄 | O | URL만 |
 | 레시피 BOM · 설비 수명주기 · 시설 사고 · 급식 설문 | 닿지 않음 | 닿지 않음 | 숨김 capability이거나 라우트 없음 |
-| 조직 관리 `/workspace/org-admin` | 권한 없음 안내(위임 키가 있으면 O — 가진 권한의 화면만) | O | 홈 런처 타일. 직급 템플릿 탭은 전권 전용 |
+| 조직 관리 `/workspace/org-admin` | 권한 없음 안내(위임 키가 있으면 O — 가진 권한의 화면만) | O | 홈 런처 타일. 직급 템플릿 탭은 관리자 전용 |
 | SuperAdmin `/admin/tenants` | — | 슈퍼관리자만 | 별도 가드 |
 
-관리자 = 전권 역할(owner/director/admin/super_admin). 조직 관리 앱 자체는 위임자도 들어오지만(오너 결정, `canEnterOrgAdminApp`), 사업장 설정·마법사·직급 템플릿 편집은 관리자 전용이다. 관리자 전용은 범위 설정이 아니라 **역할 기반 라우트 가드**라서 env로 풀 수 없다(역할을 바꾸거나 코드를 되돌려야 한다).
+관리자 = 조직 역할 `admin` 만(오너 결정, migration 059). owner(대표)·director 는 직원과 같이 직급·기능 권한으로만 일한다. 플랫폼 SuperAdmin 은 별도 가드(`isSuperAdmin`). 조직 관리 앱 자체는 위임자도 들어오지만(오너 결정, `canEnterOrgAdminApp`), 사업장 설정·마법사·직급 템플릿 편집은 관리자 전용이다. 관리자 전용은 범위 설정이 아니라 **역할 기반 라우트 가드**라서 env로 풀 수 없다(역할을 바꾸거나 코드를 되돌려야 한다).
 
 ### MBO 승인 (전자결재 없이)
 
@@ -108,6 +108,6 @@
 - `npm run test:published-company-apps` — 카탈로그·앱별 계약(범위 반영).
 - e2e `tests/e2e/pilot-scope-smoke.spec.ts` — 런처 타일 3개만, 닫힌 URL이 앱을 렌더하지 않음.
 - e2e `tests/e2e/sop-risk-smoke.spec.ts` · `approval-smoke` · `inventory-smoke` — 재활성화 회귀. 기본 범위에서는 건너뛰고, CI가 `VITE_ENABLED_COMPANY_APPS=all` + `VITE_ENABLED_PLATFORM_FEATURES=all`로 별도 스텝에서 실행한다.
-- e2e `tests/e2e/pilot-scope-smoke.spec.ts` — 전자결재·재고 닫힘(대표 계정 포함), 사업장 설정·Zero-Setup 마법사 관리자 전용(대표는 진입, 직원은 홈으로) 추가 검증.
+- e2e `tests/e2e/pilot-scope-smoke.spec.ts` — 전자결재·재고 닫힘(대표 계정 포함), 사업장 설정·Zero-Setup 마법사 관리자 전용(admin 은 진입, 직원·대표(owner)는 홈으로 — 059) 추가 검증.
 - e2e `tests/e2e/mbo-approval-pilot.spec.ts` — 전자결재 없이 승인 요청 → 승인 / 반려.
 - `test:mbo-plan-approval` — `resolveMboPlanApprovalRequestRoute` 단위 검증.

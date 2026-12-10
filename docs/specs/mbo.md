@@ -19,7 +19,7 @@
 | D8 | **잠금 중에는 admin·관리자도 팀원 목표를 직접 고칠 수 없다.** 팀장·admin을 포함해 모두 변경 승인 요청을 거친다. 관리자 잠금 우회는 없앤다. 잠금 토글은 조직 전체의 사이클 설정으로 남는다. |
 | D9 | **목표 승인은 MBO 화면 안에서 한다** (목표 상세의 승인 요청 / 승인 / 반려 등). 전자결재 경로(`MboPlanApprovalModal`, `approval_workflow` 연동)는 범위 밖이며 폐기·제거 대상이다. 전자결재가 꺼져 있을 때 승인 요청이 막히던 막다른 길도 이것으로 해결된다. |
 | D10 | **진척 집계 공식을 [5.1](#51-진척-집계-공식-d7-d10)의 제안대로 확정한다.** 직접 실행 묶음의 가중치는 직접 하위 목표 비중의 평균이다. |
-| D11 | **잠금 중 새 목표 등록은 관리자(조직 admin/owner)와 조직장(리더·그룹장 등 조직 단위의 장)만 할 수 있다.** 일반 멤버는 잠금 중 새 목표를 등록할 수 없다 (→ [3.1 조직장 정의](#31-조직장-정의-d11)). |
+| D11 | **잠금 중 새 목표 등록은 관리자(조직 admin)와 조직장(리더·그룹장 등 조직 단위의 장)만 할 수 있다.** 일반 멤버는 잠금 중 새 목표를 등록할 수 없다 (→ [3.1 조직장 정의](#31-조직장-정의-d11)). |
 
 ---
 
@@ -130,14 +130,14 @@ MBO는 조직의 **목표를 세우고, 승인으로 확정하고, 목표를 실
 - 조직도 배치 `department_members.scope_type = 'DESCENDANTS'`(리더)
 - 직급 `organization_roles.rank_order`
 
-`isManager` = 조직 admin/owner 또는 DESCENDANTS 리더 (`hooks/useMboManagementWorkspaceState.ts`).
+`isManager` = 조직 admin 또는 DESCENDANTS 리더 (`hooks/useMboManagementWorkspaceState.ts`).
 
 | 역할 | 판정 | 목표 등록 | 승인·반려 | 잠금 후 목표 변경 | 잠금 중 새 목표 등록 | 실행 과제·월 칸 편집 | 잠금 토글 |
 |------|------|-----------|-----------|-------------------|----------------------|----------------------|-----------|
 | **멤버** | 리더가 아닌 조직 멤버 | 개인 목표 | 불가 | 직접 수정 불가 → 변경 승인 요청만 (D3) | 불가 (D11) | **확정된** 본인 담당 과제만 (D1) | 불가 |
 | **팀장·조직 리더** | DESCENDANTS 배치 | 개인 + 맡은 조직의 조직 단위 목표 | 관리 범위 안 팀원 목표 (MBO 화면 안에서, D9) | **직접 수정 불가** → 변경 승인 요청만 (D8) | 가능 (조직장, D11) | 본인 담당 과제만(현재) | 가능 (조직 사이클 설정, D8) |
-| **최상위 경영자** | owner, 대표이사 등 직급명, `rank_order ≤ 100` | 전사 목표 포함 모든 단계 | 조직 admin이면 전체 (MBO 화면 안에서, D9) | **직접 수정 불가** → 변경 승인 요청만 (D8) | 조직 admin/owner이거나 조직장이면 가능 (D11) | 본인 담당 과제만 | 조직 admin이면 가능 |
-| **조직 admin/owner** | `role IN ('owner','admin')` | 모든 단계 | 전체 (MBO 화면 안에서, D9) | **직접 수정 불가** → 변경 승인 요청만 (D8) | 가능 (D11) | 본인 담당 과제만(현재) | 가능 (조직 사이클 설정, D8) |
+| **최상위 경영자** | 대표이사 등 직급명, `rank_order ≤ 100` (059: `owner` 역할 자체는 판정에 쓰지 않는다) | 전사 목표 포함 모든 단계 | 조직 admin이면 전체 (MBO 화면 안에서, D9) | **직접 수정 불가** → 변경 승인 요청만 (D8) | 조직 admin이거나 조직장이면 가능 (D11) | 본인 담당 과제만 | 조직 admin이면 가능 |
+| **조직 admin** | `role = 'admin'` (059: owner 제외 — `core.is_org_administrator_role`) | 모든 단계 | 전체 (MBO 화면 안에서, D9) | **직접 수정 불가** → 변경 승인 요청만 (D8) | 가능 (D11) | 본인 담당 과제만(현재) | 가능 (조직 사이클 설정, D8) |
 
 - **승인·반려 위치 (D9):** 승인 요청, 승인, 반려, 재제출, 회수, 변경 승인 요청의 승인·반려는 모두 MBO 목표 상세에서 한다. 전자결재함은 쓰지 않는다.
 - **잠금 토글 (D8):** 조직 전체의 잠금 상태를 바꾸는 사이클 설정이다. 특정 목표 하나를 고치게 해 주는 우회가 아니다. 토글로 잠금을 풀면 조직 전체의 잠금이 풀리고, 잠금 전 규칙(직접 수정 + 이력)으로 돌아간다.
@@ -153,14 +153,14 @@ MBO는 조직의 **목표를 세우고, 승인으로 확정하고, 목표를 실
 
 | 동작 | 허용 | 서버 판정 | 화면 판정 |
 |------|------|-----------|-----------|
-| 목표 수정·상태 전이(승인 포함) | 담당자 본인, admin/owner, `mbo:goals:write` 명시 위임, 담당자를 관리하는 조직장(DESCENDANTS 하위 트리) | `core.can_write_mbo_goal(org, owner)` — `mbo_objectives_update` RLS, `revise_mbo_goal` | `canWriteMboGoal` (`domain/mboGoalPermissions.ts`) |
-| 삭제·공개 범위·공유 대상 | 담당자 본인, admin/owner, `mbo:goals:write` 명시 위임 (**조직장은 불가**) | `core.can_manage_mbo_goal_record(org, owner)` — `soft_delete_mbo_objective`, 가드 트리거(`visibility_type`·`deleted_at`), `mbo_objective_shares` RLS | `canManageMboGoalRecord` |
-| 목표 등록 | 본인 명의 또는 위 쓰기 권한이 있는 담당자 명의. 잠금 중에는 admin/owner·조직장만 (D11) | `mbo_objectives_insert` RLS + `core.can_create_mbo_goal_now(org)` + 가드 트리거 | `canCreateMboGoalNow` / `core.mbo_viewer_context` |
-| 잠금 토글(사이클 설정) | admin/owner, 조직장 | `mbo_cycle_settings` RLS (열람은 멤버 전원) | `isManager` |
+| 목표 수정·상태 전이(승인 포함) | 담당자 본인, admin, `mbo:goals:write` 명시 위임, 담당자를 관리하는 조직장(DESCENDANTS 하위 트리) | `core.can_write_mbo_goal(org, owner)` — `mbo_objectives_update` RLS, `revise_mbo_goal` | `canWriteMboGoal` (`domain/mboGoalPermissions.ts`) |
+| 삭제·공개 범위·공유 대상 | 담당자 본인, admin, `mbo:goals:write` 명시 위임 (**조직장은 불가**) | `core.can_manage_mbo_goal_record(org, owner)` — `soft_delete_mbo_objective`, 가드 트리거(`visibility_type`·`deleted_at`), `mbo_objective_shares` RLS | `canManageMboGoalRecord` |
+| 목표 등록 | 본인 명의 또는 위 쓰기 권한이 있는 담당자 명의. 잠금 중에는 admin·조직장만 (D11) | `mbo_objectives_insert` RLS + `core.can_create_mbo_goal_now(org)` + 가드 트리거 | `canCreateMboGoalNow` / `core.mbo_viewer_context` |
+| 잠금 토글(사이클 설정) | admin, 조직장 | `mbo_cycle_settings` RLS (열람은 멤버 전원) | `isManager` |
 
-- `core.can_write_mbo_goals`(조직 단위 쓰기)는 admin/owner 또는 `mbo:goals:write` **명시** 위임만이다. `company_app:mbo`·`can_access_company_app`(053 기본 허용)은 앱 **이용** 권한일 뿐 쓰기 권한이 아니다 (G1 해결).
+- `core.can_write_mbo_goals`(조직 단위 쓰기)는 admin 또는 `mbo:goals:write` **명시** 위임만이다. `company_app:mbo`·`can_access_company_app`(053 기본 허용)은 앱 **이용** 권한일 뿐 쓰기 권한이 아니다 (G1 해결).
 - SELECT 정책상 볼 수 없는 목표(남의 PRIVATE 등)는 위임자라도 쓰기 대상이 되지 않는다.
-- 화면의 "관리자"(`isOrgAdmin`)는 서버와 같게 `role IN ('owner','admin')`만이다. 공용 `isOrgAdmin(role)`은 `manager`도 포함하므로 MBO에서는 쓰지 않는다. 화면은 `core.mbo_viewer_context(org)`(잠금·관리자·조직장·위임·등록 가능 여부)를 읽어 서버와 같은 판정을 쓴다.
+- 화면의 "관리자"(`isOrgAdmin`)는 서버와 같게 `role = 'admin'`만이다(059, `isMboOrgAdminRole` = `isOrgAdministratorRole`). 공용 `isOrgAdmin(role)`은 `manager`도 포함하므로 MBO에서는 쓰지 않는다. 화면은 `core.mbo_viewer_context(org)`(잠금·관리자·조직장·위임·등록 가능 여부)를 읽어 서버와 같은 판정을 쓴다.
 
 ### 3.1 조직장 정의 (D11)
 
@@ -169,8 +169,8 @@ MBO는 조직의 **목표를 세우고, 승인으로 확정하고, 목표를 실
 - **조직장 (조직 단위의 장):** `core.department_members`에 그 사람의 배치 행이 있고, 그 행의 `scope_type = 'DESCENDANTS'`인 경우. 코드에서는 `resolveLeaderDepartmentPaths`(`src/core/organizations/departmentLeadScope.ts`)가 이 행을 모으고, `orgScope.isSubtreeManager`(`services/mboOrgScopeService.ts:159`)가 true가 된다.
   - 조직 직책 마스터 `core.organization_position_titles`에서 `is_org_leader = true`인 직책(센터장, 그룹장, 실장, 부장, 팀장, 파트장 등)을 부여하면 배치의 `scope_type`이 `DESCENDANTS`가 된다 (`migrations/domain/051_organization_position_titles.sql`, `src/core/organizations/orgUnitPositionEngine.ts`). 그래서 리더·그룹장 등은 모두 이 판정에 들어간다.
   - `scope_type = 'SELF_ONLY'`(일반 구성원)와 `'GLOBAL'`은 조직장이 아니다.
-- **관리자:** `core.organization_members.role IN ('owner', 'admin')`. 코드에서는 `isOrgAdmin`(`hooks/useMboManagementWorkspaceState.ts:145`).
-- **직급명만으로 판정되는 최상위 경영자**(`isTopExecutiveRole`: 대표이사 등 직급명, `rank_order ≤ 100`)는 관리자도 조직장도 아니면 잠금 중 새 목표를 등록할 수 없다. owner이거나 DESCENDANTS 배치가 있는 최상위 경영자는 포함된다.
+- **관리자:** `core.organization_members.role = 'admin'` (오너 결정 migration 059 — 대표(owner)는 관리자가 아니며 직급·조직도 배치로만 권한을 얻는다). 코드에서는 `isOrgAdmin`(`hooks/useMboManagementWorkspaceState.ts:145`).
+- **직급명만으로 판정되는 최상위 경영자**(`isTopExecutiveRole`: 대표이사 등 직급명, `rank_order ≤ 100`)는 관리자도 조직장도 아니면 잠금 중 새 목표를 등록할 수 없다. DESCENDANTS 배치가 있는 최상위 경영자(시드 `rndceo` = 본사 DESCENDANTS)는 조직장으로 포함된다. owner 역할만으로는 포함되지 않는다(059).
 
 잠금 중 새 목표 등록 가능 = 관리자 **또는** 조직장.
 
@@ -198,7 +198,7 @@ MBO는 조직의 **목표를 세우고, 승인으로 확정하고, 목표를 실
 3. **잠금 후에는 누구도 목표 내용을 직접 고칠 수 없다 (D3, D8).** 담당자 본인, 팀장·조직 리더, admin 모두 변경 승인 요청으로만 바꾼다. 관리자 잠금 우회는 제거했다(056 가드 트리거 `core.mbo_objectives_guard` — 시스템 컨텍스트 외에는 예외 없음).
 4. 잠금은 목표 내용에만 적용된다. 확정된 목표의 실행 과제 일정·메모·진척과 월 칸은 잠금과 관계없이 담당자가 편집할 수 있다. 단, 승인 전 목표는 편집할 수 없다(D1).
 5. 연초에 잠금이 풀리면 다음 연도 목표 설정 기간이 시작된다. 연도별 사이클 기록은 현재 없다.
-6. **잠금 중 새 목표 등록은 관리자(조직 admin/owner)와 조직장만 할 수 있다 (D11).** 일반 멤버는 잠금 중 새 목표를 등록할 수 없다. 연도별 사이클 기록은 현재 없다.
+6. **잠금 중 새 목표 등록은 관리자(조직 admin)와 조직장만 할 수 있다 (D11).** 일반 멤버는 잠금 중 새 목표를 등록할 수 없다. 연도별 사이클 기록은 현재 없다.
 
 ### 4.3 알려진 결함
 
@@ -424,7 +424,7 @@ stateDiagram-v2
   - 승인 요청, 승인, 반려, 재제출, 회수를 모두 **이 화면에서** 처리한다. 전자결재 상신 모달로 넘어가지 않는다 (D9).
   - 반려 상태에서 **재제출**, 승인 요청 상태에서 **회수** 버튼을 둔다.
   - 잠금 중에는 누구에게도 "목표 수정"·"비중 저장"을 보여 주지 않고 "변경 승인 요청"만 보여 준다 (D3, D8) — **구현됨**.
-  - 삭제·공개 범위 변경은 담당자 본인과 관리자(admin/owner·`mbo:goals:write`)에게만 보인다 — **구현됨** (G2).
+  - 삭제·공개 범위 변경은 담당자 본인과 관리자(admin·`mbo:goals:write`)에게만 보인다 — **구현됨** (G2).
   - "목표 수정"·"변경 승인 요청"은 쓰기 권한자(담당자·관리자·위임자·담당 조직장)에게만 보인다 — **구현됨** (G1).
   - 목표 진척과 하위 목표 비중 합 경고를 보여 준다 (D7).
 
@@ -510,13 +510,13 @@ flowchart TD
 7. 승인 요청, 승인, 반려, 재제출, 회수는 **MBO 목표 상세에서만** 한다 (D9). 전자결재 상신 모달이나 결재함(`mbo_plan`)을 거치지 않는다.
 
 **잠금 (D3, D8)**
-8. 잠금 중에는 **누구도** 목표 내용(제목, 핵심 성공 기준, 목표치, 비중, 기간, 상위 목표)을 직접 수정할 수 없다. 담당자 본인, 팀장·조직 리더, 조직 admin/owner 모두 해당한다.
+8. 잠금 중에는 **누구도** 목표 내용(제목, 핵심 성공 기준, 목표치, 비중, 기간, 상위 목표)을 직접 수정할 수 없다. 담당자 본인, 팀장·조직 리더, 조직 admin 모두 해당한다.
 9. 잠금 중 목표 내용 변경은 변경 승인 요청을 통해서만 반영된다. 변경 승인 요청의 승인자는 목표 승인자와 같다. `revise_mbo_goal` RPC와 목표 직접 UPDATE(가드 트리거 `core.mbo_objectives_guard`)는 잠금 중 내용 변경(제목·설명·핵심 성공 기준·목표치·비중·기간·상위 목표·단계·조직·담당자)을 서버에서 거부한다(`mbo_goal_locked`). 상태·진척률·반려 사유 등 내용이 아닌 칸은 막지 않는다. 우회 옵션은 없다. (변경 요청 승인 시 제안 값을 반영하는 경로는 G10에서 서버 RPC로 만든다.)
 10. 잠금 토글은 조직 전체의 사이클 설정이다. 토글로 잠금을 풀면 조직 전체의 잠금이 풀리고 직접 수정이 다시 가능해진다. 잠금이 켜져 있는 동안에는 토글로 특정 목표만 고칠 수 있는 것이 아니다.
 11. 잠금은 확정된 목표의 실행 과제와 월 칸 편집을 막지 않는다. 단, 규칙 1이 우선한다.
 12. 관리자가 "목표 잠금"을 누르면 누른 날짜와 관계없이(1월 1일 포함) 즉시 잠금 상태가 된다 (`goal_lock_forced_year = 올해`). 잠금일 설정은 바뀌지 않고, 다음 해에는 잠금일 규칙으로 돌아간다.
 13. 잠금 판정은 "잠금 켜짐 AND (즉시 잠금 연도 = 올해 OR 오늘 > 올해의 잠금일)"이다. 기본 잠금일은 1월 31일이다(월말 보정). 기준일은 Asia/Seoul 날짜이며, 판정 SoT는 `core.mbo_goals_locked_now`다.
-14. 잠금 중에는 **관리자(조직 admin/owner)와 조직장만** 새 목표를 등록할 수 있다 (D11). 조직장은 `department_members.scope_type = 'DESCENDANTS'`로 판정한다 ([3.1](#31-조직장-정의-d11)). 화면의 "새 목표 등록" 버튼과 서버의 목표 INSERT가 같은 판정을 쓴다.
+14. 잠금 중에는 **관리자(조직 admin)와 조직장만** 새 목표를 등록할 수 있다 (D11). 조직장은 `department_members.scope_type = 'DESCENDANTS'`로 판정한다 ([3.1](#31-조직장-정의-d11)). 화면의 "새 목표 등록" 버튼과 서버의 목표 INSERT가 같은 판정을 쓴다.
 
 **연결·열람 (D4, D5)**
 15. 상위 목표 연결은 선택이다. 상위 목표가 없어도 하위 단계 목표를 등록할 수 있다. 연결한다면 부모는 반드시 더 상위 단계여야 하고, 개인 목표는 조직 단위 목표 아래에만, 조직 단위 목표는 전사 목표 아래에만 연결한다.
@@ -527,7 +527,7 @@ flowchart TD
 18. 과제 일정 밖의 달은 "이번 달 보고" 대상에서 제외한다.
 
 **권한**
-19. 목표 삭제·공개 범위 변경은 담당자 본인, `mbo:goals:write` 명시 위임자, admin/owner만 할 수 있다. 목표 수정·상태 전이는 여기에 담당자를 관리하는 조직장(DESCENDANTS)이 더해진다(승인 경로). 일반 멤버는 남의 목표를 쓸 수 없다. 서버(RLS·트리거·RPC)에서 강제한다 ([3 쓰기](#3-역할과-권한)).
+19. 목표 삭제·공개 범위 변경은 담당자 본인, `mbo:goals:write` 명시 위임자, admin만 할 수 있다. 목표 수정·상태 전이는 여기에 담당자를 관리하는 조직장(DESCENDANTS)이 더해진다(승인 경로). 일반 멤버는 남의 목표를 쓸 수 없다. 서버(RLS·트리거·RPC)에서 강제한다 ([3 쓰기](#3-역할과-권한)).
 20. 월 칸 쓰기는 과제 담당자, `mbo:goals:write` 보유자, admin만 할 수 있다 (047과 동일).
 
 **평가 (D2)**

@@ -85,7 +85,7 @@ export async function listObjectiveSharesByOrg(
  */
 export async function createObjective(payload: MboObjectiveInsert): Promise<MboObjectiveRow> {
   const client = getCoreClient();
-  // D11: 잠금 중에는 admin/owner·조직장만 — 서버 판정(core.can_create_mbo_goal_now)을 그대로 쓴다. INSERT 트리거도 같은 함수로 거부한다.
+  // D11: 잠금 중에는 관리자(admin)·조직장만 — 서버 판정(core.can_create_mbo_goal_now)을 그대로 쓴다. INSERT 트리거도 같은 함수로 거부한다.
   const viewer = await getMboViewerContext(payload.organization_id);
   if (viewer && !viewer.canCreateGoalNow) {
     throw new Error('잠금 중에는 관리자와 조직장만 새 목표를 등록할 수 있습니다.');

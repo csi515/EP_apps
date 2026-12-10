@@ -26,7 +26,7 @@
 | 앱 이용자 | 조직 멤버이고 `company_app:grievances` 가 명시 `false`가 아님 (기본 허용) | 건의 작성, 본인 건의 목록, 접수코드 조회, 엑셀 내보내기(본인분) |
 | 작성자(본인) | `author_user_id = 현재 사용자` 이고 `status='SUBMITTED'` | 본인 건의 수정·삭제 |
 | 노경 담당 | `grievances_manage` / `feedbacks:read_all` (직급 `organization_roles.permissions` 또는 멤버 `feature_permissions`) | 접수함(`/manage`) 전체 열람, 회신, 엑셀 내보내기(전체) |
-| 전권 역할(owner/admin/director/super_admin) | 앱 접근은 자동 허용. **건의 열람·회신은 자동 허용되지 않음** (migration 055) | 담당 키를 별도로 받아야 접수함 사용 가능 |
+| 관리자(`admin`, 059) | 앱 접근은 자동 허용. owner·director 는 직원과 같다(직급 키로만). **건의 열람·회신은 자동 허용되지 않음** (migration 055) | 담당 키를 별도로 받아야 접수함 사용 가능 |
 
 - 앱 접근 게이트: `CompanyAppAccessGate appId="grievances"`. 담당 키 `grievances_manage`를 가진 멤버는 `company_app:grievances=false`가 아니면 진입 허용(`COMPANY_APP_LEGACY_MANAGER_FEATURE_KEYS`).
 - 접수 전용 직급('사원' 등 `whistleblower_grievance:create`)은 담당 권한이 없다(규칙 10). `*` 토큰 직급(대표이사 등)은 담당 키를 포함해 받는다.
@@ -54,7 +54,7 @@
 - 보조: `core.grievance_ticket_counters(organization_id, next_val)`.
 - RPC: `core.next_grievance_ticket_code(p_org)`(조직 멤버), `core.inquire_anonymous_grievance(org, ticket, pin)`, `core.grievance_pin_hash(pin)`.
 - RLS(`app_user`): SELECT = 담당자 또는 본인 기명 건. INSERT = 본인 기명(`author=나`) 또는 익명(`author IS NULL`). UPDATE/DELETE = 담당자 또는 본인 기명 + `status='SUBMITTED'`.
-- 마이그레이션: 003(테이블), 016(RLS·채번·조회 RPC), 026(작성자 수정·삭제), 049(앱 이용 권한 RPC), 053(앱 기본 허용), 055(전권 역할 자동 허용 제거).
+- 마이그레이션: 003(테이블), 016(RLS·채번·조회 RPC), 026(작성자 수정·삭제), 049(앱 이용 권한 RPC), 053(앱 기본 허용), 055(전권 역할 자동 허용 제거), 059(관리자 = admin 만).
 
 ## 5. 상태 전이
 
@@ -99,7 +99,7 @@ stateDiagram-v2
 3. 접수코드는 조직별 순번 `G-` + 4자리 0채움이며 서버 RPC가 원자적으로 증가시킨다.
 4. 작성자는 본인 기명 건이 `SUBMITTED`인 동안에만 수정·삭제할 수 있다(UI `canAuthorMutateGrievance` + RLS 이중 적용).
 5. 담당자만 전체 건을 SELECT/UPDATE/DELETE 할 수 있다. 일반 멤버는 본인 기명 건만 읽을 수 있다.
-6. owner/admin 등 전권 역할도 담당 키 없이는 건의 내용을 열람할 수 없다(055).
+6. 관리자(admin)도 담당 키 없이는 건의 내용을 열람할 수 없다(055). owner 는 059 이후 관리자가 아니며 직급(예: 대표이사 `*`·`grievances_manage`)으로만 담당이 된다.
 7. 회신은 회신문이 비어 있으면 저장되지 않고, 저장 시 `status='RESOLVED'`, `resolved_at=now`가 설정된다.
 8. 접수코드 조회(RPC)는 기명 건이면 작성자 본인 또는 담당자에게만 상세를 반환하고, 그 외에는 `FORBIDDEN`을 반환한다. 조직 비멤버도 `FORBIDDEN`.
 9. 건의 화면 문구는 "급여·승진과 연결되지 않습니다"를 명시한다.
@@ -117,12 +117,12 @@ stateDiagram-v2
 | 4 | 코드에서 확인 | P2 | 익명 제보(PIN, 블라인드 토큰 등)용 도메인·RPC는 남아 있으나 UI에 진입점이 없다. "접수 조회" 모달은 PIN 없이 호출하므로 익명 건은 조회 불가 |
 | 5 | 코드에서 확인 | P2 | `evidence_attached` 컬럼은 있으나 첨부 UI가 없다. 담당자 알림·SLA·기한 개념 없음 |
 | 6 | 코드에서 확인 | P2 | `category` 컬럼에 DB CHECK가 없고, 목록 화면에는 분류가 표시되지 않는다(엑셀 열에도 없음) |
-| 7 | 추정 | P2 | 담당 키가 아무에게도 없으면 접수함을 볼 사람이 없다(전권 역할도 불가). 최초 배정 절차가 문서화돼 있지 않다 |
+| 7 | 추정 | P2 | 담당 키가 아무에게도 없으면 접수함을 볼 사람이 없다(관리자도 불가). 최초 배정 절차가 문서화돼 있지 않다 |
 
 ## 10. 미결 사항 (오너 확인 필요)
 
 1. 익명 제보를 다시 열 것인가, 기명 전용으로 확정하고 관련 코드를 정리할 것인가?
 2. 처리 단계(조사 중·기각)를 UI에 노출할 것인가? 회신 없이 기각이 가능해야 하는가?
-3. 전권 역할이 담당 키 없이 열람할 수 없는 현 정책(055)을 유지하는가? 담당자 공백 시 대응은?
+3. 관리자가 담당 키 없이 열람할 수 없는 현 정책(055)을 유지하는가? 담당자 공백 시 대응은?
 4. 접수·회신 시 작성자에게 알림을 보낼 것인가? 분류별 담당자를 나눌 것인가?
 5. 첨부 파일, 처리 기한(SLA), 건수 많은 경우의 서버 페이지네이션이 필요한가?

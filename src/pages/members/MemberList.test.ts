@@ -15,6 +15,13 @@ const ownerUser = {
   name: '대표 사업자',
 };
 
+const adminUser = {
+  id: 'usr_admin',
+  role: 'admin' as const,
+  email: 'admin@business.com',
+  name: '관리자',
+};
+
 const gaManagerUser = {
   id: 'usr_ga',
   role: 'staff' as const,
@@ -52,8 +59,14 @@ async function testMemberListGuardrails() {
     getOrganizationId: () => ORG_ID,
   });
 
+  // 059(오너 결정): 관리자 = admin 만 — 직급 없는 owner 는 직급 부여 불가, admin 은 가능
   const ownerResult = await ownerAcp.can({ resource: 'members', action: 'assign_role' });
-  assert.equal(ownerResult.can, true, '대표 사업자는 사원 직급 부여 액션 가능');
+  assert.equal(ownerResult.can, false, '059: 직급 없는 대표(owner)는 직급 부여 액션 차단');
+  const adminResult = await createAccessControlProvider({
+    getActiveUser: () => adminUser as any,
+    getOrganizationId: () => ORG_ID,
+  }).can({ resource: 'members', action: 'assign_role' });
+  assert.equal(adminResult.can, true, '관리자(admin)는 직급 부여 액션 가능');
 
   const gaResult = await gaAcp.can({ resource: 'members', action: 'assign_role' });
   assert.equal(gaResult.can, true, '총무팀 관리자는 사원 직급 부여 액션 가능');
@@ -62,13 +75,14 @@ async function testMemberListGuardrails() {
   assert.equal(staffResult.can, false, '일반 사원은 사원 직급 부여 액션 차단 (<CanAccess> 가드 작동)');
   assert.ok(staffResult.reason?.includes('권한이 없습니다'));
 
-  // 2. 사업자(owner) 대상 직급 수정 및 권한 회수 시도 원천 차단 불변조건
+  // 2. 위임자는 owner(일반 직원 아님) 대상 직급 수정·회수 불가(규칙 11). 관리자(admin)는 가능(059).
   assert.throws(
     () => {
       assertCanAssignOrRevokeRole(gaManagerUser as any, ownerUser as any, null);
     },
-    (err: any) => err.message.includes('대표이사의 권한은 수정하거나 회수할 수 없습니다.')
+    (err: any) => err.message.includes('권한 상승 방지')
   );
+  assert.doesNotThrow(() => assertCanAssignOrRevokeRole(adminUser as any, ownerUser as any, null));
 
   // 3. 권한 상승(Privilege Escalation) 방어:
   // 총무팀 관리자가 자신이 보유하지 않은 권한(예: billing_invoices: true)을 가진 역할을 부여하려 할 때

@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { loginAsOwner } from './helpers';
+import { loginAsAdmin } from './helpers';
 
 async function isLocalStackHealthy(): Promise<boolean> {
   try {
@@ -16,10 +16,10 @@ async function isLocalStackHealthy(): Promise<boolean> {
 }
 
 test.describe('mbo-monthly-smoke', () => {
-  test('owner creates objective then sees it on projects hub', async ({ page }) => {
+  test('admin creates objective then sees it on projects hub', async ({ page }) => {
     const stackOk = await isLocalStackHealthy();
 
-    await loginAsOwner(page);
+    await loginAsAdmin(page);
     await page.goto('/workspace/mbo');
     await expect(page).toHaveURL(/\/workspace\/mbo\/projects/);
     await expect(page.locator('body')).toContainText(/목표|MBO|월별|체크|진척|과제/i, {

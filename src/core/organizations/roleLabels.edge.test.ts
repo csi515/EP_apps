@@ -56,7 +56,8 @@ function assertNoAcademyWording(label: string, ctx: string) {
   assert.equal(getRoleLabel('admin', 'personal_plant_ops'), '관리자');
   assertNoAcademyWording(getRoleLabel('parent', 'personal_plant_ops'), 'parent/plant');
   assert.equal(roleSectionLabel('parent', 'personal_plant_ops'), '보호자');
-  assert.equal(roleSectionLabel('owner', 'personal_plant_ops'), '사업장 관리');
+  // 059(오너 결정): owner 는 직원과 같다 — 관리 섹션 라벨은 admin·manager 만
+  assert.equal(roleSectionLabel('owner', 'personal_plant_ops'), '직원 활동');
   assert.equal(roleSectionLabel('admin', 'personal_plant_ops'), '사업장 관리');
   assert.equal(roleSectionLabel('manager', 'personal_plant_ops'), '사업장 관리');
 }
@@ -71,7 +72,7 @@ function assertNoAcademyWording(label: string, ctx: string) {
 
 // role helpers
 {
-  assert.equal(isManagerLikeRole('owner'), true);
+  assert.equal(isManagerLikeRole('owner'), false); // 059: owner 는 관리자 아님
   assert.equal(isManagerLikeRole('admin'), true);
   assert.equal(isManagerLikeRole('manager'), true);
   assert.equal(isManagerLikeRole('staff'), false);

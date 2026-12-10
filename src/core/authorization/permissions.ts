@@ -4,6 +4,7 @@
  * Evaluates tenant-defined custom role permissions with wildcard support.
  * Pure function with zero UI/DB dependencies.
  */
+import { isOrgAdministratorRole } from '@/core/auth/permissionsRole';
 
 /**
  * Evaluates whether a user's permissions grant access to a required action.
@@ -14,7 +15,7 @@
  * - 'domain:action' -> Grants only the exact action.
  *
  * Backward Compatibility:
- * - If role === 'owner' or role === 'admin', unconditionally returns true.
+ * - If role is an org administrator (admin; legacy super_admin), unconditionally returns true. owner/director do not (059).
  * - Both colon (':') and dot ('.') separators are normalized for interoperability.
  */
 export function evaluateCustomPermission(
@@ -22,13 +23,8 @@ export function evaluateCustomPermission(
   requiredAction: string,
   role?: string | null
 ): boolean {
-  // 1. 최고 관리자(owner/admin/director/super_admin)는 전 권한
-  if (
-    role === 'owner' ||
-    role === 'admin' ||
-    role === 'director' ||
-    role === 'super_admin'
-  ) {
+  // 1. 관리자(admin, 레거시 super_admin)만 전 권한 — owner/director 는 직급·기능 권한으로 판정(059)
+  if (isOrgAdministratorRole(role)) {
     return true;
   }
 

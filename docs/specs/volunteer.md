@@ -24,9 +24,9 @@
 |---|---|---|
 | 앱 이용자 | 조직 멤버 (현재는 앱 숨김으로 진입 불가) | 활동 목록 조회, 참여 신청·취소 |
 | 봉사 담당 | `volunteer:manage` (직급 또는 멤버 `feature_permissions`) | 활동 게시, 상태 변경(마감·취소·재오픈), 신청자 명단, 체크인 |
-| 전권 역할 | owner/admin/director/super_admin | 담당과 동일(클라이언트 `canManageVolunteerActivity`) |
+| 관리자 역할 | admin (059 오너 결정: 관리자 = admin 만, owner·director 는 직급·기능 권한으로만) | 담당과 동일(클라이언트 `canManageVolunteerActivity`) |
 
-- 서버: `core.can_manage_volunteer(org)`(migration 021: `owner/admin`, `app.is_org_admin_or_owner`, 직급·멤버 `volunteer:manage`). 클라이언트: `useVolunteerManageAccess`(`VolunteerAccessGate.tsx`), 탭 "게시·관리"는 담당자에게만 표시.
+- 서버: `core.can_manage_volunteer(org)`(migration 021: `owner/admin` → 059부터 `admin` 만, `app.is_org_admin_or_owner`, 직급·멤버 `volunteer:manage`). 클라이언트: `useVolunteerManageAccess`(`VolunteerAccessGate.tsx`), 탭 "게시·관리"는 담당자에게만 표시.
 
 ## 4. 데이터 모델 요약
 

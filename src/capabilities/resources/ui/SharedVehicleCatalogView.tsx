@@ -13,6 +13,7 @@ import { IconButton } from '@/shared/components/ui/IconButton';
 import { InlineBusy } from '@/shared/components/ui/Skeleton';
 import { EmptyState } from '@/shared/components/ui/EmptyState';
 import { PageHeader } from '@/shared/components/ui/PageHeader';
+import { isOrgAdministratorRole } from '@/core/auth/permissionsRole';
 
 export const VEHICLE_RESOURCE_KIND = 'vehicle';
 
@@ -21,7 +22,7 @@ function useCanManageResources(): boolean {
   try {
 
     const member = {
-      role: user?.role === 'owner' ? 'owner' : 'staff',
+      role: isOrgAdministratorRole(user?.role) ? 'admin' : 'staff', // 059: 관리자 = admin 만
       customRole: { permissions: user?.customRole?.permissions ?? null },
     };
     return evaluateMemberAccess(member, 'resources_manage', 'write');

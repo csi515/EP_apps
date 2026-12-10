@@ -3,23 +3,43 @@
  *
  * SoT: migrations/domain/057_org_admin_member_privilege_guard.sql
  *   (core.member_admin_actor_can_target / core.member_admin_actor_can_grant_keys)
- * server/local-auth 와 UI 가 같은 규칙을 쓰도록 import 없는 순수 모듈로 둔다.
+ * server/local-auth 와 UI 가 같은 규칙을 쓰도록 순수 모듈로 둔다(관리자 판정만 permissionsRole SoT 를 쓴다).
  *
- * 규칙
- * - 전권(owner/admin/director/super_admin): 대표(owner) 대상 금지 외 제한 없음(호출부에서 처리).
- * - 위임자(전권 아님):
- *   1) 대상 기본 역할이 staff 일 때만 (admin·manager·owner 금지)
+ * 규칙 (059: 관리자 = admin 만)
+ * - 관리자(admin, 레거시 super_admin): 제한 없음. owner/director 도 일반 멤버처럼 관리한다.
+ *   단, 조직의 마지막 활성 관리자는 강등·비활성·삭제 불가(isLastActiveAdmin).
+ * - 위임자(관리자 아님 — owner/director 포함):
+ *   1) 대상 기본 역할이 staff 일 때만 (admin·manager·owner·director 금지)
  *   2) 대상의 실효 권한 키(company_app:* 제외)가 위임자 보유 키의 부분집합일 때만
  *   3) 대상이 DESCENDANTS/GLOBAL(조직장) 배치면 위임자도 조직장 배치일 때만
  *   4) 발급 시 기본 역할 staff·SELF_ONLY 만, 직급 권한은 본인 보유 이내만
  */
 
+import { ORG_ADMINISTRATOR_ROLES, isOrgAdministratorRole } from '../core/auth/permissionsRole';
+
 export type PermissionRecord = Record<string, unknown> | null | undefined;
 
-export const FULL_MEMBER_ADMIN_ROLES = ['owner', 'admin', 'director', 'super_admin'] as const;
+/** 관리자 역할(059) — SoT 는 permissionsRole.ORG_ADMINISTRATOR_ROLES / core.is_org_administrator_role */
+export const FULL_MEMBER_ADMIN_ROLES = ORG_ADMINISTRATOR_ROLES;
 
 export function isFullMemberAdminRole(role: string | null | undefined): boolean {
-  return (FULL_MEMBER_ADMIN_ROLES as readonly string[]).includes(String(role ?? ''));
+  return isOrgAdministratorRole(role);
+}
+
+export const LAST_ADMIN_DENIED =
+  '마지막 관리자(admin)는 강등·비활성·삭제할 수 없습니다. 다른 관리자를 먼저 지정하세요.';
+
+/**
+ * 잠금 방지(059): 대상이 조직의 마지막 활성 관리자인지.
+ * @param activeAdminCount 대상 포함, 조직의 활성·미삭제 admin 수
+ */
+export function isLastActiveAdmin(
+  target: { role?: string | null; isActive?: boolean | null; deleted?: boolean | null },
+  activeAdminCount: number,
+): boolean {
+  if (!isOrgAdministratorRole(target.role)) return false;
+  if (target.isActive === false || target.deleted === true) return false;
+  return activeAdminCount <= 1;
 }
 
 const KEY_ALIASES: Record<string, string> = {
@@ -84,7 +104,6 @@ export const PRIVILEGE_DENIED_BASE_ROLE =
   '권한 상승 방지: 위임 관리자는 일반 직원(staff) 계정만 발급할 수 있습니다.';
 export const PRIVILEGE_DENIED_SCOPE =
   '권한 상승 방지: 위임 관리자는 조직장(하위 부서 관리) 배치로 발급할 수 없습니다.';
-export const PRIVILEGE_DENIED_OWNER = '대표이사 계정은 이 경로로 관리할 수 없습니다.';
 
 export function privilegeDeniedKeyMessage(key: string): string {
   return `권한 상승 방지: 본인이 보유하지 않은 권한(${key})은 부여할 수 없습니다.`;
@@ -95,9 +114,6 @@ export function checkMemberAdminTarget(
   actor: MemberAdminActor,
   target: MemberAdminTarget,
 ): PrivilegeCheck {
-  if (target.role === 'owner' || target.role === 'director') {
-    return { ok: false, reason: PRIVILEGE_DENIED_OWNER };
-  }
   if (isFullMemberAdminRole(actor.role)) return { ok: true };
   if (target.role !== 'staff') return { ok: false, reason: PRIVILEGE_DENIED_TARGET };
   if (target.hasLeaderScope && !actor.hasLeaderScope) {

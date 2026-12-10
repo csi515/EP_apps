@@ -117,18 +117,33 @@ console.log('[test:login-to-delegation] start');
   assert.equal(staff['ownership:transfer'], false);
 }
 
-// ── 3. 권한 위임: 대표 → 총무 템플릿 부여, 권한 상승 방어 ───────────
+// ── 3. 권한 위임: 관리자(admin) → 총무 템플릿 부여, 권한 상승 방어 ───────────
+// 059(오너 결정): 관리자 = admin 만. owner 는 직급(대표이사 등) 권한이 있어야 위임할 수 있다.
 {
+  const admin = member('admin');
   const owner = member('owner');
   const staff = member('staff');
   const gaPerms = {
     ...GENERAL_AFFAIRS_ROLE_TEMPLATE.permissions,
   } as RolePermissionMap;
 
-  assert.equal(canManageRoles(owner), true);
-  assert.equal(canManageMemberRoles(owner, staff), true);
-  assert.equal(canAssignOrRevokeRole(owner, staff, gaPerms), true);
-  assert.doesNotThrow(() => assertCanAssignOrRevokeRole(owner, staff, gaPerms));
+  assert.equal(canManageRoles(admin), true);
+  assert.equal(canManageMemberRoles(admin, staff), true);
+  assert.equal(canAssignOrRevokeRole(admin, staff, gaPerms), true);
+  assert.doesNotThrow(() => assertCanAssignOrRevokeRole(admin, staff, gaPerms));
+  // 관리자는 owner 멤버의 직급도 바꿀 수 있다(owner = 일반 멤버)
+  assert.equal(canManageMemberRoles(admin, owner), true);
+
+  // 직급 없는 owner 는 위임 권한이 없다
+  assert.equal(canManageRoles(owner), false);
+  assert.equal(canManageMemberRoles(owner, staff), false);
+  assert.equal(canAssignOrRevokeRole(owner, staff, gaPerms), false);
+  // 대표이사 직급(roles:assign 포함)을 가진 owner 는 직급 권한 이내에서만 위임자로 동작
+  const ceoRank = mapPresetPermissionTokensToRoleMap(['*']);
+  const ownerWithRank = member('owner', ceoRank);
+  assert.equal(canManageRoles(ownerWithRank), true);
+  assert.equal(canManageMemberRoles(ownerWithRank, staff), true);
+  assert.equal(canManageMemberRoles(ownerWithRank, admin), false, '위임자는 관리자 대상 불가(규칙 11)');
 
   // 총무 위임 관리자는 직급 부여 가능
   const ga = member('staff', {
@@ -174,12 +189,13 @@ console.log('[test:login-to-delegation] start');
 // ── 5. Refine accessControl: 위임 전/후 기능 접근 ─────────────────
 {
   const ORG = 'plant-1';
+  // 059: 관리자 단축 경로는 admin 만
   const ownerProvider = createAccessControlProvider({
     getActiveUser: () =>
       ({
         id: 'o1',
-        role: 'owner',
-        name: '대표',
+        role: 'admin',
+        name: '관리자',
         permissions: ['*'],
         customRole: null,
       }) as any,
@@ -187,7 +203,7 @@ console.log('[test:login-to-delegation] start');
   });
 
   assert.equal((await ownerProvider.can({ resource: 'members', action: 'assign_role' })).can, true);
-  // 소유권 이전은 제품에서 제거됨 — owner도 차단 (최고 관리자 단축 경로보다 먼저 평가된다)
+  // 소유권 이전은 제품에서 제거됨 — 관리자도 차단 (관리자 단축 경로보다 먼저 평가된다)
   const ownerTransfer = await ownerProvider.can({ resource: 'organization', action: 'transfer_ownership' });
   assert.equal(ownerTransfer.can, false);
   assert.match(String(ownerTransfer.reason ?? ''), /소유권 이전 기능은 제공하지 않습니다/);
@@ -257,7 +273,11 @@ console.log('[test:login-to-delegation] start');
   );
   assert.equal(hqPerms['mbo:evaluations:read_all'], true, 'mbo:* grants evaluations:read_all');
 
-  assert.equal(canAccessRndPortal(owner), true);
+  // 059: owner 는 직급 권한으로만 — 직급 없는 owner 는 포털·노선 관리 불가, 대표이사 직급(*)이면 가능
+  assert.equal(canAccessRndPortal(owner), false);
+  const ownerCeo = member('owner', mapPresetPermissionTokensToRoleMap(['*']));
+  assert.equal(canAccessRndPortal(ownerCeo), true);
+  assert.equal(canAccessRndPortal(member('admin')), true);
   assert.equal(canAccessRndPortal(hq), true);
   assert.equal(canAccessRndPortal(teamMember), false, 'research_project:view alone must not open portal');
 
@@ -265,7 +285,8 @@ console.log('[test:login-to-delegation] start');
   assert.equal(isNavTabAllowed('bookings', teamMember), true);
   assert.equal(isNavTabAllowed('fleet', hq), true);
 
-  assert.equal(canManageShuttleRoutes(owner), true);
+  assert.equal(canManageShuttleRoutes(owner), false);
+  assert.equal(canManageShuttleRoutes(ownerCeo), true);
   assert.equal(canManageShuttleRoutes(teamMember), false);
 
   assert.equal(evaluateMemberAccess(hq, 'resources_manage', 'write'), true);

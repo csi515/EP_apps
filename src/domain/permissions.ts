@@ -260,7 +260,7 @@ export function getCallerEffectivePermissions(caller: AccessMember): Record<stri
 
 /**
  * 타 직원의 직급/권한을 부여하거나 회수할 수 있는지 판정.
- * 1. admin/owner 등 전권 역할 -> true
+ * 1. 관리자(admin) -> true (059: owner/director 는 직급·기능 권한으로만)
  * 2. permissions['roles:assign'] 등 위임 플래그 -> true
  * 3. 그 외 일반 직원 -> false
  */
@@ -318,9 +318,9 @@ export function canManageOrgStructure(
 
 /**
  * 직급 부여/회수 권한 검증 및 권한 상승(Privilege Escalation) 방어 순수 검증 로직.
- * - 호출자가 전권(admin/owner)이거나 'roles:assign'을 보유하지 않으면 거절
- * - 대상이 대표이사(owner)인 경우 수정/회수 시도 시 예외
- * - 비-전권 위임자가 미보유 권한을 타인에게 부여하려 할 때 예외
+ * - 호출자가 관리자(admin)도 아니고 'roles:assign'도 보유하지 않으면 거절
+ * - 관리자가 아닌 위임자는 staff 대상만(admin·manager·owner 대상은 관리자만 — 규칙 11, 059)
+ * - 관리자가 아닌 위임자가 미보유 권한을 타인에게 부여하려 할 때 예외
  */
 export function assertCanAssignOrRevokeRole(
   callerMember: AccessMember,
@@ -331,11 +331,12 @@ export function assertCanAssignOrRevokeRole(
     throw new Error('권한이 없습니다: 직급을 부여하거나 회수할 권한이 부여되지 않았습니다.');
   }
 
-  if (targetMember.role === 'owner') {
-    throw new Error('대표이사의 권한은 수정하거나 회수할 수 없습니다.');
+  // 059: owner/director 는 일반 멤버 — 관리자(admin)는 직급을 바꿀 수 있고, 위임자는 staff 대상만(규칙 11)
+  if (!isOmnipotentOrgRole(callerMember.role) && targetMember.role !== 'staff') {
+    throw new Error('권한 상승 방지: 관리자·팀장·대표 등 일반 직원이 아닌 임직원의 직급은 관리자(admin)만 바꿀 수 있습니다.');
   }
 
-  // 권한 상승 방어: 전권(admin/owner)이 아닌 위임자는 미보유 권한 부여 불가
+  // 권한 상승 방어: 관리자(admin)가 아닌 위임자는 미보유 권한 부여 불가
   if (!isOmnipotentOrgRole(callerMember.role) && newRolePermissions) {
     const callerPerms = getCallerEffectivePermissions(callerMember);
     for (const [key, val] of Object.entries(newRolePermissions)) {
@@ -380,18 +381,17 @@ export function filterAssignableRolesForCaller<
 
 /**
  * 타 직원의 직급을 배정/회수할 수 있는지 종합 판정:
- * 1. 대상이 대표이사(owner)면 절대 불가
- * 2. 호출자가 전권(admin/owner)이면 대상이 owner가 아닐 때 허용
- * 3. 호출자가 roles:assign 위임이면 대상이 owner가 아닐 때 허용
- * 4. 그 외 일반 직원 -> false
+ * 1. 호출자가 관리자(admin)면 허용 (059: owner/director 대상도 일반 멤버처럼)
+ * 2. 호출자가 roles:assign 위임이면 대상이 staff 일 때만 허용 (규칙 11)
+ * 3. 그 외 -> false
  */
 export function canManageMemberRoles(
   callerMember?: AccessMember | null,
   targetMember?: AccessMember | null
 ): boolean {
   if (!callerMember || !targetMember) return false;
-  if (targetMember.role === 'owner') return false;
   if (isOmnipotentOrgRole(callerMember.role)) return true;
+  if (targetMember.role !== 'staff') return false;
   return canManageRoles(callerMember);
 }
 
@@ -562,7 +562,7 @@ export function canDecideResearchGate(member: AccessMember): boolean {
 
 /**
  * 노경 건의 전체 열람·회신 — 기밀함.
- * 전권(owner/admin)이어도 `grievances_manage` / `feedbacks:read_all` 명시 배정만 허용.
+ * 관리자(admin)여도 `grievances_manage` / `feedbacks:read_all` 명시 배정만 허용.
  */
 export function canReadAllFeedbacks(member: AccessMember): boolean {
   const feature = member.feature_permissions ?? null;

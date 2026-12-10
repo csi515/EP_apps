@@ -17,8 +17,9 @@ export function roleSectionLabel(
   role: MemberRole,
   industry?: IndustryType | string | null
 ): string {
-  if (role === 'owner' || role === 'admin' || role === 'manager') return '사업장 관리';
-  if (role === 'staff' || role === 'instructor') {
+  // 059: owner·director 는 직원과 같다 — 관리 섹션은 admin·manager 만
+  if (role === 'admin' || role === 'manager') return '사업장 관리';
+  if (role === 'staff' || role === 'instructor' || role === 'owner' || (role as string) === 'director') {
     if (industry) {
       const dict = getTerminologyDictionary(industry);
       return `${dict.staff?.singular || '직원'} 활동`;
@@ -31,7 +32,7 @@ export function roleSectionLabel(
 }
 
 export function isManagerLikeRole(role: MemberRole): boolean {
-  return role === 'owner' || role === 'admin' || role === 'manager';
+  return role === 'admin' || role === 'manager';
 }
 
 export function isStaffLikeRole(role: MemberRole): boolean {

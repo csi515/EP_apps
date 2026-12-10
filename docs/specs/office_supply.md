@@ -24,9 +24,9 @@
 |---|---|---|
 | 앱 이용자 | 조직 멤버 (현재는 앱 숨김으로 진입 불가) | 열린 캠페인에 본인 신청 입력·수정 |
 | 사무용품 담당 | `office_supply_request:manage` (직급 또는 멤버 `feature_permissions`) | 카탈로그 관리, 캠페인 열기·마감·재오픈, 전체 취합 조회 |
-| 전권 역할 | owner/admin/director/super_admin | 담당과 동일(클라이언트 `canManageOfficeSupplyRequest`) |
+| 관리자 역할 | admin (059 오너 결정: 관리자 = admin 만, owner·director 는 직급·기능 권한으로만) | 담당과 동일(클라이언트 `canManageOfficeSupplyRequest`) |
 
-- 서버: `core.can_manage_office_supply_request(org)`(migration 020: `owner/admin`, `app.is_org_admin_or_owner`, 직급·멤버 키). 클라이언트 게이트: `OfficeSupplyAccessGate.tsx`.
+- 서버: `core.can_manage_office_supply_request(org)`(migration 020: `owner/admin` → 059부터 `admin` 만, `app.is_org_admin_or_owner`, 직급·멤버 키). 클라이언트 게이트: `OfficeSupplyAccessGate.tsx`.
 - 신청 라인 RLS(027): 본인 행 또는 담당자만 조회·쓰기.
 
 ## 4. 데이터 모델 요약

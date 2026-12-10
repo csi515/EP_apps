@@ -8,7 +8,7 @@
  *
  * - 운영 범위(companyAppScope, 시범 운영): 범위 밖 앱은 누구에게도 허용하지 않는다(최우선)
  * - 기본: 조직 멤버면 범위 안 게시 앱 이용 가능
- * - org_admin: 전권 역할(owner/admin/director/super_admin) 또는 위임자(members:manage·roles:assign·org_structure:manage)
+ * - org_admin: 관리자(admin, 059) 또는 위임자(members:manage·roles:assign·org_structure:manage)
  * - openToAllMembers(training/sop_risk): 범위 안이면 멤버 전원 통과(배정 불필요)
  */
 import { isOmnipotentOrgRole } from '@/core/auth/permissionsRole';

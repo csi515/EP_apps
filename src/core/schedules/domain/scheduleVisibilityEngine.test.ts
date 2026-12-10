@@ -125,11 +125,23 @@ const mockSchedules: BaseScheduleEntity[] = [
   },
 ];
 
-// 시나리오 A: 사업주(Owner)가 전체 일정을 조회할 때
+// 059(오너 결정): 관리자 = admin 만. owner 는 직원과 같아 남의 PRIVATE 일정을 보지 못한다.
+{
+  const ownerOnly = filterAndSanitizeSchedulesForViewer({
+    viewer: { id: 'staff-owner', role: 'owner', organizationId: orgId },
+    schedules: mockSchedules,
+    staffProfiles: staffMembers,
+    viewMode: 'all',
+  });
+  assert.equal(ownerOnly.length, 3, 'owner 는 관리자 전체 열람 대상이 아니다');
+  assert.equal(ownerOnly.some((r) => r.original.id === 'sch-alien'), false);
+}
+
+// 시나리오 A: 관리자(admin)가 전체 일정을 조회할 때 (059 이전에는 사업주(owner) 시나리오)
 {
   const ownerViewer: ViewerContext = {
     id: 'staff-owner',
-    role: 'owner',
+    role: 'admin',
     organizationId: orgId,
   };
 

@@ -1,5 +1,5 @@
 /**
- * 사내용 최소 부트스트랩: owner 1명 + 조직 1개 (app/core).
+ * 사내용 최소 부트스트랩: 관리자(admin) 1명 + 조직 1개 (app/core). env 이름(EP_CORP_OWNER_*)은 호환을 위해 유지한다.
  * 직급은 초기 설정 UI에서만 생성. *@ep.local 금지.
  */
 import { randomUUID } from 'node:crypto';
@@ -121,7 +121,7 @@ export async function ensureCorpBootstrap(
     SELECT o.id
     FROM core.organizations o
     JOIN core.organization_members m ON m.organization_id = o.id
-    WHERE m.user_id = $1::uuid AND m.role = 'owner' AND m.deleted_at IS NULL
+    WHERE m.user_id = $1::uuid AND m.role IN ('admin', 'owner') AND m.deleted_at IS NULL
     ORDER BY o.created_at ASC
     LIMIT 1
   `,
@@ -149,10 +149,12 @@ export async function ensureCorpBootstrap(
       `
       INSERT INTO core.organization_members (
         id, organization_id, user_id, role, is_current_context, feature_permissions, is_active
-      ) VALUES ($1::uuid, $2::uuid, $3::uuid, 'owner'::core.member_role, TRUE, '{}'::jsonb, TRUE)
+      ) VALUES ($1::uuid, $2::uuid, $3::uuid, 'admin'::core.member_role, TRUE, '{}'::jsonb, TRUE)
     `,
       [randomUUID(), organizationId, ownerUserId]
     );
+    // 059: 관리자 권한은 admin 역할만 — 부트스트랩 계정은 관리자(admin)로 만든다(관리자 없는 조직 방지).
+    // 이미 owner 로 만들어진 기존 조직은 승격하지 않는다(migration 059 가 WARNING 으로 보고).
     created = true;
   }
 
