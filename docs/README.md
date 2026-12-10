@@ -12,6 +12,7 @@
 
 ## 기능 SoT
 
+- [specs/README.md](specs/README.md) — 앱별 기능명세서 인덱스 (게시 앱마다 1파일, 동작 변경 시 같은 PR에서 갱신)
 - [ORG_ADMIN_PERMISSIONS.md](ORG_ADMIN_PERMISSIONS.md) — 조직 관리 IA, 직급·담당·앱 이용, 서버 RPC
 - [`migrations/domain/README.md`](../migrations/domain/README.md) — 도메인 마이그레이션 구간·적용 방법
 
