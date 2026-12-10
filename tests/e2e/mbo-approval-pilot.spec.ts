@@ -69,7 +69,8 @@ test.describe('mbo-approval-pilot', () => {
     await createObjective(page, approveTitle);
     await openObjectiveDetail(page, approveTitle);
     const detail = page.getByRole('dialog').filter({ has: page.getByTestId('mbo-objective-detail-modal') });
-    await detail.getByRole('button', { name: /승인 요청/ }).click();
+    // '목표 변경 승인 요청'(잠금 중 변경 경로)과 구분 — 작성 중 목표의 승인 요청 버튼
+    await detail.getByTestId('mbo-detail-request-approval').click();
     // 전자결재 모달로 가지 않는다
     await expect(page.getByRole('dialog', { name: '계획 결재 상신' })).toHaveCount(0);
     await expect(detail.getByTestId('mbo-detail-approve')).toBeVisible({ timeout: 20000 });
@@ -82,7 +83,8 @@ test.describe('mbo-approval-pilot', () => {
     const rejectTitle = `e2e-mbo-reject-${stamp}`;
     await createObjective(page, rejectTitle);
     await openObjectiveDetail(page, rejectTitle);
-    await detail.getByRole('button', { name: /승인 요청/ }).click();
+    // '목표 변경 승인 요청'(잠금 중 변경 경로)과 구분 — 작성 중 목표의 승인 요청 버튼
+    await detail.getByTestId('mbo-detail-request-approval').click();
     await expect(detail.getByTestId('mbo-detail-reject')).toBeVisible({ timeout: 20000 });
     await detail.getByTestId('mbo-detail-reject').click();
     const reason = page.getByRole('dialog').filter({ hasText: /반려/ }).last();

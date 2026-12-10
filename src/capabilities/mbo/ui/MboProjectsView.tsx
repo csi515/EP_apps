@@ -125,6 +125,7 @@ export const MboProjectsView: React.FC = () => {
               settings={cycleSettings}
               onSettingsChange={setCycleSettings}
               canToggle={canToggleLock}
+              locked={goalsLocked}
             />
             <Button
               variant="primary"
@@ -167,7 +168,7 @@ export const MboProjectsView: React.FC = () => {
         organizationId={orgId}
         settings={cycleSettings}
         onSettingsChange={setCycleSettings}
-        isManager={isManager}
+        locked={goalsLocked}
       />
 
       <AccordionSection

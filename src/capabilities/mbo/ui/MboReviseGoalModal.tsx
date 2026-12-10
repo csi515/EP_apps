@@ -26,7 +26,6 @@ interface Props {
   existingGoalRefs?: readonly ExistingGoalRef[];
   objectiveTitlesById?: ReadonlyMap<string, string>;
   isManager?: boolean;
-  bypassGoalCycleLock?: boolean;
   onClose: () => void;
   onRevised: () => void;
 }
@@ -43,7 +42,6 @@ export const MboReviseGoalModal: React.FC<Props> = ({
   existingGoalRefs = [],
   objectiveTitlesById,
   isManager = false,
-  bypassGoalCycleLock = false,
   onClose,
   onRevised,
 }) => {
@@ -109,7 +107,7 @@ export const MboReviseGoalModal: React.FC<Props> = ({
               weight: nextWeight,
               parent_id: goalLevel === 'company' ? null : parentId || null,
             },
-            { isManager, bypassGoalCycleLock },
+            { isManager },
           );
         }
         showToast(MBO_COPY.reviseSuccess, 'success');

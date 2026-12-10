@@ -28,6 +28,7 @@ npm run db:migrate:domain          # soft skip (임베디드/개발 폴백)
 | 039 | MSDS 앱 제거: `hazardous_substances`·`chemical_usage_logs`·`can_manage_hazardous_substances` DROP |
 | 048 | training/SOP can_manage_* 를 활성 조직 멤버 전원으로 정렬 (openToAllMembers) |
 | 049 | assign_or_revoke_member_role / grant_member_feature_permission RPC + can_access_company_app + MBO company_app:mbo |
+| 056 | MBO P0: 목표 쓰기 권한(can_write_mbo_goal / can_manage_mbo_goal_record), 잠금 판정 SoT(mbo_goals_locked_on/now, goal_lock_forced_year), 가드 트리거(잠금 중 내용 수정·등록 제한), mbo_viewer_context, 사이클 설정·공유 RLS |
 
 032+ 적용 후 PostgREST 스키마 캐시 리로드: `NOTIFY pgrst, 'reload schema';` (또는 postgrest 재시작).
 로컬 테이블 소유자가 `postgres`이면 `postgresql://postgres:…` 로 적용한다.

@@ -8,10 +8,8 @@ export type MboGoalLockStatus = 'DRAFT' | 'PENDING_APPROVAL' | 'LOCKED' | 'CHANG
 
 export type MboGoalLockView = {
   lockStatus: MboGoalLockStatus;
-  /** KPI·가중치·목표 문장 직접 수정 불가 */
+  /** KPI·가중치·목표 문장 직접 수정 불가 (잠금 중에는 누구에게도 우회 없음 — D3·D8) */
   isStrictLocked: boolean;
-  /** 주기 잠금 중이나 부서장이 담당 목표를 직접 수정 가능 */
-  managerOverrideActive?: boolean;
 };
 
 const CONFIRMED_STATUSES: readonly MboStatus[] = ['approved', 'in_progress', 'completed'];
@@ -25,51 +23,23 @@ export function canEditExecutionProject(): boolean {
   return true;
 }
 
-export function canEditMboGoalFields(
-  status: MboStatus,
-  cycleLocked: boolean,
-  opts?: { canOverrideCycleLock?: boolean },
-): boolean {
-  if (opts?.canOverrideCycleLock) return true;
+/** 잠금 중에는 누구도(담당자·팀장·admin) 목표 필드를 직접 수정할 수 없다 (D3·D8, 규칙 8). */
+export function canEditMboGoalFields(status: MboStatus, cycleLocked: boolean): boolean {
   if (cycleLocked) return false;
   return status === 'draft' || status === 'rejected';
 }
 
-/**
- * 주기 잠금 중 부서장·조직관리자가 특정 owner 목표를 직접 다룰 수 있는지(호출측에서 canManageObjectiveOwner 등으로 판정)
- */
-export function canManagerOverrideCycleGoalLock(
-  cycleLocked: boolean,
-  canManageObjectiveOwner: boolean,
-): boolean {
-  return cycleLocked && canManageObjectiveOwner;
-}
-
-export function resolveMboGoalLockView(
-  status: MboStatus,
-  cycleLocked: boolean,
-  canOverrideLock = false,
-): MboGoalLockView {
-  let base: MboGoalLockView;
+export function resolveMboGoalLockView(status: MboStatus, cycleLocked: boolean): MboGoalLockView {
   if (status === 'submitted') {
-    base = {
+    return {
       lockStatus: cycleLocked ? 'CHANGE_REQUESTED' : 'PENDING_APPROVAL',
       isStrictLocked: true,
     };
-  } else if (cycleLocked && CONFIRMED_STATUSES.includes(status)) {
-    base = { lockStatus: 'LOCKED', isStrictLocked: true };
-  } else if (cycleLocked && status !== 'draft' && status !== 'rejected' && status !== 'canceled') {
-    base = { lockStatus: 'LOCKED', isStrictLocked: true };
-  } else if (cycleLocked) {
-    base = { lockStatus: 'LOCKED', isStrictLocked: true };
-  } else {
-    base = { lockStatus: 'DRAFT', isStrictLocked: false };
   }
-  return {
-    lockStatus: base.lockStatus,
-    isStrictLocked: base.isStrictLocked && !canOverrideLock,
-    managerOverrideActive: canOverrideLock && cycleLocked,
-  };
+  if (cycleLocked) {
+    return { lockStatus: 'LOCKED', isStrictLocked: true };
+  }
+  return { lockStatus: 'DRAFT', isStrictLocked: false };
 }
 
 export function goalLockStatusLabel(lockStatus: MboGoalLockStatus): string {
