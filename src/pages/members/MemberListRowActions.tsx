@@ -7,6 +7,8 @@ import type { DynamicMemberRow } from '@/core/organizations/services/dynamicRole
 type Props = {
   member: DynamicMemberRow;
   canManage: boolean;
+  /** members:manage(전권 포함) — 비밀번호 재설정 서버 게이트와 동일 */
+  canManageMembers: boolean;
   menuOpen: boolean;
   onToggleMenu: () => void;
   onCloseMenu: () => void;
@@ -32,6 +34,7 @@ type MenuCoords = { top: number; left: number; openUp: boolean };
 export function MemberListRowActions({
   member,
   canManage,
+  canManageMembers,
   menuOpen,
   onToggleMenu,
   onCloseMenu,
@@ -53,9 +56,12 @@ export function MemberListRowActions({
   const [coords, setCoords] = useState<MenuCoords | null>(null);
 
   const hasRole = Boolean(member.organization_role_id);
+  // 직급·앱 권한(roles:assign)과 비밀번호 재설정(members:manage)은 위임이 따로 — 가진 항목만 보인다
+  const showAssign = canManage;
+  const showPosition = canManage;
   const showAppAccess = canManage;
-  const showPasswordReset = canManage;
-  const showRevoke = hasRole;
+  const showPasswordReset = canManageMembers;
+  const showRevoke = hasRole && canManage;
 
   useEffect(() => {
     if (!menuOpen) {
@@ -139,6 +145,7 @@ export function MemberListRowActions({
                 left: coords.left,
               }}
             >
+              {showAssign ? (
               <button
                 type="button"
                 role="menuitem"
@@ -151,6 +158,8 @@ export function MemberListRowActions({
                 <BadgeCheck className="h-3.5 w-3.5 shrink-0 text-slate-500" />
                 {assignLabel}
               </button>
+              ) : null}
+              {showPosition ? (
               <button
                 type="button"
                 role="menuitem"
@@ -164,6 +173,7 @@ export function MemberListRowActions({
                 <Briefcase className="h-3.5 w-3.5 shrink-0 text-slate-500" />
                 {positionLabel}
               </button>
+              ) : null}
               {showAppAccess ? (
                 <button
                   type="button"

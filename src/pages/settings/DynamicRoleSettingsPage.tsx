@@ -89,7 +89,9 @@ export function DynamicRoleSettingsPage() {
     ...buildAccessMemberFromActiveUser(activeUser),
     role: activeUser?.role ?? role,
   };
-  const canManage = canManageRoles(accessMember);
+  // 직급 템플릿(권한 묶음) 편집은 전권만 — roles:assign 위임자는 임직원 행에서 직급을 '부여'만 한다.
+  // 서버 RLS(057)도 organization_roles 직접 쓰기를 owner/admin 으로 제한한다.
+  const canManage = canManageRoles(accessMember) && isOmnipotentOrgRole(accessMember.role);
   const scopedCapIds = useMemo(
     () => resolveActiveCapabilityIds(activeCapabilities, hiddenCapabilities),
     [activeCapabilities, hiddenCapabilities],

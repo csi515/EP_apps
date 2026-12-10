@@ -8,8 +8,15 @@ import { Button } from '@/shared/components/ui/Button';
 import { WorkAppShell } from '@/shared/components/layout/WorkAppShell';
 import { useOrganization } from '@/core/organizations/OrganizationProvider';
 import { StorageService } from '@/services/storage';
-import { canManageOrgStructure, canManageRoles } from '@/domain/permissions';
-import { buildCompanyAppAccessInputFromStorageUser } from '@/pages/workspace/companyAppAccess';
+import {
+  buildAccessMemberFromActiveUser,
+  canManageOrgStructure,
+  canManageRoles,
+} from '@/domain/permissions';
+import {
+  buildCompanyAppAccessInputFromStorageUser,
+  resolveOrgAdminDelegation,
+} from '@/pages/workspace/companyAppAccess';
 import type { PublishedCompanyAppId } from '@/pages/workspace/publishedCompanyApps';
 import { useOrgMembersDirectory } from '@/pages/members/useOrgMembersDirectory';
 import type { AdminMemberDirectoryRow } from '@/core/organizations/services/orgMemberAdminService';
@@ -24,6 +31,25 @@ import {
   parseStaffAccessSearch,
   type OrgAdminAccessGrantMode,
 } from './staffAccess/staffAccessNav';
+
+/**
+ * 조직 관리 화면 권한 — 전권 또는 위임자(직급 + 개인 feature_permissions 병합).
+ * - canMembers: members:manage → 임직원 탭
+ * - canManage: roles:assign → 임직원 행의 직급·앱 권한(상승 방지는 서버)
+ * - canStructure: org_structure:manage / manager 역할 → 조직도
+ * - isFull: 전권 → 직급 템플릿(직급·권한 탭) 편집. 직접 쓰기는 RLS(057)로 owner/admin만 가능
+ */
+function useOrgAdminScreens(activeUser: ReturnType<typeof StorageService.getActiveUser>) {
+  const access = useMemo(() => buildAccessMemberFromActiveUser(activeUser), [activeUser]);
+  const member = { ...access, role: activeUser?.role ?? access.role };
+  const delegation = resolveOrgAdminDelegation(buildCompanyAppAccessInputFromStorageUser(activeUser));
+  return {
+    isFull: delegation.full,
+    canMembers: delegation.members,
+    canManage: delegation.full || canManageRoles(member),
+    canStructure: delegation.structure || canManageOrgStructure(member),
+  };
+}
 
 export type StaffAccessOutletContext = {
   canManage: boolean;
@@ -49,12 +75,16 @@ export type StaffAccessOutletContext = {
 };
 
 function OrgAdminAppShell({
+  canMembers,
   canManage,
   canStructure,
+  isFull,
   children,
 }: {
+  canMembers: boolean;
   canManage: boolean;
   canStructure: boolean;
+  isFull: boolean;
   children: ReactNode;
 }) {
   const translate = useTranslate();
@@ -66,7 +96,7 @@ function OrgAdminAppShell({
           to: ORG_ADMIN_MEMBERS,
           label: translate('ep.orgAdmin.navMembers'),
           icon: <Users className="h-4 w-4" />,
-          visible: canManage || canStructure,
+          visible: canMembers || canManage || canStructure,
         },
         {
           to: ORG_ADMIN_ORGANIZATION,
@@ -78,7 +108,7 @@ function OrgAdminAppShell({
           to: ORG_ADMIN_ROLES,
           label: translate('ep.orgAdmin.navRoles'),
           icon: <Shield className="h-4 w-4" />,
-          visible: canManage,
+          visible: isFull,
         },
         /** 앱·담당은 임직원 행 모달로 일원화 — 레거시 /access 는 리다이렉트 유지 */
       ]}
@@ -95,9 +125,8 @@ function useStaffAccessOutlet(): StaffAccessOutletContext {
 /** 조직 관리 index — 관리자→임직원, 그 외→내 권한 */
 export const OrgAdminIndexRedirect: React.FC = () => {
   const activeUser = StorageService.getActiveUser();
-  const canManage = canManageRoles(activeUser);
-  const canStructure = canManageOrgStructure(activeUser);
-  if (canManage || canStructure) {
+  const { canMembers, canManage, canStructure } = useOrgAdminScreens(activeUser);
+  if (canMembers || canManage || canStructure) {
     return <Navigate to={ORG_ADMIN_MEMBERS} replace />;
   }
   return <Navigate to={ORG_ADMIN_MY} replace />;
@@ -111,8 +140,7 @@ export const WorkspaceStaffAccessLayoutPage: React.FC = () => {
   const { currentOrganization } = useOrganization();
   const orgId = currentOrganization?.id ?? '';
   const activeUser = StorageService.getActiveUser();
-  const canManage = canManageRoles(activeUser);
-  const canStructure = canManageOrgStructure(activeUser);
+  const { isFull, canMembers, canManage, canStructure } = useOrgAdminScreens(activeUser);
   const nav = useMemo(() => parseStaffAccessSearch(location.search), [location.search]);
   const onAccessPath =
     location.pathname === ORG_ADMIN_ACCESS ||
@@ -131,9 +159,9 @@ export const WorkspaceStaffAccessLayoutPage: React.FC = () => {
     [activeUser],
   );
 
-  const manageDeniedRedirect = onManagePath && !canManage ? ORG_ADMIN_MY : null;
+  const manageDeniedRedirect = onManagePath && !(canManage || canMembers) ? ORG_ADMIN_MY : null;
   const membersDeniedRedirect =
-    location.pathname.startsWith(ORG_ADMIN_MEMBERS) && !(canManage || canStructure)
+    location.pathname.startsWith(ORG_ADMIN_MEMBERS) && !(canMembers || canManage || canStructure)
       ? ORG_ADMIN_MY
       : null;
   const orgDeniedRedirect =
@@ -141,7 +169,7 @@ export const WorkspaceStaffAccessLayoutPage: React.FC = () => {
       ? ORG_ADMIN_MY
       : null;
   const rolesDeniedRedirect =
-    location.pathname.startsWith(ORG_ADMIN_ROLES) && !canManage ? ORG_ADMIN_MY : null;
+    location.pathname.startsWith(ORG_ADMIN_ROLES) && !isFull ? ORG_ADMIN_MY : null;
 
   function goNav(next: {
     appId?: PublishedCompanyAppId | null;
@@ -209,7 +237,12 @@ export const WorkspaceStaffAccessLayoutPage: React.FC = () => {
   };
 
   return (
-    <OrgAdminAppShell canManage={canManage} canStructure={canStructure}>
+    <OrgAdminAppShell
+      canMembers={canMembers}
+      canManage={canManage}
+      canStructure={canStructure}
+      isFull={isFull}
+    >
       {onMyPath ? (
         <WorkPageFrame width="hub" data-testid="workspace-org-admin">
           <PageHeader
