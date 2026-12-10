@@ -14,7 +14,8 @@ type Props = {
   organizationId: string | null;
   settings: MboCycleSettings;
   onSettingsChange: (settings: MboCycleSettings) => void;
-  isManager?: boolean;
+  /** 서버 판정(core.mbo_goals_locked_now). 없으면 같은 규칙의 클라이언트 사본으로 계산 */
+  locked?: boolean;
 };
 
 /** 사이클 상태 요약 — 안내 본문은 기본 접힘 */
@@ -22,10 +23,10 @@ export function MboCycleStatusBar({
   organizationId,
   settings,
   onSettingsChange,
-  isManager = false,
+  locked: lockedProp,
 }: Props) {
   const now = new Date();
-  const locked = areGoalsLocked(settings, now);
+  const locked = lockedProp ?? areGoalsLocked(settings, now);
   const reviewOpen = isReviewWindowOpen(settings, now);
   const reviewLabel = formatReviewLabel(settings);
 
@@ -68,7 +69,7 @@ export function MboCycleStatusBar({
         </summary>
         <div className="space-y-0.5 px-2.5 pb-2 text-[11px] leading-snug text-slate-600">
           <p>{MBO_COPY.cyclePolicyCompact(reviewLabel)}</p>
-          {isManager && locked ? <p>{MBO_COPY.cycleManagerOverride}</p> : null}
+          {locked ? <p>{MBO_COPY.cycleLockedNoDirectEdit}</p> : null}
         </div>
       </details>
     </div>

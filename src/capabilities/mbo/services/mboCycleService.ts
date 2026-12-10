@@ -14,6 +14,7 @@ type CycleRow = {
   review_start_day: number;
   review_end_month: number;
   review_end_day: number;
+  goal_lock_forced_year?: number | null;
 };
 
 function rowToSettings(row: CycleRow | null): MboCycleSettings {
@@ -26,6 +27,7 @@ function rowToSettings(row: CycleRow | null): MboCycleSettings {
     reviewStartDay: row.review_start_day,
     reviewEndMonth: row.review_end_month,
     reviewEndDay: row.review_end_day,
+    goalLockForcedYear: row.goal_lock_forced_year ?? null,
   });
 }
 
@@ -55,6 +57,7 @@ export async function upsertMboCycleSettings(
     review_start_day: settings.reviewStartDay,
     review_end_month: settings.reviewEndMonth,
     review_end_day: settings.reviewEndDay,
+    goal_lock_forced_year: settings.goalLockForcedYear ?? null,
     updated_at: new Date().toISOString(),
     updated_by: updatedBy ?? null,
   };
@@ -65,4 +68,35 @@ export async function upsertMboCycleSettings(
     .single();
   if (error) throw error;
   return rowToSettings(data as CycleRow);
+}
+
+/** 서버 판정(056 `core.mbo_viewer_context`) — 화면 게이트와 서비스 사전 검사가 같은 SQL 함수를 쓴다. */
+export type MboViewerContext = {
+  goalsLocked: boolean;
+  isAdmin: boolean;
+  isOrgHead: boolean;
+  hasGoalsWrite: boolean;
+  canCreateGoalNow: boolean;
+  today: string | null;
+};
+
+export function parseMboViewerContext(raw: unknown): MboViewerContext | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const row = raw as Record<string, unknown>;
+  if (typeof row.goals_locked !== 'boolean') return null;
+  return {
+    goalsLocked: row.goals_locked,
+    isAdmin: row.is_admin === true,
+    isOrgHead: row.is_org_head === true,
+    hasGoalsWrite: row.has_goals_write === true,
+    canCreateGoalNow: row.can_create_goal_now === true,
+    today: typeof row.today === 'string' ? row.today : null,
+  };
+}
+
+export async function getMboViewerContext(organizationId: string): Promise<MboViewerContext | null> {
+  const client = getCoreClient();
+  const { data, error } = await (client as any).rpc('mbo_viewer_context', { p_org: organizationId });
+  if (error) throw new Error(error.message);
+  return parseMboViewerContext(data);
 }

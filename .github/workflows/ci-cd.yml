@@ -154,6 +154,8 @@ jobs:
         run: npm run db:migrate:domain:strict
       - name: Seed local auth
         run: npm run db:seed
+      - name: MBO P0 RLS / lock (PG direct)
+        run: npm run test:mbo-p0-rls-pg
       - name: Start PostgREST
         run: |
           docker run -d --name ep-ci-postgrest-e2e --network host \

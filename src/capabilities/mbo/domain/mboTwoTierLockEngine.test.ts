@@ -3,7 +3,6 @@ import { DEFAULT_MBO_CYCLE } from './mboCycle';
 import {
   canEditExecutionProject,
   canEditMboGoalFields,
-  canManagerOverrideCycleGoalLock,
   computeMboLockRatioLabel,
   countPendingGoalApprovals,
   isCycleGoalsLocked,
@@ -13,15 +12,19 @@ import {
 assert.equal(isCycleGoalsLocked(DEFAULT_MBO_CYCLE, new Date(2026, 0, 31)), false);
 assert.equal(isCycleGoalsLocked(DEFAULT_MBO_CYCLE, new Date(2026, 1, 1)), true);
 assert.equal(canEditExecutionProject(), true);
-assert.equal(canEditMboGoalFields('approved', true, {}), false);
-assert.equal(canEditMboGoalFields('approved', true, { canOverrideCycleLock: true }), true);
-assert.equal(canEditMboGoalFields('draft', false, {}), true);
-assert.equal(canManagerOverrideCycleGoalLock(true, true), true);
-assert.equal(canManagerOverrideCycleGoalLock(true, false), false);
+assert.equal(canEditMboGoalFields('approved', true), false);
+// D3·D8: 잠금 중에는 작성 중·반려 목표도 직접 수정 불가 (우회 옵션 없음)
+assert.equal(canEditMboGoalFields('draft', true), false);
+assert.equal(canEditMboGoalFields('rejected', true), false);
+assert.equal(canEditMboGoalFields('draft', false), true);
 
-const mgrUnlock = resolveMboGoalLockView('approved', true, true);
-assert.equal(mgrUnlock.isStrictLocked, false);
-assert.equal(mgrUnlock.managerOverrideActive, true);
+// D8: 관리자·팀장 우회 없음 — 잠금 중 확정 목표는 누구에게나 strict lock
+const lockedApproved = resolveMboGoalLockView('approved', true);
+assert.equal(lockedApproved.isStrictLocked, true);
+assert.equal(lockedApproved.lockStatus, 'LOCKED');
+assert.equal('managerOverrideActive' in lockedApproved, false);
+assert.equal(resolveMboGoalLockView('draft', true).isStrictLocked, true);
+assert.equal(resolveMboGoalLockView('approved', false).isStrictLocked, false);
 
 const pending = resolveMboGoalLockView('submitted', false);
 assert.equal(pending.lockStatus, 'PENDING_APPROVAL');

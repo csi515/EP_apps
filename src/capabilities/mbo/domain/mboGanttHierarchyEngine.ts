@@ -17,7 +17,6 @@ export type HierarchyGanttRow =
       successCriteria?: string;
       lockStatus: MboGoalLockStatus;
       isStrictLocked: boolean;
-      managerOverrideActive?: boolean;
     }
   | {
       kind: 'project';
@@ -52,7 +51,6 @@ export function buildHierarchyGanttRows(
     riskOnly?: boolean;
     riskProjectIds?: readonly string[];
     cycleGoalsLocked?: boolean;
-    canOverrideForOwner?: (ownerId: string | null | undefined) => boolean;
   },
 ): HierarchyGanttRow[] {
   const cycleLocked = opts?.cycleGoalsLocked ?? false;
@@ -78,8 +76,7 @@ export function buildHierarchyGanttRows(
     const children = proj.filter((p) => p.objectiveId === objective.id);
     if (children.length === 0) continue;
 
-    const canOverride = opts?.canOverrideForOwner?.(objective.ownerId) ?? false;
-    const lockView = resolveMboGoalLockView(objective.status, cycleLocked, canOverride);
+    const lockView = resolveMboGoalLockView(objective.status, cycleLocked);
     rows.push({
       kind: 'objective',
       id: objective.id,
@@ -93,7 +90,6 @@ export function buildHierarchyGanttRows(
       weight: objective.weight,
       lockStatus: lockView.lockStatus,
       isStrictLocked: lockView.isStrictLocked,
-      managerOverrideActive: lockView.managerOverrideActive,
     });
 
     for (const p of children) {
