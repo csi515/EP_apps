@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Card } from '@/shared/components/ui/Card';
 import { useSearchParams } from 'react-router-dom';
-import { CanAccess, useTranslate } from '@refinedev/core';
+import { useTranslate } from '@refinedev/core';
 import {
   Users,
   ShieldCheck,
@@ -591,13 +591,8 @@ export function MemberList(): React.JSX.Element {
                                   )}
                                 </td>
                                 <td className="w-12 min-w-12 px-2 py-3 text-right">
-                                  <CanAccess
-                                    resource="members"
-                                    action="assign_role"
-                                    fallback={
-                                      <span className="text-xs font-medium text-slate-400">조회 전용</span>
-                                    }
-                                  >
+                                  {canManage || canManageMembers ? (
+                                  <>
                                     {isOwner || !canAdminTarget ? (
                                       <span
                                         className="inline-flex items-center gap-1 text-xs font-semibold text-slate-400"
@@ -655,7 +650,10 @@ export function MemberList(): React.JSX.Element {
                                         moreActionsLabel={translate('ep.members.action.more')}
                                       />
                                     )}
-                                  </CanAccess>
+                                  </>
+                                  ) : (
+                                    <span className="text-xs font-medium text-slate-400">조회 전용</span>
+                                  )}
                                 </td>
                               </tr>
                             );

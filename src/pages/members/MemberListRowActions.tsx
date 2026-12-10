@@ -56,9 +56,12 @@ export function MemberListRowActions({
   const [coords, setCoords] = useState<MenuCoords | null>(null);
 
   const hasRole = Boolean(member.organization_role_id);
+  // 직급·앱 권한(roles:assign)과 비밀번호 재설정(members:manage)은 위임이 따로 — 가진 항목만 보인다
+  const showAssign = canManage;
+  const showPosition = canManage;
   const showAppAccess = canManage;
   const showPasswordReset = canManageMembers;
-  const showRevoke = hasRole;
+  const showRevoke = hasRole && canManage;
 
   useEffect(() => {
     if (!menuOpen) {
@@ -142,6 +145,7 @@ export function MemberListRowActions({
                 left: coords.left,
               }}
             >
+              {showAssign ? (
               <button
                 type="button"
                 role="menuitem"
@@ -154,6 +158,8 @@ export function MemberListRowActions({
                 <BadgeCheck className="h-3.5 w-3.5 shrink-0 text-slate-500" />
                 {assignLabel}
               </button>
+              ) : null}
+              {showPosition ? (
               <button
                 type="button"
                 role="menuitem"
@@ -167,6 +173,7 @@ export function MemberListRowActions({
                 <Briefcase className="h-3.5 w-3.5 shrink-0 text-slate-500" />
                 {positionLabel}
               </button>
+              ) : null}
               {showAppAccess ? (
                 <button
                   type="button"

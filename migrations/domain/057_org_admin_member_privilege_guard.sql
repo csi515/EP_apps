@@ -893,4 +893,54 @@ $$;
 GRANT EXECUTE ON FUNCTION core.grant_member_feature_permission(uuid, text, boolean)
   TO app_user, app_admin, authenticator;
 
+-- ---------------------------------------------------------------------------
+-- 직접 쓰기 차단 — organization_members / organization_roles
+--
+-- 기존 tenant_isolation(ALL, is_org_member)은 조직 멤버 누구나 PostgREST로
+--   organization_members.role / feature_permissions / organization_role_id 를 직접 UPDATE 하거나
+--   organization_roles.permissions 를 고쳐 스스로 전권을 얻을 수 있게 했다(위 RPC 가드를 우회).
+-- 읽기는 멤버 전체에 유지하고, 쓰기는 owner/admin 만 직접 허용한다.
+-- 위임자·시스템 경로는 SECURITY DEFINER RPC(위 함수들)·local-auth(테이블 소유자)로 쓰며 RLS 대상이 아니다.
+-- ---------------------------------------------------------------------------
+
+DROP POLICY IF EXISTS tenant_isolation ON core.organization_members;
+DROP POLICY IF EXISTS organization_members_select ON core.organization_members;
+DROP POLICY IF EXISTS organization_members_admin_insert ON core.organization_members;
+DROP POLICY IF EXISTS organization_members_admin_update ON core.organization_members;
+DROP POLICY IF EXISTS organization_members_admin_delete ON core.organization_members;
+
+CREATE POLICY organization_members_select ON core.organization_members
+  FOR SELECT
+  USING (app.is_org_member(organization_id));
+CREATE POLICY organization_members_admin_insert ON core.organization_members
+  FOR INSERT
+  WITH CHECK (app.is_org_admin_or_owner(organization_id));
+CREATE POLICY organization_members_admin_update ON core.organization_members
+  FOR UPDATE
+  USING (app.is_org_admin_or_owner(organization_id))
+  WITH CHECK (app.is_org_admin_or_owner(organization_id));
+CREATE POLICY organization_members_admin_delete ON core.organization_members
+  FOR DELETE
+  USING (app.is_org_admin_or_owner(organization_id));
+
+DROP POLICY IF EXISTS tenant_isolation ON core.organization_roles;
+DROP POLICY IF EXISTS organization_roles_select ON core.organization_roles;
+DROP POLICY IF EXISTS organization_roles_admin_insert ON core.organization_roles;
+DROP POLICY IF EXISTS organization_roles_admin_update ON core.organization_roles;
+DROP POLICY IF EXISTS organization_roles_admin_delete ON core.organization_roles;
+
+CREATE POLICY organization_roles_select ON core.organization_roles
+  FOR SELECT
+  USING (app.is_org_member(tenant_id));
+CREATE POLICY organization_roles_admin_insert ON core.organization_roles
+  FOR INSERT
+  WITH CHECK (app.is_org_admin_or_owner(tenant_id));
+CREATE POLICY organization_roles_admin_update ON core.organization_roles
+  FOR UPDATE
+  USING (app.is_org_admin_or_owner(tenant_id))
+  WITH CHECK (app.is_org_admin_or_owner(tenant_id));
+CREATE POLICY organization_roles_admin_delete ON core.organization_roles
+  FOR DELETE
+  USING (app.is_org_admin_or_owner(tenant_id));
+
 NOTIFY pgrst, 'reload schema';

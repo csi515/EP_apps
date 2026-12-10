@@ -230,6 +230,34 @@ try {
   assert.equal((await run(plain, `SELECT core.caller_can_manage_members($1) AS v`, [orgId])).rows[0].v, false);
   ok('core.caller_can_manage_members — 위임자 true, 일반 직원 false');
 
+  // ── 직접 쓰기 차단(057 RLS): 멤버가 PostgREST 로 스스로 전권을 얻을 수 없다 ───────────────
+  await expectRows('일반 직원: 본인 role 직접 UPDATE 불가', plain, `UPDATE core.organization_members SET role = 'admin' WHERE user_id = $1`, [plain], 0);
+  await expectRows('일반 직원: 본인 feature_permissions 직접 UPDATE 불가', plain, `UPDATE core.organization_members SET feature_permissions = '{"members:manage": true}' WHERE user_id = $1`, [plain], 0);
+  await expectRows('위임자: 타인 role 직접 UPDATE 불가', delegate, `UPDATE core.organization_members SET role = 'admin' WHERE id = $1`, [mStaff1], 0);
+  await expectRows('위임자: 본인 role 직접 UPDATE 불가', delegate, `UPDATE core.organization_members SET role = 'admin' WHERE id = $1`, [mDelegate], 0);
+  await expectRows('위임자: 멤버 직접 DELETE 불가', delegate, `DELETE FROM core.organization_members WHERE id = $1`, [mStaff1], 0);
+  await expectError(
+    '일반 직원: 멤버 직접 INSERT 불가',
+    plain,
+    `INSERT INTO core.organization_members (organization_id, user_id, role) VALUES ($1, $2, 'admin')`,
+    [orgId, owner],
+    /row-level security|policy|duplicate/i,
+  );
+  await expectRows('일반 직원: 직급 템플릿 permissions 직접 UPDATE 불가', plain, `UPDATE core.organization_roles SET permissions = permissions || '{"roles:assign": true}'::jsonb WHERE id = $1`, [roleStaff], 0);
+  await expectRows('위임자: 직급 템플릿 직접 UPDATE 불가', delegate, `UPDATE core.organization_roles SET permissions = permissions || '{"roles:assign": true}'::jsonb WHERE id = $1`, [roleStaff], 0);
+  await expectError(
+    '위임자: 직급 템플릿 직접 INSERT 불가',
+    delegate,
+    `INSERT INTO core.organization_roles (tenant_id, name, permissions, rank_order) VALUES ($1, 'p0-root', '{"roles:assign": true}'::jsonb, 1)`,
+    [orgId],
+    /row-level security|policy/i,
+  );
+  assert.ok((await run(plain, `SELECT 1 FROM core.organization_members WHERE organization_id = $1`, [orgId])).rowCount > 1, '읽기는 멤버 전체 유지');
+  assert.ok((await run(plain, `SELECT 1 FROM core.organization_roles WHERE tenant_id = $1`, [orgId])).rowCount > 1, '직급 목록 읽기 유지');
+  await expectRows('전권(admin): 직급 템플릿 직접 UPDATE 허용', admin, `UPDATE core.organization_roles SET description = 'p0' WHERE id = $1`, [roleStaff], 1);
+  await expectRows('전권(owner): 멤버 직접 UPDATE 허용', owner, `UPDATE core.organization_members SET updated_at = now() WHERE id = $1`, [mStaff1], 1);
+  ok('organization_members / organization_roles 직접 쓰기는 owner/admin 만, 읽기는 멤버 전체');
+
   await client.query('ROLLBACK');
   console.info(`verify-org-admin-p0-pg: ok (${passed} checks)`);
 } catch (err) {
