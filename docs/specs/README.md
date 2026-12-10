@@ -10,7 +10,7 @@ EP_apps에 **게시된 앱**(`src/pages/workspace/publishedCompanyApps.ts`)마�
 
 | id | 앱 | 진입 경로 | 런처 노출 | 명세서 | 한 줄 목적 |
 |---|---|---|---|---|---|
-| `mbo` | MBO | `/workspace/mbo` | 노출 | [mbo.md](mbo.md) (별도 PR) | 목표 과제 관리와 승인·잠금 |
+| `mbo` | MBO | `/workspace/mbo` | 노출 | [mbo.md](mbo.md) | 목표 과제 관리와 승인·잠금 |
 | `grievances` | 노경 건의함 | `/workspace/grievances` | 노출 | [grievances.md](grievances.md) | 실명 건의 접수와 담당자 회신 |
 | `org_admin` | 조직 관리 | `/workspace/org-admin` | 노출 | [org_admin.md](org_admin.md) | 구성원·조직도·직급·담당·앱 이용 권한 관리 |
 | `training` | 교육관리 | `/workspace/training` | 숨김 | [training.md](training.md) | 교육 공지·수강 확인과 교육 실시 기록 |
@@ -21,8 +21,6 @@ EP_apps에 **게시된 앱**(`src/pages/workspace/publishedCompanyApps.ts`)마�
 | `office_supply` | 사무용품 취합 | `/workspace/office-supply` | 숨김 | [office_supply.md](office_supply.md) | 월별 사무용품 신청 취합 |
 | `supply_restock` | 소모품 안전재고 | `/workspace/supply-restock` | 숨김 | [supply_restock.md](supply_restock.md) | 안전재고 감지와 발주서·구매요청 |
 | `research` | 연구소 | `/rnd` | 숨김 | [research.md](research.md) | 연구과제·게이트 심의·산출물 관리 |
-
-> MBO 명세서는 다른 작업에서 작성해 별도 PR로 올라온다. 그 PR이 머지되기 전에는 `mbo.md` 링크가 열리지 않는다.
 
 ## 플랫폼 기능 (게시 앱이 아님)
 
